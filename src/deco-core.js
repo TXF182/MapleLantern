@@ -565,6 +565,85 @@
     return { ok: true, applied: applied, presets: count };
   }
 
+  function clamp01(n) {
+    n = Number(n);
+    if (!isFinite(n)) return 0;
+    return Math.max(0, Math.min(1, n));
+  }
+
+  /* 原版 Weather 的字段在测试宿主 / 旧版本里可能缺：current() 可能没有、
+     fog 可能是 NaN、precipitation 可能是空串。这里全部按可选读，
+     读不到就退回 1.6.4 的固定天气表，保证不炸也不改变已知天气的表现。 */
+  function filterWeather(weather) {
+    var w = weather || {};
+    var current = null;
+    try { current = typeof w.current === "function" ? w.current() : w.current; } catch (e) { current = null; }
+    var sky = current && current.darkenFactor ? Number(current.darkenFactor.sky) : NaN;
+    var fog = Number(w.fog);
+    var precip = String(w.precipitation || "");
+    if (!precip) {
+      var intensity = Number(w.precipitationIntensity);
+      precip = isFinite(intensity) && intensity > 0 ? "rain" : "none";
+    }
+    var name = String(w.name || (current && current.name) || "");
+    return {
+      name: name,
+      key: name.toLowerCase(),
+      skyState: String(w.skyState || ""),
+      bloodMoon: w.bloodMoon === true,
+      skyDark: isFinite(sky) ? clamp01(sky) : null,
+      fog: isFinite(fog) ? clamp01(fog) : 0,
+      precipitation: precip
+    };
+  }
+
+  /* 与 1.6.4 固定表同值，保证已知天气不回归；没见过的天气（暴雨别名、
+     暴雪等）用原版 darkenFactor.sky 推一个保守亮度。 */
+  var WEATHER_DIM = {
+    clear: 0,
+    lightclouds: 0.05,
+    heavyclouds: 0.2,
+    lightprecipitation: 0.2,
+    heavyprecipitation: 0.5,
+    thunderstorm: 0.5,
+    storm: 0.45
+  };
+
+  /* 染色用 multiply 压暗；雪天改用 screen 冷白，避免「下雪反而更黑」。 */
+  function filterTint(w) {
+    var bad = w.key === "heavyprecipitation" || w.key === "thunderstorm" || w.key === "storm";
+    if (w.bloodMoon) return { color: "hsl(0, 80%, 50%)", alpha: 0.6, blend: "multiply" };
+    if (w.skyState === "night") return { color: "hsl(210, 70%, 15%)", alpha: 0.6, blend: "multiply" };
+    if (w.skyState === "dusk") {
+      return bad ? { color: "hsl(0, 0%, 65%)", alpha: 0.6, blend: "multiply" }
+        : { color: "hsl(30, 80%, 65%)", alpha: 0.6, blend: "multiply" };
+    }
+    if (w.skyState === "dawn") {
+      return bad ? { color: "hsl(0, 0%, 65%)", alpha: 0.6, blend: "multiply" }
+        : { color: "hsl(210, 60%, 75%)", alpha: 0.6, blend: "multiply" };
+    }
+    if (w.precipitation === "snow") {
+      return { color: "hsl(200, 30%, 88%)", alpha: 0.18 + 0.12 * (w.skyDark || 0), blend: "screen" };
+    }
+    return { color: "#ffffff", alpha: 1, blend: "multiply" };
+  }
+
+  /* 雾：原版 FogGeneration 的 0–1 浓度，只在高浓度时给一层极淡灰白，
+     低浓度（默认晴天也有 0.1 左右）不参与，免得画面整体发灰。 */
+  function filterVeil(w) {
+    var alpha = Math.max(0, w.fog - 0.15) * 0.4;
+    if (w.precipitation === "snow") alpha += 0.05;
+    alpha = Math.min(0.3, alpha);
+    if (alpha < 0.01) return null;
+    return { color: "hsl(210, 12%, 80%)", alpha: alpha, blend: "screen" };
+  }
+
+  function filterStrength(vars) {
+    var raw = vars && vars.decoFilterStrength !== undefined ? Number(vars.decoFilterStrength) : 100;
+    if (!isFinite(raw)) raw = 100;
+    return clamp01(raw / 100);
+  }
+
   function computeOverlay(env) {
     env = env || {};
     var vars = getVars(env.vars) || {};
@@ -574,35 +653,34 @@
     var info = locationInfo(vars, setup, env.passage);
     if (!info.outside) return {};
     var layerIds = env.filterLayers || vars.decoFilterLayers || ["background1", "background2", "background3", "background4"];
+    var w = filterWeather(weather);
+    var tint = filterTint(w);
+    var veil = filterVeil(w);
+    var dim = WEATHER_DIM[w.key];
+    if (dim === undefined && w.skyDark !== null) dim = 0.15 + 0.6 * w.skyDark;
+    if (dim === undefined) dim = 0;
+    if (w.precipitation === "snow") dim = Math.min(dim, 0.1);
+    var brightness = -dim;
+    if (w.skyState === "night") brightness -= 0.2;
+    var strength = filterStrength(vars);
     var result = {};
-    var baseBrightness = 0;
-    if (weather.skyState === "night") baseBrightness -= 0.2;
-    if (weather.name === "lightClouds") baseBrightness += -0.05;
-    else if (weather.name === "heavyClouds") baseBrightness += -0.2;
-    else if (weather.name === "lightPrecipitation") baseBrightness += -0.2;
-    else if (weather.name === "heavyPrecipitation" || weather.name === "thunderStorm") baseBrightness += -0.5;
-    var h = 0, s = 0, l = 100, alpha = 1;
-    var badWeather = ["heavyPrecipitation", "thunderStorm"];
-    if (weather.bloodMoon) {
-      h = 0; s = 80; l = 50; alpha = 0.6;
-    } else if (weather.skyState === "night") {
-      h = 210; s = 70; l = 15; alpha = 0.6;
-    } else if (weather.skyState === "dusk") {
-      if (badWeather.indexOf(weather.name) >= 0) { h = 0; s = 0; l = 65; alpha = 0.6; }
-      else { h = 30; s = 80; l = 65; alpha = 0.6; }
-    } else if (weather.skyState === "dawn") {
-      if (badWeather.indexOf(weather.name) >= 0) { h = 0; s = 0; l = 65; alpha = 0.6; }
-      else { h = 210; s = 60; l = 75; alpha = 0.6; }
-    }
     for (var i = 0; i < layerIds.length; i++) {
       var layer = layerById(layerIds[i]);
       if (!layer || layer.kind !== "background") continue;
       var name = normalizeName(vars[layer.varKey]);
       if (name === "none") continue;
+      var scaledBrightness = Math.round(brightness * strength * 1000) / 1000;
+      if (scaledBrightness === 0) scaledBrightness = 0;
       result["decoration_" + layer.id] = {
-        color: "hsl(" + h + ", " + s + "%, " + l + "%)",
-        alpha: alpha,
-        brightness: baseBrightness
+        color: tint.color,
+        blend: tint.blend,
+        alpha: Math.round(tint.alpha * strength * 1000) / 1000,
+        brightness: scaledBrightness,
+        veil: veil ? {
+          color: veil.color,
+          blend: veil.blend,
+          alpha: Math.round(veil.alpha * strength * 1000) / 1000
+        } : null
       };
     }
     return result;
@@ -816,10 +894,61 @@
     return { mode: state.mode, auto: vars.decoAutoBgSource || vars.decoAutoFgSource || "none" };
   }
 
-  function applyOverlay(layers, overlay) {
+  var transition = { token: 0, timer: null };
+
+  function nowMs() {
+    try { return root.performance && typeof root.performance.now === "function" ? root.performance.now() : Date.now(); }
+    catch (e) { return Date.now(); }
+  }
+
+  function scheduleFrame(fn) {
+    try {
+      if (typeof root.requestAnimationFrame === "function") return root.requestAnimationFrame(fn);
+    } catch (e) { /* 落到 setTimeout */ }
+    if (typeof root.setTimeout === "function") return root.setTimeout(fn, 24);
+    return null;
+  }
+
+  function overlayTweenAllowed() {
+    /* 只认 rAF：没有 rAF 的宿主（node 测试、极简 WebView）直接落最终值，
+       避免退化成 setTimeout 连发重绘。 */
+    if (typeof root.requestAnimationFrame !== "function") return false;
+    try {
+      var mq = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)");
+      return !(mq && mq.matches);
+    } catch (e) { return true; }
+  }
+
+  /* 颜色不直接插值（hsl 插值会出现脏色），改为「旧色立即退场、新色淡入」，
+     只对 α 与亮度做缓动；这样 passage 切换时不会整块闪一下。 */
+  function mixOverlay(from, to, t) {
+    t = clamp01(t);
+    if (!to) return null;
+    var alphaTo = Number(to.alpha) || 0;
+    var veilTo = to.veil && Number(to.veil.alpha) > 0 ? to.veil : null;
+    if (!from) {
+      return {
+        color: to.color,
+        blend: to.blend,
+        alpha: Math.round(alphaTo * t * 1000) / 1000,
+        veil: veilTo ? { color: veilTo.color, blend: veilTo.blend, alpha: Math.round(Number(veilTo.alpha) * t * 1000) / 1000 } : null
+      };
+    }
+    var sameColor = String(from.color) === String(to.color) && String(from.blend) === String(to.blend);
+    var mix = function (a, b) { return Math.round(((Number(a) || 0) + ((Number(b) || 0) - (Number(a) || 0)) * t) * 1000) / 1000; };
+    return {
+      color: to.color,
+      blend: to.blend,
+      alpha: sameColor ? mix(from.alpha, to.alpha) : Math.round(alphaTo * t * 1000) / 1000,
+      veil: veilTo ? { color: veilTo.color, blend: veilTo.blend, alpha: mix(from.veil && from.veil.alpha, veilTo.alpha) } : null
+    };
+  }
+
+  function applyOverlay(layers, overlay, options) {
     if (!layers || typeof layers !== "object") return 0;
     overlay = overlay || {};
-    var changed = 0;
+    var animate = !(options && options.animate === false) && overlayTweenAllowed();
+    var pairs = [];
     var keys = Object.keys(layers);
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
@@ -830,15 +959,39 @@
       var prev = layer.decoColorOverlay || null;
       var nextBrightness = next && typeof next.brightness === "number" ? next.brightness : 0;
       if (overlayKey(prev) === overlayKey(next) && (layer.brightness || 0) === nextBrightness) continue;
-      layer.decoColorOverlay = next;
-      layer.brightness = nextBrightness;
-      if (layer.defaultOptions && typeof layer.defaultOptions === "object") {
-        layer.defaultOptions.brightness = nextBrightness;
-      }
-      layer.cachedProcessing = null;
-      changed++;
+      pairs.push({ layer: layer, from: prev, to: next, fromBrightness: layer.brightness || 0, toBrightness: nextBrightness });
     }
-    return changed;
+    if (!pairs.length) return 0;
+    var commit = function (pair, value, brightness) {
+      pair.layer.decoColorOverlay = value;
+      pair.layer.brightness = brightness;
+      if (pair.layer.defaultOptions && typeof pair.layer.defaultOptions === "object") {
+        pair.layer.defaultOptions.brightness = brightness;
+      }
+      pair.layer.cachedProcessing = null;
+    };
+    if (!animate) {
+      for (var j = 0; j < pairs.length; j++) commit(pairs[j], pairs[j].to, pairs[j].toBrightness);
+      return pairs.length;
+    }
+    var token = ++transition.token;
+    var start = nowMs();
+    var total = 220;
+    var step = function () {
+      if (token !== transition.token) return;
+      var t = clamp01((nowMs() - start) / total);
+      var eased = 1 - Math.pow(1 - t, 3);
+      for (var k = 0; k < pairs.length; k++) {
+        var pair = pairs[k];
+        var value = mixOverlay(pair.from, pair.to, eased);
+        var brightness = Math.round((pair.fromBrightness + (pair.toBrightness - pair.fromBrightness) * eased) * 1000) / 1000;
+        commit(pair, value, brightness);
+      }
+      redraw();
+      transition.timer = t < 1 ? scheduleFrame(step) : null;
+    };
+    step();
+    return pairs.length;
   }
 
   function makeLayerDef(layer) {
@@ -1039,14 +1192,26 @@
         try {
           var width = image.width;
           var height = image.height;
-          var tint = Renderer.createCanvas(width, height);
-          tint.fillStyle = overlay.color || "#fff";
-          tint.fillRect(0, 0, width, height);
           var out = Renderer.createCanvas(width, height);
           out.drawImage(image, 0, 0);
-          out.globalCompositeOperation = "multiply";
-          out.globalAlpha = Math.max(0, Math.min(1, Number(overlay.alpha) || 0));
-          out.drawImage(tint.canvas, 0, 0);
+          var alpha = Math.max(0, Math.min(1, Number(overlay.alpha) || 0));
+          if (alpha > 0) {
+            var tint = Renderer.createCanvas(width, height);
+            tint.fillStyle = overlay.color || "#fff";
+            tint.fillRect(0, 0, width, height);
+            out.globalCompositeOperation = overlay.blend === "screen" ? "screen" : "multiply";
+            out.globalAlpha = alpha;
+            out.drawImage(tint.canvas, 0, 0);
+          }
+          var veil = overlay.veil;
+          if (veil && Number(veil.alpha) > 0) {
+            var fog = Renderer.createCanvas(width, height);
+            fog.fillStyle = veil.color || "#fff";
+            fog.fillRect(0, 0, width, height);
+            out.globalCompositeOperation = veil.blend === "multiply" ? "multiply" : "screen";
+            out.globalAlpha = Math.max(0, Math.min(1, Number(veil.alpha)));
+            out.drawImage(fog.canvas, 0, 0);
+          }
           out.globalAlpha = 1;
           out.globalCompositeOperation = "source-over";
           return out.canvas;
@@ -1065,7 +1230,7 @@
   }
 
   return Object.freeze({
-    VERSION: "1.6.4",
+    VERSION: "1.6.5",
     LAYERS: LAYERS,
     CATALOG: CATALOG,
     LIBRARY_DIR: LIBRARY_DIR,
@@ -1092,6 +1257,8 @@
     importDeco: importDeco,
     computeOverlay: computeOverlay,
     applyOverlay: applyOverlay,
+    mixOverlay: mixOverlay,
+    filterWeather: filterWeather,
     applyAutoBackground: applyAutoBackground,
     applyAutoForeground: applyAutoForeground,
     applyAutoOnPassage: applyAutoOnPassage,

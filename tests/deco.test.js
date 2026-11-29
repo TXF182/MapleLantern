@@ -503,6 +503,7 @@ test("滤镜：夜间/雨天输出颜色与亮度；关闭时清空；只作用�
   const overlay = D.computeOverlay(env);
   assert.equal(overlay.decoration_background1.alpha, 0.6);
   assert.equal(overlay.decoration_background1.brightness, -0.7);
+  assert.equal(overlay.decoration_background1.blend, "multiply");
   assert.equal(overlay.decoration_background2.alpha, 0.6);
   assert.equal(overlay.decoration_foreground1, undefined);
 
@@ -511,6 +512,108 @@ test("滤镜：夜间/雨天输出颜色与亮度；关闭时清空；只作用�
     vars: vars({ decoAutoBgFilterEnabled: false, background_image1: "beach" })
   }));
   assert.deepEqual(off, {});
+});
+
+test("滤镜：已知天气沿用旧亮度表，未知天气读原版 darkenFactor.sky", () => {
+  const setup = { Locations: { get: () => "beach" }, locations: { beach: { parent: "town", outside: 1 } } };
+  const base = {
+    setup,
+    vars: vars({ background_image1: "beach", decoAutoBgFilterEnabled: true }),
+    filterLayers: ["background1"]
+  };
+  const heavy = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "heavyClouds", current: () => ({ name: "heavyClouds", darkenFactor: { sky: 0.1 } }) }
+  }));
+  assert.equal(heavy.decoration_background1.brightness, -0.2, "已知天气不能被参数化改回 -0.05");
+
+  const clear = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "clear", current: () => ({ name: "clear", darkenFactor: { sky: 0 } }) }
+  }));
+  assert.equal(clear.decoration_background1.brightness, 0, "晴天必须保持原亮度，不能被未知天气兜底压暗");
+
+  const blizzard = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "blizzard", current: () => ({ name: "blizzard", darkenFactor: { sky: 0.8 } }) }
+  }));
+  assert.equal(blizzard.decoration_background1.brightness, -0.63, "未知天气按 0.15 + 0.6×sky 推算");
+});
+
+test("滤镜：雪天改用 screen 冷白，雾天叠低浓度灰白 veil", () => {
+  const setup = { Locations: { get: () => "beach" }, locations: { beach: { parent: "town", outside: 1 } } };
+  const base = {
+    setup,
+    vars: vars({ background_image1: "beach", decoAutoBgFilterEnabled: true }),
+    filterLayers: ["background1"]
+  };
+  const snow = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "lightPrecipitation", precipitation: "snow", fog: 0.2, current: () => ({ name: "lightPrecipitation", darkenFactor: { sky: 0.4 } }) }
+  }));
+  const s = snow.decoration_background1;
+  assert.equal(s.blend, "screen", "雪天不能再用 multiply 压暗");
+  assert.ok(s.alpha > 0.2 && s.alpha < 0.3, "冷白染色应在 0.2–0.3");
+  assert.equal(s.brightness, -0.1, "雪天亮度最多 -0.1");
+  assert.ok(s.veil && s.veil.blend === "screen", "雪天要带 veil");
+  assert.ok(s.veil.alpha > 0.05 && s.veil.alpha <= 0.3);
+
+  const foggy = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "lightClouds", fog: 0.8, current: () => ({ name: "lightClouds", darkenFactor: { sky: 0 } }) }
+  }));
+  const f = foggy.decoration_background1;
+  assert.ok(f.veil, "雾浓度 0.8 必须产生 veil");
+  assert.equal(f.veil.alpha, 0.26, "(0.8-0.15)*0.4 = 0.26");
+  assert.equal(f.veil.blend, "screen");
+
+  const clear = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "lightClouds", fog: 0.1, current: () => ({ name: "lightClouds", darkenFactor: { sky: 0 } }) }
+  }));
+  assert.equal(clear.decoration_background1.veil, null, "默认低雾不应给 veil");
+});
+
+test("滤镜：强度百分比同时缩放染色、亮度与 veil", () => {
+  const setup = { Locations: { get: () => "beach" }, locations: { beach: { parent: "town", outside: 1 } } };
+  const env = {
+    setup,
+    Weather: { skyState: "night", name: "heavyPrecipitation", fog: 0.8 },
+    vars: vars({ background_image1: "beach", decoAutoBgFilterEnabled: true, decoFilterStrength: 50 }),
+    filterLayers: ["background1"]
+  };
+  const o = D.computeOverlay(env).decoration_background1;
+  assert.equal(o.alpha, 0.3);
+  assert.equal(o.brightness, -0.35);
+  assert.equal(o.veil.alpha, 0.13);
+});
+
+test("滤镜过渡：mixOverlay 只插值 α/亮度，颜色切换靠淡入", () => {
+  const from = { color: "hsl(210, 70%, 15%)", blend: "multiply", alpha: 0.6, veil: null };
+  const to = { color: "hsl(30, 80%, 65%)", blend: "multiply", alpha: 0.6, veil: { color: "hsl(210, 12%, 80%)", blend: "screen", alpha: 0.2 } };
+  assert.equal(D.mixOverlay(from, to, 0).alpha, 0, "换色时旧色先退场");
+  assert.equal(D.mixOverlay(from, to, 0.5).alpha, 0.3);
+  assert.equal(D.mixOverlay(from, to, 1).alpha, 0.6);
+  assert.equal(D.mixOverlay(from, to, 1).veil.alpha, 0.2);
+  assert.equal(D.mixOverlay(null, to, 1).alpha, 0.6, "没有旧值时按目标淡入");
+  assert.equal(D.mixOverlay(null, null, 1), null);
+});
+
+test("滤镜渲染：screen 混合与 veil 第二遍都写进画布", () => {
+  const calls = [];
+  const fakeCtx = () => {
+    const ctx = {
+      fillStyle: "", globalAlpha: 1, globalCompositeOperation: "source-over",
+      fillRect() { calls.push(["fill", ctx.fillStyle]); },
+      drawImage() { calls.push(["draw", ctx.globalCompositeOperation, ctx.globalAlpha]); },
+      canvas: { width: 512, height: 256 }
+    };
+    return ctx;
+  };
+  const Renderer = {
+    RenderingPipeline: [],
+    createCanvas() { return fakeCtx(); }
+  };
+  const step = D.ensureOverlayStep(Renderer);
+  const image = { width: 512, height: 256 };
+  step.render(image, { decoColorOverlay: { color: "hsl(200, 30%, 88%)", blend: "screen", alpha: 0.24, veil: { color: "hsl(210, 12%, 80%)", blend: "screen", alpha: 0.1 } } });
+  assert.ok(calls.some((c) => c[0] === "draw" && c[1] === "screen"), "雪天染色必须用 screen");
+  const draws = calls.filter((c) => c[0] === "draw");
+  assert.equal(draws.length, 3, "底图 + 染色 + veil 共三次 drawImage");
 });
 
 test("默认关闭：未声明自动背景时 refresh 不换图、passage 不接管", () => {

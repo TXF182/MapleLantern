@@ -24,6 +24,7 @@ const dossierAssets = fs.readFileSync(path.join(SRC, "dossier-assets.js"), "utf8
 const html = fs.readFileSync(path.join(__dirname, "..", "prototype", "index.html"), "utf8");
 const ornamentsCss = fs.readFileSync(path.join(SRC, "ornaments.css"), "utf8");
 const decoCss = fs.readFileSync(path.join(SRC, "deco.css"), "utf8");
+const decoPanel = fs.readFileSync(path.join(SRC, "deco-panel.js"), "utf8");
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 /* 第三方 cheat overlay 的排除前导：CheatExtended 落在 #customOverlayContent 内，
@@ -32,7 +33,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.6.4");
+  assert.equal(boot.version, "1.6.5");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -670,7 +671,7 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        增至约 207KB；上限随实现上调到 220KB，仍远低于 1MB。
        1.5.14：衣柜衣物行卡化（图标归位 + 行内 body + 动作按钮隔离），CSS 从 236KB
        增至 239KB；上限随实现上调到 244KB，仍远低于 1MB。
-       1.6.4：商店分页容器换行 + 按钮禁竖排 + 高权重重置，CSS 增至约 245KB；
+       1.6.5：商店分页容器换行 + 按钮禁竖排 + 高权重重置，CSS 增至约 245KB；
        上限随实现上调到 252KB，仍远低于 1MB。 */
     assert.ok(size < 252 * 1024, f + " 过大: " + size);
   }
@@ -1232,7 +1233,7 @@ test("商店：分类格不被选项卡片打包，分页链接不继承整宽�
     "孤儿图标收养也必须跳过商店分类栏");
   const catImg = nativeCss.match(/#shopCategories \.category-tab > img \{[\s\S]{0,260}?transform:\s*none\s*!important/);
   assert.ok(catImg, "分类图标必须复位原版 skewX，否则图标仍是斜的");
-  /* 1.6.4：分页重置必须带上 data-ml-opt-options 与 .link-internal/.macro-link，
+  /* 1.6.5：分页重置必须带上 data-ml-opt-options 与 .link-internal/.macro-link，
      否则权重低于正文卡片规则（:not(#phone-wrapper) 贡献了一个 ID），
      按钮文字会被压进 0 宽容器逐字竖排。 */
   const pag = nativeCss.match(/#shop-pagination a\.link-internal\.macro-link[\s\S]{0,700}?min-height:\s*0\s*!important[\s\S]{0,220}?border:\s*0\s*!important/);
@@ -1330,7 +1331,7 @@ test("正文文字色：只作用于正文层，设置入口与落值链路齐�
 });
 
 test("商店分页：按钮文字不竖排、圆点换行、窄屏隐藏文字", () => {
-  /* 1.6.4：卡片规则带 :not(#phone-wrapper)，权重 2-4-2，把分页按钮压进 0 宽
+  /* 1.6.5：卡片规则带 :not(#phone-wrapper)，权重 2-4-2，把分页按钮压进 0 宽
      容器后中文逐字竖排。重置必须写明不换行，且选择器权重足够。 */
   const pag = nativeCss.match(/\/\* 分页：[\s\S]*?@media screen and \(max-width: 577px\)[\s\S]{0,900}?\n\}/);
   assert.ok(pag, "缺商店分页规则块");
@@ -1352,4 +1353,28 @@ test("商店页打包：blocked 子树外的选项仍然进卡", () => {
   assert.match(native, /packIconOptions\(passages, dirty, shopPage\)/, "商店页必须对容器外选项继续打包");
   assert.match(native, /if \(outside\) \{[\s\S]{0,160}?packIconOptions\(passages, dirty, shopPage\)/,
     "容器外没有链接时必须保持零 pack");
+});
+
+test("滤镜 1.6.5：天气参数化、雪雾混合、强度滑杆与过渡都必须在包里", () => {
+  assert.match(decoCore, /function filterWeather\(weather\)/, "天气必须统一走一次归一化，避免字段缺就炸");
+  assert.match(decoCore, /current\.darkenFactor\.sky/, "未知天气要读原版 darkenFactor.sky 推算亮度");
+  assert.match(decoCore, /w\.precipitation === "snow"[\s\S]{0,120}?blend: "screen"/,
+    "雪天必须用 screen 冷白，不能 multiply 压黑");
+  assert.match(decoCore, /function filterVeil\(w\)[\s\S]{0,260}?Math\.max\(0, w\.fog - 0\.15\)/,
+    "雾必须按浓度阈值出 veil，默认低雾不参与");
+  assert.match(decoCore, /function filterStrength\(vars\)[\s\S]{0,200}?decoFilterStrength/,
+    "强度必须从存档变量读并归一到 0–1");
+  assert.match(decoCore, /blend === "screen" \? "screen" : "multiply"[\s\S]{0,600}?veil/,
+    "渲染步要同时支持 screen 染色与第二遍 veil");
+  assert.match(decoCore, /function mixOverlay\(from, to, t\)/, "过渡必须有纯函数插值，便于测试");
+  assert.match(decoCore, /prefers-reduced-motion: reduce/, "减少动效偏好必须跳过过渡");
+  assert.match(decoPanel, /"data-deco-filter-strength": "1"/, "地点滤镜页必须有强度滑杆");
+  assert.match(decoPanel, /filterStrength: "滤镜强度"/);
+  assert.match(decoPanel, /filterStrength: "Filter strength"/);
+  assert.match(decoCss, /\.ml-deco-range-row \{[\s\S]{0,160}?grid-template-columns: auto minmax\(0, 1fr\) auto/,
+    "滑杆要有标签 + 轨道 + 读数三列布局");
+  assert.match(decoCss, /\.ml-deco-range-row \{[\s\S]{0,200}?min-height: 44px/,
+    "滑杆行必须保留 44px 触控高度");
+  assert.match(decoCss, /\.ml-deco-range \{[\s\S]{0,100}?height: 44px/,
+    "滑杆本体也要撑满触控高度");
 });

@@ -850,3 +850,20 @@ test("正文文字色：色点可选、落值到正文层、换浅色主题暂�
   assert.equal(custom.textColor, "#2f6b2b", "自定义色必须落盘");
   assert.equal(w.document.documentElement.getAttribute("data-ml-text"), "custom");
 });
+
+test("布景滤镜：强度滑杆写入存档并即时回显", () => {
+  const { w } = createEnv({ mutable: true });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="deco"]').click();
+  const range = w.document.querySelector('[data-deco-filter-strength]');
+  assert.ok(range, "布景页必须有滤镜强度滑杆");
+  assert.equal(range.value, "100", "默认强度保持 1.6.4 观感");
+  const value = range.parentElement.querySelector(".ml-deco-range-value");
+  assert.equal(value.textContent, "100%");
+
+  range.value = "40";
+  range.dispatchEvent(new w.Event("input"));
+  assert.equal(value.textContent, "40%", "拖动时读数要即时更新");
+  range.dispatchEvent(new w.Event("change"));
+  assert.equal(w.SugarCube.State.variables.decoFilterStrength, 40, "change 后必须落存档");
+});

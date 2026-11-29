@@ -1,5 +1,6 @@
-# 灯台 · Lantern（MapleLantern 1.6.4）
+# 灯台 · Lantern（MapleLantern 1.6.5）
 
+- **1.6.5 · 滤镜接原版天气 + 图库瘦身**：`computeOverlay` 不再硬编码天气表，改为读 `Weather.current().darkenFactor.sky` / `Weather.fog` / `precipitation`；晴天 0 压暗，已知天气沿用旧值，未知天气按 `sky` 推算。雪天用 `screen` 冷白，雾按浓度出 `veil` 第二遍（低雾不参与）。布景滤镜新增 0–100% 强度滑杆，换天气走 220ms `easeOutCubic`，`prefers-reduced-motion` 直接落值；没有 `requestAnimationFrame` 的宿主也直接落终值。图库背景 106 张改为 256 色调色板 PNG（alpha 逐像素不变），背景 11.67 → 2.71 MB，图库包 14.35 → 4.99 MB；前景软边图保持原样。`tools/quantize-imagepack.py` 负责量化并做 PSNR/alpha/尺寸门槛，不合格整批不写盘。
 - **1.6.4 · 商店分页与图标归位**：`#shop-pagination` 的按钮重置权重提到 2-5-2（原卡片规则带 `:not(#phone-wrapper)`，2-4-2 会压掉原版窄屏 `display:none`），补 `white-space: nowrap`、容器 `flex-wrap`、圆点换行与按钮 `flex: 0 0 auto`，47 页圆点也不会把“上一页/下一页”挤成竖排。衣物选项的配件叠加图（`.spanIcon > img.accIcon`）原先靠绝对定位贴在主图标角上，主图标进卡后参照丢失会飘到卡外；现在 `iconCell()` 用 `.ml-option-icon` 图标格把主图标和叠加壳一起打包（窄屏 20px），`unpackOptions` 按原顺序拆壳还原。商店页同时改为只冻结商品子树，容器外的正文选项照常打包。
 - **1.6.3 · 涟漪在游戏缩放下归位**：`body.style.zoom` 会让 `#ml-root .ml-fx-layer` 内的 `left/top` 再乘一次缩放，1.6.2 只在 `zoom=1` 准确。`onPressFx` 改为 `fxVisualScale()`：优先用「层矩形宽 ÷ 布局宽」实测视觉/本地比，量不到才退回 `body` 的 `zoom`，读数越界回 1。
 - **1.6.2 · 按压涟漪坐标修复**：`onPressFx` 不再把环挂进被 `scale()` 的宿主节点，改为挂到 `#ml-root .ml-fx-layer`，用视口 `clientX/clientY` 定位；修复桌面/手机点击点与涟漪中心错位。`GameVersion` 回收为 `>=0.5.12.13 <0.5.14.0`，保留 1.6.1 的 0.5.13 适配。

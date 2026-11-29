@@ -77,6 +77,8 @@
       match: "匹配当前地点",
       filterLayers: "作用层",
       filterHint: "滤镜独立于自动背景；只作用于背景 1–4。",
+      filterStrength: "滤镜强度",
+      filterStrengthHint: "100% 为默认；调低会同时减弱染色与压暗。",
       outside: "室外",
       indoors: "室内",
       current: "当前",
@@ -177,6 +179,8 @@
       match: "Match current location",
       filterLayers: "Layers",
       filterHint: "Filter is independent of auto background; background layers 1–4 only.",
+      filterStrength: "Filter strength",
+      filterStrengthHint: "100% is the default; lowering it softens both tint and darkening.",
       outside: "Outdoor",
       indoors: "Indoor",
       current: "Current",
@@ -1274,6 +1278,25 @@
     });
     section.appendChild(chips);
     section.appendChild(text("p", t("filterHint"), "ml-hint"));
+    var rawStrength = v.decoFilterStrength === undefined ? 100 : Number(v.decoFilterStrength);
+    if (!isFinite(rawStrength)) rawStrength = 100;
+    rawStrength = Math.max(0, Math.min(100, Math.round(rawStrength)));
+    var rangeRow = el("div", "ml-deco-range-row");
+    rangeRow.appendChild(text("label", t("filterStrength"), "ml-deco-range-label"));
+    var rangeValue = text("span", rawStrength + "%", "ml-deco-range-value");
+    var range = el("input", "ml-deco-range", { type: "range", min: "0", max: "100", step: "5", "data-deco-filter-strength": "1" });
+    range.value = String(rawStrength);
+    range.addEventListener("input", function () { rangeValue.textContent = range.value + "%"; });
+    range.addEventListener("change", function () {
+      var current = vars();
+      if (!current) return;
+      current.decoFilterStrength = Number(range.value);
+      refresh();
+    });
+    rangeRow.appendChild(range);
+    rangeRow.appendChild(rangeValue);
+    section.appendChild(rangeRow);
+    section.appendChild(text("p", t("filterStrengthHint"), "ml-hint"));
     if (mode() === D.MODE.external) section.appendChild(text("p", t("filterNote"), "ml-hint is-warn"));
     return section;
   }
