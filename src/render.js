@@ -1821,6 +1821,23 @@
     while (pressTimers.length) { clearTimeout(pressTimers.pop()); }
   }
 
+  /* 效果层「视觉 px / 本地 px」比：正常 = 1，body.zoom = 0.8 时 = 0.8。
+     只接受 0.2–5 的合理值，异常读数一律回 1，绝不写 NaN 把环丢到视口外。 */
+  function fxVisualScale(layer, lr) {
+    var ow = layer && layer.offsetWidth ? layer.offsetWidth : 0;
+    var rw = lr && lr.width ? lr.width : 0;
+    if (ow > 0 && rw > 0) {
+      var measured = rw / ow;
+      if (isFinite(measured) && measured > 0.2 && measured < 5) { return measured; }
+    }
+    var z = NaN;
+    try { z = parseFloat(doc.body.style.zoom); } catch (e) { z = NaN; }
+    if (!isFinite(z) || z <= 0) {
+      try { z = parseFloat(window.getComputedStyle(doc.body).zoom); } catch (e2) { z = NaN; }
+    }
+    return (isFinite(z) && z > 0.2 && z < 5) ? z : 1;
+  }
+
   function onPressFx(e) {
     if (!els.root || prefersReduced() || !state.settings.motion) { return; }
     if (typeof e.button === "number" && e.button !== 0) { return; }
@@ -1850,8 +1867,13 @@
     var layer = els.fxLayer;
     if (!layer) { return; }
     var lr = layer.getBoundingClientRect();
-    var x = e.clientX - (lr && lr.width ? lr.left : 0);
-    var y = e.clientY - (lr && lr.height ? lr.top : 0);
+    /* DoL 的游戏缩放是 body.style.zoom：效果层挂在 body 里，left/top 会被再乘一次
+       zoom（渲染坐标 = 本地 px × zoom），而 clientX/clientY 是视觉视口坐标。
+       用「矩形宽 ÷ 布局宽」实测这一层在本机的视觉/本地比，既能吃掉 zoom，
+       也能吃掉以后可能出现的祖先 transform 缩放；量不到才退回 body zoom。 */
+    var scale = fxVisualScale(layer, lr);
+    var x = (e.clientX - (lr && lr.width ? lr.left : 0)) / scale;
+    var y = (e.clientY - (lr && lr.height ? lr.top : 0)) / scale;
     if (!node.classList.contains(hostClass)) { node.classList.add(hostClass); }
     var old = layer.querySelectorAll("." + ringClass);
     Array.prototype.forEach.call(old, function (n) { if (n.parentNode) { n.parentNode.removeChild(n); } });

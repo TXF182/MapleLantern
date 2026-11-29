@@ -707,6 +707,35 @@ test("按压涟漪按视口点击点定位，不随按钮缩放漂移", () => {
   assert.match(ring.getAttribute("style"), /top: 80px/);
 });
 
+test("按压涟漪在 DoL 游戏缩放下仍落在点击点（body.zoom ≠ 1）", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true } });
+  w.MapleLantern.open();
+  w.document.body.style.zoom = "0.8";
+  const btn = w.document.querySelector("#ml-panel .ml-tab");
+  btn.getBoundingClientRect = () => ({ left: 100, top: 60, width: 96, height: 42, right: 196, bottom: 102 });
+  /* body.zoom=0.8：效果层本地 1px 渲染成视觉 0.8px，环的 left/top 要除以 0.8 */
+  btn.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 160, clientY: 80, button: 0 }));
+  const ring = w.document.querySelector("#ml-root .ml-fx-layer .ml-press-ring");
+  assert.ok(ring, "缩放下仍应生成涟漪");
+  assert.match(ring.getAttribute("style"), /left: 200px/, "160 / 0.8 = 200");
+  assert.match(ring.getAttribute("style"), /top: 100px/, "80 / 0.8 = 100");
+});
+
+test("按压涟漪优先用「矩形宽 ÷ 布局宽」实测缩放，兼容祖先 transform", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true } });
+  w.MapleLantern.open();
+  const layer = w.document.querySelector("#ml-root .ml-fx-layer");
+  /* 模拟祖先 scale(1.25)：视口矩形 1000，布局宽 800 */
+  Object.defineProperty(layer, "offsetWidth", { configurable: true, value: 800 });
+  layer.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 800, right: 1000, bottom: 800 });
+  const btn = w.document.querySelector("#ml-panel .ml-tab");
+  btn.getBoundingClientRect = () => ({ left: 0, top: 0, width: 96, height: 42, right: 96, bottom: 42 });
+  btn.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 500, clientY: 400, button: 0 }));
+  const ring = layer.querySelector(".ml-press-ring");
+  assert.match(ring.getAttribute("style"), /left: 400px/, "500 / 1.25 = 400");
+  assert.match(ring.getAttribute("style"), /top: 320px/, "400 / 1.25 = 320");
+});
+
 test("「开关」页：9 个原生模块独立开关，点一项只撤对应根属性", async () => {
   const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false } });
   const money = w.document.querySelector("#stats .true");

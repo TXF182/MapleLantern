@@ -695,8 +695,16 @@
      3) 图标容器：<span class="water-outdoor-night"><img class="icon"></span><a>；
      4) 本地化只包链接：<img class="icon"><span><a class="macro-link"></a></span>。
      只在该容器只含这一个链接（和它的图标）时搬家，避免误包内层页。 */
-  function packIconOptions(root, scoped) {
+  function packIconOptions(root, scoped, blocked) {
     var memo = typeof WeakMap === "function" ? new WeakMap() : null;
+    /* 商店页以前整页跳过打包：只要页面里有 #clothingShop-div / #clothes-list，
+       连容器外的「和格威岚说话」这类正文选项也不进卡，图标就露在卡外。
+       现在只冻结 blocked 子树，容器外照常打包。 */
+    var isBlocked = function (node) {
+      if (!blocked || !node) { return false; }
+      if (node === blocked) { return true; }
+      return !!(blocked.contains && blocked.contains(node));
+    };
     function blank(node) {
       return node && node.nodeType === 3 && !(node.nodeValue || "").trim();
     }
@@ -757,10 +765,45 @@
       }
       return iconImage(prev);
     }
+    /* 衣物图标后面常跟 1–2 个 <span class="spanIcon"><img class="accIcon"></span>
+       （配件/细节叠加图，原版靠 position:absolute 贴在主图标角上）。图标单独
+       搬进卡里、把 spanIcon 留在原地时，绝对定位失去参照，会飘到卡外甚至
+       整页底部——就是「图标不在选项卡内」。这里把夹在图标与链接之间的这些
+       叠加壳一起收进卡内的图标格。 */
+    function accessoryShells(link, icon) {
+      var out = [];
+      var node = link.previousSibling;
+      while (node) {
+        if (blank(node) || (node.nodeType === 1 && node.tagName === "BR")) {
+          node = node.previousSibling;
+          continue;
+        }
+        if (node === icon) { break; }
+        if (node.nodeType === 1 && node.classList && node.classList.contains("spanIcon") &&
+            !(node.textContent || "").trim()) {
+          out.unshift(node);
+          node = node.previousSibling;
+          continue;
+        }
+        break;
+      }
+      return out;
+    }
     function outerIcon(icon, stop) {
       var node = icon;
       while (node.parentNode && node.parentNode !== stop) { node = node.parentNode; }
       return node;
+    }
+    /* 主图标 + 配件叠加壳合成一个图标格；没有叠加壳时保持原来的裸图标形态，
+       以免给绝大多数普通选项多套一层容器。 */
+    function iconCell(icon, accents) {
+      if (!accents || !accents.length) { return icon; }
+      var cell = doc.createElement("span");
+      cell.className = "ml-option-icon";
+      cell.setAttribute("data-ml-option-icon", "1");
+      cell.appendChild(icon);
+      for (var k = 0; k < accents.length; k++) { cell.appendChild(accents[k]); }
+      return cell;
     }
     function onlyLink(holder, link, icon) {
       for (var c = holder.firstChild; c; c = c.nextSibling) {
@@ -839,6 +882,7 @@
       var groups = passage.querySelectorAll(".ml-option-group");
       for (var g = 0; g < groups.length; g++) {
         var group = groups[g];
+        if (isBlocked(group)) { continue; }
         if (layoutShell(group, passage, memo, true)) { continue; }
         if (group.querySelector("a.link-internal, a.macro-link")) { continue; }
         var next = group.nextSibling;
@@ -883,6 +927,7 @@
       var list = [];
       for (var i = 0; i < icons.length; i++) {
         var n = icons[i];
+        if (isBlocked(n)) { continue; }
         if (n.closest && n.closest(".ml-option-group")) { continue; }
         /* 商店分类栏是 44px 图标格子，不是正文选项；打包会把分类格搬空。 */
         if (n.closest && n.closest("#shopCategories")) { continue; }
@@ -906,11 +951,12 @@
         }
         if (!link) { continue; }
         if (link.closest && link.closest(".ml-option-group")) { continue; }
+        var lateAccents = accessoryShells(link, icon);
         var wrap = doc.createElement("div");
         wrap.className = "ml-option-group";
         wrap.setAttribute("data-ml-option-group", "1");
         icon.parentNode.insertBefore(wrap, icon);
-        wrap.appendChild(icon);
+        wrap.appendChild(iconCell(icon, lateAccents));
         wrap.appendChild(link);
         /* 空 <p>/<div> 会把 3px 的组间距重新撑成一大段；但含图标的段落不能删。 */
         var emptyBlock = function (n) {
@@ -966,6 +1012,7 @@
       var links = scoped ? scopedLinks(scoped, passage, LINK_PACK_SEL) : optionLinks(passage);
       for (var j = 0; j < links.length; j++) {
         var link = links[j];
+        if (isBlocked(link)) { continue; }
         try {
         var inGroup = false;
         for (var p = link.parentNode; p && p !== passage; p = p.parentNode) {
@@ -981,6 +1028,7 @@
 
         var holder = link.parentNode;
         var icon = iconBefore(link);
+        var accents = icon ? accessoryShells(link, icon) : [];
         var iconOuter = null;
         var iconInHolder = false;
         if (icon && holder && holder.contains && holder.contains(icon)) {
@@ -1007,7 +1055,7 @@
         wrap.className = "ml-option-group";
         wrap.setAttribute("data-ml-option-group", "1");
         outer.parentNode.insertBefore(wrap, outer);
-        wrap.appendChild(icon);
+        wrap.appendChild(iconCell(icon, accents));
         wrap.appendChild(link);
         /* 真实 Lake Shore 会在同一个选项前叠两层：icon-container（选项图标）
            与 water-outdoor-night（场景底图）。已把可见的场景图标搬进卡后，
@@ -1084,12 +1132,30 @@
       if (!parent) { continue; }
       /* pack 时宿主容器只隐藏不删除，组紧邻的下一个兄弟就是它：
          先把图标和链接按原顺序放回宿主，再摘组、清隐藏标记。 */
+      /* 图标格里可能包着 .ml-option-icon（主图标 + 原点绝对定位的配件叠加壳），
+         还原时必须拆掉这层壳，否则配件图标会被塞进原版容器而错位。 */
+      var restore = function (target, before) {
+        while (group.firstChild) {
+          var child = group.firstChild;
+          if (child.nodeType === 1 && child.getAttribute &&
+              child.getAttribute("data-ml-option-icon") === "1") {
+            while (child.firstChild) {
+              if (before) { target.insertBefore(child.firstChild, before); }
+              else { target.appendChild(child.firstChild); }
+            }
+            group.removeChild(child);
+            continue;
+          }
+          if (before) { target.insertBefore(child, before); }
+          else { target.appendChild(child); }
+        }
+      };
       var holder = group.nextElementSibling;
       if (holder && holder.getAttribute && holder.getAttribute("data-ml-empty-holder")) {
-        while (group.firstChild) { holder.appendChild(group.firstChild); }
+        restore(holder, null);
         holder.removeAttribute("data-ml-empty-holder");
       } else {
-        while (group.firstChild) { parent.insertBefore(group.firstChild, group); }
+        restore(parent, group);
       }
       parent.removeChild(group);
     }
@@ -1571,8 +1637,10 @@
       return;
     }
     if (shopPage) {
-      /* 商店列表/分类是网格容器，pack 本来就会被 layoutShell 整页跳过。
-         直接不进 pack，避免 400+ 商品链接逐条付祖先 computed style。 */
+      /* 商店列表/分类是网格容器，pack 由 layoutShell 整页跳过；这里把商品区
+         显式冻结（blocked），只对容器外的正文选项打包，避免 400+ 商品链接
+         逐条付祖先 computed style，同时修好「商店页里和格威岚说话的选项
+         图标露在卡外」。 */
       markShopCats(passages, shopPage, dirty);
       markShopTools(passages, shopPage);
       tidyShopText(passages, shopPage, dirty);
@@ -1580,6 +1648,16 @@
       if (wardrobeBits) {
         tidySeparators(passages);
         packWardrobeRows(passages);
+      }
+      /* 只在真有「容器外的选项链接」时才进 pack：纯商品列表页（200+ 链接
+         全在 #clothes-list 内）保持零成本。 */
+      var outside = null;
+      for (var oi = 0; oi < links.length; oi++) {
+        if (!(shopPage.contains && shopPage.contains(links[oi]))) { outside = links[oi]; break; }
+      }
+      if (outside) {
+        state.perf.packs++;
+        packIconOptions(passages, dirty, shopPage);
       }
       state.packChanged = false;
       state.packStable = true;

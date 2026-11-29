@@ -1173,6 +1173,65 @@ test("性能：纯文本链接不付祖先 computed style", async () => {
   assert.equal(calls, 0, "纯文本链接不应逐条走 layoutShell，实际 " + calls + " 次");
 });
 
+test("商店页：容器外的正文选项仍卡片化，商品区保持原样", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const p = w.document.querySelector("#passages .passage");
+  p.innerHTML =
+    '<div id="clothingShop-div"><div id="clothes-list">' +
+    '<div class="clothing-item"><img class="icon" src="i0.png">' +
+    '<a class="link-internal macro-link" data-passage="Item0">(1) Item</a></div>' +
+    '</div></div>' +
+    '<img class="icon" src="talk.png">' +
+    '<a class="link-internal macro-link" data-passage="Gwylan Talk Shop">(2) Look for Gwylan</a>';
+  w.MapleLanternNative.refresh();
+  await tick(w, 120);
+
+  assert.equal(p.querySelectorAll("#clothingShop-div .ml-option-group").length, 0,
+    "商品区在 blocked 子树内，不能被打包");
+  const groups = p.querySelectorAll(".ml-option-group");
+  assert.equal(groups.length, 1, "商店容器外带图标的正文选项必须成组");
+  assert.ok(groups[0].querySelector("img.icon"), "图标必须被收进卡片内");
+  assert.equal(groups[0].querySelector('a[data-passage="Gwylan Talk Shop"]') !== null, true);
+});
+
+test("衣物选项：配件叠加图标进卡，关闭原生卡片后按原顺序还原", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const p = w.document.querySelector("#passages .passage");
+  p.innerHTML =
+    '<div class="no-numberify" id="acc-row">' +
+    '<img class="icon icon-black" src="hat.png">' +
+    '<span class="spanIcon"><img class="accIcon" src="hat-acc.png"></span>' +
+    '<span class="spanIcon"><img class="accIcon" src="hat-detail.png"></span>' +
+    '<a class="link-internal macro-link" data-passage="Gwylan Talk Clothes Witch 2">Show him the witch hat</a>' +
+    '<span class="green">+ 爱意</span><br>' +
+    '<img class="icon" src="coat.png">' +
+    '<a class="link-internal macro-link" data-passage="Gwylan Talk Clothes Coat">Show him the coat</a>' +
+    '</div>';
+  w.MapleLanternNative.refresh();
+  await tick(w, 120);
+
+  const groups = p.querySelectorAll(".ml-option-group");
+  assert.equal(groups.length, 2, "两行带图标的衣物选项都要成卡");
+  const cell = Array.from(groups[0].children).find((n) => n.classList.contains("ml-option-icon"));
+  assert.ok(cell, "带配件叠加图时必须生成图标格");
+  assert.equal(cell.querySelectorAll("img").length, 3, "主图标 + 两个配件叠加图都要收进卡内");
+  assert.equal(cell.querySelector("img.icon").getAttribute("src"), "hat.png", "主图标仍是第一张");
+  const stray = Array.from(p.querySelectorAll(".spanIcon")).filter((n) => !n.closest(".ml-option-group"));
+  assert.equal(stray.length, 0, "配件壳不能留在卡片外（原版绝对定位会飘到卡外）");
+
+  w.localStorage.setItem("MapleLantern.settings.v1", JSON.stringify({ v: 1, lang: "zh", motion: false, native: false }));
+  w.MapleLanternNative.apply();
+  assert.equal(p.querySelectorAll(".ml-option-group").length, 0, "关闭原生卡片后必须拆卡");
+  const row = w.document.getElementById("acc-row");
+  const shape = Array.from(row.children).map((n) => n.tagName.toLowerCase() + "." + (n.className || ""));
+  assert.deepEqual(shape.slice(0, 5), ["img.icon icon-black", "span.spanIcon", "span.spanIcon",
+    "a.link-internal macro-link", "span.green"],
+    "还原顺序必须是 主图标 → 配件壳 ×2 → 链接 → 爱意");
+  assert.equal(p.querySelectorAll(".ml-option-icon").length, 0, "还原后图标格必须拆掉");
+});
+
 test("性能：商店长列表不触发选项卡片打包", async () => {
   const { w } = createEnv();
   await tick(w);

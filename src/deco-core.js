@@ -1065,7 +1065,7 @@
   }
 
   return Object.freeze({
-    VERSION: "1.6.2",
+    VERSION: "1.6.4",
     LAYERS: LAYERS,
     CATALOG: CATALOG,
     LIBRARY_DIR: LIBRARY_DIR,

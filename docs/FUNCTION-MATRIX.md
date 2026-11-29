@@ -68,7 +68,7 @@
 | FN-render-thirdparty | findOptionsButton/findOverlayButton/openThirdParty | render.js:818/823/841 | 第三方美化页入口策略 | native-round2 |
 | FN-render-panel | openPanel/closePanel/togglePanel/syncPanelOrigin | render.js:1399/1454/1491/1430 | 面板开关；closePanel(reason) 触发级联 destroy | dom |
 | FN-render-orb | placeOrb/onOrbDown/onGripDown | render.js:362/1564/1644 | 悬浮球拖拽/双击回中（仅「悬浮灯台」开启时） | dom |
-| FN-render-press | PRESS_SELECTOR/onPressFx/clearPressTimers | render.js:1816-1865 | 按压反馈 JS 侧：pointerdown 加 `.ml-is-pressed`，涟漪挂 `#ml-root .ml-fx-layer` 并按视口点击点定位；不随宿主 `scale()` 漂移 | contract |
+| FN-render-press | PRESS_SELECTOR/onPressFx/fxVisualScale/clearPressTimers | render.js:1816-1880 | 按压反馈 JS 侧：pointerdown 加 `.ml-is-pressed`，涟漪挂 `#ml-root .ml-fx-layer` 并按视口点击点定位；`fxVisualScale()` 用「层矩形宽 ÷ 布局宽」折算 `body.zoom`/祖先缩放，不随宿主 `scale()` 漂移 | contract |
 | FN-render-passage | applyPassage/onPassage | render.js:1707/1721 | passage 渲染后同步（不再加入场 transform，1.4.22 修复） | contract |
 | FN-render-destroy | destroy() | render.js:1778 | 级联：撤销事件、清 root、清按压、原生/主题/面板层 destroy | dom |
 

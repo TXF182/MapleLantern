@@ -1563,6 +1563,61 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
   image-rendering: pixelated;
 }
 
+/* 衣物配件/细节叠加图（.spanIcon > img.accIcon）在原版靠 position:absolute
+   贴在主图标角上；主图标搬进卡后它们必须共用同一个定位容器，否则绝对定位
+   失去参照，会飘到卡片外（手机端表现为「图标不在选项卡内」）。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > .ml-option-icon {
+  position: relative !important;
+  display: block !important;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-self: start;
+  align-self: center;
+  line-height: 0;
+}
+
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon > img.icon {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon > .spanIcon {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon .accIcon {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
 /* 原生地点图标：icon-container / icon 在原版是绝对定位或带负 margin，
    搬进卡内后必须回到普通网格单元，否则会逃出卡片、停在卡外上方。 */
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > .icon-container,
@@ -2008,9 +2063,11 @@ html[data-ml-native="on"] #passages .passage #shopCategories .category-tab > img
 }
 
 /* 分页：原版在窄屏隐藏 Previous/Next 文字、只留箭头，圆点靠 .page 自身尺寸。
-   通用 a.macro-link 卡片规则会把链接撑成 27×44，文字竖排溢出圆点与按钮。
-   这里只清掉卡片外观，不接管原版显隐。 */
-html[data-ml-native="on"] #passages .passage #shop-pagination a.macro-link {
+   通用 a.macro-link 卡片规则（带 :not(#phone-wrapper)，权重 2-4-2）会把链接
+   撑成卡片并压进 0 宽容器，文字逐字竖排。这里的重置必须至少同权重：
+   加 [data-ml-opt-options="1"] 与 .link-internal/.macro-link，权重 2-5-2。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #shop-pagination a.link-internal.macro-link,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #shop-pagination a.macro-link {
   display: inline-flex !important;
   width: auto !important;
   min-width: 0 !important;
@@ -2024,20 +2081,50 @@ html[data-ml-native="on"] #passages .passage #shop-pagination a.macro-link {
   color: inherit !important;
   font-size: inherit !important;
   line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+}
+
+/* 分页容器：圆点多了就换行，前后按钮定宽不参与压缩。
+   原版只在 22px/圆点的临界点靠 resize 事件切「x out of y」，页面首次渲染
+   或机型缩放变化时不会触发，圆点会挤掉按钮文字。 */
+html[data-ml-native="on"] #passages .passage #shop-pagination {
+  flex-wrap: wrap;
+  row-gap: .45em;
+  max-width: 100%;
+}
+
+html[data-ml-native="on"] #passages .passage #shop-pagination .btn-pagination {
+  flex: 0 0 auto;
+}
+
+html[data-ml-native="on"] #passages .passage #shop-pagination .shop-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 html[data-ml-native="on"] #passages .passage #shop-pagination .page {
   position: relative !important;
+  flex: 0 0 auto;
 }
 
-html[data-ml-native="on"] #passages .passage #shop-pagination .page > a {
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #shop-pagination .page > a.link-internal,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #shop-pagination .page > a.macro-link {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
 }
 
+/* 窄屏沿用原版「只留箭头」，但必须压过上面的卡片规则。 */
 @media screen and (max-width: 577px) {
-  html[data-ml-native="on"] #passages .passage #shop-pagination .btn-pagination > a {
+  html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #shop-pagination .btn-pagination > a.link-internal.macro-link,
+  html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #shop-pagination .btn-pagination > a.macro-link {
     display: none !important;
   }
 }
@@ -5333,7 +5420,7 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
     padding: 0 8px !important;
     justify-items: stretch;
   }
-  html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group:has(> img.icon, > .icon-container, > .icon) {
+  html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group:has(> img.icon, > .icon-container, > .icon, > .ml-option-icon) {
     grid-template-columns: 20px minmax(0, 1fr) !important;
   }
   html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > a.link-internal,
@@ -5362,6 +5449,14 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
   html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > .icon-container img {
     width: 20px !important;
     height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
+  }
+  html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > .ml-option-icon {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
     max-width: 20px !important;
     max-height: 20px !important;
   }

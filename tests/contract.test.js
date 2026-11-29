@@ -32,7 +32,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.6.2");
+  assert.equal(boot.version, "1.6.4");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -180,6 +180,10 @@ test("按压反馈：CSS 按压/涟漪 + JS 指针入口 + 减少动效兜底", 
   assert.match(index, /els\.fxLayer/);
   assert.match(index, /layer\.appendChild\(ring\)/);
   assert.doesNotMatch(index, /node\.appendChild\(ring\)/);
+  /* 效果层在 body 内，DoL 的 body.zoom 会把 left/top 再乘一次；必须走实测缩放 */
+  assert.match(index, /fxVisualScale/);
+  assert.match(index, /layer\.offsetWidth/);
+  assert.match(index, /\/ scale;/);
   assert.match(index, /doc\.addEventListener\("pointerdown", onPressFx, true\)/);
   assert.match(index, /doc\.removeEventListener\("pointerdown", onPressFx, true\)/);
   assert.match(nativeCss, /--mln-overlay-texture:/);
@@ -304,7 +308,7 @@ test("1.1.27 窄屏数值：状态条轨道回宽、时间/星期不换行、选
     /@media screen and \(max-width:\s*632px\)[\s\S]{0,3600}\.ml-option-group\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)[^}]*gap:\s*5px[^}]*padding:\s*0 8px/s,
     "窄屏默认单列：:has 不可用时链接仍占满整行");
   assert.match(nativeCss,
-    /\.ml-option-group:has\(> img\.icon, > \.icon-container, > \.icon\)\s*\{[^}]*grid-template-columns:\s*20px minmax\(0, 1fr\)/s,
+    /\.ml-option-group:has\(> img\.icon, > \.icon-container, > \.icon, > \.ml-option-icon\)\s*\{[^}]*grid-template-columns:\s*20px minmax\(0, 1fr\)/s,
     "只有组内确实有图标时才分出 20px 图标列");
   assert.match(nativeCss,
     /\.ml-option-group > \.icon-container,[\s\S]{0,260}width:\s*20px !important[\s\S]{0,160}min-width:\s*20px !important/s,
@@ -665,8 +669,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
     /* 1.4.20：原生层新增手机窄屏安全网格与 numberStepper 还原，CSS 从约 204KB
        增至约 207KB；上限随实现上调到 220KB，仍远低于 1MB。
        1.5.14：衣柜衣物行卡化（图标归位 + 行内 body + 动作按钮隔离），CSS 从 236KB
-       增至 239KB；上限随实现上调到 244KB，仍远低于 1MB。 */
-    assert.ok(size < 244 * 1024, f + " 过大: " + size);
+       增至 239KB；上限随实现上调到 244KB，仍远低于 1MB。
+       1.6.4：商店分页容器换行 + 按钮禁竖排 + 高权重重置，CSS 增至约 245KB；
+       上限随实现上调到 252KB，仍远低于 1MB。 */
+    assert.ok(size < 252 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
@@ -1226,12 +1232,31 @@ test("商店：分类格不被选项卡片打包，分页链接不继承整宽�
     "孤儿图标收养也必须跳过商店分类栏");
   const catImg = nativeCss.match(/#shopCategories \.category-tab > img \{[\s\S]{0,260}?transform:\s*none\s*!important/);
   assert.ok(catImg, "分类图标必须复位原版 skewX，否则图标仍是斜的");
-  const pag = nativeCss.match(/#shop-pagination a\.macro-link \{[\s\S]{0,320}?min-height:\s*0\s*!important[\s\S]{0,180}?border:\s*0\s*!important/);
+  /* 1.6.4：分页重置必须带上 data-ml-opt-options 与 .link-internal/.macro-link，
+     否则权重低于正文卡片规则（:not(#phone-wrapper) 贡献了一个 ID），
+     按钮文字会被压进 0 宽容器逐字竖排。 */
+  const pag = nativeCss.match(/#shop-pagination a\.link-internal\.macro-link[\s\S]{0,700}?min-height:\s*0\s*!important[\s\S]{0,220}?border:\s*0\s*!important/);
   assert.ok(pag, "分页链接必须清掉 44px 整宽卡片外观");
-  assert.match(nativeCss, /#shop-pagination \.page > a \{[\s\S]{0,120}width:\s*100%\s*!important/s,
+  assert.match(nativeCss, /#shop-pagination \.page > a\.link-internal[\s\S]{0,160}width:\s*100%\s*!important/s,
     "圆点内链接必须填满 .page，不能撑成 27×44");
-  assert.match(nativeCss, /@media screen and \(max-width: 577px\) \{[\s\S]{0,200}#shop-pagination \.btn-pagination > a \{[\s\S]{0,60}display:\s*none\s*!important/s,
+  assert.match(nativeCss, /@media screen and \(max-width: 577px\) \{[\s\S]{0,300}#shop-pagination \.btn-pagination > a\.link-internal\.macro-link[\s\S]{0,320}display:\s*none\s*!important/s,
     "窄屏必须保留原版“隐藏 Previous/Next 文字、只显示箭头”的行为");
+});
+
+test("衣物选项：配件叠加图标必须与主图标同格，防飘出卡片", () => {
+  assert.match(native, /function accessoryShells\([\s\S]{0,520}?spanIcon/,
+    "打包时必须识别夹在图标与链接之间的 spanIcon 叠加壳");
+  assert.match(native, /data-ml-option-icon/, "图标格要有标记，关闭原生卡片时才可拆壳还原");
+  assert.match(nativeCss, /\.ml-option-group > \.ml-option-icon \{[\s\S]{0,260}?position:\s*relative\s*!important/,
+    "图标格必须是定位容器，配件叠加壳才有参照");
+  assert.match(nativeCss, /\.ml-option-icon > \.spanIcon \{[\s\S]{0,240}?position:\s*absolute\s*!important/,
+    "配件壳必须贴在图标格内，不能留在卡外");
+  assert.match(nativeCss, /\.ml-option-icon \.accIcon \{[\s\S]{0,260}?object-fit:\s*contain/,
+    "配件图必须缩放到图标格，不得按原尺寸外溢");
+  assert.match(nativeCss, /@media screen and \(max-width:\s*632px\)[\s\S]{0,1200}?\.ml-option-group:has\([^)]*\.ml-option-icon[^)]*\)\s*\{\s*grid-template-columns:\s*20px/,
+    "窄屏图标列判断必须也认 .ml-option-icon，否则图标被挤到文字上方（选项卡变两行）");
+  assert.match(nativeCss, /@media screen and \(max-width:\s*632px\)[\s\S]{0,2200}?\.ml-option-group > \.ml-option-icon\s*\{\s*width:\s*20px\s*!important/,
+    "窄屏图标格要跟 > img.icon 同步缩到 20px");
 });
 
 /* ============================ 1.5.1：绿茵 / 边饰 / 石墨移除 ============================ */
@@ -1302,4 +1327,29 @@ test("正文文字色：只作用于正文层，设置入口与落值链路齐�
   assert.match(index, /C\.textColorFor/);
   assert.match(css, /#ml-root \.ml-color-dot \{/, "缺色点样式");
   assert.match(css, /width: 44px;[\s\S]{0,120}?height: 44px;/, "色点触控目标必须 44px");
+});
+
+test("商店分页：按钮文字不竖排、圆点换行、窄屏隐藏文字", () => {
+  /* 1.6.4：卡片规则带 :not(#phone-wrapper)，权重 2-4-2，把分页按钮压进 0 宽
+     容器后中文逐字竖排。重置必须写明不换行，且选择器权重足够。 */
+  const pag = nativeCss.match(/\/\* 分页：[\s\S]*?@media screen and \(max-width: 577px\)[\s\S]{0,900}?\n\}/);
+  assert.ok(pag, "缺商店分页规则块");
+  const block = pag[0];
+  assert.match(block, /#shop-pagination a\.link-internal\.macro-link[\s\S]{0,1600}?white-space: nowrap !important/,
+    "分页按钮必须 white-space: nowrap，否则窄容器里逐字竖排");
+  assert.match(block, /overflow-wrap: normal !important/);
+  assert.match(block, /#shop-pagination \{[\s\S]{0,220}?flex-wrap: wrap/, "分页容器必须允许换行");
+  assert.match(block, /#shop-pagination \.btn-pagination \{[\s\S]{0,120}?flex: 0 0 auto/,
+    "前后按钮不能被圆点挤扁");
+  assert.match(block, /#shop-pagination \.shop-pages \{[\s\S]{0,260}?flex-wrap: wrap/, "圆点必须能换行");
+  assert.match(block, /@media screen and \(max-width: 577px\)[\s\S]{0,400}?#shop-pagination \.btn-pagination > a\.link-internal\.macro-link[\s\S]{0,200}?display: none !important/,
+    "窄屏必须继续只留箭头，且权重压过卡片规则");
+});
+
+test("商店页打包：blocked 子树外的选项仍然进卡", () => {
+  assert.match(native, /function packIconOptions\(root, scoped, blocked\)/, "pack 必须接受冻结子树参数");
+  assert.match(native, /blocked\.contains && blocked\.contains\(node\)/, "冻结判定必须按子树 contains");
+  assert.match(native, /packIconOptions\(passages, dirty, shopPage\)/, "商店页必须对容器外选项继续打包");
+  assert.match(native, /if \(outside\) \{[\s\S]{0,160}?packIconOptions\(passages, dirty, shopPage\)/,
+    "容器外没有链接时必须保持零 pack");
 });
