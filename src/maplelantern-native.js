@@ -575,6 +575,20 @@
     }
   }
 
+  /* 0.5.13 森林/荒原旅行单选组：<label><input type="radio">…</label>。
+     只写标记，不搬 DOM；CSS 用属性选择器命中，避免旧 WebView 不支持 :has()。 */
+  function markRadioRows(root, scoped) {
+    var labels = scoped ? scopedNodes(scoped, root, "label") : root.querySelectorAll(".passage label");
+    for (var i = 0; i < labels.length; i++) {
+      var label = labels[i];
+      if (label.getAttribute("data-ml-radio-row") === "1") { continue; }
+      if (label.closest && label.closest("#phone-wrapper")) { continue; }
+      if (label.querySelector('input[type="radio"]')) {
+        setAttr(label, "data-ml-radio-row", "1");
+      }
+    }
+  }
+
   /* 商品详情容器在空态会留下一个白描边气泡，先标成空态隐藏。 */
   function markEmptyDetails(root, scope, scoped) {
     var host = scope || root.querySelector("#clothingShop-div, #clothes-list, #wardrobe");
@@ -1525,6 +1539,7 @@
 
     var shopPage = passages.querySelector("#clothingShop-div, #clothes-list");
     var wardrobeBits = passages.querySelector(".wardrobe-action, #listoutfits, #wardrobe");
+    markRadioRows(passages, dirty);
 
     /* 只标记，不替换链接；CSS 依据 [data-ml-option] 区分正文选项与行内链接。
        商店分类链接不在此列，避免关掉「正文选项卡片」时误伤商店导航。

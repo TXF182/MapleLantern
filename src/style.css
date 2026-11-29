@@ -2001,6 +2001,14 @@ html[data-dgu-buttons-scaled] #ml-root#ml-root .ml-slider {
  * 两者都受 prefers-reduced-motion 约束。
  * -------------------------------------------------------------------------- */
 
+#ml-root .ml-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: visible;
+  pointer-events: none;
+}
+
 #ml-root .ml-press-host {
   position: relative;
   isolation: isolate;

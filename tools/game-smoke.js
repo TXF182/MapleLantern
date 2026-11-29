@@ -224,7 +224,7 @@ function fileUrl(p) { return "file:///" + p.replace(/\\/g, "/").replace(/#/g, "%
     console.log("[5] passage: " + JSON.stringify({ started, before: beforePassage, after: afterPassage }));
 
     const checks = [
-      ["游戏版本 0.5.12.13", injected.version === "0.5.12.13"],
+      ["游戏版本 0.5.13.7", injected.version === "0.5.13.7"],
       ["SugarCube State 可用", injected.state === true],
       ["MapleLantern 已挂载", injected.api === true],
       ["面板 380×504", geo.panel.w === 380 && geo.panel.h === 504],

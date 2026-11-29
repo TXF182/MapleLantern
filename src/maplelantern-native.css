@@ -1370,6 +1370,10 @@ html[data-ml-native="on"] #passages .passage > #phone-wrapper {
   line-height: normal;
   text-wrap: wrap;
   overflow-wrap: normal;
+  /* 0.5.13 的 scrollbar-color 会继承；手机根不在灯台滚动条规则内，
+     这里复位到浏览器默认，避免整机被染成灯台色。 */
+  scrollbar-color: auto;
+  scrollbar-width: auto;
 }
 html[data-ml-native="on"] #passages .passage > h1,
 html[data-ml-native="on"] #passages .passage > h2,
@@ -5360,5 +5364,178 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
     height: 20px !important;
     max-width: 20px !important;
     max-height: 20px !important;
+  }
+}
+
+/* ============================================================================
+ * 0.5.13 原生控件适配
+ * 0.5.13 把滚动条、农业下拉、森林/荒原单选、肤色滑杆都换成了新结构。
+ * 这里只接管 0.5.12 已有原生根；手机岛 #phone-wrapper 明确排除。
+ * ========================================================================== */
+
+/* 0.5.13 的 * 滚动条规则会把原生根改成极细的宿主配色；换成灯台令牌。
+   不写 html[...] * 这种全局规则，避免连 DolSmartPhone / CE 一起改掉。 */
+html[data-ml-native="on"],
+html[data-ml-native="on"] #ui-bar,
+html[data-ml-native="on"] #ui-bar *,
+html[data-ml-native="on"] #storyCaptionContent,
+html[data-ml-native="on"] #storyCaptionContent *,
+html[data-ml-native="on"] #mobileStats,
+html[data-ml-native="on"] #mobileStats *,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper),
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) * {
+  scrollbar-color: var(--mln-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+html[data-ml-native="on"]::-webkit-scrollbar,
+html[data-ml-native="on"] #ui-bar::-webkit-scrollbar,
+html[data-ml-native="on"] #ui-bar *::-webkit-scrollbar,
+html[data-ml-native="on"] #storyCaptionContent::-webkit-scrollbar,
+html[data-ml-native="on"] #storyCaptionContent *::-webkit-scrollbar,
+html[data-ml-native="on"] #mobileStats::-webkit-scrollbar,
+html[data-ml-native="on"] #mobileStats *::-webkit-scrollbar,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper)::-webkit-scrollbar,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-ml-native="on"]::-webkit-scrollbar-track,
+html[data-ml-native="on"] #ui-bar::-webkit-scrollbar-track,
+html[data-ml-native="on"] #ui-bar *::-webkit-scrollbar-track,
+html[data-ml-native="on"] #storyCaptionContent::-webkit-scrollbar-track,
+html[data-ml-native="on"] #storyCaptionContent *::-webkit-scrollbar-track,
+html[data-ml-native="on"] #mobileStats::-webkit-scrollbar-track,
+html[data-ml-native="on"] #mobileStats *::-webkit-scrollbar-track,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper)::-webkit-scrollbar-track,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-ml-native="on"]::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #ui-bar::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #ui-bar *::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #storyCaptionContent::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #storyCaptionContent *::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #mobileStats::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #mobileStats *::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper)::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) *::-webkit-scrollbar-thumb {
+  background-color: var(--mln-border-strong);
+  border-radius: 4px;
+}
+
+/* 0.5.13 农业地块 / 种子下拉：农场用的是 details.journal / summary.journal，
+   不是 0.5.12 的普通 details。这里在正文里统一接主题；外层 journal 覆盖层
+   已有自己的主题规则，不受这条影响。 */
+html[data-ml-native="on"] #passages .passage details {
+  display: block;
+  margin: .45em 0;
+  border: 1px solid var(--mln-border);
+  border-radius: var(--mln-radius-sm);
+  background: var(--mln-surface);
+  overflow: hidden;
+}
+
+html[data-ml-native="on"] #passages .passage details > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: .55em .7em;
+  background: var(--mln-surface-2);
+  color: var(--mln-text);
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+html[data-ml-native="on"] #passages .passage details[open] > summary {
+  border-bottom: 1px solid var(--mln-border);
+  color: var(--mln-accent);
+}
+
+html[data-ml-native="on"] #passages .passage details > summary:focus-visible {
+  outline: 2px solid var(--mln-accent);
+  outline-offset: 2px;
+}
+
+/* 0.5.13 <<radiogroup>> 输出 label > input[type=radio]。标记由 native.js
+   的 markRadioRows 写入，不重建 DOM，也不依赖 :has()。 */
+html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  width: 100%;
+  min-height: 44px;
+  margin: .3em 0;
+  padding: .4em .65em;
+  border: 1px solid var(--mln-border);
+  border-radius: var(--mln-radius-sm);
+  background: var(--mln-surface);
+  color: var(--mln-text);
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[type="radio"] {
+  box-sizing: border-box;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--mln-border-strong);
+  border-radius: 50%;
+  background: transparent;
+}
+
+html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[type="radio"]:checked {
+  border-color: var(--mln-accent);
+  background: radial-gradient(circle at 50% 50%, var(--mln-accent) 0 3px, transparent 3.4px);
+}
+
+html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[type="radio"]:focus-visible {
+  outline: 2px solid var(--mln-accent);
+  outline-offset: 2px;
+}
+
+html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"]:active {
+  transform: scale(.985);
+}
+
+/* 0.5.13 Characteristics 新增肤色滑杆。滑块颜色保留游戏内联 --skin-thumb，
+   只统一轨道边框、圆角和可读的焦点反馈。 */
+html[data-ml-native="on"] .skinToneRange {
+  border-color: var(--mln-border-strong);
+  border-radius: var(--mln-radius-sm);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+html[data-ml-native="on"] .skinToneSwatch {
+  border-color: var(--mln-border-strong);
+  border-radius: var(--mln-radius-sm);
+}
+
+html[data-ml-native="on"] .skinToneRange input[type="range"]::-webkit-slider-thumb {
+  border-color: var(--mln-text);
+  box-shadow: 0 0 0 1px var(--mln-bg), 0 1px 4px rgb(0 0 0 / 45%);
+}
+
+html[data-ml-native="on"] .skinToneRange input[type="range"]::-moz-range-thumb {
+  border: 2px solid var(--mln-text);
+  box-shadow: 0 0 0 1px var(--mln-bg), 0 1px 4px rgb(0 0 0 / 45%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-ml-native="on"] #passages .passage details > summary:hover {
+    background: var(--mln-surface-3);
+    color: var(--mln-accent);
+  }
+
+  html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"]:hover {
+    border-color: var(--mln-border-strong);
+    background: var(--mln-surface-2);
   }
 }

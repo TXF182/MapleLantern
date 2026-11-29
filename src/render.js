@@ -461,12 +461,13 @@
 
     var toast = el("div", "ml-toast", { role: "status", "aria-live": "polite", hidden: "" });
     var sr = el("div", "ml-sr", { "aria-live": "polite" });
+    var fxLayer = el("div", "ml-fx-layer", { "aria-hidden": "true" });
 
     panel.appendChild(grip); panel.appendChild(head); panel.appendChild(tabs);
     panel.appendChild(body); panel.appendChild(foot); panel.appendChild(wash);
 
     root.appendChild(ambient); root.appendChild(scrim); root.appendChild(orb); root.appendChild(panel);
-    root.appendChild(toast); root.appendChild(sr);
+    root.appendChild(toast); root.appendChild(sr); root.appendChild(fxLayer);
     doc.body.appendChild(root);
 
     els.root = root; els.ambient = ambient; els.scrim = scrim; els.orb = orb; els.orbRing = ring; els.orbDot = dot;
@@ -475,7 +476,7 @@
     els.nameNode = name; els.subNode = sub;
     els.footNote = note; els.footStatus = status; els.footVer = ver;
     els.wash = wash;
-    els.toast = toast; els.sr = sr;
+    els.toast = toast; els.sr = sr; els.fxLayer = fxLayer;
 
     closeBtn.addEventListener("click", function () { closePanel("button"); });
     orb.addEventListener("pointerdown", onOrbDown);
@@ -1846,21 +1847,18 @@
     pressTimers.push(timer);
 
     if (typeof e.clientX !== "number" || typeof e.clientY !== "number") { return; }
-    var rect = node.getBoundingClientRect();
-    var x = e.clientX - rect.left;
-    var y = e.clientY - rect.top;
-    if (!rect.width || !rect.height) { return; }
-    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
-      x = rect.width / 2;
-      y = rect.height / 2;
-    }
+    var layer = els.fxLayer;
+    if (!layer) { return; }
+    var lr = layer.getBoundingClientRect();
+    var x = e.clientX - (lr && lr.width ? lr.left : 0);
+    var y = e.clientY - (lr && lr.height ? lr.top : 0);
     if (!node.classList.contains(hostClass)) { node.classList.add(hostClass); }
-    var old = node.querySelectorAll("." + ringClass);
+    var old = layer.querySelectorAll("." + ringClass);
     Array.prototype.forEach.call(old, function (n) { if (n.parentNode) { n.parentNode.removeChild(n); } });
     var ring = el("span", ringClass, { "aria-hidden": "true" });
     ring.style.left = x + "px";
     ring.style.top = y + "px";
-    node.appendChild(ring);
+    layer.appendChild(ring);
     setTimeout(function () { if (ring.parentNode) { ring.parentNode.removeChild(ring); } }, 520);
   }
 

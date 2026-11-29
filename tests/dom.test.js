@@ -583,7 +583,7 @@ test("诊断：字段齐全，能反映游戏版本与未连宿主", () => {
   const { w } = createEnv();
   const d = w.MapleLantern.diagnostics();
   assert.equal(d.mod, "MapleLantern");
-  assert.equal(d.game, "0.5.12.13");
+  assert.equal(d.game, "0.5.13.7");
   assert.equal(d.host.present, false);
   assert.equal(d.sugarCube, "v2.36.1");
   assert.equal(d.stateReadable, true);
@@ -689,8 +689,22 @@ test("按压：pointerdown 在按钮上生成短涟漪并临时标记按压态",
   btn.getBoundingClientRect = () => ({ left: 0, top: 0, width: 120, height: 44, right: 120, bottom: 44 });
   btn.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 30, clientY: 20, button: 0 }));
   assert.equal(btn.classList.contains("ml-is-pressed"), true);
-  assert.equal(btn.querySelectorAll(".ml-press-ring").length, 1);
-  assert.equal(btn.querySelector(".ml-press-ring").getAttribute("style").includes("left: 30px"), true);
+  const layer = w.document.querySelector("#ml-root .ml-fx-layer");
+  assert.ok(layer, "按压涟漪必须有独立的视口效果层");
+  assert.equal(layer.querySelectorAll(".ml-press-ring").length, 1);
+  assert.equal(layer.querySelector(".ml-press-ring").getAttribute("style").includes("left: 30px"), true);
+});
+
+test("按压涟漪按视口点击点定位，不随按钮缩放漂移", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true } });
+  w.MapleLantern.open();
+  const btn = w.document.querySelector("#ml-panel .ml-tab");
+  btn.getBoundingClientRect = () => ({ left: 100, top: 60, width: 96, height: 42, right: 196, bottom: 102 });
+  btn.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 160, clientY: 80, button: 0 }));
+  const ring = w.document.querySelector("#ml-root .ml-fx-layer .ml-press-ring");
+  assert.ok(ring, "缩放节点外仍应生成涟漪");
+  assert.match(ring.getAttribute("style"), /left: 160px/);
+  assert.match(ring.getAttribute("style"), /top: 80px/);
 });
 
 test("「开关」页：9 个原生模块独立开关，点一项只撤对应根属性", async () => {

@@ -1,4 +1,7 @@
-# 灯台 · Lantern（MapleLantern 1.6.0）
+# 灯台 · Lantern（MapleLantern 1.6.2）
+
+- **1.6.2 · 按压涟漪坐标修复**：`onPressFx` 不再把环挂进被 `scale()` 的宿主节点，改为挂到 `#ml-root .ml-fx-layer`，用视口 `clientX/clientY` 定位；修复桌面/手机点击点与涟漪中心错位。`GameVersion` 回收为 `>=0.5.12.13 <0.5.14.0`，保留 1.6.1 的 0.5.13 适配。
+- **1.6.1 · 0.5.13 原生 UI 适配**：原生层接管 0.5.13 的全局滚动条、农业 `details/summary`、森林/荒原 `radiogroup` 单选行与肤色滑杆；`markRadioRows()` 只写 `data-ml-radio-row` 标记，不重建 DOM、不依赖 `:has()`，手机岛 `#phone-wrapper` 保持独立。
 
 - **1.6.0 · UI kit 组件层**：新增 `ui-kit.js` / `ui-kit.css`，抽出 row / card / section / segmented / mark 五入口，统一 normal / hover / active / selected / disabled / danger / empty / loading 状态；迁移此刻、身心、着装、设置、布景与原生衣柜；触控区 44px、hover 只走细指针、按压只缩放、三路动效关断。分段控件 disabled 不被选中同步覆盖，方向键/Home/End 跳过禁用项；section hint 与空槽文字改用 muted（绿茵 faint 对浅底仅 3.05:1）。全量 **340/340 PASS**（17 个测试文件）；12 张 contact 视觉基线覆盖 3 主题 × 390/600/899/1280。版本已升到 1.6.0，六源与图库依赖同步。
 
@@ -98,7 +101,7 @@
 - **保住的窄屏修复**：顶栏四格、金额 nowrap 单行、日期横排、状态卡 `#stats 100%`、状态条 200px/轨道 64px、选项单列 20px 图标。
 - **回归护栏**：单测新增“不得再次覆盖 #img / canvas / #ui-bar 宽度”，原生几何被改写会直接失败。
 
-Degrees of Lewdity `0.5.12.13` / SugarCube `2.36.1` 的**只读信息台 + 原生 UI 替换层** UI 模组。
+Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生 UI 替换层** UI 模组。
 
 - **默认直接替换原版呈现**：顶栏金钱/时间/星期改四格卡片，七行状态数值收进一张状态大卡，正文选项改整行卡片，侧栏按钮、弹层、对话框统一卡片语言。只改呈现，不碰业务数值与存档。
 - 原生卡片开关默认**开**；悬浮灯台默认**关**，入口在 `OPTIONS` 弹层顶部「灯台」行，也可用 `Alt+L` 唤起。
@@ -237,7 +240,7 @@ Degrees of Lewdity `0.5.12.13` / SugarCube `2.36.1` 的**只读信息台 + 原�
 - 真实 `Lake Shore`（390×844，Edge 隔离 profile，宿主 DoLGameUI 4.2.0 启用，1.1.8 包）：**4 个选项全部为 `.ml-option-group`**，卡片高 44px、组间距 4px、`strayIcons=[]`；`img.icon` 与 `.icon-container` 图标均在卡内 28×28；`html` 背景 `rgb(5,8,19)` + 82 层星场、`backgroundAttachment=fixed`，`body` 与 `#passages` 均透明
 - CE 1.20.3.1 合成 DOM（390 宽）：`#customOverlayContent` padding 0、CE 页签 47×30 / padding 4px 8px / min-height auto、`.settingsGrid` 334px 单列、72% 半透明主题底 + 星空纹理；桌面 1280 不命中单列、保持 CE 两列
 - 普通 OPTIONS 弹层（390 宽）：`#customOverlay` / `#customOverlayContent` 68% / 78% 半透明主题底 + 页纹理，8 个原生入口几何不变
-- 真实正文按压：`pointerdown` 后 `pressed:true` / `ring:true`，`mln-press-ring` 出现在卡片内
+- 真实正文按压：`pointerdown` 后 `pressed:true` / `ring:true`，`mln-press-ring` 出现在 `#ml-root .ml-fx-layer`，环心按视口点击点定位（不随卡片 `scale()` 漂移）
 - 8 个侧栏入口逐页走查：**CHARACTERISTICS / SOCIAL / TRAITS / JOURNAL / STATS / FEATS / OPTIONS / SAVES**，8/8 `clicked:true`、`overlayHidden:false`、`errors:[]`；OPTIONS 页灯台入口保留
 - `check_ui_mod.py`：**14 PASS / 1 WARN / 0 FAIL**（WARN 为「未声明 StoneFreeHost」，属可选接入）
 - 动效实机（540×1170，Edge 隔离 profile，三套主题）：`#ml-panel::after` `ml-panel-ambient` 26/31/22s、`::before` `ml-hairline`、`.ml-pane` `ml-pane-in`、`.ml-ring::after` `ml-ring-breathe` 5.6s；`#ui-bar` `mln-bar-drift` 28/32/24s，`background-size` 5 层（2 环境光 + 3 纹理）；hover `matrix(1,0,0,1,0,-1)`；关断后 panel/ring/bar/pane 全 `none`；0 pageerror。

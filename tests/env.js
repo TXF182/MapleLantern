@@ -81,7 +81,7 @@ function createEnv(opts) {
       if (opts.mutable) w.__writes = () => 0;
       w.Time = { hour: 8, minute: 20, month: 3, monthDay: 14, weekDay: 1, dayState: "dawn" };
       w.Constants = { tiredness: { max: 2000 } };
-      w.StartConfig = { version: "0.5.12.13" };
+      w.StartConfig = { version: "0.5.13.7" };
       w.__writes = () => writes;
       /* jsdom 没有真实布局：offsetParent 恒为 null，会让“可见性过滤”把面板内所有控件判成不可见 */
       Object.defineProperty(w.HTMLElement.prototype, "offsetParent", {

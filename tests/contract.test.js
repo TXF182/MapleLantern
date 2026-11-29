@@ -32,7 +32,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.6.0");
+  assert.equal(boot.version, "1.6.2");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -61,7 +61,7 @@ test("boot.json：身份、版本、四个必填列表与文件存在性", () =>
 test("boot.json：GameVersion 精确锁、Host 区间、不硬依赖 DoLGameUI", () => {
   const deps = boot.dependenceInfo;
   const gv = deps.find((d) => d.modName === "GameVersion");
-  assert.equal(gv.version, "=0.5.12.13");
+  assert.equal(gv.version, ">=0.5.12.13 <0.5.14.0");
   const host = deps.find((d) => d.modName === "StoneFreeHost");
   assert.equal(host, undefined, "独立界面不应硬依赖宿主");
   assert.equal(deps.find((d) => d.modName === "DoLGameUI"), undefined);
@@ -176,6 +176,10 @@ test("按压反馈：CSS 按压/涟漪 + JS 指针入口 + 减少动效兜底", 
   assert.match(index, /PRESS_SELECTOR/);
   assert.match(index, /onPressFx/);
   assert.match(index, /ml-press-ring/);
+  assert.match(css, /#ml-root \.ml-fx-layer\s*\{[\s\S]*?position:\s*fixed/s);
+  assert.match(index, /els\.fxLayer/);
+  assert.match(index, /layer\.appendChild\(ring\)/);
+  assert.doesNotMatch(index, /node\.appendChild\(ring\)/);
   assert.match(index, /doc\.addEventListener\("pointerdown", onPressFx, true\)/);
   assert.match(index, /doc\.removeEventListener\("pointerdown", onPressFx, true\)/);
   assert.match(nativeCss, /--mln-overlay-texture:/);

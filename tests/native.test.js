@@ -402,8 +402,10 @@ test("正文选项：pointerdown 生成原生主题环并进入按压态", async
     new w.MouseEvent("pointerdown", { bubbles: true, clientX: 40, clientY: 22, button: 0 })
   );
   assert.equal(group.classList.contains("mln-is-pressed"), true);
-  assert.equal(group.querySelectorAll(".mln-press-ring").length, 1);
-  assert.equal(group.querySelector(".mln-press-ring").getAttribute("style").includes("left: 40px"), true);
+  const layer = w.document.querySelector("#ml-root .ml-fx-layer");
+  assert.ok(layer, "原生按压涟漪也必须走独立视口层");
+  assert.equal(layer.querySelectorAll(".mln-press-ring").length, 1);
+  assert.equal(layer.querySelector(".mln-press-ring").getAttribute("style").includes("left: 40px"), true);
 });
 
 test("内层页：裸竖线清理，商店分类图标归入同一张卡", async () => {
