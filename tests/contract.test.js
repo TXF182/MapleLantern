@@ -33,7 +33,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.6.5");
+  assert.equal(boot.version, "1.6.6");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -59,10 +59,14 @@ test("boot.json：身份、版本、四个必填列表与文件存在性", () =>
   }
 });
 
-test("boot.json：GameVersion 精确锁、Host 区间、不硬依赖 DoLGameUI", () => {
+test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", () => {
   const deps = boot.dependenceInfo;
   const gv = deps.find((d) => d.modName === "GameVersion");
-  assert.equal(gv.version, ">=0.5.12.13 <0.5.14.0");
+  /* ModLoader Neo 的 InfiniteSemVer 只按 `&&` 拆同一区间的上下界，不认空格；
+     写成 `>=a <b` 会被当成单条 >= 解析，0.5.12.13 反而被判不满足。 */
+  assert.equal(gv.version, ">=0.5.12.13 && <0.5.14.0");
+  assert.match(gv.version, /\s&&\s/, "版本区间必须用 && 连接，兼容 ModLoader Neo");
+  assert.doesNotMatch(gv.version, />=[\d.]+\s+<[\d.]+/, "上下界之间不能用空格连接");
   const host = deps.find((d) => d.modName === "StoneFreeHost");
   assert.equal(host, undefined, "独立界面不应硬依赖宿主");
   assert.equal(deps.find((d) => d.modName === "DoLGameUI"), undefined);

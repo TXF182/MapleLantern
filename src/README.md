@@ -1,9 +1,10 @@
-# 灯台 · Lantern（MapleLantern 1.6.5）
+# 灯台 · Lantern（MapleLantern 1.6.6）
 
+- **1.6.6 · ModLoader Neo 版本门禁修复**：Neo 的 `InfiniteSemVer` 只按 `&&` 拆分同一区间的上下界，`>=0.5.12.13 <0.5.14.0` 的空格写法会被当成单条 `>=` 解析，正好 `0.5.12.13` 反而判不满足。本体与图库包的 `GameVersion` 统一改为 `>=0.5.12.13 && <0.5.14.0`，真实 Neo 环境依赖检查通过。
 - **1.6.5 · 滤镜接原版天气 + 图库瘦身**：`computeOverlay` 不再硬编码天气表，改为读 `Weather.current().darkenFactor.sky` / `Weather.fog` / `precipitation`；晴天 0 压暗，已知天气沿用旧值，未知天气按 `sky` 推算。雪天用 `screen` 冷白，雾按浓度出 `veil` 第二遍（低雾不参与）。布景滤镜新增 0–100% 强度滑杆，换天气走 220ms `easeOutCubic`，`prefers-reduced-motion` 直接落值；没有 `requestAnimationFrame` 的宿主也直接落终值。图库背景 106 张改为 256 色调色板 PNG（alpha 逐像素不变），背景 11.67 → 2.71 MB，图库包 14.35 → 4.99 MB；前景软边图保持原样。`tools/quantize-imagepack.py` 负责量化并做 PSNR/alpha/尺寸门槛，不合格整批不写盘。
 - **1.6.4 · 商店分页与图标归位**：`#shop-pagination` 的按钮重置权重提到 2-5-2（原卡片规则带 `:not(#phone-wrapper)`，2-4-2 会压掉原版窄屏 `display:none`），补 `white-space: nowrap`、容器 `flex-wrap`、圆点换行与按钮 `flex: 0 0 auto`，47 页圆点也不会把“上一页/下一页”挤成竖排。衣物选项的配件叠加图（`.spanIcon > img.accIcon`）原先靠绝对定位贴在主图标角上，主图标进卡后参照丢失会飘到卡外；现在 `iconCell()` 用 `.ml-option-icon` 图标格把主图标和叠加壳一起打包（窄屏 20px），`unpackOptions` 按原顺序拆壳还原。商店页同时改为只冻结商品子树，容器外的正文选项照常打包。
 - **1.6.3 · 涟漪在游戏缩放下归位**：`body.style.zoom` 会让 `#ml-root .ml-fx-layer` 内的 `left/top` 再乘一次缩放，1.6.2 只在 `zoom=1` 准确。`onPressFx` 改为 `fxVisualScale()`：优先用「层矩形宽 ÷ 布局宽」实测视觉/本地比，量不到才退回 `body` 的 `zoom`，读数越界回 1。
-- **1.6.2 · 按压涟漪坐标修复**：`onPressFx` 不再把环挂进被 `scale()` 的宿主节点，改为挂到 `#ml-root .ml-fx-layer`，用视口 `clientX/clientY` 定位；修复桌面/手机点击点与涟漪中心错位。`GameVersion` 回收为 `>=0.5.12.13 <0.5.14.0`，保留 1.6.1 的 0.5.13 适配。
+- **1.6.2 · 按压涟漪坐标修复**：`onPressFx` 不再把环挂进被 `scale()` 的宿主节点，改为挂到 `#ml-root .ml-fx-layer`，用视口 `clientX/clientY` 定位；修复桌面/手机点击点与涟漪中心错位。`GameVersion` 回收为 `>=0.5.12.13 && <0.5.14.0`（Neo 兼容写法），保留 1.6.1 的 0.5.13 适配。
 - **1.6.1 · 0.5.13 原生 UI 适配**：原生层接管 0.5.13 的全局滚动条、农业 `details/summary`、森林/荒原 `radiogroup` 单选行与肤色滑杆；`markRadioRows()` 只写 `data-ml-radio-row` 标记，不重建 DOM、不依赖 `:has()`，手机岛 `#phone-wrapper` 保持独立。
 
 - **1.6.0 · UI kit 组件层**：新增 `ui-kit.js` / `ui-kit.css`，抽出 row / card / section / segmented / mark 五入口，统一 normal / hover / active / selected / disabled / danger / empty / loading 状态；迁移此刻、身心、着装、设置、布景与原生衣柜；触控区 44px、hover 只走细指针、按压只缩放、三路动效关断。分段控件 disabled 不被选中同步覆盖，方向键/Home/End 跳过禁用项；section hint 与空槽文字改用 muted（绿茵 faint 对浅底仅 3.05:1）。全量 **340/340 PASS**（17 个测试文件）；12 张 contact 视觉基线覆盖 3 主题 × 390/600/899/1280。版本已升到 1.6.0，六源与图库依赖同步。

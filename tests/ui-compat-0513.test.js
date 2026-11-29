@@ -24,7 +24,7 @@ const deco = fs.readFileSync(path.join(SRC, "deco-core.js"), "utf8");
 const nativeJs = fs.readFileSync(path.join(SRC, "maplelantern-native.js"), "utf8");
 const nativeCss = fs.readFileSync(path.join(SRC, "maplelantern-native.css"), "utf8");
 
-const GAME_RANGE = ">=0.5.12.13 <0.5.14.0";
+const GAME_RANGE = ">=0.5.12.13 && <0.5.14.0";
 
 function satisfiesGameRange(version) {
   const nums = version.split(".").map(Number);
@@ -39,21 +39,22 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.6.5，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
-  assert.equal(boot.version, "1.6.5");
-  assert.match(core, /var VERSION = "1\.6\.5"/);
-  assert.match(dossier, /var VERSION = "1\.6\.5"/);
-  assert.match(deco, /VERSION: "1\.6\.5"/);
+test("0.5.13 适配版本：六源同步 1.6.6，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
+  assert.equal(boot.version, "1.6.6");
+  assert.match(core, /var VERSION = "1\.6\.6"/);
+  assert.match(dossier, /var VERSION = "1\.6\.6"/);
+  assert.match(deco, /VERSION: "1\.6\.6"/);
   assert.equal(packBoot.version, boot.version, "图库包版本必须与本体一致");
-  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.6\.5/);
+  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.6\.6/);
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.ok(gv, "缺少 GameVersion 依赖");
   assert.equal(gv.version, GAME_RANGE);
+  assert.match(gv.version, /\s&&\s/, "ModLoader Neo 只识别 && 连接的上下界");
   const packGv = packBoot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.equal(packGv.version, GAME_RANGE, "图库包同样要放行 0.5.13.x");
   const ml = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
-  assert.equal(ml.version, ">=1.6.5", "图库包对本体的最低版本必须同步");
+  assert.equal(ml.version, ">=1.6.6", "图库包对本体的最低版本必须同步");
 
   assert.ok(satisfiesGameRange("0.5.12.13"), "旧版 0.5.12.13 仍需放行，避免升级后旧端掉包");
   assert.ok(satisfiesGameRange("0.5.13.7"), "0.5.13.7 本地官方包必须放行");
