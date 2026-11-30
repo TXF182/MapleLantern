@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const C = require("../src/core.js");
 
 test("VERSION / STORAGE_KEY / 页签集合稳定", () => {
-  assert.equal(C.VERSION, "1.6.6");
+  assert.equal(C.VERSION, "1.7.0");
   assert.equal(C.STORAGE_KEY, "MapleLantern.settings.v1");
   assert.deepEqual(C.TAB_KEYS, ["now", "vitals", "worn", "deco", "system", "switches", "settings"]);
   assert.equal(C.THEMES.length, 9);
@@ -159,7 +159,7 @@ test("readModel：完整存档读通，tiredness 上限走 Constants", () => {
     stress: 20, stressmax: 100,
     trauma: 10, traumamax: 100,
     arousal: 30, arousalmax: 100,
-    tiredness: 600, money: 1234.7,
+    tiredness: 600, pain: 12, hygiene: 73, oxygen: 96, money: 1234.7,
     worn: { upper: { name: "Shirt" }, lower: { name: "Skirt" }, butt_plug: { name: "不该出现" }, genitals: { name: "也不该" } }
   };
   const time = { hour: 8, minute: 20, month: 3, monthDay: 14, weekDay: 7, dayState: "dawn" };
@@ -170,8 +170,11 @@ test("readModel：完整存档读通，tiredness 上限走 Constants", () => {
   assert.equal(m.clock.date, "3月14日");
   assert.equal(m.money, 1234.7);
   assert.equal(m.scene, "School Hallway");
-  assert.equal(m.vitals.length, 5);
+  assert.equal(m.vitals.length, 8);
   assert.equal(m.vitals.find((v) => v.key === "tiredness").max, 800);
+  assert.equal(m.vitals.find((v) => v.key === "pain").max, 100);
+  assert.equal(m.vitals.find((v) => v.key === "hygiene").pct, 73);
+  assert.equal(m.vitals.find((v) => v.key === "oxygen").pct, 96);
   assert.equal(m.wornCount, 2);
   assert.ok(!m.worn.some((w) => w.slot === "butt_plug" || w.slot === "genitals"));
   assert.equal(m.degraded, false);
@@ -205,7 +208,7 @@ test("readModel：worn 优先取游戏汉化字段 cn_name_cap / cn_name，缺�
 });
 
 test("readModel：worn 不预置时判空，不抛异常", () => {
-  const m = C.readModel({ vars: { willpower: 1, willpowermax: 2 }, time: { hour: 3 } });
+  const m = C.readModel({ vars: { willpower: 1, willpowermax: 2, pain: 0, hygiene: 50, oxygen: 100 }, time: { hour: 3 } });
   assert.equal(m.worn.length, 14);
   assert.equal(m.wornCount, 0);
   assert.equal(m.missingVitals, 4);
@@ -292,7 +295,7 @@ test("panelOrigin：球心换算成面板内坐标，越界夹到 8px，量不�
 test("诊断结构：未连宿主时 present=false，不伪造能力", () => {
   const d = C.buildDiagnostics({ game: "0.5.12.13", host: null, storage: false });
   assert.equal(d.mod, "MapleLantern");
-  assert.equal(d.version, "1.6.6");
+  assert.equal(d.version, "1.7.0");
   assert.deepEqual(d.host, { present: false });
   assert.equal(d.storage, false);
   assert.equal(d.stateReadable, false);
@@ -325,3 +328,6 @@ test("正文文字色：预设逐色过 4.5:1，自定义按主题底校验，�
   assert.equal(bad.repaired, true);
   assert.equal(C.sanitizeSettings({ v: 1 }).value.textColor, "auto", "旧档默认跟随主题");
 });
+
+
+

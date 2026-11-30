@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "1.6.6";
+  var VERSION = "1.7.0";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -117,12 +117,14 @@
       "phase.unknown": "未知",
       "vital.willpower": "意志", "vital.stress": "压力", "vital.trauma": "创伤",
       "vital.arousal": "兴奋", "vital.tiredness": "疲惫",
+      "vital.pain": "疼痛", "vital.hygiene": "卫生", "vital.oxygen": "氧气",
       "vital.missing": "本存档缺少 {n} 项可读字段",
       "vital.none": "读不到状态字段，面板只保留时间与场景",
       "worn.title": "着装", "worn.count": "已记录 {n} / {total} 个槽位",
       "worn.empty": "无", "worn.note": "服饰名优先使用游戏汉化包的中文名，缺失时保留原值",
       "system.title": "系统", "system.copy": "复制诊断", "system.copied": "已复制到剪贴板",
       "system.copyFail": "复制失败，请手动选择文本",
+      "system.compat": "第三方兼容", "system.compatHint": "只读检测；命中项显示选择器与让位方式。", "system.compatNone": "未检测到第三方模组", "system.canary": "启动锚点", "system.canaryOk": "必需锚点齐全", "system.canaryBad": "缺少必需锚点", "system.degraded": "降级原因", "system.selectors": "选择器", "system.hits": "命中",
       "sys.version": "模组版本", "sys.game": "游戏版本", "sys.host": "主 UI",
       "sys.layout": "视口", "sys.storage": "设置存储", "sys.motion": "动效",
       "sys.mode": "外观来源", "sys.sugar": "SugarCube",
@@ -198,12 +200,14 @@
       "phase.unknown": "Unknown",
       "vital.willpower": "Willpower", "vital.stress": "Stress", "vital.trauma": "Trauma",
       "vital.arousal": "Arousal", "vital.tiredness": "Tiredness",
+      "vital.pain": "Pain", "vital.hygiene": "Hygiene", "vital.oxygen": "Oxygen",
       "vital.missing": "{n} readable field(s) missing",
       "vital.none": "No state fields readable; only time and scene are shown",
       "worn.title": "Worn", "worn.count": "{n} / {total} slots recorded",
       "worn.empty": "None", "worn.note": "Item names use the game's Chinese pack when available",
       "system.title": "System", "system.copy": "Copy diagnostics", "system.copied": "Copied to clipboard",
       "system.copyFail": "Copy failed; select the text manually",
+      "system.compat": "Third-party compatibility", "system.compatHint": "Read-only detection; matched selectors and yield behavior are shown.", "system.compatNone": "No third-party mod detected", "system.canary": "Startup anchors", "system.canaryOk": "Required anchors present", "system.canaryBad": "Required anchors missing", "system.degraded": "Degraded reason", "system.selectors": "Selectors", "system.hits": "Hits",
       "sys.version": "Mod version", "sys.game": "Game version", "sys.host": "Main UI",
       "sys.layout": "Viewport", "sys.storage": "Settings storage", "sys.motion": "Motion",
       "sys.mode": "Appearance source", "sys.sugar": "SugarCube",
@@ -542,7 +546,10 @@
       { key: "stress", value: "stress", max: "stressmax" },
       { key: "trauma", value: "trauma", max: "traumamax" },
       { key: "arousal", value: "arousal", max: "arousalmax" },
-      { key: "tiredness", value: "tiredness", max: null }
+      { key: "tiredness", value: "tiredness", max: null },
+      { key: "pain", value: "pain", fixedMax: 100 },
+      { key: "hygiene", value: "hygiene", fixedMax: 100 },
+      { key: "oxygen", value: "oxygen", fixedMax: 100 }
     ];
     var tiredRaw = constants && constants.tiredness ? num(constants.tiredness.max) : null;
     /* max=0 是合法边界（游戏数据异常/自定义规则），不能当成缺失退回 2000。 */
@@ -552,7 +559,7 @@
     for (var i = 0; i < vitalDefs.length; i++) {
       var d = vitalDefs[i];
       var value = vars ? num(vars[d.value]) : null;
-      var max = d.max && vars ? num(vars[d.max]) : null;
+      var max = d.fixedMax !== undefined ? d.fixedMax : (d.max && vars ? num(vars[d.max]) : null);
       if (d.key === "tiredness") { max = tiredMax; }
       if (value === null) { missing++; continue; }
       var r = ratio(value, max);
@@ -719,6 +726,39 @@
     };
   }
 
+  var CANARY_SELECTORS = [
+    { id: "passages", selector: "#passages", required: true },
+    { id: "uiBar", selector: "#ui-bar", required: true },
+    { id: "passage", selector: ".passage", required: false },
+    { id: "customOverlay", selector: "#customOverlay", required: false },
+    { id: "mobileStats", selector: "#mobileStats", required: false },
+    { id: "storyCaption", selector: "#storyCaption, .storyCaption", required: false },
+    { id: "cheatPage", selector: "#cheat_extended_options", required: false }
+  ];
+
+  /* 上游改 DOM 时，灯台不能静默变成“半截可用”。启动时只读探测锚点，
+     缺必需锚点就在系统页明示降级；可选锚点缺失只记原因，不阻断。 */
+  function selectorCanary(docArg) {
+    var d = docArg || (typeof document !== "undefined" ? document : null);
+    var rows = CANARY_SELECTORS.map(function (item) {
+      var count = 0;
+      if (d && typeof d.querySelectorAll === "function") {
+        try { count = d.querySelectorAll(item.selector).length; } catch (e) { count = 0; }
+      }
+      return { id: item.id, selector: item.selector, required: item.required, count: count, ok: count > 0 };
+    });
+    var requiredMissing = rows.filter(function (r) { return r.required && !r.ok; });
+    var missing = rows.filter(function (r) { return !r.ok; });
+    return {
+      ok: requiredMissing.length === 0,
+      total: rows.length,
+      hit: rows.length - missing.length,
+      requiredMissing: requiredMissing.map(function (r) { return r.id; }),
+      missing: missing.map(function (r) { return r.id; }),
+      rows: rows
+    };
+  }
+
   function buildDiagnostics(info) {
     info = isObj(info) ? info : {};
     return {
@@ -736,6 +776,8 @@
       settingsRepaired: info.repaired === true,
       stateReadable: info.stateReadable === true,
       renderMs: typeof info.renderMs === "number" ? info.renderMs : null,
+      canary: info.canary || null,
+      compat: info.compat || null,
       at: info.at || null
     };
   }
@@ -776,6 +818,10 @@
     zoomFactor: zoomFactor,
     viewportSize: viewportSize,
     panelOrigin: panelOrigin,
+    CANARY_SELECTORS: CANARY_SELECTORS,
+    selectorCanary: selectorCanary,
     buildDiagnostics: buildDiagnostics
   });
 });
+
+

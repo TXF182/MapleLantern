@@ -8,3 +8,5 @@ tests/_edge_profile_*/
 tests/shots/
 tests/fmt/
 tests/fixtures/
+.ml-verify/
+

@@ -2,12 +2,16 @@
 # 用法：pwsh -File pack-image.ps1 [-Force]
 # 产物：dist\MapleLantern-ImagePack-<version>.mod.zip + SHA256-decor.txt
 param(
-  [switch]$Force
+  [switch]$Force,
+  [switch]$Release,
+  [string]$Source = "imagepack",
+  [string]$Suffix = "",
+  [string]$Label = "decor"
 )
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
-$src = Join-Path $root "imagepack"
+$src = if ([IO.Path]::IsPathRooted($Source)) { $Source } else { Join-Path $root $Source }
 $dist = Join-Path $root "dist"
 
 if (-not (Test-Path -LiteralPath $src -PathType Container)) { throw "缺少 imagepack 目录: $src" }
@@ -16,9 +20,17 @@ if (-not (Test-Path -LiteralPath $dist -PathType Container)) { New-Item -ItemTyp
 $bootPath = Join-Path $src "boot.json"
 $boot = Get-Content -LiteralPath $bootPath -Raw -Encoding utf8 | ConvertFrom-Json
 $version = [string]$boot.version
-$out = Join-Path $dist ("MapleLantern-ImagePack-{0}.mod.zip" -f $version)
+$out = Join-Path $dist ("MapleLantern-ImagePack-{0}{1}.mod.zip" -f $version, $Suffix)
 if (Test-Path -LiteralPath $out -PathType Leaf) {
   if (-not $Force) { throw "同名产物已存在：$out。确认要重打请加 -Force" }
+}
+
+if ($Release) {
+  $git = "C:\Users\27352\Git\cmd\git.exe"
+  $gitStatus = (& $git -C $root status --short 2>$null | Out-String).Trim()
+  $gitTag = (& $git -C $root describe --tags --exact-match HEAD 2>$null | Out-String).Trim()
+  if ($gitStatus) { throw "工作树不干净，拒绝 Release 打包：`n$gitStatus" }
+  if ($gitTag -ne "v$version") { throw "HEAD 未指向 v$version（当前 tag='$gitTag'），拒绝 Release 打包" }
 }
 
 $files = Get-ChildItem -LiteralPath $src -File -Recurse | Sort-Object { $_.FullName.Substring($src.Length + 1) }
@@ -85,9 +97,10 @@ $lines = @(
   "bytes: $size",
   "entries: $($entries.Count)",
   "images: $($images.Count)",
+  "source: $Source",
   "built: deterministic (mtime 1980-01-01, forward slashes)"
 )
-[IO.File]::WriteAllText((Join-Path $dist "SHA256-decor.txt"), ($lines -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText((Join-Path $dist ("SHA256-{0}.txt" -f $Label)), ($lines -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 
 Write-Output ("打包完成: {0}" -f $out)
 Write-Output ("SHA256: {0}" -f $sha)

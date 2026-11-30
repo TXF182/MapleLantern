@@ -1,0 +1,15 @@
+{
+  "name": "maplelantern",
+  "version": "1.7.0",
+  "private": true,
+  "description": "MapleLantern — Degrees of Lewdity read-only dashboard and UI layer",
+  "scripts": {
+    "test": "node tools/run-tests.js",
+    "check:version": "node tools/version-check.js",
+    "check": "npm run check:version && npm test"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
+

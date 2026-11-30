@@ -3,7 +3,19 @@
 Degrees of Lewdity `0.5.12.13`–`0.5.13.x` 的只读信息台 + 原生界面替换层。只改呈现，不碰游戏数值与存档写入。
 QQ群:630879012
 
-当前版本：**1.6.6**
+当前版本：**1.7.0**
+
+## 1.7.0 重点
+
+- **图库全彩 1× 主包**：212 张统一为 512×256 RGBA 全彩，背景不再做 256 色量化，渐变/暗部色带消失；整包约 14.2 MB。另提供 2× HD 包（1024×512，约 17.8 MB，与 1× 二选一），游戏主画布最终按 256 高渲染，2× 主要服务桌面直接看图，移动端建议只装 1×。
+- **布景逐层透明度与混合**：九层每层新增 0–100% alpha 与 `source-over/multiply/screen/overlay` 混合，`syncLayerParams` 同步 main/pet/全部 CanvasModelCaches 槽位，避免只改模板不重绘。
+- **场景预设**：预设可绑定地点（逗号/空格分隔），按地点链命中后一次接管九层；场景自动优先于背景/前景单层自动，手动套用预设会关闭场景自动。
+- **自定义布景图**：九层可各自导入 PNG/WebP/JPEG，固定转 512×256 PNG（保留 alpha），存本机 IndexedDB，不进存档；清空后回退图库图。
+- **第三方兼容诊断**：系统页只读展示 DoLGameUI / MapleBirchCE / MEE / BasicNeeds / DolSmartPhone 命中的选择器、命中数与让位原因；启动锚点 canary 缺必需项时明确显示降级原因。
+- **身心补充**：身心页新增疼痛 / 卫生 / 氧气三项固定上限读数（100），缺字段时只计数降级，不伪造 0。
+- **移动端页签**：320px + 140% 字号下 7 个页签改为三列多行，不再横向滚出可视区。
+- **发布链**：`pack.ps1/pack-image.ps1 -Release` 强制 clean tree + HEAD tag 与版本一致；`verify.json` 记录 `gitTag`；新增 `tools/version-check.js`、`package.json` 与 GitHub Actions CI。
+- **回归**：全量 **367/367 PASS**（18 文件）；1× 图库包 14,179,098 B / SHA `9c40c309…f6ad`，HD 17,762,365 B / `8557cedf…ef78`；主包 256,908 B / 21 条目 / SHA `96e356c0…efa5`；真实 `file://` 双包探针 PASS（106+106 图、透明度 40% 同步 main/cache、本地图 data URL + 可清除、320+140% 三列 3 行不溢出、pageerror 0）。
 
 ## 1.6.6 重点
 
@@ -268,8 +280,8 @@ QQ群:630879012
 ## 安装
 
 1. 打开游戏，按 `Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.6.0.mod.zip`；已装旧包先停用再导入，同名技术身份只能启用一个版本。
-3. 再导入 `MapleLantern-ImagePack-1.6.0.mod.zip` 布景图库（106 背景 + 106 前景，两包版本同步）；只装本体也能运行布景功能，但没有图可显示。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.0.mod.zip`；已装旧包先停用再导入，同名技术身份只能启用一个版本。
+3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip` 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。
 
 > 把 zip 复制进游戏目录不等于安装：模组由浏览器本地数据库加载。
@@ -304,3 +316,10 @@ pwsh -NoProfile -File tools\host-probe.ps1
 1.5.12 产物（已发布，<https://github.com/TXF182/MapleLantern/releases/tag/v1.5.12>）：`dist\MapleLantern-1.5.12.mod.zip`（本体，不含图，232,072 B / 19 条目 / SHA256 `767a1ef5296305bff3705db728a3e7776677a464e8623a4a47ce738f7178fddb`）与 `dist\MapleLantern-ImagePack-1.5.12.mod.zip`（106 背景 + 106 前景，14,352,459 B / 214 条目 / 212 图 / SHA256 `94c8a08d2200b9e9aa20d526e3387660bf9e458bd8b4b781900832925a2f8edd`）。
 
 1.5.10 产物（已发布）：`dist\MapleLantern-1.5.10.mod.zip`（本体，223,393 B / 19 条目 / SHA256 `c5203e6f66b039c37bdc26887f371522e8932ab33bd1e176d8fcdaed2483c77f`）与 `dist\MapleLantern-ImagePack-1.5.10.mod.zip`（83 张布景图库，8,809,489 B / 85 条目 / SHA256 `519d19e1652b8bc31a0607b0711d15ff10e8569c46b1a91cfe11d94200044341`）。1.5.6 发布产物保留在 `dist\MapleLantern-1.5.6.mod.zip`，197,477 B / 16 条目 / SHA256 `c9e95307e8541965752cdceec1472bdc5ef609c003940ac1869f457ef7127f7b`。
+
+
+
+
+
+
+

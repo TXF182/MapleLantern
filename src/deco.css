@@ -64,6 +64,8 @@
 #ml-root .ml-deco-thumb[data-thumb-state="missing"] { border-color: var(--ml-rose); }
 #ml-root .ml-deco-thumb[data-thumb-state="missing"] .ml-deco-thumb-empty { color: var(--ml-rose); }
 #ml-root .ml-deco-card-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#ml-root .ml-deco-file[hidden] { display: none; }
+#ml-root .ml-deco-local-hint { margin: 0; font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); line-height: 1.4; }
 #ml-root .ml-btn.ml-btn-sm {
   min-height: 30px; padding: 4px 9px;
   font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); border-radius: 8px;
@@ -109,6 +111,7 @@
 #ml-root .ml-deco-preset-row .ml-deco-select { flex: 1 1 120px; }
 #ml-root .ml-deco-preset { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--ml-line); }
 #ml-root .ml-deco-preset-name { flex: 1 1 110px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ml-text); }
+#ml-root .ml-deco-preset-meta { flex: 1 1 100%; color: var(--ml-faint); font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); overflow-wrap: anywhere; }
 #ml-root .ml-deco-auto-state { margin: 8px 0 4px; font-weight: 600; color: #cc4444; }
 #ml-root .ml-deco-auto-state.is-on { color: #44aa44; }
 #ml-root .ml-deco-preset-new { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }

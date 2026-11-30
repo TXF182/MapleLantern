@@ -241,6 +241,61 @@
     });
   }
 
+  /**
+   * 布景图层专用：不压 WebP/JPEG，固定 512×256 PNG，保留 alpha 与两帧结构。
+   * 原图按 contain 居中放进透明画布；前景角色不会被裁头脚。
+   */
+  function processLayer(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject({ code: "no-file", message: "没有拿到文件" }); return; }
+      if (file.type && file.type.indexOf("image/") !== 0) {
+        reject({ code: "not-image", message: "这不是图片文件" });
+        return;
+      }
+      if (file.size > MAX_FILE) {
+        reject({ code: "too-large", message: "图片超过 15 MB，换一张小点的" });
+        return;
+      }
+      decode(file).then(function (dec) {
+        try {
+          var c = canvasOf(512, 256);
+          var ctx = c.getContext("2d");
+          if (!ctx) {
+            reject({ code: "canvas-unavailable", message: "浏览器没有提供 2D 画布，换一个浏览器或关闭省电模式再试" });
+            return;
+          }
+          ctx.clearRect(0, 0, 512, 256);
+          ctx.imageSmoothingQuality = "high";
+          var scale = Math.min(512 / dec.width, 256 / dec.height);
+          var w = Math.max(1, Math.round(dec.width * scale));
+          var h = Math.max(1, Math.round(dec.height * scale));
+          ctx.drawImage(dec.source, Math.round((512 - w) / 2), Math.round((256 - h) / 2), w, h);
+          var dataUrl = c.toDataURL("image/png");
+          var bin = atob(dataUrl.split(",")[1] || "");
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          var blob = new Blob([arr], { type: "image/png" });
+          resolve({
+            blob: blob,
+            dataUrl: dataUrl,
+            w: 512,
+            h: 256,
+            srcW: dec.width,
+            srcH: dec.height,
+            bytes: blob.size,
+            type: "image/png"
+          });
+        } catch (e) {
+          reject({ code: "decode-failed", message: "这张图打不开，换一张试试（" + shortErr(e) + "）" });
+        } finally {
+          if (dec.release) dec.release();
+        }
+      }).catch(function (e) {
+        reject({ code: (e && e.code) || "decode-failed", message: "这张图打不开，换一张试试（" + shortErr(e) + "）" });
+      });
+    });
+  }
+
   /** 把浏览器长串异常压成一句人话，别把 drawImage 的英文原文甩给玩家 */
   function shortErr(e) {
     var m = String((e && e.message) || e || "");
@@ -315,6 +370,7 @@
     save: save,
     drop: drop,
     process: process,
+    processLayer: processLayer,
     dataUrlFor: dataUrlFor,
     urlFor: urlFor,
     release: release,

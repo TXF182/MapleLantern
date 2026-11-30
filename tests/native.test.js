@@ -1398,3 +1398,22 @@ test("衣柜衣物行：图标收进行卡，动作按钮仍是无图标的动�
   assert.equal(action.getAttribute("data-ml-ward-item"), null, "无图标动作行不应套衣物行卡");
   assert.equal(action.querySelector(".ml-ward-body"), null);
 });
+test("1.7.0 兼容诊断：第三方签名命中、选择器与让位原因可读", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const base = w.MapleLanternNative.compatReport();
+  assert.ok(Array.isArray(base.adapters) && base.adapters.length >= 5);
+  assert.equal(base.host, false);
+
+  w.document.body.insertAdjacentHTML("beforeend",
+    '<div id="cheat_extended_options"></div><div id="titleCarriedclothes"></div>' +
+    '<div class="bn-bp"></div><div id="phone-wrapper"></div>');
+  const r = w.MapleLanternNative.compatReport();
+  const ids = Array.from(r.detected, (x) => x.id).sort();
+  assert.deepEqual(ids, ["basicneeds", "ce", "mee", "smartphone"]);
+  const ce = r.detected.find((x) => x.id === "ce");
+  assert.equal(ce.hits[0].selector, "#cheat_extended_options");
+  assert.match(ce.action, /让出/);
+  assert.equal(w.MapleLanternCore.selectorCanary(w.document).ok, true, "默认宿主必需锚点应齐全");
+});
+

@@ -39,13 +39,13 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.6.6，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
-  assert.equal(boot.version, "1.6.6");
-  assert.match(core, /var VERSION = "1\.6\.6"/);
-  assert.match(dossier, /var VERSION = "1\.6\.6"/);
-  assert.match(deco, /VERSION: "1\.6\.6"/);
+test("0.5.13 适配版本：六源同步 1.7.0，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
+  assert.equal(boot.version, "1.7.0");
+  assert.match(core, /var VERSION = "1\.7\.0"/);
+  assert.match(dossier, /var VERSION = "1\.7\.0"/);
+  assert.match(deco, /var VERSION = "1\.7\.0"/);
   assert.equal(packBoot.version, boot.version, "图库包版本必须与本体一致");
-  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.6\.6/);
+  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.7\.0/);
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.ok(gv, "缺少 GameVersion 依赖");
@@ -54,7 +54,7 @@ test("0.5.13 适配版本：六源同步 1.6.6，GameVersion 覆盖 0.5.12.13–
   const packGv = packBoot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.equal(packGv.version, GAME_RANGE, "图库包同样要放行 0.5.13.x");
   const ml = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
-  assert.equal(ml.version, ">=1.6.6", "图库包对本体的最低版本必须同步");
+  assert.equal(ml.version, ">=1.7.0", "图库包对本体的最低版本必须同步");
 
   assert.ok(satisfiesGameRange("0.5.12.13"), "旧版 0.5.12.13 仍需放行，避免升级后旧端掉包");
   assert.ok(satisfiesGameRange("0.5.13.7"), "0.5.13.7 本地官方包必须放行");
@@ -116,3 +116,5 @@ test("DOM：只有 passage 内 label > input[type=radio] 被标记，手机岛�
   assert.equal(w.document.getElementById("phone-radio").hasAttribute("data-ml-radio-row"), false,
     "手机岛 label 不能进入原生单选皮肤");
 });
+
+

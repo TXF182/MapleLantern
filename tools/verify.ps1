@@ -58,6 +58,7 @@ $stamp = [ordered]@{
   schema = 1
   version = [string]$boot.version
   gitHead = (& "C:\Users\27352\Git\cmd\git.exe" -C $rootPath rev-parse HEAD 2>$null | Out-String).Trim()
+  gitTag = (& "C:\Users\27352\Git\cmd\git.exe" -C $rootPath describe --tags --exact-match HEAD 2>$null | Out-String).Trim()
   gitStatus = (& "C:\Users\27352\Git\cmd\git.exe" -C $rootPath status --short 2>$null | Out-String).Trim()
   sourceHash = $before.hash
   sourceFiles = $before.files

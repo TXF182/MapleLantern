@@ -32,6 +32,25 @@
       clear: "清空",
       visible: "显示",
       z: "Z 序偏移",
+      alpha: "不透明度",
+      blend: "混合",
+      local: "本地图",
+      importLocal: "导入本地图",
+      clearLocal: "移除本地图",
+      localHint: "PNG 512×256，保留透明通道；只存本机 IndexedDB，不进存档。",
+      localBad: "导入失败：请换一张 PNG/WebP/JPEG（≤15 MB）",
+      localSaved: "本地图已导入",
+      localRemoved: "已移除本地图",
+      sceneAuto: "启用场景预设（按地点）",
+      sceneHint: "场景预设一次接管九层；命中时优先于背景/前景自动，未命中则回落到下面的自动规则。",
+      sceneCurrent: "当前场景",
+      sceneNone: "未命中",
+      sceneManual: "手动套用会关闭场景自动。",
+      bindLocations: "绑定地点",
+      presetLocationsPrompt: "绑定地点（逗号/空格分隔，留空=不绑定）",
+      presetLocations: "地点",
+      presetNoLocations: "未绑定地点",
+      presetBound: "已绑定",
       picker: "图库",
       search: "搜索地点 / 图片名",
       onlyLocal: "只看本地点可用",
@@ -134,6 +153,25 @@
       clear: "Clear",
       visible: "Visible",
       z: "Z offset",
+      alpha: "Opacity",
+      blend: "Blend",
+      local: "Local image",
+      importLocal: "Import local image",
+      clearLocal: "Remove local image",
+      localHint: "PNG 512×256 with alpha; stored in local IndexedDB, not in saves.",
+      localBad: "Import failed: use PNG/WebP/JPEG (≤15 MB)",
+      localSaved: "Local image imported",
+      localRemoved: "Local image removed",
+      sceneAuto: "Enable scene presets (by location)",
+      sceneHint: "A scene preset takes over all nine layers; it wins over background/foreground auto when matched, and falls back when not.",
+      sceneCurrent: "Current scene",
+      sceneNone: "No match",
+      sceneManual: "Applying a preset manually turns scene auto off.",
+      bindLocations: "Bind locations",
+      presetLocationsPrompt: "Bind locations (comma/space separated; empty = unbound)",
+      presetLocations: "Locations",
+      presetNoLocations: "No locations bound",
+      presetBound: "Bound",
       picker: "Gallery",
       search: "Search location / image",
       onlyLocal: "Only images usable here",
@@ -258,6 +296,9 @@
     bgTotal: 0,
     fgCount: 0,
     fgTotal: 0,
+    localHydrated: false,
+    localBusy: {},
+    localStatus: {},
     openGroups: { background: true, foreground: false }
   };
 
@@ -521,6 +562,12 @@
       D.restoreAutoForeground(v);
       v.decoAutoFgEnabled = false;
     }
+    if (v.decoImageLocal && v.decoImageLocal[layer.id]) {
+      delete v.decoImageLocal[layer.id];
+      D.clearLocalImage(layer.id);
+      var assets = assetsApi();
+      if (assets && typeof assets.drop === "function") assets.drop(localKey(layer));
+    }
     v[layer.varKey] = normalized;
     v[layer.showKey] = true;
     if (layer.id === "background1") delete v.decoAutoBgSource;
@@ -551,6 +598,126 @@
     v.decoImageZ[layer.zKey] = n;
     if (labelNode) labelNode.textContent = (n > 0 ? "+" : "") + n;
     refresh();
+  }
+
+  function setAlpha(layer, value, labelNode) {
+    var v = vars();
+    if (!v || !layer) return;
+    if (!v.decoImageAlpha || typeof v.decoImageAlpha !== "object") v.decoImageAlpha = {};
+    var pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+    v.decoImageAlpha[layer.id] = pct / 100;
+    if (labelNode) labelNode.textContent = pct + "%";
+    refresh();
+  }
+
+  function setComposite(layer, value) {
+    var v = vars();
+    if (!v || !layer) return;
+    if (!v.decoImageComposite || typeof v.decoImageComposite !== "object") v.decoImageComposite = {};
+    if (D.COMPOSITES.indexOf(value) < 0) value = "source-over";
+    v.decoImageComposite[layer.id] = value;
+    refresh();
+  }
+
+  function assetsApi() {
+    return root.MapleLanternDossierAssets || null;
+  }
+
+  function localKey(layer) {
+    return "decoLayer/" + layer.id;
+  }
+
+  function markLocal(v, layer) {
+    if (!v.decoImageLocal || typeof v.decoImageLocal !== "object") v.decoImageLocal = {};
+    v.decoImageLocal[layer.id] = true;
+    v[layer.varKey] = "none";
+    v[layer.showKey] = true;
+    if (!v.decoImagePath || typeof v.decoImagePath !== "object") v.decoImagePath = {};
+    delete v.decoImagePath[layer.id];
+    if (layer.id === "background1") {
+      D.restoreAutoBackground(v);
+      v.decoAutoBgEnabled = false;
+      delete v.decoAutoBgSource;
+    }
+    if (layer.id === "foreground1") {
+      D.restoreAutoForeground(v);
+      v.decoAutoFgEnabled = false;
+      delete v.decoAutoFgSource;
+    }
+  }
+
+  function importLayer(layer, file) {
+    if (!layer || !file || state.localBusy[layer.id]) return;
+    var assets = assetsApi();
+    if (!assets || typeof assets.processLayer !== "function") {
+      state.localStatus[layer.id] = t("localBad");
+      rebuildPage();
+      return;
+    }
+    state.localBusy[layer.id] = true;
+    state.localStatus[layer.id] = "";
+    rebuildPage();
+    assets.processLayer(file).then(function (res) {
+      if (!res || !res.dataUrl) throw new Error("empty");
+      return Promise.resolve(assets.save(localKey(layer), res.blob, {
+        kind: "deco", layer: layer.id, w: res.w, h: res.h, bytes: res.bytes
+      })).then(function () {
+        var v = vars();
+        if (!v) return;
+        if (!D.setLocalImage(layer.id, res.dataUrl)) throw new Error("bad-data-url");
+        markLocal(v, layer);
+        state.localStatus[layer.id] = t("localSaved");
+        refresh();
+        rebuildPage();
+      });
+    }).catch(function () {
+      state.localStatus[layer.id] = t("localBad");
+    }).then(function () {
+      state.localBusy[layer.id] = false;
+      rebuildPage();
+    });
+  }
+
+  function clearLocal(layer) {
+    if (!layer) return;
+    var v = vars();
+    var assets = assetsApi();
+    D.clearLocalImage(layer.id);
+    if (v && v.decoImageLocal) delete v.decoImageLocal[layer.id];
+    if (assets && typeof assets.drop === "function") assets.drop(localKey(layer));
+    state.localStatus[layer.id] = t("localRemoved");
+    refresh();
+    rebuildPage();
+  }
+
+  /* 存档只存 decoImageLocal 标记；真图在 IndexedDB。每次打开布景页最多恢复一次。 */
+  function hydrateLocalLayers() {
+    if (state.localHydrated) return;
+    state.localHydrated = true;
+    var v = vars();
+    var assets = assetsApi();
+    if (!v || !assets || typeof assets.load !== "function") return;
+    var pending = 0;
+    D.LAYERS.forEach(function (layer) {
+      if (!D.layerLocal(v, layer.id) || D.localImageUrl(layer.id)) return;
+      pending++;
+      Promise.resolve()
+        .then(function () { return assets.load(localKey(layer)); })
+        .then(function (rec) {
+          if (!rec || !rec.blob) throw new Error("missing");
+          return assets.dataUrlFor(localKey(layer), rec.blob);
+        })
+        .then(function (url) {
+          if (!url || !D.setLocalImage(layer.id, url)) throw new Error("bad");
+          pending--;
+          if (pending === 0) { refresh(); rebuildPage(); }
+        })
+        .catch(function () {
+          pending--;
+          if (v.decoImageLocal) delete v.decoImageLocal[layer.id];
+          if (pending === 0) { refresh(); rebuildPage(); }
+        });
+    });
   }
 
   function readList(v, key) {
@@ -893,7 +1060,16 @@
     img.loading = "lazy";
     thumbWrap.appendChild(img);
     thumbWrap.appendChild(text("span", t("empty"), "ml-deco-thumb-empty"));
-    loadThumb(img, v[layer.varKey], folderOf(layer), t("empty"));
+    var localUrl = D.layerLocal(v, layer.id) ? D.localImageUrl(layer.id) : "";
+    if (localUrl) {
+      img.src = localUrl;
+      img.style.visibility = "visible";
+      setThumbState(img, "ready", t("empty"));
+    } else if (D.layerLocal(v, layer.id)) {
+      setThumbState(img, "loading", t("loading"));
+    } else {
+      loadThumb(img, v[layer.varKey], folderOf(layer), t("empty"));
+    }
     card.appendChild(thumbWrap);
 
     var row = el("div", "ml-deco-card-row");
@@ -902,6 +1078,31 @@
     row.appendChild(choose);
     row.appendChild(button(t("clear"), "ml-btn ml-btn-sm", function () { setImage(layer, "none", folderOf(layer)); }));
     card.appendChild(row);
+
+    var localRow = el("div", "ml-deco-card-row");
+    var localInput = el("input", "ml-deco-file", { type: "file", accept: "image/png,image/webp,image/jpeg", "data-deco-local-input": layer.id });
+    localInput.hidden = true;
+    localInput.addEventListener("change", function () {
+      var file = localInput.files && localInput.files[0];
+      localInput.value = "";
+      if (file) importLayer(layer, file);
+    });
+    localRow.appendChild(localInput);
+    var localBtn = button(state.localBusy[layer.id] ? t("loading") : t("importLocal"), "ml-btn ml-btn-sm", function () {
+      if (!state.localBusy[layer.id]) localInput.click();
+    });
+    localBtn.setAttribute("data-deco-local-import", layer.id);
+    localBtn.disabled = !!state.localBusy[layer.id];
+    localRow.appendChild(localBtn);
+    if (D.layerLocal(v, layer.id)) {
+      var clearLocalBtn = button(t("clearLocal"), "ml-btn ml-btn-sm", function () { clearLocal(layer); });
+      clearLocalBtn.setAttribute("data-deco-local-clear", layer.id);
+      localRow.appendChild(clearLocalBtn);
+    }
+    card.appendChild(localRow);
+    if (D.layerLocal(v, layer.id) || state.localStatus[layer.id]) {
+      card.appendChild(text("p", state.localStatus[layer.id] || t("localHint"), "ml-hint ml-deco-local-hint"));
+    }
 
     var row2 = el("div", "ml-deco-card-row");
     var vis = el("label", "ml-deco-check");
@@ -922,6 +1123,30 @@
     zrow.appendChild(range);
     zrow.appendChild(zval);
     card.appendChild(zrow);
+
+    var alphaRow = el("div", "ml-deco-z");
+    alphaRow.appendChild(text("span", t("alpha"), "ml-deco-z-label"));
+    var alpha = el("input", "ml-deco-range", { type: "range", min: "0", max: "100", step: "1", "data-deco-alpha": layer.id });
+    var alphaPct = Math.round(D.layerAlpha(layer, v) * 100);
+    alpha.value = String(alphaPct);
+    var alphaVal = text("span", alphaPct + "%", "ml-deco-zval");
+    alpha.addEventListener("input", function () { setAlpha(layer, alpha.value, alphaVal); });
+    alphaRow.appendChild(alpha);
+    alphaRow.appendChild(alphaVal);
+    card.appendChild(alphaRow);
+
+    var blendRow = el("div", "ml-deco-z");
+    blendRow.appendChild(text("span", t("blend"), "ml-deco-z-label"));
+    var blend = el("select", "ml-deco-select", { "data-deco-blend": layer.id });
+    ["source-over", "multiply", "screen", "overlay"].forEach(function (mode) {
+      var opt = el("option", "", { value: mode });
+      opt.textContent = mode;
+      if (D.layerComposite(layer, v) === mode) opt.selected = true;
+      blend.appendChild(opt);
+    });
+    blend.addEventListener("change", function () { setComposite(layer, blend.value); });
+    blendRow.appendChild(blend);
+    card.appendChild(blendRow);
 
     if (state.picker && state.pickerLayer && state.pickerLayer.id === layer.id) card.appendChild(state.picker);
     return card;
@@ -986,6 +1211,25 @@
         var preset = presets[currentSlot];
         var row = el("div", "ml-deco-preset", { "data-deco-preset": String(currentSlot) });
         row.appendChild(text("span", preset ? String(preset.name || ("#" + currentSlot)) : (t("blankPreset") + " " + currentSlot), "ml-deco-preset-name"));
+        var locs = preset && Array.isArray(preset.locations) ? preset.locations : [];
+        var locMeta = text("span", locs.length ? (t("presetLocations") + ": " + locs.join(", ")) : t("presetNoLocations"), "ml-deco-preset-meta");
+        locMeta.setAttribute("data-deco-preset-locations", String(currentSlot));
+        row.appendChild(locMeta);
+        if (preset) {
+          var bind = button(t("bindLocations"), "ml-btn ml-btn-sm", function () {
+            var current = vars();
+            if (!current) return;
+            var here = hereOf(D.locationInfo(current, setup(), passage()));
+            var fallback = locs.length ? locs.join(", ") : (here !== "none" ? here : "");
+            var answer = askText(t("presetLocationsPrompt"), fallback);
+            if (answer === null) return;
+            D.setPresetLocations(current, currentSlot, answer);
+            refresh();
+            rebuildPage();
+          });
+          bind.setAttribute("data-deco-preset-bind", String(currentSlot));
+          row.appendChild(bind);
+        }
 
         var apply = button(t("applyPreset"), "ml-btn ml-btn-sm", function () {
           var current = vars();
@@ -1031,7 +1275,10 @@
       var next = D.nextPresetSlot(current);
       var name = askText(t("presetNamePrompt"), "预设 " + next);
       if (name === null) return;
-      D.savePreset(current, next, name);
+      var here = hereOf(D.locationInfo(current, setup(), passage()));
+      var locations = askText(t("presetLocationsPrompt"), here !== "none" ? here : "");
+      if (locations === null) return;
+      D.savePreset(current, next, name, locations);
       refresh();
       rebuildPage();
     });
@@ -1109,6 +1356,32 @@
     section.appendChild(text("h4", t("autoSection"), "ml-deco-section-title"));
 
     var toggles = el("div", "ml-deco-auto-toggles");
+    var sceneLabel = el("label", "ml-deco-check");
+    var scene = el("input", "", { type: "checkbox", "data-deco-auto-scene-toggle": "1" });
+    scene.checked = v.decoAutoSceneEnabled === true;
+    scene.addEventListener("change", function () {
+      var current = vars();
+      if (!current) return;
+      current.decoAutoSceneEnabled = scene.checked;
+      if (scene.checked) {
+        /* 场景预设与单层自动互斥：避免同一次 passage 两套规则争背景1/前景1。 */
+        if (current.decoAutoBgActive === true) D.restoreAutoBackground(current);
+        if (current.decoAutoFgActive === true) D.restoreAutoForeground(current);
+        current.decoAutoBgEnabled = false;
+        current.decoAutoFgEnabled = false;
+        delete current.decoAutoBgSource;
+        delete current.decoAutoFgSource;
+        D.applySceneOnPassage(current, setup(), passage());
+      } else {
+        delete current.decoAutoSceneSlot;
+      }
+      refresh();
+      rebuildPage();
+    });
+    sceneLabel.appendChild(scene);
+    sceneLabel.appendChild(text("span", t("sceneAuto")));
+    toggles.appendChild(sceneLabel);
+
     var autoLabel = el("label", "ml-deco-check");
     var auto = el("input", "", { type: "checkbox", "data-deco-auto-toggle": "1" });
     auto.checked = v.decoAutoBgEnabled === true;
@@ -1161,10 +1434,14 @@
     section.appendChild(filterLabel);
 
     section.appendChild(text("p", t("autoHint"), "ml-hint"));
+    section.appendChild(text("p", t("sceneHint"), "ml-hint"));
     var bgOn = v.decoAutoBgEnabled === true;
     var fgOn = v.decoAutoFgEnabled === true;
-    var stateNode = el("div", "ml-deco-auto-state" + ((bgOn || fgOn) ? " is-on" : ""), { "data-deco-auto-state": "1" });
-    stateNode.textContent = (bgOn ? t("autoBgOn") : t("autoBgOff")) + " · " + (fgOn ? t("autoFgOn") : t("autoFgOff"));
+    var sceneOn = v.decoAutoSceneEnabled === true;
+    var sceneMatch = sceneOn ? D.scenePresetFor(v, info) : null;
+    var sceneText = sceneOn ? (t("sceneCurrent") + ": " + (sceneMatch ? String(sceneMatch.preset.name || ("#" + sceneMatch.slot)) : t("sceneNone"))) : t("sceneManual");
+    var stateNode = el("div", "ml-deco-auto-state" + ((bgOn || fgOn || sceneOn) ? " is-on" : ""), { "data-deco-auto-state": "1" });
+    stateNode.textContent = (bgOn ? t("autoBgOn") : t("autoBgOff")) + " · " + (fgOn ? t("autoFgOn") : t("autoFgOff")) + " · " + sceneText;
     section.appendChild(stateNode);
     var chips = el("div", "ml-deco-chips", { "data-deco-locations": "1" });
     var list = readList(v, "decoAutoBgLocations");
@@ -1345,6 +1622,7 @@
     pane.textContent = "";
     var page = el("div", "ml-deco-page", { "data-deco-page": "1" });
     state.page = page;
+    hydrateLocalLayers();
     page.appendChild(buildStatus());
     page.appendChild(buildPicker());
     page.appendChild(buildLayers());

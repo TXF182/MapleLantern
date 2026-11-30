@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-11-27 / 版本 **1.6.0**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-11-30 / 版本 **1.7.0**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.6.0 扫描口径**：`src` 21 文件 = 11 JS + 7 CSS + `boot.json` + `README.md`；测试 17 个 `*.test.js` / **340 断言**；图库 106 背景 + 106 前景；`tools/verify.ps1` 4/4（76 文件 / `63e90109f370a51d`，stamp `482206de…`）。1.6.0 新增 `ui-kit.js` / `ui-kit.css` 两文件（五入口原语 + 状态矩阵 + 四高频面/布景/原生衣柜迁移），行号与测试计数在此表补齐。
+> **1.7.0 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 18 个 `*.test.js` / **367 断言**；图库 106 背景 + 106 前景，1× 全彩 512×256 RGBA；`pack.ps1 -Force` 验证 367/367 + host PASS，主包 21 条目 / 256,908 B。1.6.0 的 `ui-kit` 两文件仍在；1.7.0 增量见 1.8。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -165,6 +165,18 @@
 | FN-ui-segmented | segmented(opts) | ui-kit.js:95 | radiogroup；`aria-checked`、`data-ui-option`、方向键/Home/End；disabled 保持 disabled 状态且键盘跳过 | ui-kit |
 | FN-ui-export | window.MapleLanternUI | ui-kit.js:161 | 导出 el/mark/row/card/section/segmented；ES5，无 :scope/模板字符串/可选链 | ui-kit/contract |
 
+### 1.8 1.7.0 增量（图库 / 场景层 / 兼容诊断）
+
+| ID | 功能 | 位置 | 要点 | 测试 |
+|---|---|---|---|---|
+| FN-1701 | 逐层不透明度 | deco-core.js:1200 附近；deco-panel.js:1129 | 每层 0–100% 滑杆写 `decoImageAlpha`；`syncLayerParams` 同步 `CanvasModels.main`、`pet` 与全部 `CanvasModelCaches` 槽位 | deco / deco-panel / pack-probe |
+| FN-1702 | 逐层混合模式 | deco-core.js `COMPOSITES`；deco-panel.js | `source-over/multiply/screen/overlay` 四值；非法值回落 `source-over` | deco / deco-panel |
+| FN-1703 | 场景预设按地点接管 | deco-core.js:385/477/487 | 预设保存 `locations`；`applySceneOnPassage` 按地点链命中后套用九层，优先于单层自动；手动套用关闭自动场景 | deco / deco-panel |
+| FN-1704 | 自定义布景图导入 | dossier-assets.js:248；deco-panel.js:652/1083 | PNG/WebP/JPEG 固定转 `512×256` PNG，`contain` 居中保 alpha；写 IndexedDB `decoLayer/<id>`，运行时只用 data URL（CSP 禁 blob） | deco / dossier / pack-probe |
+| FN-1705 | 第三方兼容诊断 | maplelantern-native.js:108/147；render.js:973 | 适配器表覆盖 DoLGameUI / MapleBirchCE / MEE / BasicNeeds / DolSmartPhone，输出选择器、命中数、让位原因 | native / deco-panel |
+| FN-1706 | 启动锚点 canary | core.js:736/757 | 必需 `#passages`、`#ui-bar`；可选 `.passage`、`#customOverlay`、`#mobileStats`、`#storyCaption`、`#cheat_extended_options` | core / pack-probe |
+| FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
+| FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；版本六源 + 图库依赖 + 文档一致性 | pack / version-check |
 ## 2. CSS 分区矩阵
 
 ### 2.1 maplelantern-native.css（`html[data-ml-native="on"]` 前导；行号 = 分区起点）
@@ -349,3 +361,10 @@ cd MapleLantern\src
 Select-String -Path *.js -Pattern '^  (function \w+|var [A-Z_]+ =)' | ForEach-Object { $_.Filename + ":" + $_.LineNumber }
 Select-String -Path *.css -Pattern '^-{1,3} [-=]+ .*' | ForEach-Object { $_.Filename + ":" + $_.LineNumber }
 ```
+
+
+
+
+
+
+

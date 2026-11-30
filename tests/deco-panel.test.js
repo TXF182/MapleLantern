@@ -477,3 +477,30 @@ test("销毁：移除布景页并清空 API", async () => {
   assert.equal(w.MapleLanternDecoPanel, null);
   assert.equal(w.document.querySelector("[data-deco-page]"), null);
 });
+
+test("1.7.0 布景页：逐层透明度/混合、场景预设开关、本地图入口", async () => {
+  const { w } = await openDeco({
+    mutable: true,
+    seed: { v: 1, lang: "zh", motion: false },
+    setup: setupTown(),
+    renderer: fakeRenderer()
+  });
+  const page = w.document.querySelector("[data-deco-page]");
+  const alpha = page.querySelector('[data-deco-alpha="background1"]');
+  assert.ok(alpha, "每层必须有透明度滑杆");
+  alpha.value = "40";
+  alpha.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await wait(2);
+  assert.equal(w.SugarCube.State.variables.decoImageAlpha.background1, 0.4);
+
+  const blend = page.querySelector('[data-deco-blend="background1"]');
+  assert.ok(blend, "每层必须有混合模式下拉");
+  blend.value = "multiply";
+  blend.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await wait(2);
+  assert.equal(w.SugarCube.State.variables.decoImageComposite.background1, "multiply");
+
+  assert.ok(page.querySelector("[data-deco-auto-scene-toggle]"), "场景预设开关");
+  assert.ok(page.querySelector('[data-deco-local-import="background1"]'), "本地图导入入口");
+  assert.ok(page.querySelector('[data-deco-preset-locations="1"]'), "预设显示地点绑定");
+});

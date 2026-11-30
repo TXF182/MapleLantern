@@ -730,6 +730,13 @@
   #ml-root .ml-tabs { padding: 0 6px; }
   #ml-root .ml-tab { padding: 0 2px; gap: 2px; }
 }
+/* 320px + 140% 字号：7 个页签单行必然横向溢出。改为三列多行，
+   标签不再被滚出可视区；多行下取消单光线指示器（它按单行 offset 定位）。 */
+@media (max-width: 380px) {
+  #ml-root .ml-tabs { flex-wrap: wrap; overflow-x: visible; padding: 0 4px; }
+  #ml-root .ml-tab { flex: 1 1 33.333%; min-height: 42px; }
+  #ml-root .ml-tab-glint { display: none; }
+}
 #ml-root .ml-tab:hover { color: var(--ml-muted); background: rgba(255, 255, 255, .03); }
 #ml-root .ml-tab[aria-selected="true"] { color: var(--ml-accent); text-shadow: 0 0 10px var(--ml-accent-soft); }
 /* 单一光线指示器：切页签时从旧标签滑向新标签，而不是每个标签各自淡入。
@@ -1107,6 +1114,15 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+
+#ml-root .ml-compat { margin: 0 0 12px; }
+#ml-root .ml-compat-title { margin: 4px 0 6px; font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-text); }
+#ml-root .ml-compat-row { padding: 8px 0; border-bottom: 1px solid var(--ml-line); }
+#ml-root .ml-compat-row:last-child { border-bottom: 0; }
+#ml-root .ml-compat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#ml-root .ml-compat-name { font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-text); }
+#ml-root .ml-compat-sel { color: var(--ml-faint); font-family: var(--ml-mono, monospace); font-size: calc(9.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); overflow-wrap: anywhere; text-align: right; }
+#ml-root .ml-compat-action { margin: 3px 0 0; color: var(--ml-muted); font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); line-height: 1.45; overflow-wrap: anywhere; }
 
 #ml-root .ml-btn {
   display: inline-flex;

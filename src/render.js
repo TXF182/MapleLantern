@@ -30,6 +30,7 @@
     host: null,
     lastFocus: null,
     lastRenderMs: 0,
+    canary: null,
     closeTimer: 0,
     scrollTimer: 0,
     drag: null,
@@ -119,6 +120,13 @@
       if (v.version && typeof v.version === "string") { return v.version; }
     } catch (e) { /* ignore */ }
     return null;
+  }
+
+  function nativeCompat() {
+    try {
+      var api = window.MapleLanternNative;
+      return api && typeof api.compatReport === "function" ? api.compatReport() : null;
+    } catch (e) { return null; }
   }
 
   function readModel() {
@@ -957,7 +965,30 @@
     dl.appendChild(dlRow(s["sys.storage"], state.storageOK ? s["storage.ok"] : s["storage.no"]));
     dl.appendChild(dlRow(s["sys.motion"], state.settings.motion ? s["motion.system"] : s["motion.off"]));
     dl.appendChild(dlRow(s["sys.mode"], state.settings.theme === "auto" ? s["mode.auto"] : s["mode.manual"]));
+    var canary = state.canary || C.selectorCanary(doc);
+    dl.appendChild(dlRow(s["system.canary"], canary.ok ? (s["system.canaryOk"] + " · " + canary.hit + "/" + canary.total) : (s["system.canaryBad"] + ": " + canary.requiredMissing.join(", "))));
     pane.appendChild(dl);
+
+    var compat = nativeCompat();
+    var compatBox = el("section", "ml-compat", { "data-ml-compat": "1" });
+    compatBox.appendChild(text("h4", s["system.compat"], "ml-compat-title"));
+    compatBox.appendChild(text("p", s["system.compatHint"], "ml-note is-faint"));
+    if (!compat) {
+      compatBox.appendChild(text("p", s["system.compatNone"], "ml-note"));
+    } else if (!compat.detected.length) {
+      compatBox.appendChild(text("p", s["system.compatNone"], "ml-note"));
+    } else {
+      compat.detected.forEach(function (row) {
+        var item = el("div", "ml-compat-row", { "data-compat-id": row.id });
+        var head = el("div", "ml-compat-head");
+        head.appendChild(text("strong", row.name, "ml-compat-name"));
+        head.appendChild(text("span", row.hits.length ? (row.hits[0].selector + " · " + row.hits[0].count) : "api", "ml-compat-sel"));
+        item.appendChild(head);
+        item.appendChild(text("p", row.action, "ml-compat-action"));
+        compatBox.appendChild(item);
+      });
+    }
+    pane.appendChild(compatBox);
 
     var copy = el("button", "ml-btn ml-btn-wide", { type: "button" });
     ui(copy, "action", "normal");
@@ -977,6 +1008,8 @@
         lang: state.lang,
         repaired: state.repaired,
         stateReadable: !!getVars(),
+        canary: state.canary || C.selectorCanary(doc),
+        compat: nativeCompat(),
         at: new Date().toISOString()
       }), null, 2);
       copyText(payload).then(function (ok) { toast(ok ? s["system.copied"] : s["system.copyFail"]); });
@@ -1903,6 +1936,7 @@
     if (state.mounted) { return; }
     if (!doc.body) { setTimeout(mount, 30); return; }
     loadSettings();
+    state.canary = C.selectorCanary(doc);
     buildRoot();
     renderChrome();
     applySettings();
@@ -1951,6 +1985,8 @@
         reducedMotion: prefersReduced(), theme: state.settings && state.settings.theme,
         lang: state.lang, repaired: state.repaired, stateReadable: !!getVars(),
         renderMs: state.lastRenderMs,
+        canary: state.canary || C.selectorCanary(doc),
+        compat: nativeCompat(),
         at: new Date().toISOString()
       });
     }

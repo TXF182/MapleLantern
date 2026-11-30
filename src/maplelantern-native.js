@@ -102,6 +102,77 @@
     } catch (e) { return false; }
   }
 
+  /* 第三方兼容适配器表：检测签名、命中数量和让位/接管原因全部集中在这里。
+     以前这些选择器散落在 CSS 与 apply 分支里，玩家只能看到“坏了/没坏”，
+     看不到到底命中了谁、为什么让位。 */
+  var COMPAT_ADAPTERS = [
+    {
+      id: "host", name: "DoLGameUI",
+      selectors: [],
+      detect: hostEnabled,
+      action: "宿主 apiVersion 1 接管原生壳；灯台停止改写 #customOverlay 根"
+    },
+    {
+      id: "ce", name: "MapleBirchCE",
+      selectors: ["#cheat_extended_options", "#CE_settingsDiv", ".CEtab", ".CEbuttonBar", "#mce-root"],
+      action: "只让出作弊页内层排版；灯台外壳、页签和关闭键仍保留"
+    },
+    {
+      id: "mee", name: "MyExhibitionism (MEE)",
+      selectors: ["#titleCarriedclothes", ".clothing-takeback-button-container"],
+      action: "随身衣物页解除全屏裁剪，左侧衣柜点击不拦截"
+    },
+    {
+      id: "basicneeds", name: "BasicNeeds",
+      selectors: [".bn-bp", "#bn-panel", "#bn-bp-detailbox"],
+      action: "背包详情盒改右侧栏/底部抽屉；侧栏状态卡保留 8 行"
+    },
+    {
+      id: "smartphone", name: "DolSmartPhone",
+      selectors: ["#phone-wrapper", "#phone-popup-container"],
+      action: "手机子树不套正文标题/按钮规则，只保留弹窗关闭键回退"
+    }
+  ];
+
+  function selectorHits(selectors) {
+    var hits = [];
+    (selectors || []).forEach(function (selector) {
+      var n = 0;
+      try { n = doc.querySelectorAll(selector).length; } catch (e) { n = 0; }
+      if (n > 0) hits.push({ selector: selector, count: n });
+    });
+    return hits;
+  }
+
+  function compatReport() {
+    var detected = [];
+    var clear = [];
+    var rows = [];
+    COMPAT_ADAPTERS.forEach(function (adapter) {
+      var hits = selectorHits(adapter.selectors);
+      var api = typeof adapter.detect === "function" ? !!adapter.detect() : false;
+      var on = api || hits.length > 0;
+      var row = {
+        id: adapter.id,
+        name: adapter.name,
+        detected: on,
+        api: api,
+        hits: hits,
+        selector: hits.length ? hits[0].selector : "",
+        action: adapter.action
+      };
+      rows.push(row);
+      (on ? detected : clear).push(row);
+    });
+    return {
+      host: hostEnabled(),
+      adapters: rows,
+      detected: detected,
+      clear: clear,
+      at: new Date().toISOString()
+    };
+  }
+
   function setRoot(on) {
     doc.documentElement.setAttribute(ATTR, on ? "on" : "off");
     doc.documentElement.setAttribute("data-ml-motion", state.settings.motion ? "on" : "off");
@@ -2470,7 +2541,10 @@
     refresh: schedule,
     apply: apply,
     destroy: destroy,
+    compatReport: compatReport,
+    adapters: COMPAT_ADAPTERS.map(function (a) { return { id: a.id, name: a.name, selectors: a.selectors.slice() }; }),
     stats: function () {
+      var report = compatReport();
       return {
         applies: state.perf.applies,
         sweeps: state.perf.sweeps,
@@ -2480,7 +2554,11 @@
         ceNorm: state.perf.ceNorm,
         ceReady: state.ceReady,
         ceDirty: state.ceDirty,
-        ceSig: state.ceSig
+        ceSig: state.ceSig,
+        compat: {
+          detected: report.detected.map(function (r) { return r.id; }),
+          clear: report.clear.map(function (r) { return r.id; })
+        }
       };
     }
   };

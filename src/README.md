@@ -1,4 +1,6 @@
-# 灯台 · Lantern（MapleLantern 1.6.6）
+# 灯台 · Lantern（MapleLantern 1.7.0）
+
+- **1.7.0 · 图库全彩 + 布景场景层**：图库 1× 主包 212 张统一 512×256 RGBA 全彩（背景去掉 256 色量化），另出 2× HD 包与 1× 二选一；九层新增逐层 alpha 与 `source-over/multiply/screen/overlay` 混合，`syncLayerParams` 同步 main/pet/全部缓存槽；预设可绑定地点并按地点链接管九层（场景优先于单层自动）；九层可导入本地 PNG/WebP/JPEG，固定转 512×256 PNG 存 IndexedDB；系统页新增第三方兼容诊断（DoLGameUI/CE/MEE/BasicNeeds/DolSmartPhone 的选择器、命中数与让位原因）与启动锚点 canary；320px + 140% 字号页签改三列多行；身心页补疼痛/卫生/氧气三项固定上限读数。全量 **367/367 PASS**（18 个测试文件）。
 
 - **1.6.6 · ModLoader Neo 版本门禁修复**：Neo 的 `InfiniteSemVer` 只按 `&&` 拆分同一区间的上下界，`>=0.5.12.13 <0.5.14.0` 的空格写法会被当成单条 `>=` 解析，正好 `0.5.12.13` 反而判不满足。本体与图库包的 `GameVersion` 统一改为 `>=0.5.12.13 && <0.5.14.0`，真实 Neo 环境依赖检查通过。
 - **1.6.5 · 滤镜接原版天气 + 图库瘦身**：`computeOverlay` 不再硬编码天气表，改为读 `Weather.current().darkenFactor.sky` / `Weather.fog` / `precipitation`；晴天 0 压暗，已知天气沿用旧值，未知天气按 `sky` 推算。雪天用 `screen` 冷白，雾按浓度出 `veil` 第二遍（低雾不参与）。布景滤镜新增 0–100% 强度滑杆，换天气走 220ms `easeOutCubic`，`prefers-reduced-motion` 直接落值；没有 `requestAnimationFrame` 的宿主也直接落终值。图库背景 106 张改为 256 色调色板 PNG（alpha 逐像素不变），背景 11.67 → 2.71 MB，图库包 14.35 → 4.99 MB；前景软边图保持原样。`tools/quantize-imagepack.py` 负责量化并做 PSNR/alpha/尺寸门槛，不合格整批不写盘。
@@ -143,8 +145,8 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ## 安装
 
 1. 打开游戏，`Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.5.13.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
-3. 再导入 `MapleLantern-ImagePack-1.5.13.mod.zip` 布景图库（106 背景 + 106 前景）；只装本体也能运行布景功能，但没有图可显示。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.0.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
+3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip` 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。安装后无需重启游戏。
 
 > 直接把 zip 复制进 `game\` 目录**不等于安装**：玩家侧 Mod 来自 `file://` origin 的 IndexedDB。
@@ -236,9 +238,9 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 
 ## 验证
 
-本轮（2026-11-23，Windows）实测；205–209 为历史专项读数：
+本轮（2026-11-30，Windows）实测；205–209 为历史专项读数：
 
-- `node --test tests\*.test.js`：**340 / 340 PASS**（17 个测试文件；1.5.1 绿茵/边饰/文字色；1.5.2 商店按钮链接；1.5.3 原生长列表性能与关闭态清标回归；1.5.4 DolSmartPhone 手机弹窗关闭键；1.5.5 主题预览卡与切换过场；1.5.6 手机岛收口、继承复位、日志图标与通用图片高度；1.5.7 布景独立页、页内图库、自动地点名单、备份恢复与懒加载；1.5.8 图库健康检查与缺包防误选；1.5.9 自动收录、排除不回流与一键添加所有地点；1.5.10 桌面七页签等分；1.5.11 前景目录分流、自动前景共用名单与手动恢复；1.5.12 图库本地可用/最近 8 项/JSON 往返；1.5.13 触屏 hover 收口与衣柜整宽行卡；1.5.14 衣柜行卡兜底；1.6.0 UI kit 原语/状态矩阵/四高频面语义）
+- `node --test tests\*.test.js`：**367 / 367 PASS**（18 个测试文件；1.7.0 图库/透明度/场景预设/本地图/兼容诊断/320+140 页签；1.5.1 绿茵/边饰/文字色；1.5.2 商店按钮链接；1.5.3 原生长列表性能与关闭态清标回归；1.5.4 DolSmartPhone 手机弹窗关闭键；1.5.5 主题预览卡与切换过场；1.5.6 手机岛收口、继承复位、日志图标与通用图片高度；1.5.7 布景独立页、页内图库、自动地点名单、备份恢复与懒加载；1.5.8 图库健康检查与缺包防误选；1.5.9 自动收录、排除不回流与一键添加所有地点；1.5.10 桌面七页签等分；1.5.11 前景目录分流、自动前景共用名单与手动恢复；1.5.12 图库本地可用/最近 8 项/JSON 往返；1.5.13 触屏 hover 收口与衣柜整宽行卡；1.5.14 衣柜行卡兜底；1.6.0 UI kit 原语/状态矩阵/四高频面语义）
 - `node tools\bench-native.js`：静态 6 选项页单次换页 **apply 5 次 / 补扫 2 拍 / pack 1 次 / 必要写入 6 次（跳过 345 次同值写）**；CE 面板打开后正文 refresh 20 次 **ceNorm +0**；200 选项页连续 20 次 apply **39ms、pack 0 次、写入 0 次（跳过 1380 次同值写）**
 - 移动端（≤899px）`html` 与弹层背景改为 `background-attachment: scroll`，避免固定背景在弹层内滚动时每帧重绘；桌面仍 `fixed`
 - 真实 `Lake Shore`（390×844，Edge 隔离 profile，宿主 DoLGameUI 4.2.0 启用，1.1.8 包）：**4 个选项全部为 `.ml-option-group`**，卡片高 44px、组间距 4px、`strayIcons=[]`；`img.icon` 与 `.icon-container` 图标均在卡内 28×28；`html` 背景 `rgb(5,8,19)` + 82 层星场、`backgroundAttachment=fixed`，`body` 与 `#passages` 均透明
@@ -261,7 +263,7 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ```powershell
 node --test tests\*.test.js
 pwsh -NoProfile -File .\pack.ps1
-python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.1.17-theme.mod.zip
+python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.0.mod.zip
 node tools\game-smoke.js
 $env:HOST='1'; node tools\game-smoke.js
 ```
@@ -269,6 +271,13 @@ $env:HOST='1'; node tools\game-smoke.js
 ## 已知限制
 
 - 未在 Android / iOS 真机验证；移动端结论来自 390 / 320 / 844×390 视口模拟与 Edge 桌面渲染。
-- 页签条在 `320px + 140% 字号` 下需要横向滚动（内容区不溢出；选中页签会自动滚入视野）。
+- 320px + 140% 字号下页签改为三列多行（不再横向滚动）；更窄的 280px 视口仍未覆盖。
 - 宿主视觉证据来自 Windows + Edge 隔离 profile（Dynamicest + StoneFreeHost + DoLGameUI 四包同装），未覆盖 macOS / Android。
-- 身心页仍只展示 5 项（意志 / 压力 / 创伤 / 兴奋 / 疲惫），不纳入 `pain` / `hygiene` / `oxygen`。
+- 身心页展示 8 项（意志 / 压力 / 创伤 / 兴奋 / 疲惫 / 疼痛 / 卫生 / 氧气）；疼痛/卫生/氧气按固定上限 100 计算，缺字段时只计数降级。
+
+
+
+
+
+
+

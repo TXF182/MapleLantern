@@ -884,3 +884,105 @@ test("叠加步：只处理带 decoColorOverlay 的图层，重复注册不重�
   assert.equal(step.condition({ decoColorOverlay: { color: "#000", alpha: .5 } }), true);
   assert.equal(step.condition({}), false);
 });
+
+/* ---- 1.7.0：逐层透明度/混合、场景预设、自定义本地图 ---- */
+
+test("1.7.0 层级参数：alpha 缺省 1、越界夹紧；composite 只认白名单", () => {
+  const v = vars({ decoImageAlpha: { background1: 0.25, foreground1: -3, foreground2: 8, foreground3: "0.5" }, decoImageComposite: { background1: "multiply", foreground1: "nope", foreground2: "screen" } });
+  assert.equal(D.layerAlpha(D.LAYERS[0], v), 0.25);
+  assert.equal(D.layerAlpha(D.LAYERS[1], v), 1, "缺省不透明");
+  assert.equal(D.layerAlpha(D.LAYERS[4], v), 0, "负数夹到 0");
+  assert.equal(D.layerAlpha(D.LAYERS[5], v), 1, ">1 夹到 1");
+  assert.equal(D.layerAlpha(D.LAYERS[6], v), 0.5, "数字字符串可读");
+  assert.equal(D.layerComposite(D.LAYERS[0], v), "multiply");
+  assert.equal(D.layerComposite(D.LAYERS[4], v), "source-over", "非法混合退回 source-over");
+  assert.equal(D.layerComposite(D.LAYERS[5], v), "screen");
+});
+
+test("1.7.0 本地图：只收 data:image PNG/WebP/JPEG；优先于图库；清标记后回退", () => {
+  const v = vars({ background_image1: "town", decoImageLocal: { background1: true } });
+  assert.equal(D.setLocalImage("background1", "blob:https://x/y"), false, "CSP 下 blob 不可用");
+  assert.equal(D.setLocalImage("bad id", "data:image/png;base64,AAAA"), false);
+  assert.equal(D.setLocalImage("background1", "data:image/png;base64,AAAA"), true);
+  assert.equal(D.imagePath(D.LAYERS[0], v), "data:image/png;base64,AAAA");
+  D.clearLocalImage("background1");
+  assert.equal(D.imagePath(D.LAYERS[0], v), "img/decorations/ml/background1/town.png");
+});
+
+test("1.7.0 场景预设：保存地点/alpha/混合，按地点链命中并应用，手动应用会关闭场景自动", () => {
+  const v = vars({
+    background_image1: "beach", foreground_image1: "home",
+    decoImageAlpha: { background1: 0.4 }, decoImageComposite: { background1: "multiply" },
+    decoImageLocal: { foreground1: true }
+  });
+  const slot = D.savePreset(v, 7, "海滩", ["beach"]);
+  assert.equal(slot, 7);
+  assert.deepEqual(Array.from(v.decoPresets[7].locations), ["beach"]);
+  assert.equal(v.decoPresets[7].decoImageAlpha.background1, 0.4);
+  assert.equal(v.decoPresets[7].decoImageComposite.background1, "multiply");
+  assert.equal(v.decoPresets[7].decoImageLocal.foreground1, true);
+
+  const setup = { Locations: { get: () => "beach" }, locations: { world: {}, beach: { parent: "world" }, changingroom: { parent: "beach" } } };
+  const info = D.locationInfo(vars({ location: "changingroom" }), setup);
+  const match = D.scenePresetFor(v, info);
+  assert.equal(match.slot, 7);
+  assert.equal(match.preset.name, "海滩");
+
+  v.decoAutoSceneEnabled = true;
+  v.background_image1 = "town";
+  const applied = D.applySceneOnPassage(v, setup);
+  assert.equal(applied, 7);
+  assert.equal(v.background_image1, "beach");
+  assert.equal(v.decoImageAlpha.background1, 0.4);
+  assert.equal(v.decoImageComposite.background1, "multiply");
+  assert.equal(v.decoAutoSceneSlot, 7);
+
+  assert.equal(D.applyPreset(v, 7), true);
+  assert.equal(v.decoAutoSceneEnabled, false, "手动套预设应关闭场景自动，避免下一 passage 被覆盖");
+  assert.equal("decoAutoSceneSlot" in v, false);
+});
+
+test("1.7.0 配置导出：alpha/混合/本地标记/场景自动往返", () => {
+  const v = vars({
+    background_image1: "town",
+    decoImageAlpha: { background1: 0.3 },
+    decoImageComposite: { background1: "overlay" },
+    decoImageLocal: { foreground1: true },
+    decoAutoSceneEnabled: true,
+    decoPresets: { 1: { name: "场景", locations: ["town"], decoImageAlpha: { background1: 0.2 } } }
+  });
+  const dump = D.exportDeco(v);
+  assert.equal(dump.imageAlpha.background1, 0.3);
+  assert.equal(dump.imageComposite.background1, "overlay");
+  assert.equal(dump.local.foreground1, true);
+  assert.equal(dump.auto.scene, true);
+  assert.deepEqual(Array.from(dump.presets["1"].locations), ["town"]);
+  assert.equal(dump.presets["1"].decoImageAlpha.background1, 0.2);
+
+  const fresh = vars();
+  assert.equal(D.importDeco(fresh, dump).ok, true);
+  assert.equal(fresh.decoImageAlpha.background1, 0.3);
+  assert.equal(fresh.decoImageComposite.background1, "overlay");
+  assert.equal(fresh.decoImageLocal.foreground1, true);
+  assert.equal(fresh.decoAutoSceneEnabled, true);
+  assert.deepEqual(Array.from(fresh.decoPresets["1"].locations), ["town"]);
+});
+
+test("1.7.0 syncLayerParams：main / pet / cache 槽的 alpha 与 composite 同步", () => {
+  function makeLayer() {
+    return { __mlDeco: true, alpha: 1, compositeOperation: "source-over", defaultOptions: { alpha: 1, compositeOperation: "source-over" } };
+  }
+  const main = { layers: { decoration_background1: makeLayer() } };
+  const pet = { layers: { decoration_background1: makeLayer() } };
+  const cached = { layers: { decoration_background1: makeLayer() } };
+  const Renderer = { CanvasModels: { main, pet }, CanvasModelCaches: { main: { a: cached } } };
+  const v = { decoImageAlpha: { background1: 0.35 }, decoImageComposite: { background1: "screen" } };
+  D.syncLayerParams(Renderer, v);
+  for (const model of [main, pet, cached]) {
+    const layer = model.layers.decoration_background1;
+    assert.equal(layer.alpha, 0.35);
+    assert.equal(layer.compositeOperation, "screen");
+    assert.equal(layer.defaultOptions.alpha, 0.35);
+    assert.equal(layer.defaultOptions.compositeOperation, "screen");
+  }
+});

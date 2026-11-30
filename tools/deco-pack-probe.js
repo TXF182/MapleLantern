@@ -19,8 +19,8 @@ const PROJECT = path.join(ROOT, "..");
 const GAME = path.join(PROJECT, "game", "Degrees of Lewdity.html");
 const IMPORT = path.join(PROJECT, "game", "mce-mod-import.html");
 const MODE = process.env.ML_MODE === "missing" ? "missing" : "both";
-const MAIN_ZIP = process.env.ML_ZIP || path.join(ROOT, "dist", "MapleLantern-1.6.6.mod.zip");
-const IMAGE_ZIP = process.env.ML_IMAGE_ZIP || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.6.6.mod.zip");
+const MAIN_ZIP = process.env.ML_ZIP || path.join(ROOT, "dist", "MapleLantern-1.7.0.mod.zip");
+const IMAGE_ZIP = process.env.ML_IMAGE_ZIP || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.7.0.mod.zip");
 const PACKS = MODE === "missing" ? [MAIN_ZIP] : [MAIN_ZIP, IMAGE_ZIP];
 const PROFILE = path.join(os.tmpdir(), "lantern-deco-" + MODE + "-" + Date.now());
 const TAG = "ml_deco_" + MODE;
@@ -462,6 +462,58 @@ async function openLantern(page) {
     check("Avery Hotel：链首命中 hotel 且自动选中", streetBus && streetBus.hotelChain[0] === "hotel" && streetBus.hotelPicked === "hotel", streetBus && { chain: streetBus.hotelChain, picked: streetBus.hotelPicked });
     check("街道总线：CATALOG 已含 106 项", streetBus && streetBus.catalogCount === 106, streetBus && streetBus.catalogCount);
 
+    /* 1.7.0 逐层透明度：滑杆必须同时改存档与 main/pet/cache 的当前图层。 */
+    await page.evaluate(() => {
+      const input = document.querySelector('[data-deco-alpha="background1"]');
+      input.value = "40";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(160);
+    const alphaSync = await page.evaluate(() => {
+      const v = window.SugarCube.State.variables;
+      const R = window.Renderer;
+      const layer = (m) => m && m.layers && m.layers.decoration_background1;
+      const main = layer(R.CanvasModels.main);
+      const pet = layer(R.CanvasModels.pet);
+      const cacheSlot = R.CanvasModelCaches && R.CanvasModelCaches.main && Object.values(R.CanvasModelCaches.main)[0];
+      const cached = layer(cacheSlot);
+      return {
+        varAlpha: v.decoImageAlpha && v.decoImageAlpha.background1,
+        main: main && main.alpha, pet: pet && pet.alpha, cached: cached && cached.alpha,
+        label: document.querySelector('[data-deco-alpha="background1"]').parentNode.querySelector(".ml-deco-zval").textContent
+      };
+    });
+    check("逐层透明度：存档 0.4 且 main/pet/cache 同步", alphaSync.varAlpha === 0.4 && alphaSync.main === 0.4 && (!alphaSync.pet || alphaSync.pet === 0.4) && alphaSync.cached === 0.4 && alphaSync.label === "40%", alphaSync);
+    await page.evaluate(() => {
+      const input = document.querySelector('[data-deco-alpha="background1"]');
+      input.value = "100";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(100);
+
+    /* 1.7.0 本地图：走隐藏 file input -> 512x256 PNG -> IndexedDB + data URL。 */
+    const onePixelPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    await page.setInputFiles('[data-deco-local-input="background2"]', { name: "probe.png", mimeType: "image/png", buffer: onePixelPng });
+    await page.waitForTimeout(1200);
+    const localState = await page.evaluate(() => {
+      const D = window.MapleLanternDeco;
+      const v = window.SugarCube.State.variables;
+      const layer = window.Renderer.CanvasModels.main.layers.decoration_background2;
+      return {
+        flag: v.decoImageLocal && v.decoImageLocal.background2,
+        url: D.localImageUrl("background2"),
+        src: layer && typeof layer.srcfn === "function" ? layer.srcfn() : "",
+        hint: (document.querySelector('[data-layer="background2"] .ml-deco-local-hint') || {}).textContent || ""
+      };
+    });
+    check("本地布景图：标记 + data URL + CanvasModel srcfn 一致", localState.flag === true && localState.url.indexOf("data:image/png;base64,") === 0 && localState.src === localState.url, { flag: localState.flag, urlPrefix: localState.url.slice(0, 22), same: localState.src === localState.url, hint: localState.hint });
+    await page.click('[data-deco-local-clear="background2"]');
+    await page.waitForTimeout(250);
+    const localCleared = await page.evaluate(() => {
+      const v = window.SugarCube.State.variables;
+      return { flag: !!(v.decoImageLocal && v.decoImageLocal.background2), url: window.MapleLanternDeco.localImageUrl("background2") };
+    });
+    check("本地布景图：移除后标记与运行时 URL 清空", localCleared.flag === false && localCleared.url === "", localCleared);
     /* 室内借用页：原版三页没有 $bus，只能按 passage 名命中；缺图回退各自共用图。
        真机 State.variables 模拟各页状态，传真实 passage 名验证链首与自动选中。 */
     const indoor3 = await page.evaluate(() => {
@@ -521,6 +573,34 @@ async function openLantern(page) {
     check("320 宽无横向溢出", narrow.overflowX === false && (!narrow.panel || narrow.panel.w <= 320), narrow);
     await page.screenshot({ path: path.join(SHOT_DIR, "320.png") });
 
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--dgu-font-scale", "1.4");
+      const host = document.querySelector("#ml-pane-host");
+      if (host) host.scrollTop = 0;
+    });
+    await page.waitForTimeout(250);
+    const narrow140 = await page.evaluate(() => {
+      const tabs = document.querySelector("#ml-root .ml-tabs");
+      const tabBoxes = Array.from(document.querySelectorAll("#ml-root .ml-tab")).map((n) => {
+        const r = n.getBoundingClientRect();
+        return { text: (n.textContent || "").trim(), left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top) };
+      });
+      return {
+        viewport: document.documentElement.clientWidth,
+        tabsScroll: tabs ? tabs.scrollWidth : 0,
+        tabsClient: tabs ? tabs.clientWidth : 0,
+        outside: tabBoxes.filter((r) => r.left < -1 || r.right > document.documentElement.clientWidth + 1),
+        rows: new Set(tabBoxes.map((r) => r.top)).size,
+        overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth
+      };
+    });
+    check("320 宽 + 140% 字号：页签不横向溢出且全部在视口内",
+      narrow140.overflowX === false && narrow140.tabsScroll <= narrow140.tabsClient + 2 && narrow140.outside.length === 0,
+      narrow140);
+    check("320 宽 + 140% 字号：页签自动换行（>1 行）", narrow140.rows > 1, { rows: narrow140.rows });
+    await page.screenshot({ path: path.join(SHOT_DIR, "320-140.png") });
+    await page.evaluate(() => document.documentElement.style.removeProperty("--dgu-font-scale"));
+
     check("全程无未捕获异常", pageErrors.length === 0, pageErrors.slice(0, 8));
 
     const report = {
@@ -542,3 +622,5 @@ async function openLantern(page) {
     await ctx.close();
   }
 })().catch((e) => { console.error("DECO_PROBE: ERROR " + e.stack); process.exitCode = 2; });
+
+

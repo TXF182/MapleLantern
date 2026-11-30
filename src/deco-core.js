@@ -82,6 +82,9 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
+  var VERSION = "1.7.0";
+  var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
+  var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };
 
   function folderDir(folder) {
@@ -157,6 +160,8 @@
 
   function imagePath(layer, vars) {
     vars = getVars(vars) || {};
+    /* 本地图是运行时 data URL，不落存档；有标记且已解码时优先。 */
+    if (layerLocal(vars, layer.id) && localImageUrl(layer.id)) return localImageUrl(layer.id);
     var name = normalizeName(vars[layer.varKey]);
     var override = "";
     if (vars.decoImagePath && typeof vars.decoImagePath === "object") {
@@ -179,6 +184,51 @@
     if (!isFinite(offset)) offset = 0;
     offset = Math.max(-50, Math.min(50, Math.round(offset)));
     return layer.baseZ + offset;
+  }
+
+  function clampAlpha(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return 1;
+    return Math.max(0, Math.min(1, n));
+  }
+
+  function layerAlpha(layer, vars) {
+    vars = getVars(vars) || {};
+    var map = vars.decoImageAlpha;
+    if (!map || typeof map !== "object" || !has(map, layer.id)) return 1;
+    return clampAlpha(map[layer.id]);
+  }
+
+  function layerComposite(layer, vars) {
+    vars = getVars(vars) || {};
+    var map = vars.decoImageComposite;
+    var raw = map && typeof map === "object" ? map[layer.id] : "";
+    return COMPOSITES.indexOf(raw) >= 0 ? raw : "source-over";
+  }
+
+  function layerLocal(vars, id) {
+    vars = getVars(vars) || {};
+    return !!(vars.decoImageLocal && typeof vars.decoImageLocal === "object" && vars.decoImageLocal[id] === true);
+  }
+
+  /* 本地图只走 data: URL：DoL 的 CSP 拦 blob:（img-src 'self' data:）。
+     数据不写存档，存档只放 decoImageLocal 标记；真图在 DossierAssets 的 IndexedDB。 */
+  function setLocalImage(id, url) {
+    if (typeof id !== "string" || !/^[a-z0-9_]{1,40}$/.test(id)) return false;
+    if (typeof url !== "string" || !/^data:image\/(png|webp|jpeg);base64,/i.test(url)) {
+      delete localUrls[id];
+      return false;
+    }
+    localUrls[id] = url;
+    return true;
+  }
+
+  function clearLocalImage(id) {
+    if (typeof id === "string") delete localUrls[id];
+  }
+
+  function localImageUrl(id) {
+    return typeof id === "string" && localUrls[id] ? localUrls[id] : "";
   }
 
   function locationInfo(vars, setup, passage) {
@@ -332,16 +382,25 @@
     try { return JSON.parse(JSON.stringify(value)); } catch (e) { return Object.assign({}, value); }
   }
 
-  function savePreset(vars, slot, name) {
+  function savePreset(vars, slot, name, locations) {
     vars = getVars(vars);
     if (!vars) return 0;
     if (!vars.decoPresets || typeof vars.decoPresets !== "object") vars.decoPresets = {};
     var n = Number(slot);
     if (!isFinite(n) || n <= 0) n = nextPresetSlot(vars);
+    var existing = vars.decoPresets[n];
+    var locList = [];
+    if (Array.isArray(locations)) locList = sanitizeLocations(locations);
+    else if (typeof locations === "string") locList = sanitizeLocations([locations]);
+    else if (existing && Array.isArray(existing.locations)) locList = sanitizeLocations(existing.locations);
     var preset = {
       name: String(name || ("预设 " + n)),
+      locations: locList,
       decoImageZ: cloneObject(vars.decoImageZ),
       decoImagePath: cloneObject(vars.decoImagePath),
+      decoImageAlpha: sanitizeAlphaMap(vars.decoImageAlpha),
+      decoImageComposite: sanitizeCompositeMap(vars.decoImageComposite),
+      decoImageLocal: sanitizeLocalMap(vars.decoImageLocal),
       shows: {},
       savedAt: Date.now()
     };
@@ -353,6 +412,22 @@
     }
     vars.decoPresets[n] = preset;
     return n;
+  }
+
+  function applyPresetFields(vars, preset) {
+    for (var i = 0; i < LAYERS.length; i++) {
+      var layer = LAYERS[i];
+      vars[layer.varKey] = normalizeName(preset[layer.id]);
+      if (preset.shows && has(preset.shows, layer.showKey)) vars[layer.showKey] = preset.shows[layer.showKey] !== false;
+      else if (has(preset, "show" + capKey(layer.id))) vars[layer.showKey] = preset["show" + capKey(layer.id)] !== false;
+      else vars[layer.showKey] = true;
+    }
+    vars.decoImageZ = cloneObject(preset.decoImageZ);
+    vars.decoImagePath = cloneObject(preset.decoImagePath);
+    vars.decoImageAlpha = sanitizeAlphaMap(preset.decoImageAlpha);
+    vars.decoImageComposite = sanitizeCompositeMap(preset.decoImageComposite);
+    vars.decoImageLocal = sanitizeLocalMap(preset.decoImageLocal);
+    return true;
   }
 
   function applyPreset(vars, slot) {
@@ -367,22 +442,71 @@
     else delete vars.decoAutoFgSource;
     vars.decoAutoBgEnabled = false;
     vars.decoAutoFgEnabled = false;
-    for (var i = 0; i < LAYERS.length; i++) {
-      var layer = LAYERS[i];
-      vars[layer.varKey] = normalizeName(preset[layer.id]);
-      if (preset.shows && has(preset.shows, layer.showKey)) vars[layer.showKey] = preset.shows[layer.showKey] !== false;
-      else if (has(preset, "show" + capKey(layer.id))) vars[layer.showKey] = preset["show" + capKey(layer.id)] !== false;
-      else vars[layer.showKey] = true;
+    vars.decoAutoSceneEnabled = false;
+    delete vars.decoAutoSceneSlot;
+    return applyPresetFields(vars, preset);
+  }
+
+  function presetSlots(vars) {
+    var presets = (vars && vars.decoPresets) || {};
+    return Object.keys(presets).map(Number).filter(function (n) { return isFinite(n) && n > 0; }).sort(function (a, b) { return a - b; });
+  }
+
+  function scenePresetFor(vars, info) {
+    if (!vars || !vars.decoPresets || !info) return null;
+    var keys = [];
+    function add(k) {
+      k = normalizeName(k);
+      if (k && k !== "none" && keys.indexOf(k) < 0) keys.push(k);
     }
-    vars.decoImageZ = cloneObject(preset.decoImageZ);
-    vars.decoImagePath = cloneObject(preset.decoImagePath);
+    add(info.visual);
+    add(info.base);
+    (info.chain || []).forEach(add);
+    var slots = presetSlots(vars);
+    for (var i = 0; i < slots.length; i++) {
+      var preset = vars.decoPresets[slots[i]];
+      if (!preset) continue;
+      var locs = sanitizeLocations(preset.locations || []);
+      for (var j = 0; j < keys.length; j++) {
+        if (locs.indexOf(keys[j]) >= 0) return { slot: slots[i], preset: preset };
+      }
+    }
+    return null;
+  }
+
+  function applyScenePreset(vars, slot) {
+    vars = getVars(vars);
+    if (!vars || !vars.decoPresets) return false;
+    var preset = vars.decoPresets[slot];
+    if (!preset) return false;
+    applyPresetFields(vars, preset);
+    vars.decoAutoSceneSlot = Number(slot);
     return true;
+  }
+
+  function applySceneOnPassage(vars, setup, passage) {
+    vars = getVars(vars);
+    if (!vars || vars.decoAutoSceneEnabled !== true) return null;
+    var info = locationInfo(vars, setup, passage);
+    var match = scenePresetFor(vars, info);
+    if (!match) return null;
+    applyPresetFields(vars, match.preset);
+    vars.decoAutoSceneSlot = match.slot;
+    return match.slot;
   }
 
   function deletePreset(vars, slot) {
     vars = getVars(vars);
     if (!vars || !vars.decoPresets || !vars.decoPresets[slot]) return false;
     delete vars.decoPresets[slot];
+    return true;
+  }
+
+  function setPresetLocations(vars, slot, locations) {
+    vars = getVars(vars);
+    if (!vars || !vars.decoPresets || !vars.decoPresets[slot]) return false;
+    var list = Array.isArray(locations) ? locations : (typeof locations === "string" ? locations.split(/[,，\s]+/) : []);
+    vars.decoPresets[slot].locations = sanitizeLocations(list);
     return true;
   }
 
@@ -452,6 +576,38 @@
     return out;
   }
 
+  function sanitizeAlphaMap(raw) {
+    var out = {};
+    if (!raw || typeof raw !== "object") return out;
+    Object.keys(raw).forEach(function (k) {
+      if (!/^[a-z0-9_]{1,40}$/.test(String(k))) return;
+      var n = Number(raw[k]);
+      if (!isFinite(n)) return;
+      out[k] = Math.max(0, Math.min(1, n));
+    });
+    return out;
+  }
+
+  function sanitizeCompositeMap(raw) {
+    var out = {};
+    if (!raw || typeof raw !== "object") return out;
+    Object.keys(raw).forEach(function (k) {
+      if (!/^[a-z0-9_]{1,40}$/.test(String(k))) return;
+      if (COMPOSITES.indexOf(raw[k]) >= 0) out[k] = raw[k];
+    });
+    return out;
+  }
+
+  function sanitizeLocalMap(raw) {
+    var out = {};
+    if (!raw || typeof raw !== "object") return out;
+    Object.keys(raw).forEach(function (k) {
+      if (!/^[a-z0-9_]{1,40}$/.test(String(k))) return;
+      if (raw[k] === true) out[k] = true;
+    });
+    return out;
+  }
+
   function sanitizeLocations(raw) {
     var allowed = {};
     for (var i = 0; i < CATALOG.length; i++) allowed[CATALOG[i]] = true;
@@ -468,9 +624,13 @@
     if (!raw || typeof raw !== "object") return null;
     var preset = {
       name: String(raw.name || "").slice(0, 40),
+      locations: sanitizeLocations(raw.locations),
       savedAt: Number(raw.savedAt) || 0,
       decoImageZ: sanitizeZMap(raw.decoImageZ),
       decoImagePath: sanitizeImageMap(raw.decoImagePath),
+      decoImageAlpha: sanitizeAlphaMap(raw.decoImageAlpha),
+      decoImageComposite: sanitizeCompositeMap(raw.decoImageComposite),
+      decoImageLocal: sanitizeLocalMap(raw.decoImageLocal),
       shows: {}
     };
     for (var i = 0; i < LAYERS.length; i++) {
@@ -494,9 +654,13 @@
       shows: {},
       imageZ: cloneObject(vars.decoImageZ),
       imagePath: cloneObject(vars.decoImagePath),
+      imageAlpha: sanitizeAlphaMap(vars.decoImageAlpha),
+      imageComposite: sanitizeCompositeMap(vars.decoImageComposite),
+      local: sanitizeLocalMap(vars.decoImageLocal),
       auto: {
         bg: vars.decoAutoBgEnabled === true,
         fg: vars.decoAutoFgEnabled === true,
+        scene: vars.decoAutoSceneEnabled === true,
         bgList: sanitizeLocations(vars.decoAutoBgLocations),
         fgList: sanitizeLocations(vars.decoAutoFgLocations),
         bgOff: sanitizeLocations(vars.decoAutoBgDisabled),
@@ -541,9 +705,13 @@
     }
     if (raw.imageZ) vars.decoImageZ = sanitizeZMap(raw.imageZ);
     if (raw.imagePath) vars.decoImagePath = sanitizeImageMap(raw.imagePath);
+    if (raw.imageAlpha) vars.decoImageAlpha = sanitizeAlphaMap(raw.imageAlpha);
+    if (raw.imageComposite) vars.decoImageComposite = sanitizeCompositeMap(raw.imageComposite);
+    if (raw.local) vars.decoImageLocal = sanitizeLocalMap(raw.local);
     if (raw.auto && typeof raw.auto === "object") {
       vars.decoAutoBgEnabled = raw.auto.bg === true;
       vars.decoAutoFgEnabled = raw.auto.fg === true;
+      vars.decoAutoSceneEnabled = raw.auto.scene === true;
       if (Array.isArray(raw.auto.bgList)) vars.decoAutoBgLocations = sanitizeLocations(raw.auto.bgList);
       if (Array.isArray(raw.auto.fgList)) vars.decoAutoFgLocations = sanitizeLocations(raw.auto.fgList);
       if (Array.isArray(raw.auto.bgOff)) vars.decoAutoBgDisabled = sanitizeLocations(raw.auto.bgOff);
@@ -788,6 +956,12 @@
     env = env || {};
     if (state.mode === MODE.external) return "external";
     var vars = getVars(env.vars) || {};
+    /* 场景预设优先：它一次接管九层，命中后不再让 background1/foreground1
+       的自动规则覆盖同一组图层。 */
+    if (vars.decoAutoSceneEnabled === true) {
+      var scene = applySceneOnPassage(vars, env.setup, env.passage);
+      if (scene !== null) return "scene:" + scene;
+    }
     var bgOn = vars.decoAutoBgEnabled === true;
     var fgOn = vars.decoAutoFgEnabled === true;
     if (!bgOn && !fgOn) {
@@ -889,9 +1063,14 @@
     if (state.mode === MODE.native) {
       var overlay = computeOverlay({ vars: vars, setup: setup, Weather: env.Weather || safe(function () { return root.Weather; }, null), filterLayers: env.filterLayers || vars.decoFilterLayers });
       applyOverlay(collectLayers(), overlay);
+      syncLayerParams(env.Renderer);
     }
     redraw();
-    return { mode: state.mode, auto: vars.decoAutoBgSource || vars.decoAutoFgSource || "none" };
+    return {
+      mode: state.mode,
+      auto: vars.decoAutoBgSource || vars.decoAutoFgSource || "none",
+      scene: vars.decoAutoSceneSlot || 0
+    };
   }
 
   var transition = { token: 0, timer: null };
@@ -995,13 +1174,17 @@
   }
 
   function makeLayerDef(layer) {
+    var initial = getVars() || {};
     return {
       name: "decoration_" + layer.id,
       __mlDeco: true,
       animation: "idle",
+      alpha: layerAlpha(layer, initial),
+      compositeOperation: layerComposite(layer, initial),
       srcfn: function () {
         var vars = getVars();
         if (!vars) return undefined;
+        if (layerLocal(vars, layer.id)) return localImageUrl(layer.id) || undefined;
         return normalizeName(vars[layer.varKey]) === "none" ? undefined : imagePath(layer, vars);
       },
       showfn: function () {
@@ -1024,11 +1207,48 @@
     out.blend = "";
     out.blendMode = "";
     out.maskBlendMode = "destination-in";
-    out.alpha = 1;
+    out.alpha = typeof def.alpha === "number" ? def.alpha : 1;
+    out.compositeOperation = def.compositeOperation || "source-over";
     out.desaturate = false;
     out.defaultOptions = {};
     for (var k in out) if (Object.prototype.hasOwnProperty.call(out, k) && k !== "defaultOptions") out.defaultOptions[k] = out[k];
     return out;
+  }
+
+  /* alpha / compositeOperation 不是 fn，CanvasModel 只在 compile 时读一次；
+     玩家拖动透明度后必须把 main/pet 与所有 cache 槽的当前图层一并刷新。 */
+  function syncLayerParams(RendererArg, varsArg) {
+    var Renderer = RendererArg || safe(function () { return root.Renderer; }, null);
+    if (!Renderer) return 0;
+    var vars = getVars(varsArg) || {};
+    var models = [];
+    if (Renderer.CanvasModels) {
+      if (Renderer.CanvasModels.main) models.push(Renderer.CanvasModels.main);
+      if (Renderer.CanvasModels.pet) models.push(Renderer.CanvasModels.pet);
+    }
+    var caches = Renderer.CanvasModelCaches;
+    if (caches) Object.keys(caches).forEach(function (modelName) {
+      var slots = caches[modelName];
+      if (slots) Object.keys(slots).forEach(function (slot) { if (slots[slot]) models.push(slots[slot]); });
+    });
+    var changed = 0;
+    models.forEach(function (model) {
+      if (!model || !model.layers) return;
+      LAYERS.forEach(function (def) {
+        var name = "decoration_" + def.id;
+        var layer = model.layers[name];
+        if (!layer || !layer.__mlDeco) return;
+        var alpha = layerAlpha(def, vars);
+        var comp = layerComposite(def, vars);
+        if (layer.alpha !== alpha) { layer.alpha = alpha; changed++; }
+        if (layer.compositeOperation !== comp) { layer.compositeOperation = comp; changed++; }
+        if (layer.defaultOptions && typeof layer.defaultOptions === "object") {
+          layer.defaultOptions.alpha = alpha;
+          layer.defaultOptions.compositeOperation = comp;
+        }
+      });
+    });
+    return changed;
   }
 
   function externalInLayerMap(layers) {
@@ -1160,6 +1380,7 @@
     }
     state.mode = MODE.native;
     state.registered = true;
+    syncLayerParams(Renderer);
     return { mode: MODE.native, added: added };
   }
 
@@ -1230,12 +1451,13 @@
   }
 
   return Object.freeze({
-    VERSION: "1.6.6",
+    VERSION: VERSION,
     LAYERS: LAYERS,
     CATALOG: CATALOG,
     LIBRARY_DIR: LIBRARY_DIR,
     FOREGROUND_DIR: FOREGROUND_DIR,
     MODE: MODE,
+    COMPOSITES: COMPOSITES,
     Z_BASE: { deco_bg1: -30, deco_bg2: -25, deco_bg3: -20, deco_bg4: -15, deco_fg1: 300, deco_fg2: 305, deco_fg3: 310, deco_fg4: 315, deco_fg5: 320 },
     normalizeName: normalizeName,
     folderDir: folderDir,
@@ -1244,12 +1466,23 @@
     imagePath: imagePath,
     layerVisible: layerVisible,
     layerZ: layerZ,
+    layerAlpha: layerAlpha,
+    layerComposite: layerComposite,
+    layerLocal: layerLocal,
+    setLocalImage: setLocalImage,
+    clearLocalImage: clearLocalImage,
+    localImageUrl: localImageUrl,
     locationInfo: locationInfo,
     pickAutoLocation: pickAutoLocation,
     ensureAutoLocation: ensureAutoLocation,
     savePreset: savePreset,
     applyPreset: applyPreset,
+    applyScenePreset: applyScenePreset,
+    scenePresetFor: scenePresetFor,
+    applySceneOnPassage: applySceneOnPassage,
+    presetSlots: presetSlots,
     deletePreset: deletePreset,
+    setPresetLocations: setPresetLocations,
     nextPresetSlot: nextPresetSlot,
     decoRecent: decoRecent,
     decoRemember: decoRemember,
@@ -1267,6 +1500,7 @@
     restoreAutoBackground: restoreAutoBackground,
     restoreAutoForeground: restoreAutoForeground,
     collectLayers: collectLayers,
+    syncLayerParams: syncLayerParams,
     redraw: redraw,
     refresh: refresh,
     registerLayers: registerLayers,

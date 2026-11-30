@@ -33,12 +33,12 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.6.6");
+  assert.equal(boot.version, "1.7.0");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   /* deco-core 与图库包也是版本源；只改 boot 会让布景诊断/图库依赖停在旧值 */
-  assert.equal(decoCore.match(/VERSION: "([^"]+)"/)[1], boot.version);
+  assert.equal(decoCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   const mlDep = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
   assert.equal(mlDep.version, ">=" + boot.version, "图库包对本体最低版本必须同步");
   assert.match(boot.nickName, /灯台/);
@@ -1382,3 +1382,5 @@ test("滤镜 1.6.5：天气参数化、雪雾混合、强度滑杆与过渡都�
   assert.match(decoCss, /\.ml-deco-range \{[\s\S]{0,100}?height: 44px/,
     "滑杆本体也要撑满触控高度");
 });
+
+
