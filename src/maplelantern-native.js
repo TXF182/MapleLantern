@@ -652,10 +652,196 @@
     var labels = scoped ? scopedNodes(scoped, root, "label") : root.querySelectorAll(".passage label");
     for (var i = 0; i < labels.length; i++) {
       var label = labels[i];
+      if (label.closest && label.closest("#customOverlayContainer, #customOverlay")) {
+        label.removeAttribute("data-ml-radio-row");
+        continue;
+      }
       if (label.getAttribute("data-ml-radio-row") === "1") { continue; }
       if (label.closest && label.closest("#phone-wrapper")) { continue; }
-      if (label.querySelector('input[type="radio"]')) {
-        setAttr(label, "data-ml-radio-row", "1");
+      var radio = null;
+      var radios = label.querySelectorAll('input[type="radio"]');
+      for (var r = 0; r < radios.length; r++) {
+        if (!radios[r].closest || radios[r].closest("label") === label) { radio = radios[r]; break; }
+      }
+      if (radio) { setAttr(label, "data-ml-radio-row", "1"); }
+    }
+    markRadioGroups(root);
+  }
+
+  /* 角色创建的单选组结构很杂：
+       1) label 直接挂在 .settingsToggleItem 下；
+       2) 每个 label 各包一层 wrapper；
+       3) 每个选项各占一个 .settingsToggleItem，分隔符「|」是组容器里的文本节点。
+     只按 .settingsToggleItem 分组会把第 3 种全拆成单列，所以优先按 radio 的
+     name 聚合，name 缺失时才退回 .settingsToggleItem。只写标记，不搬 DOM。 */
+  function radioItemOf(label) {
+    var node = label && label.parentElement;
+    while (node) {
+      if (node.classList && node.classList.contains("settingsToggleItem")) { return node; }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function radioLabelsInItem(item) {
+    var labels = item.querySelectorAll('label[data-ml-radio-row="1"]');
+    var out = [];
+    for (var i = 0; i < labels.length; i++) {
+      if (radioItemOf(labels[i]) === item) { out.push(labels[i]); }
+    }
+    return out;
+  }
+
+  function radioNameOf(label) {
+    var input = label.querySelector('input[type="radio"]');
+    return input && input.name ? String(input.name) : "";
+  }
+
+  /* 分隔符可能是组容器的直接文本节点，也可能在 wrapper 内；只删「整段只有
+     | 和空白」的文本，且不进入 label（选项名里可能有竖线）。组容器第一层的
+     <br> 会在铺 grid 时删掉，否则两列会被强制换行。 */
+  function stripRadioChrome(node, isRoot, removeBreaks) {
+    for (var i = node.childNodes.length - 1; i >= 0; i--) {
+      var child = node.childNodes[i];
+      if (child.nodeType === 3) {
+        if (/^\s*\|\s*$/.test(child.nodeValue || "")) { node.removeChild(child); }
+      } else if (child.nodeType === 1) {
+        if (child.tagName === "BR") {
+          /* 只删组容器第一层的换行；说明文字、tooltip 内部的 <br> 保留。 */
+          if (removeBreaks && isRoot) { node.removeChild(child); }
+          continue;
+        }
+        if (!/^(LABEL|INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE)$/.test(child.tagName)) {
+          stripRadioChrome(child, false, removeBreaks);
+        }
+      }
+    }
+  }
+
+  function commonAncestor(nodes, boundary) {
+    var node = nodes[0];
+    while (node && node !== boundary) {
+      var all = true;
+      for (var i = 1; i < nodes.length; i++) {
+        if (!node.contains(nodes[i])) { all = false; break; }
+      }
+      if (all) { return node; }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function visibleRadioText(label) {
+    var clone = label.cloneNode(true);
+    var junk = clone.querySelectorAll("mouse, .tooltip, .small-description, script, style");
+    for (var i = 0; i < junk.length; i++) {
+      if (junk[i].parentNode) { junk[i].parentNode.removeChild(junk[i]); }
+    }
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function radioGroupContainer(labels, root) {
+    if (labels.length === 1) {
+      var onlyItem = radioItemOf(labels[0]);
+      var only = onlyItem && onlyItem !== root ? onlyItem : labels[0].parentElement;
+      return only ? { node: only, mixed: false } : null;
+    }
+    var container = commonAncestor(labels, root);
+    if (!container || container === root || container === doc.body) { return null; }
+    /* 同一个 .settingsToggleItem 里可能并排放两组 radio（基础肤色 / 肤色明暗）。
+       这种容器不能再铺 grid，但可以只给 label 写 50% 宽度让它们自然流成两列。 */
+    var mixed = false;
+    var all = container.querySelectorAll('label[data-ml-radio-row="1"]');
+    for (var i = 0; i < all.length; i++) {
+      if (labels.indexOf(all[i]) < 0 && radioNameOf(all[i]) !== radioNameOf(labels[0])) {
+        mixed = true;
+        break;
+      }
+    }
+    return { node: container, mixed: mixed };
+  }
+
+  function markRadioGroup(labels, info) {
+    if (!info || !info.node) { return; }
+    var container = info.node;
+    var longText = false;
+    /* 角色背景这类长文本卡片保持整行，两列会把说明挤成不可读的窄条。
+       只量可见选项名，tooltip 里的长说明不算。 */
+    for (var t = 0; t < labels.length; t++) {
+      if (visibleRadioText(labels[t]).length > 32) { longText = true; break; }
+    }
+    stripRadioChrome(container, true, !info.mixed && labels.length >= 2 && !longText);
+    if (labels.length < 2 || longText) { return; }
+    var cells = [];
+    for (var i = 0; i < labels.length; i++) {
+      var label = labels[i];
+      var cell = label;
+      var item = radioItemOf(label);
+      /* 第 3 种结构：选项本身是一个 .settingsToggleItem，宽度要写在卡片上。 */
+      if (item && item !== container && radioLabelsInItem(item).length === 1) {
+        cell = item;
+      } else {
+        var parent = label.parentElement;
+        /* 第 2 种结构：每个 label 各包一层 block，宽度写在 wrapper 上。 */
+        if (parent && parent !== container &&
+            parent.querySelectorAll('label[data-ml-radio-row="1"]').length === 1) {
+          cell = parent;
+        }
+      }
+      if (cells.indexOf(cell) < 0) { cells.push(cell); }
+    }
+    for (var c = 0; c < cells.length; c++) {
+      setAttr(cells[c], "data-ml-radio-cell", "1");
+      setAttr(cells[c], "data-ml-radio-col", c % 2 ? "1" : "0");
+    }
+    /* mixed 容器里有别的 radio 组，铺 grid 会把另一组也卷进来；只靠 cell 的
+       inline-flex 50% 宽度自然换行。 */
+    if (!info.mixed) { setAttr(container, "data-ml-radio-grid", "1"); }
+  }
+
+  function markRadioGroups(root) {
+    var stale = root.querySelectorAll("[data-ml-radio-cell], [data-ml-radio-grid]");
+    for (var s = 0; s < stale.length; s++) {
+      stale[s].removeAttribute("data-ml-radio-cell");
+      stale[s].removeAttribute("data-ml-radio-col");
+      stale[s].removeAttribute("data-ml-radio-grid");
+    }
+    var labels = root.querySelectorAll('.passage label[data-ml-radio-row="1"]');
+    var named = {};
+    var byItem = [];
+    for (var i = 0; i < labels.length; i++) {
+      var key = radioNameOf(labels[i]);
+      if (key) {
+        if (!named[key]) { named[key] = []; }
+        named[key].push(labels[i]);
+      } else {
+        var item = radioItemOf(labels[i]);
+        if (item) {
+          if (byItem.indexOf(item) < 0) { byItem.push(item); }
+        }
+      }
+    }
+    for (var k in named) {
+      if (!Object.prototype.hasOwnProperty.call(named, k)) { continue; }
+      var group = named[k];
+      markRadioGroup(group, radioGroupContainer(group, root));
+    }
+    /* name 缺失的扩展组：仍按 .settingsToggleItem 聚合。 */
+    for (var j = 0; j < byItem.length; j++) {
+      var itemLabels = radioLabelsInItem(byItem[j]);
+      markRadioGroup(itemLabels, { node: byItem[j], mixed: false });
+    }
+  }
+
+  /* 角色创建顶部的模式按钮：窄屏固定两列，避免不同宽度下自动排成三列。 */
+  function markCharacterCreateMenu(root, scoped) {
+    var menus = scoped ? scopedNodes(scoped, root, ".containerStart")
+      : root.querySelectorAll(".containerStart");
+    for (var i = 0; i < menus.length; i++) {
+      var text = menus[i].textContent || "";
+      if (/角色创建|Character Creation/i.test(text) &&
+          /导出\s*\/?\s*导入设置|Export\s*\/?\s*Import/i.test(text)) {
+        setAttr(menus[i], "data-ml-charcreate-menu", "1");
       }
     }
   }
@@ -1304,6 +1490,16 @@
   }
 
   function restoreCeStyle() {
+    if (state.ceHost) {
+      try { state.ceHost.removeAttribute("data-mln-ce-host"); } catch (e) { /* 已移除 */ }
+      state.ceHost = null;
+    }
+    var overlay = doc.getElementById("customOverlay");
+    if (overlay) {
+      overlay.removeAttribute("data-mln-ce");
+      var content = doc.getElementById("customOverlayContent");
+      if (content) { content.removeAttribute("data-mln-ce-content"); }
+    }
     var home = state.ceStyleHome;
     if (!home) { return; }
     var items = [home.overlay, home.content];
@@ -1341,11 +1537,20 @@
       return;
     }
     rememberCeStyle();
+    var content = doc.getElementById("customOverlayContent");
+    /* 用属性而不是只靠 :has()：部分 Android WebView 会把整条 :has() 选择器
+       判无效，容器全屏规则就会漏套到 CE 上。 */
+    var ceHost = doc.getElementById("customOverlayContainer");
+    if (ceHost) {
+      ceHost.setAttribute("data-mln-ce-host", "1");
+      state.ceHost = ceHost;
+    }
+    overlay.setAttribute("data-mln-ce", "1");
+    if (content) { content.setAttribute("data-mln-ce-content", "1"); }
     /* CE 只在面板结构真的变了才重排：换页签/开关/尺寸变化由 dirty 标记驱动，
        正文换页的十几次 apply 不再重复扫 300 个元素。 */
     if (state.ceReady && !state.ceDirty) { return; }
     state.perf.ceNorm++;
-    var content = doc.getElementById("customOverlayContent");
     var vw = doc.documentElement.clientWidth || window.innerWidth || 390;
     var imp = function (el, prop, val) {
       if (!el || !el.style) { return; }
@@ -1402,8 +1607,12 @@
     }
     imp(tabs, "flex-wrap", "nowrap");
     imp(tabs, "overflow-x", "auto");
+    imp(tabs, "overflow-y", "hidden");
+    imp(tabs, "scrollbar-width", "thin");
     imp(tabs, "-webkit-overflow-scrolling", "touch");
     var twoLevel = !!(tabs.querySelector(".CE-category-bar, .CE-subtab-bar, .CE-category, .CE-subtab"));
+    if (twoLevel) { tabs.setAttribute("data-mln-ce-two-level", "1"); }
+    else { tabs.removeAttribute("data-mln-ce-two-level"); }
     /* 1.20.4 的七页签改成 grid/固定列后仍会折成 5+2 两行。只设 flex-wrap 对
        grid 无效，必须同时把容器改回 flex；平铺页签用等分，两层页签用横滚。 */
     if (!twoLevel) {
@@ -1437,8 +1646,17 @@
       imp(tb, "line-height", "1.2");
       imp(tb, "white-space", "nowrap");
       imp(tb, "border-radius", "8px");
-      /* 旧版平铺页签等分一行；两层页签保留可横向滚动，不被压成省略号。 */
-      imp(tb, "flex", twoLevel ? "0 0 auto" : "1 1 0");
+      /* 先按内容宽度排；只有总宽真的放得下时才等分填满。放不下就保留
+         自然宽度 + 横向滚动，不能把 9 个页签压成一行省略号（CE 一级菜单
+         原本可以滑，压扁后会变成“无法滑动”）。 */
+      imp(tb, "flex", "0 0 auto");
+    }
+    if (!twoLevel) {
+      var tabOverflow = tabs.scrollWidth > tabs.clientWidth + 2;
+      if (!tabOverflow) {
+        for (var f = 0; f < tabButtons.length; f++) { imp(tabButtons[f], "flex", "1 1 0"); }
+      }
+      imp(tabs, "padding-bottom", tabOverflow ? "4px" : "0");
     }
     /* CE 的关闭按钮绝对定位在右边缘，overlay 收窄后会被裁掉半个 ✖。 */
     var closeBtn = (content && content.querySelector(".CE-close-btn")) || tabs.querySelector(".CE-close-btn");
@@ -1677,6 +1895,7 @@
     var shopPage = passages.querySelector("#clothingShop-div, #clothes-list");
     var wardrobeBits = passages.querySelector(".wardrobe-action, #listoutfits, #wardrobe");
     markRadioRows(passages, dirty);
+    markCharacterCreateMenu(passages, dirty);
 
     /* 只标记，不替换链接；CSS 依据 [data-ml-option] 区分正文选项与行内链接。
        商店分类链接不在此列，避免关掉「正文选项卡片」时误伤商店导航。
@@ -1775,6 +1994,14 @@
     if (/options|选项|设置/i.test(text)) { return "options"; }
     if (/saves|存档|读档/i.test(text)) { return "saves"; }
     return "unknown";
+  }
+
+  /* CE 的 overlay 不是普通原生弹层：它有自己的全屏容器、页签横滚和内容滚区。
+     只要面板里出现这些结构，本包就不再搬 #customOverlayContainer，也不套
+     全屏 fixed 规则，避免把 CE 的一级菜单滚区裁掉。 */
+  function overlayHasCe(overlay) {
+    if (!overlay || typeof overlay.querySelector !== "function") { return false; }
+    return !!overlay.querySelector("#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root");
   }
 
   function openPanel() {
@@ -2029,7 +2256,11 @@
 
   function liftOverlay() {
     var container = doc.getElementById("customOverlayContainer");
-    if (!container || container.parentNode === doc.body) { return; }
+    if (!container) { return; }
+    /* CE 依赖它原本所在的 #passages 子树定位；搬去 body 再取消本包容器样式
+       会把一级菜单裁成不可滚动。CE 打开时先还原，关闭后下一拍再搬。 */
+    if (overlayHasCe(doc.getElementById("customOverlay"))) { restoreOverlay(); return; }
+    if (container.parentNode === doc.body) { return; }
     state.overlayHome = { parent: container.parentNode, next: container.nextSibling };
     doc.body.appendChild(container);
   }

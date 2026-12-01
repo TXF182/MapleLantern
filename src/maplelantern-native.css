@@ -1323,7 +1323,6 @@ html[data-ml-native="on"] #passages .passage {
   line-height: 1.7;
   overflow-wrap: break-word;
   text-wrap: pretty;
-  animation: mln-passage-in var(--ml-fx-dur-native) ease-out both;
 }
 
 /* 72ch 是手机版的可读宽度；桌面上沿用会把开始菜单/正文压成一条窄栏，
@@ -2461,7 +2460,7 @@ html[data-ml-native="on"] #passages .passage .clothing-traits {
 
 /* ---------------------------------------------------------------- 弹层 */
 
-html[data-ml-native="on"] #customOverlayContainer {
+html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):not(:has(#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root)) {
   position: fixed;
   inset: 0;
   left: 0 !important;
@@ -5185,7 +5184,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEbuttonBar {
 
 /* 1.20.4 把页签容器改成 grid 后，flex-wrap 无法阻止 5+2 折行；这里直接改回
    flex。只作用于页签容器本身，内容区仍按各自的 block/grid 排列。 */
-html[data-ml-native="on"] #customOverlay #cheat_extended_options {
+html[data-ml-native="on"] #customOverlay #cheat_extended_options:not([data-mln-ce-two-level="1"]):not(.CE-two-level-tabs) {
   display: flex !important;
   align-items: stretch !important;
   gap: 6px !important;
@@ -5265,13 +5264,6 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEbuttonBar b
   font-size: 12px !important;
   line-height: 1.2 !important;
   flex: 0 0 auto !important;
-}
-
-html[data-ml-native="on"] #customOverlay #cheat_extended_options:not(.CE-two-level-tabs) > button {
-  flex: 1 1 0 !important;
-  padding: 3px 2px !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* CE 内容区的按钮：状态条两侧箭头不再继承超大字号；其余按钮也不再固定 100px。 */
@@ -5598,6 +5590,69 @@ html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[
 
 html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"]:active {
   transform: scale(.985);
+}
+
+/* 1.7.4 角色创建：单选组双列。选项可能是 label 本体、label 外包一层
+   wrapper，或每个选项各占一个 .settingsToggleItem；native.js 按 radio name
+   聚合后给实际格子写 data-ml-radio-cell，给组容器写 data-ml-radio-grid。
+   这里不再要求祖先必须是 .settingsToggleItem。 */
+html[data-ml-native="on"] #passages .passage [data-ml-radio-grid="1"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px 8px !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-grid="1"] > :not([data-ml-radio-cell="1"]) {
+  grid-column: 1 / -1 !important;
+}
+
+/* 游戏模式的缩进箭头不是选项内容；两列后它会独占一行，直接隐藏。 */
+html[data-ml-native="on"] #passages .passage [data-ml-radio-grid="1"] > img.icon {
+  display: none !important;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-cell="1"] {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  width: calc(50% - 8px) !important;
+  max-width: calc(50% - 8px) !important;
+  margin: .3em 0 !important;
+  vertical-align: top;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-grid="1"] > [data-ml-radio-cell="1"] {
+  display: flex !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-cell="1"][data-ml-radio-col="0"] {
+  margin-right: 8px !important;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-cell="1"][data-ml-radio-col="1"] {
+  margin-right: 0 !important;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-grid="1"] > [data-ml-radio-cell="1"] {
+  margin-right: 0 !important;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-cell="1"] > label[data-ml-radio-row="1"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 640px) {
+  html[data-ml-native="on"] #passages .passage .containerStart[data-ml-charcreate-menu="1"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 8px !important;
+  }
 }
 
 /* 0.5.13 Characteristics 新增肤色滑杆。滑块颜色保留游戏内联 --skin-thumb，

@@ -82,7 +82,7 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "1.7.0";
+  var VERSION = "1.7.4";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };
@@ -431,6 +431,7 @@
   }
 
   function applyPreset(vars, slot) {
+    if (state.mode === MODE.external) return false;
     vars = getVars(vars);
     if (!vars || !vars.decoPresets) return false;
     var preset = vars.decoPresets[slot];
@@ -485,6 +486,7 @@
   }
 
   function applySceneOnPassage(vars, setup, passage) {
+    if (state.mode === MODE.external) return null;
     vars = getVars(vars);
     if (!vars || vars.decoAutoSceneEnabled !== true) return null;
     var info = locationInfo(vars, setup, passage);
@@ -885,6 +887,7 @@
   }
 
   function applyAutoBackground(vars, setup, catalog, force, passage) {
+    if (state.mode === MODE.external) return "external";
     vars = getVars(vars) || {};
     setup = getSetup(setup) || {};
     if (vars.decoAutoBgEnabled !== true && !force) {
@@ -931,6 +934,7 @@
   }
 
   function applyAutoForeground(vars, setup, catalog, force, passage) {
+    if (state.mode === MODE.external) return "external";
     vars = getVars(vars) || {};
     setup = getSetup(setup) || {};
     if (vars.decoAutoFgEnabled !== true && !force) {
@@ -1262,6 +1266,80 @@
     return false;
   }
 
+  /* 5.12 原模组安装后会在 passageend 写 background_image* / foreground_image*，
+     灯台若继续写自动背景就会把它刚选好的图覆盖掉（群反馈“前景背景功能被干掉”）。
+     先按 ModLoader 的 mod 清单确认原模组是否存在；存在就整体让位，不注册九层、
+     不写任何自动变量。名字同时兼容简繁与英文技术名。 */
+  function externalModInstalled() {
+    /* 先看 ModLoader 的已加载列表文本：Neo 会把它写进这个 textarea，
+       不依赖 getMod 的别名解析，也不受模组主文件是否已经执行影响。 */
+    try {
+      var doc = root.document;
+      var area = doc && doc.getElementById("MyConfig_field_NowLoadedModeList_r");
+      if (area) {
+        var lines = String(area.value || "").split(/\r?\n/);
+        for (var li = 0; li < lines.length; li++) {
+          var line = lines[li];
+          if (/前景背景|decorations/i.test(line) && !/地點圖包|地点图包|image\s*pack/i.test(line)) {
+            return true;
+          }
+        }
+      }
+    } catch (e) { /* 非浏览器宿主忽略 */ }
+    try {
+      var mu = root.modUtils;
+      if (!mu) return false;
+      /* 新版 ModLoader 有一次性取模组清单的 API：优先用它，避免逐个 getMod
+         在未安装时刷一堆 “cannot find name/alias” 日志。 */
+      if (typeof mu.getAllModInfoByFromType === "function") {
+        var types = ["IndexDB", "Local", "SideLoad", "ModLoader"];
+        for (var ti = 0; ti < types.length; ti++) {
+          var arr = [];
+          try { arr = mu.getAllModInfoByFromType(types[ti]) || []; } catch (e) { arr = []; }
+          for (var ai = 0; ai < arr.length; ai++) {
+            var item = arr[ai] || {};
+            var meta = item.mod || item.modInfo || item.bootJson || item;
+            var itemName = String(item.name || meta.name || "");
+            if (/地點圖包|地点图包|image\s*pack/i.test(itemName)) continue;
+            var itemVersion = String(meta.version || item.version || "");
+            var itemMajor = itemVersion.match(/^(\d+)/);
+            if (itemMajor && Number(itemMajor[1]) < 5) continue;
+            if (/前景背景|decorations/i.test(itemName)) return true;
+          }
+        }
+        return false;
+      }
+      if (typeof mu.getMod !== "function") return false;
+      var names = ["前景背景模组", "前景背景模組", "decorations", "Decorations"];
+      for (var i = 0; i < names.length; i++) {
+        var mod = mu.getMod(names[i]);
+        if (!mod) continue;
+        var meta = mod.bootJson || mod.modInfo || mod.mod || {};
+        var name = String(meta.name || mod.name || "");
+        if (/地點圖包|地点图包|image\s*pack/i.test(name)) continue;
+        var version = String(meta.version || mod.version || "");
+        var major = version.match(/^(\d+)/);
+        if (major && Number(major[1]) < 5) continue;
+        if (/前景背景|decorations/i.test(name) || /^decorations$/i.test(names[i])) return true;
+      }
+      /* 再扫一遍 ModLoader 的 mod 列表；不同 fork 的字段名不完全一致。 */
+      var lists = [mu.modList, mu.mods, mu.loadedMods];
+      for (var l = 0; l < lists.length; l++) {
+        var list = lists[l];
+        if (!list || typeof list !== "object") continue;
+        var keys = Object.keys(list);
+        for (var k = 0; k < keys.length; k++) {
+          var item = list[keys[k]];
+          var itemMeta = item && (item.bootJson || item.modInfo || item.mod || item);
+          var itemName = String((itemMeta && itemMeta.name) || (item && item.name) || keys[k] || "");
+          if (/地點圖包|地点图包|image\s*pack/i.test(itemName)) continue;
+          if (/前景背景|decorations/i.test(itemName)) return true;
+        }
+      }
+    } catch (e) { /* 旧 ModLoader 没有 getMod 时按未安装处理 */ }
+    return false;
+  }
+
   /* 只看“已经接到渲染模型上”的原模组图层。maplebirch.char.use() 的声明本身
      不代表会绘制：在 5.6.2 上原模组常常只把 9 层收进 char.layers，main/pet
      仍为空。若仅凭 char.layers 就让位，灯台会误判成 external，结果是两套都
@@ -1294,6 +1372,7 @@
   }
 
   function detectExternal(Renderer) {
+    if (externalModInstalled()) return true;
     if (!Renderer || !Renderer.CanvasModels) return false;
     if (externalInCanvasModels(Renderer)) return true;
     return externalInCaches(Renderer);

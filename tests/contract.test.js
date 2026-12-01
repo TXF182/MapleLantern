@@ -33,14 +33,14 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.0");
+  assert.equal(boot.version, "1.7.4");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   /* deco-core 与图库包也是版本源；只改 boot 会让布景诊断/图库依赖停在旧值 */
   assert.equal(decoCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   const mlDep = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
-  assert.equal(mlDep.version, ">=" + boot.version, "图库包对本体最低版本必须同步");
+  assert.equal(mlDep.version, ">=1.7.0", "图库包自 1.7.0 起兼容，不随本体补丁升版");
   assert.match(boot.nickName, /灯台/);
   for (const key of ["scriptFileList", "styleFileList", "tweeFileList", "imgFileList"]) {
     assert.ok(Array.isArray(boot[key]), key + " 必须是数组");
@@ -76,7 +76,7 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
      两个包分开安装、分开更新，本体不再替图库兜底。 */
   assert.deepEqual(boot.imgFileList, [], "灯台本体不应打包布景图");
   assert.equal(packBoot.name, "MapleLantern-ImagePack");
-  assert.equal(packBoot.version, boot.version, "图库包版本必须与本体一致");
+  assert.equal(packBoot.version, "1.7.0", "图库包保持 1.7.0，不随本体补丁升版");
   const addon = (packBoot.addonPlugin || []).find((a) => a.modName === "ModLoader DoL ImageLoaderHook" && a.addonName === "ImageLoaderAddon");
   assert.ok(addon, "图库包缺少 ImageLoaderAddon 声明");
   assert.equal(addon.modVersion, "^2.3.0");
@@ -411,7 +411,7 @@ test("第三方 cheat overlay：customOverlayContent 排除 CE，CE 面板保留
   assert.match(nativeCss, /#customOverlay \.dol-shadow[\s\S]{0,300}background-image:\s*var\(--mln-overlay-texture\) !important/s);
   assert.match(nativeCss, /#cheat_extended_options ~ \* \.settingsGrid[\s\S]{0,300}grid-template-columns:\s*minmax\(0,\s*1fr\) !important/s);
   assert.match(nativeCss, /#customOverlay \.CEtab[\s\S]{0,300}flex-wrap:\s*nowrap !important/s);
-  assert.match(nativeCss, /#customOverlay #cheat_extended_options\s*\{[\s\S]{0,200}display:\s*flex !important/s,
+  assert.match(nativeCss, /#customOverlay #cheat_extended_options[^{]*\{[\s\S]{0,200}display:\s*flex !important/s,
     "1.20.4 的 grid 页签必须改回 flex 才能单行");
   assert.match(nativeCss, /data-mln-ce-page="teleport"/, "传送页需要独立标记，不能误伤其它页");
   assert.doesNotMatch(nativeCss, /#customOverlay:has\(#cheat_extended_options/,
@@ -693,11 +693,12 @@ test("1.1.22：第三方联动只读摘要 + 独立设置入口", () => {
 });
 
 test("1.1.21：弹层容器的层级必须低于 Dynamicest 浮动提醒", () => {
-  const block = nativeCss.match(/html\[data-ml-native="on"\] #customOverlayContainer\s*\{[^}]*\}/);
-  assert.ok(block, "必须存在 #customOverlayContainer 规则");
-  assert.match(block[0], /z-index:\s*1000\b/,
+  const blocks = [...nativeCss.matchAll(/html\[data-ml-native="on"\] #customOverlayContainer[^{]*\{[^}]*\}/g)].map((m) => m[0]);
+  const block = blocks.find((b) => /z-index:\s*1000\b/.test(b));
+  assert.ok(block, "必须存在 #customOverlayContainer 的 1000 层级规则");
+  assert.match(block, /z-index:\s*1000\b/,
     "弹层容器不能高于 Dynamicest 的 #display-dynamicest（1001），否则提醒会被全屏遮罩盖住");
-  assert.doesNotMatch(block[0], /z-index:\s*1200\b/);
+  assert.doesNotMatch(block, /z-index:\s*1200\b/);
   assert.match(nativeCss, /z-index:\s*1201/,
     "弹层内容自身仍要在容器内保持在遮罩之上");
 });
@@ -790,7 +791,9 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
     "CE 关键规则不得再依赖 :has()（Android WebView 可能整条丢弃）");
   assert.match(nativeCss, /max-width: calc\(100vw - 16px\) !important/);
   assert.match(nativeCss, /grid-template-columns: minmax\(0, 1fr\) !important/);
-  assert.match(nativeCss, /#cheat_extended_options:not\(\.CE-two-level-tabs\) > button/);
+  assert.match(native, /data-mln-ce-two-level/);
+  assert.match(native, /var tabOverflow = tabs\.scrollWidth > tabs\.clientWidth \+ 2/,
+    "页签放不下时必须保留自然宽度并横向滚动");
   assert.match(native, /normalizeCheatLayout/);
   assert.match(native, /\[<>‹›←→«»▲▼◀▶⏪⏩\]/);
   /* CE 面板是点开 OPTIONS 后异步挂载的，必须单独观察 #customOverlay；否则
@@ -996,11 +999,11 @@ test("effects.css：组件引用的 keyframes/token 全部有定义，且原生 
 });
 
 test("游戏缩放：原生全屏与面板宽高都消费本地视口变量", () => {
-  assert.match(nativeCss, /#customOverlayContainer \{[\s\S]{0,400}width:\s*100%\s*!important/s,
+  assert.match(nativeCss, /#customOverlayContainer[^{]*\{[\s\S]{0,400}width:\s*100%\s*!important/s,
     "fixed 弹层容器只吃包含块宽度；100vw 在被缩放祖先里会横向溢出，桌面实测右缘多 320px");
-  assert.doesNotMatch(nativeCss, /#customOverlayContainer \{[\s\S]{0,400}width:\s*100vw\s*!important/s,
+  assert.doesNotMatch(nativeCss, /#customOverlayContainer[^{]*\{[\s\S]{0,400}width:\s*100vw\s*!important/s,
     "容器不得再用 100vw：包含块是 #story 而不是视口");
-  assert.match(nativeCss, /#customOverlayContainer \{[\s\S]{0,450}height:\s*var\(--ml-vh,\s*100vh\)\s*!important/s,
+  assert.match(nativeCss, /#customOverlayContainer[^{]*\{[\s\S]{0,450}height:\s*var\(--ml-vh,\s*100vh\)\s*!important/s,
     "容器高度同理，不能只用 100dvh");
   assert.match(nativeCss, /height:\s*calc\(var\(--ml-vh,\s*100vh\) - 96px\)\s*!important/,
     "原生弹层面板必须按本地视口显式算高，不能用 top+bottom 让缩放祖先把它拉出屏幕");

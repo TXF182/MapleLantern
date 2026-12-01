@@ -1,4 +1,9 @@
-# 灯台 · Lantern（MapleLantern 1.7.0）
+# 灯台 · Lantern（MapleLantern 1.7.4）
+
+- **1.7.4 · 布景让位 + 角色选项补齐 + CE 弹窗回滚**：有「前景背景模组」时灯台不再注册九层、不再写自动背景变量，布景页整体停用并显示让位提示；角色创建单选组改为按 radio name 聚合，兼容 label 直排、wrapper 包一层、每个选项独立卡片三种结构；自然发色/仪态/自然瞳色/起始季节/意识/游戏模式/怀孕模式等补成两列，基础肤色与肤色明暗同容器拆组，自动清掉选项间 `|`，角色背景长文本仍保持整行；CE 1.20.5 的 `#customOverlayContainer` 不再被全屏 fixed 规则接管，CE 打开时也不再把容器搬到 body，页签放不下时保留自然宽度和横向滚动，不再压成一行省略号。
+- **1.7.3 · 防闪烁**：面板数据刷新不再重播 `ml-pane-in`（此前每次换 passage 整块面板都会从 opacity 0 淡入，手机全屏面板尤其明显）；正文 `.passage` 移除 `mln-passage-in` 整块透明度入场；刷新时保留面板滚动位置。开面板/切页签的入场动效保留。
+- **1.7.2 · 角色创建双列**：角色创建的顶部模式入口与单选组改为两列，去掉选项间多余的竖线分隔符，缩短单列长度。
+- **1.7.1 · 系统页修复**：1.7.0 的第三方兼容块把文案格式化函数 `text()` 当 DOM 构造器用，`appendChild` 收到字符串，打开「系统」页必抛 `parameter 1 is not of type 'Node'`。6 处改为 `nodeText()`；图库 1.7.0 无需重装。全量 **368/368 PASS**（19 个测试文件）。
 
 - **1.7.0 · 图库全彩 + 布景场景层**：图库 1× 主包 212 张统一 512×256 RGBA 全彩（背景去掉 256 色量化），另出 2× HD 包与 1× 二选一；九层新增逐层 alpha 与 `source-over/multiply/screen/overlay` 混合，`syncLayerParams` 同步 main/pet/全部缓存槽；预设可绑定地点并按地点链接管九层（场景优先于单层自动）；九层可导入本地 PNG/WebP/JPEG，固定转 512×256 PNG 存 IndexedDB；系统页新增第三方兼容诊断（DoLGameUI/CE/MEE/BasicNeeds/DolSmartPhone 的选择器、命中数与让位原因）与启动锚点 canary；320px + 140% 字号页签改三列多行；身心页补疼痛/卫生/氧气三项固定上限读数。全量 **367/367 PASS**（18 个测试文件）。
 
@@ -145,8 +150,8 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ## 安装
 
 1. 打开游戏，`Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.0.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
-3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip` 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.4.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
+3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip`（图库保持 1.7.0） 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。安装后无需重启游戏。
 
 > 直接把 zip 复制进 `game\` 目录**不等于安装**：玩家侧 Mod 来自 `file://` origin 的 IndexedDB。
@@ -240,7 +245,7 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 
 本轮（2026-11-30，Windows）实测；205–209 为历史专项读数：
 
-- `node --test tests\*.test.js`：**367 / 367 PASS**（18 个测试文件；1.7.0 图库/透明度/场景预设/本地图/兼容诊断/320+140 页签；1.5.1 绿茵/边饰/文字色；1.5.2 商店按钮链接；1.5.3 原生长列表性能与关闭态清标回归；1.5.4 DolSmartPhone 手机弹窗关闭键；1.5.5 主题预览卡与切换过场；1.5.6 手机岛收口、继承复位、日志图标与通用图片高度；1.5.7 布景独立页、页内图库、自动地点名单、备份恢复与懒加载；1.5.8 图库健康检查与缺包防误选；1.5.9 自动收录、排除不回流与一键添加所有地点；1.5.10 桌面七页签等分；1.5.11 前景目录分流、自动前景共用名单与手动恢复；1.5.12 图库本地可用/最近 8 项/JSON 往返；1.5.13 触屏 hover 收口与衣柜整宽行卡；1.5.14 衣柜行卡兜底；1.6.0 UI kit 原语/状态矩阵/四高频面语义）
+- `node --test tests\*.test.js`：**368 / 368 PASS**（19 个测试文件；1.7.1 系统页 DOM 回归；1.7.0 图库/透明度/场景预设/本地图/兼容诊断/320+140 页签；1.5.1 绿茵/边饰/文字色；1.5.2 商店按钮链接；1.5.3 原生长列表性能与关闭态清标回归；1.5.4 DolSmartPhone 手机弹窗关闭键；1.5.5 主题预览卡与切换过场；1.5.6 手机岛收口、继承复位、日志图标与通用图片高度；1.5.7 布景独立页、页内图库、自动地点名单、备份恢复与懒加载；1.5.8 图库健康检查与缺包防误选；1.5.9 自动收录、排除不回流与一键添加所有地点；1.5.10 桌面七页签等分；1.5.11 前景目录分流、自动前景共用名单与手动恢复；1.5.12 图库本地可用/最近 8 项/JSON 往返；1.5.13 触屏 hover 收口与衣柜整宽行卡；1.5.14 衣柜行卡兜底；1.6.0 UI kit 原语/状态矩阵/四高频面语义）
 - `node tools\bench-native.js`：静态 6 选项页单次换页 **apply 5 次 / 补扫 2 拍 / pack 1 次 / 必要写入 6 次（跳过 345 次同值写）**；CE 面板打开后正文 refresh 20 次 **ceNorm +0**；200 选项页连续 20 次 apply **39ms、pack 0 次、写入 0 次（跳过 1380 次同值写）**
 - 移动端（≤899px）`html` 与弹层背景改为 `background-attachment: scroll`，避免固定背景在弹层内滚动时每帧重绘；桌面仍 `fixed`
 - 真实 `Lake Shore`（390×844，Edge 隔离 profile，宿主 DoLGameUI 4.2.0 启用，1.1.8 包）：**4 个选项全部为 `.ml-option-group`**，卡片高 44px、组间距 4px、`strayIcons=[]`；`img.icon` 与 `.icon-container` 图标均在卡内 28×28；`html` 背景 `rgb(5,8,19)` + 82 层星场、`backgroundAttachment=fixed`，`body` 与 `#passages` 均透明
@@ -258,12 +263,12 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 - 1.1.4 阶段留存的六主题原型截图：6/6 面板 380×620；按压涟漪实测 `ring:true`、空心主题色亮环不遮字
 - 设置页实测：切主题不重建、剧情推进不冲掉焦点；`backdrop-filter: blur(20px) saturate(1.1)` 在纯净档与宿主档一致
 - 剧情切换实战：`Start → Start2`，面板场景同步 `Start2`
-- 包内 7 个条目，确定性命中（固定 mtime、正斜杠）；体积与 SHA256 见 `dist\SHA256-1.1.16-theme.txt`
+- 包内 21 个条目，确定性打包（固定 mtime、正斜杠）；体积与 SHA256 见 `dist\SHA256.txt`
 
 ```powershell
 node --test tests\*.test.js
 pwsh -NoProfile -File .\pack.ps1
-python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.0.mod.zip
+python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.4.mod.zip
 node tools\game-smoke.js
 $env:HOST='1'; node tools\game-smoke.js
 ```

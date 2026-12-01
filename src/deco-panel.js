@@ -107,7 +107,8 @@
       modeExternal: "原模组接管",
       modeUnavailable: "未接入",
       unavailable: "宿主 Renderer 尚未就绪；进入游戏后会自动重试。",
-      externalHint: "检测到原模组已接入渲染的九层：本页只写兼容变量，渲染由原模组负责。",
+      externalTitle: "已让位给前景背景模组",
+      externalHint: "检测到「前景背景模组」或外部九层：灯台不注册布景层、不写自动背景变量，避免覆盖原模组。移除原模组后重进游戏即可恢复灯台布景。",
       filterNote: "原模组接管时，滤镜颜色仍会写入；亮度由灯台原生模式消费。",
       empty: "未选择图片",
       reset: "恢复当前地点",
@@ -228,7 +229,8 @@
       modeExternal: "Original mod active",
       modeUnavailable: "Not connected",
       unavailable: "Host Renderer is not ready; it will retry after the game starts.",
-      externalHint: "Original mod layers are attached to a render model: this page only writes compatible variables; rendering stays with the original mod.",
+      externalTitle: "Foreground/background mod has control",
+      externalHint: "The original foreground/background mod or external nine layers were detected: MapleLantern will not register layers or write auto background variables. Remove the original mod and reload to restore.",
       filterNote: "With the original mod active, tint colours are still written; brightness is consumed by native mode.",
       empty: "No image selected",
       reset: "Reset to current location",
@@ -550,6 +552,7 @@
   /* ------------------------------------------------------------------ 状态读写 */
 
   function setImage(layer, name, folder) {
+    if (D.mode() === D.MODE.external) return;
     var v = vars();
     if (!v || !layer) return;
     folder = folder || folderOf(layer);
@@ -1633,6 +1636,16 @@
     page.appendChild(options);
     page.appendChild(buildFilter());
     page.appendChild(buildReset());
+    if (D.mode() === D.MODE.external) {
+      var external = el("div", "ml-deco-external", { "data-deco-external": "1" });
+      external.appendChild(text("strong", t("externalTitle")));
+      external.appendChild(text("p", t("externalHint")));
+      page.insertBefore(external, page.firstChild);
+      /* 原模组接管时，灯台的自动/手动布景全部停写，避免下一次 passage
+         又把原模组刚选好的图覆盖掉。 */
+      var controls = page.querySelectorAll("input, button, select, textarea");
+      for (var c = 0; c < controls.length; c++) { controls[c].disabled = true; }
+    }
     markDeco(page);
     pane.appendChild(page);
     refresh();

@@ -461,7 +461,7 @@ test("原模组存在时让位：布景页显示原模组接管，不重复注�
   });
   assert.equal(w.MapleLanternDeco.mode(), "external");
   assert.match(w.document.querySelector("[data-deco-page]").textContent, /原模组接管/);
-  assert.match(w.document.querySelector("[data-deco-page]").textContent, /只写兼容变量/);
+  assert.match(w.document.querySelector("[data-deco-page]").textContent, /不注册布景层/);
 });
 
 test("销毁：移除布景页并清空 API", async () => {

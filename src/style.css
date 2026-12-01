@@ -774,6 +774,10 @@
 #ml-root .ml-body::-webkit-scrollbar-track { background: transparent; }
 #ml-root .ml-body::-webkit-scrollbar-thumb { background: rgba(227, 178, 95, .34); border-radius: 3px; }
 #ml-root .ml-pane { outline: none; animation: ml-pane-in var(--ml-fx-dur-pane) var(--ml-fx-ease-pane) both; }
+/* 数据刷新重建的 pane 不播入场：否则每次换 passage 整块面板都会从透明闪回。
+   只保留用户主动开面板/切页签时的入场。 */
+#ml-root .ml-pane[data-refresh="1"] { animation: none; }
+#ml-root .ml-pane[data-refresh="1"] .ml-ring::after { animation: none; opacity: .86; }
 
 #ml-root .ml-foot {
   display: flex;

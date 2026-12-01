@@ -72,6 +72,13 @@
     return node;
   }
 
+  /* 生成带文本的 DOM 节点；不要和上面的 text() 文案格式化函数混用。 */
+  function nodeText(tag, value, cls) {
+    var node = el(tag, cls);
+    node.textContent = value == null ? "" : String(value);
+    return node;
+  }
+
   /* 每次挂载给 8 颗环境粒子做一次轻量随机抖动：位置仍在边缘安全区，
      只改 CSS 变量、不进每帧循环，避免雾团每次都长在同一个点上。 */
   var AMBIENT_SLOTS = [[-6, 6], [68, -5], [5, 58], [72, 62], [34, -10], [52, 82], [84, 30], [-12, 36]];
@@ -394,7 +401,7 @@
     else { state.host = null; }
     applySettings();
     applyLayout();
-    if (state.open) { renderActive(); }
+    if (state.open) { renderActive(false); }
   }
 
   /* ---------------------------------------------------------------- 构建 */
@@ -603,14 +610,18 @@
 
   /* ---------------------------------------------------------------- 渲染 */
 
-  function renderActive() {
+  function renderActive(animate) {
     if (!els.body) { return; }
     var t0 = (window.performance && typeof window.performance.now === "function") ? window.performance.now() : 0;
     var model = readModel();
     var modelSafe = model || {};
     state.modelDegraded = !!modelSafe.degraded;
+    /* 换页时同一页签会整块重建：只有用户主动开面板/切页签才播入场，
+       数据刷新（换 passage、resize、宿主重排）不重播，避免整块闪一下。 */
+    var refresh = animate === false;
+    var keepScroll = refresh ? els.body.scrollTop : 0;
     els.body.textContent = "";
-    var pane = el("div", "ml-pane", { id: "ml-pane", role: "tabpanel", "aria-labelledby": "ml-tab-" + state.tab, tabindex: "0" });
+    var pane = el("div", "ml-pane", { id: "ml-pane", role: "tabpanel", "aria-labelledby": "ml-tab-" + state.tab, tabindex: "0", "data-refresh": refresh ? "1" : "0" });
     if (state.tab === "now") { renderNow(pane, modelSafe); }
     else if (state.tab === "vitals") { renderVitals(pane, modelSafe); }
     else if (state.tab === "worn") { renderWorn(pane, modelSafe); }
@@ -619,6 +630,7 @@
     else if (state.tab === "switches") { renderSwitches(pane); }
     else { renderSettings(pane); }
     els.body.appendChild(pane);
+    if (refresh && keepScroll) { els.body.scrollTop = keepScroll; }
 
     var clock = modelSafe.clock;
     if (els.miniClock) { els.miniClock.textContent = clock ? C.formatClock(clock.hour, clock.minute) : ""; }
@@ -971,20 +983,20 @@
 
     var compat = nativeCompat();
     var compatBox = el("section", "ml-compat", { "data-ml-compat": "1" });
-    compatBox.appendChild(text("h4", s["system.compat"], "ml-compat-title"));
-    compatBox.appendChild(text("p", s["system.compatHint"], "ml-note is-faint"));
+    compatBox.appendChild(nodeText("h4", s["system.compat"], "ml-compat-title"));
+    compatBox.appendChild(nodeText("p", s["system.compatHint"], "ml-note is-faint"));
     if (!compat) {
-      compatBox.appendChild(text("p", s["system.compatNone"], "ml-note"));
+      compatBox.appendChild(nodeText("p", s["system.compatNone"], "ml-note"));
     } else if (!compat.detected.length) {
-      compatBox.appendChild(text("p", s["system.compatNone"], "ml-note"));
+      compatBox.appendChild(nodeText("p", s["system.compatNone"], "ml-note"));
     } else {
       compat.detected.forEach(function (row) {
         var item = el("div", "ml-compat-row", { "data-compat-id": row.id });
         var head = el("div", "ml-compat-head");
-        head.appendChild(text("strong", row.name, "ml-compat-name"));
-        head.appendChild(text("span", row.hits.length ? (row.hits[0].selector + " · " + row.hits[0].count) : "api", "ml-compat-sel"));
+        head.appendChild(nodeText("strong", row.name, "ml-compat-name"));
+        head.appendChild(nodeText("span", row.hits.length ? (row.hits[0].selector + " · " + row.hits[0].count) : "api", "ml-compat-sel"));
         item.appendChild(head);
-        item.appendChild(text("p", row.action, "ml-compat-action"));
+        item.appendChild(nodeText("p", row.action, "ml-compat-action"));
         compatBox.appendChild(item);
       });
     }
@@ -1747,7 +1759,7 @@
       }).clock;
       updateOrb(clock);
       if (els.miniClock && clock) { els.miniClock.textContent = C.formatClock(clock.hour, clock.minute); }
-      if (state.open && state.tab !== "settings") { renderActive(); }
+      if (state.open && state.tab !== "settings") { renderActive(false); }
       else { renderFooterStatus(); }
     } catch (e) { fail(e); }
   }
@@ -1767,7 +1779,7 @@
       applySettings();
       applyLayout();
       if (state.open) {
-        renderActive();
+        renderActive(false);
         syncPanelOrigin();
         syncTabGlint();
       }

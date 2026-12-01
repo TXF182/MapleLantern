@@ -1,5 +1,13 @@
 /* 灯台 · 布景页（九层前景/背景，直接挂在 deco 页签内） */
 #ml-root .ml-deco-page { display: grid; gap: 12px; min-width: 0; }
+#ml-root .ml-deco-external {
+  display: grid; gap: 5px; padding: 10px 12px;
+  border: 1px solid var(--ml-warn, #c68a2e); border-radius: 10px;
+  background: color-mix(in srgb, var(--ml-warn, #c68a2e) 10%, var(--ml-bg-soft));
+  color: var(--ml-text);
+}
+#ml-root .ml-deco-external strong { color: var(--ml-warn, #c68a2e); font-size: calc(13px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
+#ml-root .ml-deco-external p { margin: 0; color: var(--ml-muted); font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); line-height: 1.55; }
 #ml-root .ml-deco-status {
   display: grid; gap: 4px; padding: 10px 12px;
   border: 1px solid var(--ml-line); border-radius: var(--ml-radius); background: var(--ml-bg-soft);

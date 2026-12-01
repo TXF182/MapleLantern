@@ -39,12 +39,12 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.7.0，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
-  assert.equal(boot.version, "1.7.0");
-  assert.match(core, /var VERSION = "1\.7\.0"/);
-  assert.match(dossier, /var VERSION = "1\.7\.0"/);
-  assert.match(deco, /var VERSION = "1\.7\.0"/);
-  assert.equal(packBoot.version, boot.version, "图库包版本必须与本体一致");
+test("0.5.13 适配版本：六源同步 1.7.4，图库保持 1.7.0，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
+  assert.equal(boot.version, "1.7.4");
+  assert.match(core, /var VERSION = "1\.7\.4"/);
+  assert.match(dossier, /var VERSION = "1\.7\.4"/);
+  assert.match(deco, /var VERSION = "1\.7\.4"/);
+  assert.equal(packBoot.version, "1.7.0", "图库包保持 1.7.0，不随本体补丁升版");
   assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.7\.0/);
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");
