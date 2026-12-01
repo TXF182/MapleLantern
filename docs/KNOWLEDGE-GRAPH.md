@@ -262,6 +262,7 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-160-UI | 1.6.0 | UI kit 从 1.5.14 工作区升为正式版；六源版本同步（本体 boot/core/dossier-core/deco-core + 图库 boot/README），图库依赖 `>=1.6.0`；340/340；verify 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；主包 240,431 B / 21 条目 / `cc8e469c…f665c`、图库 14,352,462 B / 214 条目 / 212 图 / `5885c117…e75a`；已发布 Release 460184297 / v1.6.0；真实安装与改前基线见 KG-VLD-REAL |
 | KG-VER-170-SCENE | 1.7.0 · 图库全彩 + 场景层 | 1× 主包 212 张 512×256 RGBA 全彩、2× HD 包与 1× 二选一；九层逐层 alpha + 四混合 + `syncLayerParams`；预设绑定地点与 `applySceneOnPassage`；本地图 `processLayer` → 512×256 PNG → IDB data URL；系统页 `compatReport` + `selectorCanary`；320px+140% 三列页签；`pack.ps1 -Release` / `pack-image.ps1 -Release` / `version-check.js` / CI；367/367；主包 256,908 B / `96e356c0…efa5`；未发 Release |
 | KG-VER-176-CE | 1.7.6 · CE 图层与退出 | `#story.gateBlur` 的 `filter` 会造 fixed containing block：打开 CE 时 `markCeOpen` 写 `data-mln-ce-open`，CSS 摘 `filter/transform` 并抬 z 90005，面板从视口左缘铺满；文档级 pointerdown/click/touchstart 捕获 + 坐标兜底，X 32px/44×44；374/374 |
+| KG-VER-177-CE | 1.7.7 · CE 按钮交还原版 + 关闭兜底 | 删掉对所有 button 的 `min-height:32px / padding:3px 7px / font-size:13px` inline 强制，普通按钮几何交还 CE；仅保留纯箭头 34px 与 `numberStepper` 整树跳过；新增 `isTopRightCornerTap`，`ceCloseButton()` 取不到 `.CE-close-btn` 时按 overlay 右上角 110×110 关闭；384/384（20 文件）；主包 268,574 B / 21 条目 / `d74d1f6e…d91d4b`；Release v1.7.7 / 提交 `cc29cd1`。①页签右上角未填满、②底部错开仍未修（需真实 CE DOM） |
 
 
 

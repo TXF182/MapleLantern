@@ -585,8 +585,18 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - **验证**：同一真实 DoL 页注入 `src/maplelantern-native.css`，修前 `#story.filter=blur(16px)`、host x=329.6/w=14.4、overlay x=56；修后 `filter=none`、host x=281.6/w=78.4、overlay x=0/w=352；`elementFromPoint(20/40/60/300,100)` 全部命中 `#CE_settingsDiv`，不再命中 `#ui-bar`。全量 374/374 PASS。
 - **未验**：仍未在真实 Android 手机游戏内安装 1.7.6；系统侧边返回手势与厂商 WebView 差异需用户复验。
 
+### 15.6.4 1.7.7：按钮排布交还原版 + 右上角关闭坐标兜底
+
+- **现象**：1.7.6 装上后用户验收提出 4 项：①「模组作弊」面板右上角没填满（页签栏右端到 ✖ 之间留白）；②下面错开；③一些按钮排布应做「原版」样式；④作弊面板「没法关闭了」。附 5 张 PC 截图（4096×3072）+ 1 张手机截图（1080×2354）。
+- **面板归属取证**：先用 PowerShell 在 64MB 游戏 HTML 里 `IndexOf` 全部关键串（模组作弊 / JavaScript 作弊器 / Twine 作弊器 / 常用面板 / 标签页管理 / 时间旅行 / 模组转化 / `CE-close-btn` / `cheat_extended_options` / `mce-root`）→ **全部 = -1**，证明这些是运行时注入内容，base game HTML 无此 DOM/CSS。再在 MapleBirchCE 编译产物 `javascript/maplebirchce.js` 里核对 16 个页签名（常用面板 / 怀孕与生产 / 金钱与报酬 / 时间与系统 / 物品与衣柜 / 场景助手 / 标签页管理 / 时间流速控制 / 时空穿越 / DEBUG MODE / 虚空创造 / 成就解锁器 / 用功学习）→ **全部 = 0**，只有「战斗 / 身体 / 解锁 / Mod」命中。结论：截图里的「模组作弊」页属 **CE（Cheat Extension）**，不是 `#mce-root`；CE 1.20.5 本体只存浏览器 IndexedDB、磁盘不可得，所以 ①② 无法在本机取得真实几何。
+- **修法（仅 ③④）**：③ 删除 `normalizeCheatLayout()` 里对所有 button 统一写 `min-height:32px / padding:3px 7px / font-size:13px / line-height:1.2` 的四条 inline 强制，普通按钮几何交还 CE 原版；只保留纯箭头按钮（`<>‹›←→«»▲▼◀▶⏪⏩`）的 34px 固定宽高，因为状态条箭头会继承超大字号被撑成整块。④ 新增 `isTopRightCornerTap(ev)`：`ceCloseButton()` 拿不到按钮时（CE 类名不含 `.CE-close-btn`），按 overlay 右上角 110×110 区域命中即走 `closeCePanel(null, ev)`，链路仍是原 handler → `window.closeOverlay()` → DOM 隐藏兜底。
+- **未修（需真机实取）**：① 右上角没填满、② 底部错开——两者都依赖 CE 真实 DOM 的页签栏宽度与 `CEDISPLAY_setting` 高度分配，磁盘拿不到 CE 本体，下一轮须经 `game\mce-mod-import.html` + Edge/playwright-core 导航到真实「模组作弊」面板读 computed style 再改。
+- **验证**：全量 **384/384 PASS**（20 个测试文件，新增 `tests\native-grid.test.js` 与本轮 3 条断言）；`verify.ps1` 四关全过（版本六源 1.7.7 / 384 项 / 宿主装配 PASS / 防漂移 83 文件 `149e7d6bfad4367d` / 指纹 `a71315ea…`）；`check_ui_mod.py` 13 PASS / 2 WARN（既有警告）。
+- **打包**：`MapleLantern-1.7.7.mod.zip` = 268,574 B / 21 条目 / SHA256 `d74d1f6eb…d91d4b`。Release `v1.7.7` 已发布，提交 `cc29cd1`。
+
 ### 15.7 当前验证与测试缺口
 
-- 本机 `tools\verify.ps1`：**374/374 PASS**（19 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE）。
+- 本机 `tools\verify.ps1`：**384/384 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE）。
+- **1.7.7 遗留缺口（必须在下一版清掉）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
 - 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；1.7.5 已补 `syncCeClose` 的标题层接管、`pointerdown`、重开重绑与异常兜底断言；1.7.6 补 `markCeOpen`、文档级捕获、坐标兜底、无 `data-mln-ce` 的新按钮关闭、系统返回后残留标记清理与图层 CSS 契约。真实手机手势区仍需实机复验。
 - 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**（1.7.4）；1.7.6 重打后以新 `dist\SHA256.txt` 为准。差异来自 Windows 工作区 CRLF 被直接写入 zip。
