@@ -176,7 +176,7 @@
 | FN-1705 | 第三方兼容诊断 | maplelantern-native.js:108/147；render.js:973 | 适配器表覆盖 DoLGameUI / MapleBirchCE / MEE / BasicNeeds / DolSmartPhone，输出选择器、命中数、让位原因 | native / deco-panel |
 | FN-1706 | 启动锚点 canary | core.js:736/757 | 必需 `#passages`、`#ui-bar`；可选 `.passage`、`#customOverlay`、`#mobileStats`、`#storyCaption`、`#cheat_extended_options` | core / pack-probe |
 | FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
-| FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；版本六源 + 图库依赖 + 文档一致性 | pack / version-check |
+| FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；本体版本源 + 图库依赖（图库未改不升版）+ 文档一致性 | pack / version-check |
 
 ### 1.9 1.7.1–1.7.4 增量（系统页 / 刷新 / 让位 / 单选组 / CE）
 

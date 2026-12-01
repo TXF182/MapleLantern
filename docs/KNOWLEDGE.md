@@ -544,6 +544,7 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - `deco-core.js#externalModInstalled()` 先读 `#MyConfig_field_NowLoadedModeList_r` 已加载列表文本，再优先用 `modUtils.getAllModInfoByFromType()` 扫 `IndexDB / Local / SideLoad / ModLoader`，最后回退 `getMod()` 与 `modList / mods / loadedMods`；排除 `地點圖包` / `地点图包` / `image pack`，只认 `前景背景` / `decorations`。
 - 命中后 `registerLayers()` 进入 `MODE.external`，不注册灯台自有九层；`applyPreset` / `applySceneOnPassage` / `applyAutoBackground` / `applyAutoForeground` 全部直接返回，变量不被覆盖。
 - `deco-panel.js` 插入 `.ml-deco-external` 让位横幅并禁用布景页控件；`setImage()` 直接返回。图库包保持 1.7.0，无需重装。
+- **版本规则**：图库包未改动时保持当前版本，不随本体升版；只有图库内容或依赖变化时才升版。
 - **已知缺口**：`getAllModInfoByFromType()` 分支没有检查 `enabled/active`。若 API 返回「已安装但停用」的前景背景模组，灯台会误让位；需真实 5.12 包验证。
 
 ### 15.5 1.7.4 角色创建单选组重构
