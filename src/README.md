@@ -1,5 +1,8 @@
-# 灯台 · Lantern（MapleLantern 1.7.4）
+# 灯台 · Lantern（MapleLantern 1.7.7）
 
+- **1.7.7 · CE 按钮交还原版 + 关闭兜底**：普通按钮不再被统一强制 32px 最小高 / 3px 7px 内边距 / 13px 字号，只保留纯箭头按钮 34px 固定宽；✖ 类名与 `.CE-close-btn` 不一致时按面板右上角 110×110 坐标兜底关闭。全量 **384/384 PASS**（20 个测试文件）。
+- **1.7.6 · CE 图层与退出修复**：CE 1.20.5 的 `#story.gateBlur` 带 `filter: blur(16px)`，滤镜会给 `position:fixed` 的 CE 容器造 containing block，面板只能从侧栏右缘起画，X 也被锁在缩窄容器里。现在打开 CE 时临时摘掉 `#story` 的滤镜/变换并抬到侧栏与浮层之上，面板从视口左缘铺满；关闭恢复原样。关闭改为文档级 `pointerdown/click/touchstart` 捕获 + 按钮坐标兜底，X 内收 32px、44×44，重开换按钮也能直接关。全量 **374/374 PASS**（19 个测试文件）。
+- **1.7.5 · CE 弹层退出修复**：CE 1.20.5 的 ✖ 在 `#customOverlayTitle`，灯台原先只在 content/tabs 里找，没接管到；全宽后按钮贴屏幕最右缘（`right:0`），点按落进 Android 侧边返回手势区。现在标题层按钮统一内收 14px、放大到 36×36，并在灯台作用域绑 `pointerdown` 立即关闭；CE 原 handler 优先，异常时回退 `window.closeOverlay()`，最后 DOM 隐藏兜底。CE 分类栏预留 50px，不再压住第一行页签；全量 **370/370 PASS**（19 个测试文件）。
 - **1.7.4 · 布景让位 + 角色选项补齐 + CE 弹窗回滚**：有「前景背景模组」时灯台不再注册九层、不再写自动背景变量，布景页整体停用并显示让位提示；角色创建单选组改为按 radio name 聚合，兼容 label 直排、wrapper 包一层、每个选项独立卡片三种结构；自然发色/仪态/自然瞳色/起始季节/意识/游戏模式/怀孕模式等补成两列，基础肤色与肤色明暗同容器拆组，自动清掉选项间 `|`，角色背景长文本仍保持整行；CE 1.20.5 的 `#customOverlayContainer` 不再被全屏 fixed 规则接管，CE 打开时也不再把容器搬到 body，页签放不下时保留自然宽度和横向滚动，不再压成一行省略号。手机端另把 CE 从普通弹层的 `left:0` 规则分流，保留原版 `-17.6em` 左移并留 8px 视口边距，修「模组作弊」右侧窄栏、巨型箭头与页签互压；全量 **369/369 PASS**（19 个测试文件）。
 - **1.7.3 · 防闪烁**：面板数据刷新不再重播 `ml-pane-in`（此前每次换 passage 整块面板都会从 opacity 0 淡入，手机全屏面板尤其明显）；正文 `.passage` 移除 `mln-passage-in` 整块透明度入场；刷新时保留面板滚动位置。开面板/切页签的入场动效保留。
 - **1.7.2 · 角色创建双列**：角色创建的顶部模式入口与单选组改为两列，去掉选项间多余的竖线分隔符，缩短单列长度。
@@ -150,7 +153,7 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ## 安装
 
 1. 打开游戏，`Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.4.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.7.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
 3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip`（图库保持 1.7.0） 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。安装后无需重启游戏。
 
@@ -268,7 +271,7 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ```powershell
 node --test tests\*.test.js
 pwsh -NoProfile -File .\pack.ps1
-python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.4.mod.zip
+python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.7.mod.zip
 node tools\game-smoke.js
 $env:HOST='1'; node tools\game-smoke.js
 ```

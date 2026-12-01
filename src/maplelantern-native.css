@@ -2460,6 +2460,29 @@ html[data-ml-native="on"] #passages .passage .clothing-traits {
 
 /* ---------------------------------------------------------------- 弹层 */
 
+/* CE 1.20.5 的容器仍挂在 #passages/#story 子树里。只要祖先形成层叠上下文，
+   容器自己的 z-index 再高也出不去，手机上就表现为左侧栏/悬浮球压在 CE 上。
+   打开期间把 #story 抬到 #ml-root（89900）之上，关闭由 JS 撤掉标记；
+   不搬容器，避免 1.7.4 已踩过的宽度与定位回归。 */
+html[data-ml-native="on"] #story[data-mln-ce-open="1"] {
+  position: relative !important;
+  z-index: 90005 !important;
+  /* DoL 的 gateBlur / 其它滤镜会给 #story 造 containing block，CE 的
+     position:fixed 容器就退回 #story 左边，面板从侧栏右缘才开始。打开 CE
+     期间摘掉滤镜/变换，fixed 容器重新以视口定位，才能真正盖住整条侧栏。 */
+  filter: none !important;
+  -webkit-filter: none !important;
+  transform: none !important;
+  -webkit-transform: none !important;
+  perspective: none !important;
+  will-change: auto !important;
+  contain: none !important;
+}
+
+html[data-ml-native="on"] #customOverlayContainer[data-mln-ce-host="1"] {
+  z-index: 90010 !important;
+}
+
 html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):not(:has(#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root)) {
   position: fixed;
   inset: 0;
@@ -5266,10 +5289,11 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEbuttonBar b
   flex: 0 0 auto !important;
 }
 
-/* CE 内容区的按钮：状态条两侧箭头不再继承超大字号；其余按钮也不再固定 100px。 */
-html[data-ml-native="on"] #customOverlay #cheat_extended_options ~ * button,
-html[data-ml-native="on"] #customOverlay #CE_settingsDiv button,
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEDISPLAY button {
+/* CE 通用按钮排除 numberStepper：箭头按钮的两个 .fa-icon 会被 3px 7px 内边距
+   挤出按钮（手机端箭头错位），尺寸/内边距交还原版，桌面再单独压 28px。 */
+html[data-ml-native="on"] #customOverlay #cheat_extended_options ~ * button:not(.numberStepper),
+html[data-ml-native="on"] #customOverlay #CE_settingsDiv button:not(.numberStepper),
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEDISPLAY button:not(.numberStepper) {
   width: auto !important;
   min-width: 32px !important;
   max-width: 100% !important;
@@ -5342,6 +5366,17 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
   white-space: nowrap !important;
 }
 
+/* CE 步进器 doubleIcon：-12px 在大字号下不够，bar 旋转后下坠 0.82em。按字号缩放贴合并上抬对齐，清除空隙。 */
+html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#customOverlay #CE_settingsDiv) .doubleIcon span:not(:first-child) {
+  margin-left: calc(-1em - 5px) !important;
+}
+html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#customOverlay #CE_settingsDiv) .fa-icon.fa-bar::before {
+  transform: translateY(-0.82em) rotate(90deg) scaleX(1.17) translateX(1.55px) !important;
+}
+html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#customOverlay #CE_settingsDiv) .fa-icon.fa-bar {
+  margin-bottom: 0 !important;
+}
+
 /* 手机端所有原生弹层硬约束在视口内：CE 内容曾把 overlay 撑到 662 > 390。 */
 @media (max-width: 899px) {
   html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) {
@@ -5362,8 +5397,35 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
      侧栏右缘开始、只占容器宽度并溢出屏幕右缘（手机上就是右侧窄栏 + 巨型
      箭头 + 底部页签互压）。这里把原版左移还回去，并留 8px 视口边距。 */
   html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] {
-    left: calc(8px - 17.6em) !important;
+    left: calc(0px - 17.6em) !important;
     right: 8px !important;
+  }
+  /* CE 1.20.5 的 ✖ 写在 #customOverlayTitle 里，默认 right:0，全宽后正好
+     贴着 Android 侧边返回手势区，点按会被系统吞掉。这里作为 JS 接管失败时
+     的 CSS 兜底：向内收 32px（含安全区）、触控区 44×44，并禁掉长按选词/放大镜。 */
+  html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayTitle .CE-close-btn {
+    right: 32px !important;
+    top: 4px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    padding: 0 !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    z-index: 1000 !important;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* 44px 按钮 + 32px 右缩进会吃掉标题右端的页签宽度，标题层预留同等空间。 */
+  html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayTitle {
+    padding-right: 88px !important;
   }
   html[data-ml-native="on"] #customOverlayContent {
     width: auto !important;

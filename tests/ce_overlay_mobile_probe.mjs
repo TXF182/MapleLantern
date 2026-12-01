@@ -3,8 +3,8 @@
  * CE 1.20.5 手机端 overlay 几何探针（Edge headless，真实 CSS 级联）
  *
  * 运行：node tests\ce_overlay_mobile_probe.mjs
- * 判据：CE 面板左 8 / 右 vw-8；内容区不被压成窄栏；numberStepper 保持 32×32；
- *       文档无横向溢出。对应 1.7.4 手机端「模组作弊」右侧窄栏 + 巨型箭头回归。
+ * 判据：CE 面板左 0 / 右 vw-8（1.7.6 起从视口左缘铺满，盖住左侧栏）；
+ *       内容区不被压成窄栏；numberStepper 保持 32×32；文档无横向溢出。
  *
  * 说明：页面只复刻 DoL 0.5.13 原版 overlay 几何与 CE 1.20.5 面板结构，
  *       样式表直接引用 src/maplelantern-native.css，用于验证级联结果，
@@ -53,7 +53,7 @@ html,body{margin:0;padding:0;background:#080a0e;color:#e8eef6;font-family:system
 <link rel="stylesheet" href="${cssUrl}">
 </head><body>
 <div id="passages"><div id="customOverlayContainer" class="customOverlayContainer" data-mln-ce-host="1">
-<div id="customOverlay" class="customOverlay" data-mln-ce="1" style="width:calc(100vw - 16px);max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden;">
+<div id="customOverlay" class="customOverlay" data-mln-ce="1" style="width:calc(100vw - 8px);max-width:calc(100vw - 8px);box-sizing:border-box;overflow-x:hidden;">
 <div id="customOverlayTitle"><span>模组作弊</span>
 <div id="cheat_extended_options" class="CEtab" style="width:100%;max-width:100%;box-sizing:border-box;"><button>常用面板</button><button>战斗</button><button>身体</button><button>言灵集</button><button>空间节点</button><button>快捷面板</button></div>
 </div>
@@ -104,7 +104,7 @@ try {
     await page.close();
 
     const errors = [];
-    if (!near(m.overlay.l, 8)) errors.push(`overlay.left=${m.overlay.l} != 8`);
+    if (!near(m.overlay.l, 0)) errors.push(`overlay.left=${m.overlay.l} != 0`);
     if (!near(m.overlay.r, width - 8)) errors.push(`overlay.right=${m.overlay.r} != ${width - 8}`);
     if (m.content.w < width - 50) errors.push(`content.width=${m.content.w} 被压成窄栏`);
     if (m.scrollWidth > width) errors.push(`scrollWidth=${m.scrollWidth} > ${width}`);

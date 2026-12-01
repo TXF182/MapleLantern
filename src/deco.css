@@ -3,6 +3,7 @@
 #ml-root .ml-deco-external {
   display: grid; gap: 5px; padding: 10px 12px;
   border: 1px solid var(--ml-warn, #c68a2e); border-radius: 10px;
+  background: rgba(198, 138, 46, .12);
   background: color-mix(in srgb, var(--ml-warn, #c68a2e) 10%, var(--ml-bg-soft));
   color: var(--ml-text);
 }

@@ -1,6 +1,6 @@
 {
   "name": "MapleLantern",
-  "version": "1.7.4",
+  "version": "1.7.7",
   "nickName": "灯台 Lantern",
   "scriptFileList_inject_early": [
     "compat-preload.js"

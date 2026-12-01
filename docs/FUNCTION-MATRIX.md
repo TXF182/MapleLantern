@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-01 / 版本 **1.7.4**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-01 / 版本 **1.7.7**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.7.4 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 19 个 `*.test.js` / **369 断言**；图库 1.7.0 独立版本、未改不升版；`pack.ps1 -Force` 验证 369/369 + host PASS，主包 21 条目 / 263,033 B。1.7.1–1.7.4 增量见 1.9。
+> **1.7.6 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 19 个 `*.test.js` / **374 断言**；图库 1.7.0 独立版本、未改不升版；`pack.ps1 -Force` 验证 374/374 + host PASS，主包 21 条目。1.7.1–1.7.6 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -178,7 +178,7 @@
 | FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
 | FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；本体版本源 + 图库依赖（图库未改不升版）+ 文档一致性 | pack / version-check |
 
-### 1.9 1.7.1–1.7.4 增量（系统页 / 刷新 / 让位 / 单选组 / CE）
+### 1.9 1.7.1–1.7.6 增量（系统页 / 刷新 / 让位 / 单选组 / CE）
 
 | ID | 功能 | 位置 | 要点 | 测试 |
 |---|---|---|---|---|
@@ -187,6 +187,8 @@
 | FN-1711 | 前景背景模组让位 | deco-core.js `externalModInstalled`；deco-panel.js | 命中 external 后不注册九层、不写自动变量；布景页横幅并禁用控件 | deco / deco-panel |
 | FN-1712 | 单选组按 name 聚合 | maplelantern-native.js `markRadioGroups`；native.css | 兼容 label 直排 / wrapper / 独立卡片；同容器多组隔离；长文本整行 | ui-compat-0513（旧选择器）/ 云端合成 DOM |
 | FN-1713 | CE 1.20.5 overlay | native.js `overlayHasCe` / `liftOverlay` / `normalizeCheatLayout`；native.css | 不再搬 `#customOverlayContainer` 到 body；手机端 CE 从普通弹层 `left:0` 分流，保留原版 `-17.6em` 左移 + 8px 视口边距；页签自然宽 + 横向滚动 | native / contract / ce_overlay_mobile_probe |
+| FN-1714 | CE 标题层关闭按钮 | native.js `syncCeClose` / `ceStructureSig`；native.css | 从 `#customOverlayTitle .CE-close-btn` 接管；内收 14px、36×36，绑 `pointerdown` 先关；CE 原 handler 优先，异常回退 `window.closeOverlay()`，最后 DOM 隐藏兜底；分类栏预留 50px | native / contract / ce-close 真实 DOM 探针 |
+| FN-1715 | CE 图层与退出（1.7.6） | native.js `markCeOpen` / `ceCloseButton` / `closeCePanel` / `installCeCloseGuard`；native.css `#story[data-mln-ce-open]` | 打开时摘掉 `#story` 的 `filter/transform`（gateBlur 会造 containing block），抬到 90005，面板从视口左缘铺满；文档级 pointerdown/click/touchstart 捕获 + 坐标兜底；X 32px、44×44；系统返回/CE 自关后下一次触摸撤残留标记 | native / contract / 真实 DoL 静态几何探针 |
 
 ## 2. CSS 分区矩阵
 
@@ -330,7 +332,7 @@
 
 ## 4. 测试矩阵
 
-**19 个 `*.test.js` / 369 断言**（`pwsh tools\verify.ps1` 2026-12-01 实测：369/369 PASS，fail 0 / cancelled 0 / skipped 0）。另有 `tests\ce_overlay_mobile_probe.mjs` 做 CE 1.20.5 手机端真实 CSS 级联几何探针，360 / 390 / 516 三档 3/3 PASS。
+**19 个 `*.test.js` / 374 断言**（`pwsh tools\verify.ps1` 2026-12-01 实测：374/374 PASS，fail 0 / cancelled 0 / skipped 0）。另有 `tests\ce_overlay_mobile_probe.mjs` 做 CE 1.20.5 手机端真实 CSS 级联几何探针，360 / 390 / 516 三档 3/3 PASS；CE 关闭按钮另用真实 DoL 0.5.13.7 + CE 标题 DOM 探针验证 `pointerdown`、长按与异常回退。
 
 | 测试文件 | 覆盖 |
 |---|---|

@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-01 / 版本 **1.7.4**。
+> 生成：2026-12-01 / 版本 **1.7.7**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -261,6 +261,7 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-1514-UI | 1.5.14 · UI kit | 新增 `ui-kit.js` / `ui-kit.css` 五入口（row/card/section/segmented/mark）+ 八状态矩阵；迁移此刻/身心/着装/设置/布景/原生衣柜；44px 触控、hover 只细指针、active 只缩放、三路动效关断；340/340（17 文件）；12 张 contact 视觉基线（3 主题 × 390/600/899/1280），DOM 溢出 0；1.5.14 源上完成，未单独发版；并入 1.6.0 |
 | KG-VER-160-UI | 1.6.0 | UI kit 从 1.5.14 工作区升为正式版；六源版本同步（本体 boot/core/dossier-core/deco-core + 图库 boot/README），图库依赖 `>=1.6.0`；340/340；verify 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；主包 240,431 B / 21 条目 / `cc8e469c…f665c`、图库 14,352,462 B / 214 条目 / 212 图 / `5885c117…e75a`；已发布 Release 460184297 / v1.6.0；真实安装与改前基线见 KG-VLD-REAL |
 | KG-VER-170-SCENE | 1.7.0 · 图库全彩 + 场景层 | 1× 主包 212 张 512×256 RGBA 全彩、2× HD 包与 1× 二选一；九层逐层 alpha + 四混合 + `syncLayerParams`；预设绑定地点与 `applySceneOnPassage`；本地图 `processLayer` → 512×256 PNG → IDB data URL；系统页 `compatReport` + `selectorCanary`；320px+140% 三列页签；`pack.ps1 -Release` / `pack-image.ps1 -Release` / `version-check.js` / CI；367/367；主包 256,908 B / `96e356c0…efa5`；未发 Release |
+| KG-VER-176-CE | 1.7.6 · CE 图层与退出 | `#story.gateBlur` 的 `filter` 会造 fixed containing block：打开 CE 时 `markCeOpen` 写 `data-mln-ce-open`，CSS 摘 `filter/transform` 并抬 z 90005，面板从视口左缘铺满；文档级 pointerdown/click/touchstart 捕获 + 坐标兜底，X 32px/44×44；374/374 |
 
 
 

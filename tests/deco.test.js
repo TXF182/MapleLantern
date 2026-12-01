@@ -986,3 +986,58 @@ test("1.7.0 syncLayerParams：main / pet / cache 槽的 alpha 与 composite 同�
     assert.equal(layer.defaultOptions.compositeOperation, "screen");
   }
 });
+
+/* 干净的原生 Renderer：CanvasModels 无原模组九层，只有 externalModInstalled()
+   命中才会让位。用于覆盖 1.7.4 新增的 ModLoader 检测入口（此前无直接单测）。 */
+function cleanRenderer() {
+  return {
+    CanvasModels: { main: { width: 256, height: 256, frames: 2, layers: {} } },
+    CanvasModelCaches: { main: { slot: { layers: {}, layerList: [] } } },
+    RenderingPipeline: [],
+    createCanvas() { return { canvas: {} }; }
+  };
+}
+
+test("1.7.4 externalModInstalled：已加载清单命中前景背景模组即让位，地点图包不误判", () => {
+  const previousDoc = globalThis.document;
+  const previousMu = globalThis.modUtils;
+  globalThis.modUtils = undefined;
+  try {
+    globalThis.document = { getElementById: (id) => id === "MyConfig_field_NowLoadedModeList_r" ? { value: "前景背景模组 v5.12.0\n另一个模组" } : null };
+    assert.equal(D.registerLayers(cleanRenderer()).mode, "external", "已加载清单含前景背景模组必须让位");
+
+    globalThis.document = { getElementById: (id) => id === "MyConfig_field_NowLoadedModeList_r" ? { value: "decorations image pack v5.0.0" } : null };
+    assert.equal(D.registerLayers(cleanRenderer()).mode, "native", "图包名不得误判为前景背景模组");
+
+    globalThis.document = { getElementById: (id) => id === "MyConfig_field_NowLoadedModeList_r" ? { value: "地点图包 v5.0.0" } : null };
+    assert.equal(D.registerLayers(cleanRenderer()).mode, "native", "地点图包不含前景背景关键词，不触发让位");
+  } finally {
+    if (previousDoc === undefined) delete globalThis.document; else globalThis.document = previousDoc;
+    if (previousMu === undefined) delete globalThis.modUtils; else globalThis.modUtils = previousMu;
+  }
+});
+
+test("1.7.4 externalModInstalled：getAllModInfoByFromType 按名称与主版本号判定", () => {
+  const previousDoc = globalThis.document;
+  const previousMu = globalThis.modUtils;
+  globalThis.document = undefined;
+  try {
+    globalThis.modUtils = {
+      getAllModInfoByFromType: () => [{ name: "前景背景模组", from: "IndexDB", mod: { version: "5.12.0" } }]
+    };
+    assert.equal(D.registerLayers(cleanRenderer()).mode, "external", "5.x 前景背景模组命中");
+
+    globalThis.modUtils = {
+      getAllModInfoByFromType: () => [{ name: "前景背景模组", from: "IndexDB", mod: { version: "4.9.0" } }]
+    };
+    assert.equal(D.registerLayers(cleanRenderer()).mode, "native", "旧 4.x 模组不应让位");
+
+    globalThis.modUtils = {
+      getAllModInfoByFromType: () => [{ name: "decorations image pack", from: "IndexDB", mod: { version: "5.0.0" } }]
+    };
+    assert.equal(D.registerLayers(cleanRenderer()).mode, "native", "图包名必须被排除");
+  } finally {
+    if (previousDoc === undefined) delete globalThis.document; else globalThis.document = previousDoc;
+    if (previousMu === undefined) delete globalThis.modUtils; else globalThis.modUtils = previousMu;
+  }
+});

@@ -569,8 +569,24 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - **验证**：Edge headless + 真实 `src/maplelantern-native.css`，360 / 390 / 516 三档均为 overlay `8..vw-8`、content `vw-48`、numberStepper `32×32`、`scrollWidth=vw`；探针入口 `tests\ce_overlay_mobile_probe.mjs`。
 - **未验**：真实手机游戏内仍未装修复包；桌面端规则不在媒体查询内，理论不受影响，已用 1280 视口合成 DOM 确认无溢出。
 
+### 15.6.2 1.7.5 热修：CE 弹层「退不出去」
+
+- **现象**：1.7.4 手机端点「作弊 → 模组作弊」后，右上角 ✖ 有蓝色按压反馈，但弹层不关闭；长按时会出现放大镜样式的大 ✖，原细线 ✖ 仍在右缘。
+- **根因**：CE 1.20.5 的关闭按钮由 `title_cheatExtendedMenu` 追加到 `#customOverlayTitle`，不在 `#customOverlayContent` / `#cheat_extended_options`；`normalizeCheatLayout()` 只在后两者里找，`closeBtn` 永远为空。按钮保持 CE inline `right:0`，全宽后贴屏幕最右缘（360 CSS 视口实测按钮右缘 352，距屏幕边仅 8px），落进 Android 侧边返回手势区；点击链又完全依赖 CE 自己的 `onclick=closeOverlay()`，在 ModLoader 作用域里不稳定。
+- **修法**：`syncCeClose()` 从 `#customOverlayTitle .CE-close-btn` 接管，`right:14px` / `top:6px` / 36×36，`touch-action:manipulation`，禁 `-webkit-touch-callout` / `user-select`；在灯台作用域绑 `pointerdown` 立即关闭，优先调用 CE 原 handler，异常时回退 `window.closeOverlay()`，最后直接给 `#customOverlay` / `#customOverlayContainer` 加 `hidden` 并补发 `:oncloseoverlay`。`ceStructureSig()` 把关闭按钮的接管标记纳入签名，CE 重开换新按钮时会重新绑定。分类栏占位从 36px 改为 50px。
+- **验证**：真实 DoL 0.5.13.7 编译页 + CE 1.20.5 `CE_sideBarIcon.js` 构造真实标题 DOM；360×792、DPR2，按钮 36×36、右缘 338、距屏幕右缘 22px、距 overlay 右缘 14px；`pointerdown` 250ms 内 overlay + 容器均 hidden；800ms 长按同样在按住阶段已关闭；移除 CE 原 handler 且让 `closeOverlay()` 抛错时，DOM 兜底仍关闭。
+- **未验**：真实 Android 手机游戏内仍未装 1.7.5；侧边手势区结论来自几何与系统行为，需用户实机复验。
+
+### 15.6.3 1.7.6：CE 图层真正的根因是 `#story.gateBlur` 的 filter
+
+- **现象**：1.7.5 装上后 X 已内收，但手机截图里 CE 面板从侧栏右缘才开始，左侧状态/存/叶/齿轮/痛/欲/疲/压…整条竖栏仍露在外面；用户手绘箭头沿左缘向上，判为「图层搞错，应该在上面」，且重开后仍退不出去。
+- **原始材料**：DoL 0.5.13.7 编译页 headless + 360×780、DPR3，读 computed style：`#story` 在开局带 `class="gateBlur"`，`filter: blur(16px)`。CSS filter 会为 `position:fixed` 后代创建 containing block，CE 的 `#customOverlayContainer` 因此以 `#story`（x=48、宽 296）为包含块，实测 `width=14.4`、overlay x=56；面板不是被侧栏盖住，而是根本没画到侧栏上。`#ui-bar` 自身也有 `filter: blur(16px)`，z-index 30；`#story` 原 z-index 10，单纯抬容器 z-index 无效。
+- **修法**：`markCeOpen(true)` 给 `#story` 写 `data-mln-ce-open="1"`；CSS 在 `#story[data-mln-ce-open="1"]` 上 `position:relative; z-index:90005; filter:none; transform:none; perspective:none; contain:none`，让 fixed 容器回到视口，面板 `left:calc(0px - 17.6em); right:8px` 从 x=0 铺到 vw-8；关闭撤标记，gateBlur 原样恢复。关闭不再只靠按钮自绑：document capture `pointerdown/click/touchstart` + 按 `getBoundingClientRect()` 坐标兜底，X `right:32px`、44×44，重开新按钮未 normalize 也能关。CE 被系统返回键或它自己的 `closeOverlay` 关掉、不经过 X 时，document capture 在下一次触摸发现 overlay 已关就撤标记；按钮回退关闭同样清标记，避免 `#story` 永久停在 z90005。
+- **验证**：同一真实 DoL 页注入 `src/maplelantern-native.css`，修前 `#story.filter=blur(16px)`、host x=329.6/w=14.4、overlay x=56；修后 `filter=none`、host x=281.6/w=78.4、overlay x=0/w=352；`elementFromPoint(20/40/60/300,100)` 全部命中 `#CE_settingsDiv`，不再命中 `#ui-bar`。全量 374/374 PASS。
+- **未验**：仍未在真实 Android 手机游戏内安装 1.7.6；系统侧边返回手势与厂商 WebView 差异需用户复验。
+
 ### 15.7 当前验证与测试缺口
 
-- 本机 `tools\verify.ps1`：**369/369 PASS**（19 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS。
-- 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；绿测主要锁旧契约。1.7.4 新行为目前依赖云侧合成 DOM + 真实 0.5.12.13 角色创建页验证，发布前应补本地回归或实机复验。
-- 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**，云电脑旧 canonical 包 **258,312 B / SHA `84f03069…a1ea`**；差异来自 Windows 工作区 CRLF 被直接写入 zip。发布资产以云包为准，或先统一行尾再重打；本次手机端热修包用本机重打版，已通过 `check_ui_mod.py` 13 PASS / 2 WARN / 0 FAIL。
+- 本机 `tools\verify.ps1`：**374/374 PASS**（19 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE）。
+- 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；1.7.5 已补 `syncCeClose` 的标题层接管、`pointerdown`、重开重绑与异常兜底断言；1.7.6 补 `markCeOpen`、文档级捕获、坐标兜底、无 `data-mln-ce` 的新按钮关闭、系统返回后残留标记清理与图层 CSS 契约。真实手机手势区仍需实机复验。
+- 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**（1.7.4）；1.7.6 重打后以新 `dist\SHA256.txt` 为准。差异来自 Windows 工作区 CRLF 被直接写入 zip。
