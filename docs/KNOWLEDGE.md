@@ -561,8 +561,16 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - `maplelantern-native.css` 的全屏 fixed 规则排除 CE 容器；CE 页签规则排除 `data-mln-ce-two-level="1"` / `.CE-two-level-tabs`。
 - **已知缺口**：CE 1.20.5 真实包未安装，现有验证是合成 DOM 390px；真实一级菜单滑动仍需实机确认。
 
+### 15.6.1 1.7.4 热修：CE 手机端被普通弹层 `left:0` 压成窄栏
+
+- **现象**：手机点「作弊 → 模组作弊」后，CE 面板从侧栏右缘开始，只占 `calc(100% - 17.6em)` 的容器宽度，右侧溢出屏幕；`numberStepper` 被挤成整行，视觉上像巨大返回箭头，底部页签互压。
+- **根因**：1.7.4 为普通弹层加的 `@media (max-width:899px) #customOverlay { left:0; right:0 }` 无条件套到了 CE，覆盖原版 `@media (max-width:870px) .customOverlay { left:-17.6em }`；JS 同时给 CE 写 `width:calc(100vw - 16px)`，左边界却仍在 17.6em，宽度与起点错位。
+- **修法**：普通弹层规则改为 `#customOverlay:not([data-mln-ce="1"])`；新增 `#customOverlay[data-mln-ce="1"] { left:calc(8px - 17.6em); right:8px }`，让 CE 继续吃原版容器右缘 + 左移，同时留 8px 视口边距。JS 未改，`data-mln-ce` 仍由 `normalizeCheatLayout()` 写入；`native.test.js` 已锁「打开时打标记、关闭时摘标记」。
+- **验证**：Edge headless + 真实 `src/maplelantern-native.css`，360 / 390 / 516 三档均为 overlay `8..vw-8`、content `vw-48`、numberStepper `32×32`、`scrollWidth=vw`；探针入口 `tests\ce_overlay_mobile_probe.mjs`。
+- **未验**：真实手机游戏内仍未装修复包；桌面端规则不在媒体查询内，理论不受影响，已用 1280 视口合成 DOM 确认无溢出。
+
 ### 15.7 当前验证与测试缺口
 
-- 本机 `tools\verify.ps1`：**368/368 PASS**（19 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS。
+- 本机 `tools\verify.ps1`：**369/369 PASS**（19 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS。
 - 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；绿测主要锁旧契约。1.7.4 新行为目前依赖云侧合成 DOM + 真实 0.5.12.13 角色创建页验证，发布前应补本地回归或实机复验。
-- 本机 `pack.ps1 -Force` 产出 **263,224 B / SHA `0f56f284…88a1`**，云电脑 canonical 包 **258,312 B / SHA `84f03069…a1ea`**；差异来自 Windows 工作区 CRLF 被直接写入 zip。发布资产以云包为准，或先统一行尾再重打。
+- 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**，云电脑旧 canonical 包 **258,312 B / SHA `84f03069…a1ea`**；差异来自 Windows 工作区 CRLF 被直接写入 zip。发布资产以云包为准，或先统一行尾再重打；本次手机端热修包用本机重打版，已通过 `check_ui_mod.py` 13 PASS / 2 WARN / 0 FAIL。

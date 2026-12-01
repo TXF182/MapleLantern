@@ -5344,7 +5344,7 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
 
 /* 手机端所有原生弹层硬约束在视口内：CE 内容曾把 overlay 撑到 662 > 390。 */
 @media (max-width: 899px) {
-  html[data-ml-native="on"] #customOverlay {
+  html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) {
     width: auto !important;
     max-width: calc(100vw - 16px) !important;
     max-width: calc(var(--ml-vw, 100vw) - 16px) !important;
@@ -5356,6 +5356,14 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
        左右必须归零，宽度交给上面的 max-width 约束。 */
     left: 0 !important;
     right: 0 !important;
+  }
+  /* CE 1.20.5 不搬容器、也不吃全视口 fixed：它仍靠原版「容器右侧 17.6em +
+     面板左移 17.6em」贴满屏幕。普通弹层的 left:0 不能套到 CE，否则面板从
+     侧栏右缘开始、只占容器宽度并溢出屏幕右缘（手机上就是右侧窄栏 + 巨型
+     箭头 + 底部页签互压）。这里把原版左移还回去，并留 8px 视口边距。 */
+  html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] {
+    left: calc(8px - 17.6em) !important;
+    right: 8px !important;
   }
   html[data-ml-native="on"] #customOverlayContent {
     width: auto !important;

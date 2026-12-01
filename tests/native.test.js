@@ -910,6 +910,12 @@ test("1.1.18：CE 关闭后 #customOverlay 的内联宽度必须还原", async (
   await tick(w, 200);
   assert.ok(overlay.getAttribute("style").includes("width"),
     "CE 打开时应写入宽度约束");
+  /* 手机端 CSS 靠这两个标记把 CE 从普通弹层的 left:0 里分流出来；
+     标记缺失时面板会从侧栏右缘开始并溢出屏幕右缘。 */
+  assert.equal(overlay.getAttribute("data-mln-ce"), "1",
+    "CE 打开时必须给 #customOverlay 打上 CE 标记");
+  assert.equal(w.document.getElementById("customOverlayContainer").getAttribute("data-mln-ce-host"), "1",
+    "CE 打开时必须给容器打上 CE 宿主标记");
 
   tabs.remove();
   w.MapleLanternNative.refresh();
@@ -918,6 +924,10 @@ test("1.1.18：CE 关闭后 #customOverlay 的内联宽度必须还原", async (
     "CE 关闭后 overlay 必须回到打开前的 inline style");
   assert.equal(content.getAttribute("style"), originalContent,
     "CE 关闭后 content 必须回到打开前的 inline style");
+  assert.equal(overlay.hasAttribute("data-mln-ce"), false,
+    "CE 关闭后必须摘掉面板标记，普通弹层才能恢复 left:0");
+  assert.equal(w.document.getElementById("customOverlayContainer").hasAttribute("data-mln-ce-host"), false,
+    "CE 关闭后必须摘掉容器标记，普通弹层容器才能恢复全视口 fixed");
 });
 
 test("第三方页面：Dynamicest / 前景背景复用 options 容器时仍插入口，默认不套原生层", async () => {

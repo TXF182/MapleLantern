@@ -360,8 +360,8 @@ test("1.3.1：窄屏展开侧栏不再把 #story 挤成两字列", () => {
     /html\[data-ml-native="on"\]\[data-ml-sidebar-open="1"\] #customOverlayContainer\s*\{[^}]*visibility:\s*visible !important[^}]*pointer-events:\s*auto !important/s,
     "侧栏展开时若原生弹层容器落在 #story 子树内，必须显式恢复可见与可点，不能把作弊层一起隐藏");
   assert.match(clean,
-    /@media\s*\(max-width:\s*899px\)\s*\{[\s\S]{0,900}html\[data-ml-native="on"\] #customOverlay\s*\{[^}]*left:\s*0 !important[^}]*right:\s*0 !important/s,
-    "容器已全视口，<=899px 必须把原版 -17.6em 的弹性层左移封回 0，否则 CE 层会跑到屏幕左外、右半屏空白");
+    /@media\s*\(max-width:\s*899px\)\s*\{[\s\S]{0,900}html\[data-ml-native="on"\] #customOverlay:not\(\[data-mln-ce="1"\]\)\s*\{[^}]*left:\s*0 !important[^}]*right:\s*0 !important/s,
+    "容器已全视口，<=899px 必须把普通弹层原版 -17.6em 的左移封回 0；CE 单独保留原版左移");
   assert.match(native, /function syncSidebar\(\)[\s\S]{0,260}getBoundingClientRect\(\)/,
     "侧栏开合必须读真实几何，不能只按 .stowed class 判断");
   assert.match(native, /setAttribute\("data-ml-sidebar-open"/,
@@ -1387,3 +1387,15 @@ test("滤镜 1.6.5：天气参数化、雪雾混合、强度滑杆与过渡都�
 });
 
 
+
+test("CE 手机端：普通弹层的 left:0 不得压到 CE，CE 必须保留原版左移铺满视口", () => {
+  /* 1.7.4 把 CE 从全屏 fixed 容器里分流出来，CE 仍依赖原版
+     「容器右移 17.6em + 面板左移 17.6em」贴满屏幕；普通弹层的 left:0
+     不能无条件套到 CE，否则面板从侧栏右缘开始并溢出右缘。 */
+  assert.match(nativeCss, /#customOverlay:not\(\[data-mln-ce="1"\]\)[\s\S]{0,700}?left: 0 !important/,
+    "普通弹层的 left:0 必须排除 CE");
+  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,180}?left: calc\(8px - 17\.6em\) !important/,
+    "CE 面板必须左移 17.6em 并留 8px 视口边距");
+  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,220}?right: 8px !important/,
+    "CE 面板右侧必须收回 8px，不能溢出视口");
+});

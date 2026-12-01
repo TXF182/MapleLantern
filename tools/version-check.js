@@ -25,11 +25,14 @@ expect("src/core.js", matchVersion("src/core.js", /var VERSION = "([^"]+)"/) ===
 expect("src/dossier-core.js", matchVersion("src/dossier-core.js", /var VERSION = "([^"]+)"/) === v, "VERSION 必须=" + v);
 expect("src/deco-core.js", matchVersion("src/deco-core.js", /var VERSION = "([^"]+)"/) === v, "VERSION 必须=" + v);
 
+/* 图库包独立版本：未改图库时保持当前版本，不随本体升版；本体的依赖下限
+   必须等于图库自己的版本，不能拿本体版本去要求图库。 */
 const pack = JSON.parse(read("imagepack/boot.json"));
-expect("imagepack/boot.json", String(pack.version) === v, "version 必须=" + v);
+const packVersion = String(pack.version);
+expect("imagepack/boot.json", /^\d+\.\d+\.\d+$/.test(packVersion), "version 必须是 x.y.z，实际=" + packVersion);
 const dep = (pack.dependenceInfo || []).find((d) => d.modName === "MapleLantern");
-expect("imagepack/boot.json", dep && dep.version === ">=" + v, "MapleLantern 依赖必须=>=" + v);
-expect("imagepack/README.md", read("imagepack/README.md").includes("MapleLantern-ImagePack " + v), "标题必须含 MapleLantern-ImagePack " + v);
+expect("imagepack/boot.json", dep && dep.version === ">=" + packVersion, "MapleLantern 依赖必须=>=" + packVersion);
+expect("imagepack/README.md", read("imagepack/README.md").includes("MapleLantern-ImagePack " + packVersion), "标题必须含 MapleLantern-ImagePack " + packVersion);
 
 expect("README.md", read("README.md").includes("当前版本：**" + v + "**"), "当前版本必须=" + v);
 expect("src/README.md", read("src/README.md").includes("MapleLantern " + v), "标题必须含 MapleLantern " + v);

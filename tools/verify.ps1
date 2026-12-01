@@ -1,6 +1,6 @@
 # verify.ps1 — 灯台单入口验证（打包前置）
 # 用法：pwsh -NoProfile -File tools\verify.ps1
-# 判据：[1/4] 全量测试 [2/4] 宿主装配 [3/4] 验证期间源码不漂移 [4/4] 写指纹
+# 判据：[0/4] 版本六源 [1/4] 全量测试 [2/4] 宿主装配 [3/4] 验证期间源码不漂移 [4/4] 写指纹
 # 任一失败 exit 1；不通过就不允许 pack.ps1 出包。
 
 param(
@@ -15,6 +15,12 @@ if (-not (Test-Path -LiteralPath $dist -PathType Container)) { New-Item -ItemTyp
 
 $boot = Get-Content -LiteralPath (Join-Path $rootPath "src\boot.json") -Raw -Encoding utf8 | ConvertFrom-Json
 $before = Get-MapleLanternSourceHash -Root $rootPath
+
+# [0/4] 版本六源 + 图库独立版本 + 文档头：版本漂移在打包前就拦下
+Write-Output "[0/4] 版本六源"
+$versionRaw = & node (Join-Path $rootPath "tools\version-check.js") 2>&1 | Out-String
+Write-Output $versionRaw.TrimEnd()
+if ($LASTEXITCODE -ne 0) { throw "版本六源校验失败（exit=$LASTEXITCODE）" }
 
 # [1/4] 全量测试：只按实际输出判 PASS，任何 fail / cancelled / skipped 都不算全绿
 Write-Output "[1/4] 全量测试"

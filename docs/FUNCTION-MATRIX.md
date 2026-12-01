@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-11-30 / 版本 **1.7.0**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-01 / 版本 **1.7.4**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.7.0 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 18 个 `*.test.js` / **367 断言**；图库 106 背景 + 106 前景，1× 全彩 512×256 RGBA；`pack.ps1 -Force` 验证 367/367 + host PASS，主包 21 条目 / 256,908 B。1.6.0 的 `ui-kit` 两文件仍在；1.7.0 增量见 1.8。
+> **1.7.4 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 19 个 `*.test.js` / **369 断言**；图库 1.7.0 独立版本、未改不升版；`pack.ps1 -Force` 验证 369/369 + host PASS，主包 21 条目 / 263,033 B。1.7.1–1.7.4 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -186,7 +186,7 @@
 | FN-1710 | 刷新防闪烁 | render.js `renderActive`；style.css | `renderActive(false)` 写 `data-refresh="1"`，保留 `scrollTop`；刷新不重播 pane 入场 | dom / deco-panel |
 | FN-1711 | 前景背景模组让位 | deco-core.js `externalModInstalled`；deco-panel.js | 命中 external 后不注册九层、不写自动变量；布景页横幅并禁用控件 | deco / deco-panel |
 | FN-1712 | 单选组按 name 聚合 | maplelantern-native.js `markRadioGroups`；native.css | 兼容 label 直排 / wrapper / 独立卡片；同容器多组隔离；长文本整行 | ui-compat-0513（旧选择器）/ 云端合成 DOM |
-| FN-1713 | CE 1.20.5 overlay | native.js `overlayHasCe` / `liftOverlay`；native.css | 不再搬 `#customOverlayContainer` 到 body；页签自然宽 + 横向滚动 | native |
+| FN-1713 | CE 1.20.5 overlay | native.js `overlayHasCe` / `liftOverlay` / `normalizeCheatLayout`；native.css | 不再搬 `#customOverlayContainer` 到 body；手机端 CE 从普通弹层 `left:0` 分流，保留原版 `-17.6em` 左移 + 8px 视口边距；页签自然宽 + 横向滚动 | native / contract / ce_overlay_mobile_probe |
 
 ## 2. CSS 分区矩阵
 
@@ -330,7 +330,7 @@
 
 ## 4. 测试矩阵
 
-**19 个 `*.test.js` / 368 断言**（`pwsh tools\verify.ps1` 2026-12-01 实测：368/368 PASS，fail 0 / cancelled 0 / skipped 0）。
+**19 个 `*.test.js` / 369 断言**（`pwsh tools\verify.ps1` 2026-12-01 实测：369/369 PASS，fail 0 / cancelled 0 / skipped 0）。另有 `tests\ce_overlay_mobile_probe.mjs` 做 CE 1.20.5 手机端真实 CSS 级联几何探针，360 / 390 / 516 三档 3/3 PASS。
 
 | 测试文件 | 覆盖 |
 |---|---|
@@ -368,7 +368,7 @@
 | 系统页 appendChild TypeError | KNOWLEDGE.md §15.1 / ERR-20261201-001 |
 | 角色创建单选组/竖线残留 | KNOWLEDGE.md §15.2/15.5 / ERR-20261201-002 |
 | 布景让位/外部模组误判 | KNOWLEDGE.md §15.4 / ERR-20261201-005 |
-| CE 弹窗一级菜单不可滑 | KNOWLEDGE.md §15.6 / ERR-20261201-003 |
+| CE 弹窗一级菜单不可滑 / 手机端窄栏 | KNOWLEDGE.md §15.6 / §15.6.1 / ERR-20261201-003、006 |
 | Windows 重打包 SHA 漂移 | KNOWLEDGE.md §15.7 / ERR-20261201-004 |
 | 游戏外：冒烟门禁口径（init 非 mod 数、仅 A/B/C 判失败） | 项目根 `mce-e2e\real_smoke_baseline.json` |
 

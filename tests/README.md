@@ -6,7 +6,8 @@
 
 | 脚本 | 判据 | 期望 | 产物（可再生） |
 |---|---|---|---|
-| `pwsh tools\verify.ps1` | 契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵，全量一次跑 | **368/368 PASS（19 文件）**；以 `[1/4] PASS` 实际输出为准（fail 0 / cancelled 0 / skipped 0） | `dist\verify.json` |
+| `pwsh tools\verify.ps1` | 契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵，全量一次跑 | **369/369 PASS（19 文件）**；以 `[1/4] PASS` 实际输出为准（fail 0 / cancelled 0 / skipped 0） | `dist\verify.json` |
+| `node tests\ce_overlay_mobile_probe.mjs` | CE 1.20.5 手机端 overlay 真实 CSS 级联：360 / 390 / 516 三档，面板贴满视口、内容区不窄栏、numberStepper 32×32、无横向溢出 | **3/3 PASS** | `%TEMP%\ml-ce-mobile-probe\probe.html` |
 | `tests\system-compat.test.js` | 系统页第三方兼容诊断区渲染；`appendChild(text(...))` 字符串当 Node 的 1.7.1 回归 | 2 条断言 PASS | — |
 | `tests\theme-matrix.test.js` | 主题元数据唯一性/顺序、zh/en 文案、4.5:1 对比度、预览、面板块/原生块/边饰 | 按实际输出 | — |
 | `tests\dolsmartphone-compat.test.js` | DolSmartPhone 手机壳：通用按钮/链接/标题/段落/列表/分隔线/亮底语义色不得进入 `#phone-wrapper`，手机弹窗 X 24px，通用 img 不写 height、保留 max-width | 按实际输出 | — |
