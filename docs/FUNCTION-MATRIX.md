@@ -177,6 +177,17 @@
 | FN-1706 | 启动锚点 canary | core.js:736/757 | 必需 `#passages`、`#ui-bar`；可选 `.passage`、`#customOverlay`、`#mobileStats`、`#storyCaption`、`#cheat_extended_options` | core / pack-probe |
 | FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
 | FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；版本六源 + 图库依赖 + 文档一致性 | pack / version-check |
+
+### 1.9 1.7.1–1.7.4 增量（系统页 / 刷新 / 让位 / 单选组 / CE）
+
+| ID | 功能 | 位置 | 要点 | 测试 |
+|---|---|---|---|---|
+| FN-1709 | 系统页节点构造 | render.js `nodeText` | 6 处 `appendChild(text(...))` 改为 `nodeText(...)`，修 `parameter 1 is not of type 'Node'` | system-compat |
+| FN-1710 | 刷新防闪烁 | render.js `renderActive`；style.css | `renderActive(false)` 写 `data-refresh="1"`，保留 `scrollTop`；刷新不重播 pane 入场 | dom / deco-panel |
+| FN-1711 | 前景背景模组让位 | deco-core.js `externalModInstalled`；deco-panel.js | 命中 external 后不注册九层、不写自动变量；布景页横幅并禁用控件 | deco / deco-panel |
+| FN-1712 | 单选组按 name 聚合 | maplelantern-native.js `markRadioGroups`；native.css | 兼容 label 直排 / wrapper / 独立卡片；同容器多组隔离；长文本整行 | ui-compat-0513（旧选择器）/ 云端合成 DOM |
+| FN-1713 | CE 1.20.5 overlay | native.js `overlayHasCe` / `liftOverlay`；native.css | 不再搬 `#customOverlayContainer` 到 body；页签自然宽 + 横向滚动 | native |
+
 ## 2. CSS 分区矩阵
 
 ### 2.1 maplelantern-native.css（`html[data-ml-native="on"]` 前导；行号 = 分区起点）
@@ -319,11 +330,13 @@
 
 ## 4. 测试矩阵
 
-**17 个 `*.test.js` / 340 断言**（`pwsh tools\verify.ps1` 2026-11-27 实测：340/340 PASS，fail 0 / cancelled 0 / skipped 0）。
+**19 个 `*.test.js` / 368 断言**（`pwsh tools\verify.ps1` 2026-12-01 实测：368/368 PASS，fail 0 / cancelled 0 / skipped 0）。
 
 | 测试文件 | 覆盖 |
 |---|---|
 | core.test.js | core 纯逻辑全量（版本断言、九主题调色板与浅底对比度、文字色逐色 ≥4.5:1） |
+| system-compat.test.js | 系统页第三方兼容区渲染；`appendChild(text(...))` 回归（1.7.1） |
+| ui-compat-0513.test.js | 0.5.13 原生单选行/CE 传送页标记；旧 `data-ml-radio-row` 选择器契约 |
 | dom.test.js | render 面板层 DOM 装配（文字色落值/换主题回退） |
 | native.test.js / native-round2.test.js | 原生层打标（round2 含 `<a>` 入口、CE 结构签名回归） |
 | contract.test.js | CSS/JS 契约不变量（按压选择器分列、主题落值、边饰八套/开关/小屏、文字色只挂正文层） |
@@ -352,6 +365,11 @@
 | 图库包三态（ready/partial/missing）与重试门控 | `src/deco-panel.js:659/733`；`tools/deco-pack-probe.js` |
 | 原生层开关 + CE 共存 | KNOWLEDGE.md §8 / ERR-20261115-002/003 |
 | 错误台账全集 | KNOWLEDGE.md §6 |
+| 系统页 appendChild TypeError | KNOWLEDGE.md §15.1 / ERR-20261201-001 |
+| 角色创建单选组/竖线残留 | KNOWLEDGE.md §15.2/15.5 / ERR-20261201-002 |
+| 布景让位/外部模组误判 | KNOWLEDGE.md §15.4 / ERR-20261201-005 |
+| CE 弹窗一级菜单不可滑 | KNOWLEDGE.md §15.6 / ERR-20261201-003 |
+| Windows 重打包 SHA 漂移 | KNOWLEDGE.md §15.7 / ERR-20261201-004 |
 | 游戏外：冒烟门禁口径（init 非 mod 数、仅 A/B/C 判失败） | 项目根 `mce-e2e\real_smoke_baseline.json` |
 
 ## 6. 行号复核命令（大改后跑）

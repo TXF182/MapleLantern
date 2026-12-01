@@ -519,3 +519,49 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 **入口**：「选项」打开的 `#shop-options` 里本来就有默认主色 / 副色选项，色表含 black、custom、random；按钮恢复即恢复配色路径，不另做功能。
 
 **验证**：`tests/native.test.js` 新增用例断言三个按钮都保留 `a`、点外层仍能命中内部链接；全量 247/247 PASS。
+
+## 15. 1.7.1–1.7.4 布景让位、单选组与 CE 弹窗（2026-12-01）
+
+### 15.1 1.7.1 系统页 `text()` 误当 DOM 构造器
+
+- **现象**：打开灯台「系统」页即抛 `TypeError: Failed to execute 'appendChild' on 'Node': parameter 1 is not of type 'Node'`，第三方兼容诊断区整块不渲染。
+- **根因**：1.7.0 的兼容区 6 处 `appendChild(text(...))`，`text()` 是文案格式化函数，返回字符串；`appendChild` 只接受 Node。
+- **修法**：`render.js` 新增 `nodeText(tag, value, cls)`，6 处改为 `appendChild(nodeText(...))`；新增 `tests/system-compat.test.js`，用 jsdom 打开系统页，断言 `[data-ml-compat="1"]` 与 `.ml-compat-title` 都是真实 DOM。
+- **验证**：修前系统页 TypeError；修后系统页兼容区正常渲染，全量 368/368。
+
+### 15.2 1.7.2 角色创建双列第一版
+
+- `maplelantern-native.js` 增加 `stripRadioSeparators()`、`markCharacterCreateMenu()`；只对 `.settingsToggleItem > label[data-ml-radio-row="1"]` 写 50%，并清除纯 `|` 文本节点；≤640px 顶部模式入口固定两列。
+- 局限：只覆盖 label 直接挂在 `.settingsToggleItem` 下的结构；wrapper、每项独立卡片、同容器多组 radio 仍单列，1.7.4 才重构。
+
+### 15.3 1.7.3 面板刷新防闪烁
+
+- `renderActive(animate)` 增加 `animate === false` 分支：刷新写 `data-refresh="1"`，保留 `els.body.scrollTop`，换 passage / resize / 宿主重排都走 `renderActive(false)`；开面板和切页签仍保留入场。
+- `style.css` 对 `[data-refresh="1"]` 关闭 `.ml-pane-in` 与 ring 呼吸；`maplelantern-native.css` 移除 `.passage` 的 `mln-passage-in` 整块透明度入场。
+
+### 15.4 1.7.4 前景背景模组让位
+
+- `deco-core.js#externalModInstalled()` 先读 `#MyConfig_field_NowLoadedModeList_r` 已加载列表文本，再优先用 `modUtils.getAllModInfoByFromType()` 扫 `IndexDB / Local / SideLoad / ModLoader`，最后回退 `getMod()` 与 `modList / mods / loadedMods`；排除 `地點圖包` / `地点图包` / `image pack`，只认 `前景背景` / `decorations`。
+- 命中后 `registerLayers()` 进入 `MODE.external`，不注册灯台自有九层；`applyPreset` / `applySceneOnPassage` / `applyAutoBackground` / `applyAutoForeground` 全部直接返回，变量不被覆盖。
+- `deco-panel.js` 插入 `.ml-deco-external` 让位横幅并禁用布景页控件；`setImage()` 直接返回。图库包保持 1.7.0，无需重装。
+- **已知缺口**：`getAllModInfoByFromType()` 分支没有检查 `enabled/active`。若 API 返回「已安装但停用」的前景背景模组，灯台会误让位；需真实 5.12 包验证。
+
+### 15.5 1.7.4 角色创建单选组重构
+
+- `markRadioRows()` 只标记自身拥有 radio 的 label（`input.closest("label") === label`），排除 `#customOverlayContainer` / `#customOverlay`。
+- 新增 `radioItemOf` / `radioLabelsInItem` / `radioNameOf` / `stripRadioChrome` / `commonAncestor` / `visibleRadioText` / `radioGroupContainer` / `markRadioGroup` / `markRadioGroups`，按 radio `name` 聚合，兼容 label 直排、label 外包 wrapper、每个选项独立 `.settingsToggleItem` 三种结构。
+- 同容器混有两组 radio 时只给 cell 写 50% 宽度，不铺 grid；长文本阈值只看可见选项名（去掉 `mouse` / `.tooltip` / `.small-description`），角色背景长文本仍整行；铺 grid 时删组容器第一层 `<br>`，不碰说明文字与 tooltip 内部换行。
+- CSS 去掉 `.settingsToggleItem` 祖先限制，改用 `[data-ml-radio-grid]` / `[data-ml-radio-cell]`；grid 下隐藏游戏模式缩进 `img.icon`。
+
+### 15.6 1.7.4 CE 1.20.5 弹窗兼容
+
+- `overlayHasCe()` 识别 `#cheat_extended_options` / `#CE_settingsDiv` / `.CEtab` / `.CEbuttonBar` / `.CEDISPLAY` / `#mce-root`；`liftOverlay()` 遇到 CE 直接 `restoreOverlay()`，不再把 `#customOverlayContainer` 搬到 `body`。
+- `normalizeCheatLayout()` 写 `data-mln-ce-host` / `data-mln-ce` / `data-mln-ce-content`；页签先 `flex:0 0 auto`，总宽真的不溢出才 `flex:1 1 0`，并保留横向滚动。
+- `maplelantern-native.css` 的全屏 fixed 规则排除 CE 容器；CE 页签规则排除 `data-mln-ce-two-level="1"` / `.CE-two-level-tabs`。
+- **已知缺口**：CE 1.20.5 真实包未安装，现有验证是合成 DOM 390px；真实一级菜单滑动仍需实机确认。
+
+### 15.7 当前验证与测试缺口
+
+- 本机 `tools\verify.ps1`：**368/368 PASS**（19 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS。
+- 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；绿测主要锁旧契约。1.7.4 新行为目前依赖云侧合成 DOM + 真实 0.5.12.13 角色创建页验证，发布前应补本地回归或实机复验。
+- 本机 `pack.ps1 -Force` 产出 **263,224 B / SHA `0f56f284…88a1`**，云电脑 canonical 包 **258,312 B / SHA `84f03069…a1ea`**；差异来自 Windows 工作区 CRLF 被直接写入 zip。发布资产以云包为准，或先统一行尾再重打。
