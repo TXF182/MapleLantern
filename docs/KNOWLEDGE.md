@@ -602,7 +602,7 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - **首版漏层**：暂停规则最初只写 `.ml-ambient *::before/*::after`，通配只覆盖后代、覆盖不到 `.ml-ambient` 自己的伪元素，而那正是主题光带与呼吸层——真机探针读到 13 层只停 11 层，补上 `.ml-ambient::before/::after` 才归零。
 - **验证**：全量 **391/391 PASS**（20 文件，新增 `tests\perf-layer.test.js` 7 条）；真机探针 `tests\perf-pause-probe.py`（Edge headless CDP + PIL）四项——动画计数 13→0→13 且总数恒为 13（是暂停不是摘元素）、`currentTime` 冻结（本次观测 924.3ms 停 400ms 一格未动，恢复续到 1561.6ms）、`will-change` `transform`→`auto`→`transform`、像素 `peak=0 / mean=0.0000`。`verify.ps1` 版本六源 1.7.8 / 391 项 / 宿主装配 PASS。
 - **明确不改**：`overlayFinder` 仍监听 `documentElement`（防 SugarCube 重建 `#customOverlay` 后原生菜单盖住灯台，缩范围会漏）；CE 面板打开时 `data-open` 不置位、环境层仍跑（跨仓库）；`.ml-orb-flame` / `.ml-panel::before` / `.ml-ring::after` 常驻动效属设计本身。
-- **打包**：`MapleLantern-1.7.8.mod.zip` = 269,559 B / 21 条目 / SHA256 `c8bfe55b…e506c5`；`SHA256.txt` 记录的 verify 指纹 `a53b3684…`（version 1.7.8 / tests 391 / host PASS）。**未发 Release**。
+- **打包**：`MapleLantern-1.7.8.mod.zip` = 269,559 B / 21 条目 / SHA256 `c8bfe55b…e506c5`；`SHA256.txt` 记录的 verify 指纹 `a53b3684…`（version 1.7.8 / tests 391 / host PASS）。Release `v1.7.8` 已发布，提交 `c56e749`，附件 digest 与本地 SHA 逐位一致（269,559 B / 21 条目）。
 - **仍遗留**：CE「模组作弊」① 右上角未填满、② 底部错开，同 1.7.7，需真实 CE DOM。
 
 ### 15.7 当前验证与测试缺口
