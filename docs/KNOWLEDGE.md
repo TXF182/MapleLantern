@@ -594,9 +594,20 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - **验证**：全量 **384/384 PASS**（20 个测试文件，新增 `tests\native-grid.test.js` 与本轮 3 条断言）；`verify.ps1` 四关全过（版本六源 1.7.7 / 384 项 / 宿主装配 PASS / 防漂移 83 文件 `149e7d6bfad4367d` / 指纹 `a71315ea…`）；`check_ui_mod.py` 13 PASS / 2 WARN（既有警告）。
 - **打包**：`MapleLantern-1.7.7.mod.zip` = 268,574 B / 21 条目 / SHA256 `d74d1f6eb…d91d4b`。Release `v1.7.7` 已发布，提交 `cc29cd1`。
 
+### 15.6.5 1.7.8：侧栏死动画清理 + 面板打开时停环境层
+
+- **起因**：用户问「这个 UI 在性能方面有没有要优化的」。先跑 `tools\bench-native.js`（jsdom）确认 JS 侧干净——静态页 `applies=5 / sweeps=2 / packs=1 / writes=6 / writesSaved=355`（阈值 8/4/1/8），200 选项页连续 20 次 apply 共 56ms，CE 面板开着 20 次 refresh 后 `ceNorm=0`；再静态扫 7 个样式表：463 KB / 1482 规则 / 1205 个 `!important`，`backdrop-filter` 13 处实际生效仅 2 处，无大面积 `filter: blur()`、无 `transition: all`。
+- **P0 曾判为性能问题，实测证伪**：原怀疑 `#ui-bar` 的 `mln-bar-drift`（28s 改 `background-position`）每帧重绘整条全高侧栏。像素等效探针显示「新版位移 0」与「旧版 100%」逐像素完全相同（peak 0）；再读实时计算样式，间隔 0.45s 连读 4 次，`background-position` 恒为 `0% 0%`——成因是 `#ui-bar#ui-bar { background: var(--mln-bg) !important }` 这个**简写**把 `background-position` 锁成初始值，`!important` 压过动画。**这条动画从上线起就没跑过**，不存在该 P0；曾把光带挪到 `::before` 走 transform，证伪后整体回退，只保留删声明。
+- **修法**：① `maplelantern-native.css` 三主题 `#ui-bar` 规则删掉 `animation: mln-bar-drift`，保留 `background-image` / `background-size` / `background-repeat`，外观零变化，`@keyframes mln-bar-drift` 留给 `.ml-fx-drift` 工具类。② `effects.css` 新增 `#ml-root[data-open="1"] .ml-ambient` 及 `::before` / `::after` / `*` / `*::before` / `*::after` 六类选择器的 `animation-play-state: paused !important` 与 `will-change: auto !important`。
+- **首版漏层**：暂停规则最初只写 `.ml-ambient *::before/*::after`，通配只覆盖后代、覆盖不到 `.ml-ambient` 自己的伪元素，而那正是主题光带与呼吸层——真机探针读到 13 层只停 11 层，补上 `.ml-ambient::before/::after` 才归零。
+- **验证**：全量 **391/391 PASS**（20 文件，新增 `tests\perf-layer.test.js` 7 条）；真机探针 `tests\perf-pause-probe.py`（Edge headless CDP + PIL）四项——动画计数 13→0→13 且总数恒为 13（是暂停不是摘元素）、`currentTime` 冻结（本次观测 924.3ms 停 400ms 一格未动，恢复续到 1561.6ms）、`will-change` `transform`→`auto`→`transform`、像素 `peak=0 / mean=0.0000`。`verify.ps1` 版本六源 1.7.8 / 391 项 / 宿主装配 PASS。
+- **明确不改**：`overlayFinder` 仍监听 `documentElement`（防 SugarCube 重建 `#customOverlay` 后原生菜单盖住灯台，缩范围会漏）；CE 面板打开时 `data-open` 不置位、环境层仍跑（跨仓库）；`.ml-orb-flame` / `.ml-panel::before` / `.ml-ring::after` 常驻动效属设计本身。
+- **打包**：`MapleLantern-1.7.8.mod.zip` = 269,559 B / 21 条目 / SHA256 `c8bfe55b…e506c5`；`SHA256.txt` 记录的 verify 指纹 `a53b3684…`（version 1.7.8 / tests 391 / host PASS）。**未发 Release**。
+- **仍遗留**：CE「模组作弊」① 右上角未填满、② 底部错开，同 1.7.7，需真实 CE DOM。
+
 ### 15.7 当前验证与测试缺口
 
-- 本机 `tools\verify.ps1`：**384/384 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE）。
-- **1.7.7 遗留缺口（必须在下一版清掉）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
+- 本机 `tools\verify.ps1`：**391/391 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE），1.7.8 环境层暂停探针四项 PASS。
+- **1.7.7 遗留缺口（1.7.8 仍未清）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
 - 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；1.7.5 已补 `syncCeClose` 的标题层接管、`pointerdown`、重开重绑与异常兜底断言；1.7.6 补 `markCeOpen`、文档级捕获、坐标兜底、无 `data-mln-ce` 的新按钮关闭、系统返回后残留标记清理与图层 CSS 契约。真实手机手势区仍需实机复验。
 - 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**（1.7.4）；1.7.6 重打后以新 `dist\SHA256.txt` 为准。差异来自 Windows 工作区 CRLF 被直接写入 zip。

@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-01 / 版本 **1.7.7**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-01 / 版本 **1.7.8**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.7.7 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **384 断言**；图库 1.7.0 独立版本、未改不升版；`pack.ps1 -Force` 验证 384/384 + host PASS，主包 21 条目。1.7.1–1.7.7 增量见 1.9。
+> **1.7.8 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **391 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 391/391 + host PASS。1.7.1–1.7.8 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -178,7 +178,7 @@
 | FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
 | FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；本体版本源 + 图库依赖（图库未改不升版）+ 文档一致性 | pack / version-check |
 
-### 1.9 1.7.1–1.7.7 增量（系统页 / 刷新 / 让位 / 单选组 / CE）
+### 1.9 1.7.1–1.7.8 增量（系统页 / 刷新 / 让位 / 单选组 / CE / 渲染层）
 
 | ID | 功能 | 位置 | 要点 | 测试 |
 |---|---|---|---|---|
@@ -191,6 +191,8 @@
 | FN-1715 | CE 图层与退出（1.7.6） | native.js `markCeOpen` / `ceCloseButton` / `closeCePanel` / `installCeCloseGuard`；native.css `#story[data-mln-ce-open]` | 打开时摘掉 `#story` 的 `filter/transform`（gateBlur 会造 containing block），抬到 90005，面板从视口左缘铺满；文档级 pointerdown/click/touchstart 捕获 + 坐标兜底；X 32px、44×44；系统返回/CE 自关后下一次触摸撤残留标记 | native / contract / 真实 DoL 静态几何探针 |
 | FN-1716 | CE 按钮几何交还原版（1.7.7） | native.js `normalizeCheatLayout` 按钮循环 | 删除对普通 button 统一写 `min-height:32px / padding:3px 7px / font-size:13px / line-height:1.2` 的四条 inline 强制；仅保留纯箭头按钮 34px 固定宽高与 `numberStepper` 整树跳过 | native / contract |
 | FN-1717 | CE 右上角关闭坐标兜底（1.7.7） | native.js `isTopRightCornerTap` / `onCeClosePointer` | `ceCloseButton()` 取不到按钮时，overlay 右上角 110×110 区域命中即 `closeCePanel(null, ev)`：原 handler → `closeOverlay()` → DOM 隐藏 | native |
+| FN-1718 | 侧栏漂移动画清理（1.7.8） | native.css 三主题 `#ui-bar`；effects.css `@keyframes mln-bar-drift` | 删掉 `animation: mln-bar-drift`——它改 `background-position`，被同元素 `background: … !important` 简写锁成 `0% 0%`，实测从未生效；背景图 / 尺寸 / 重复保持不变，外观零变化；关键帧留给 `.ml-fx-drift` 工具类 | perf-layer / contract |
+| FN-1719 | 面板打开时停环境层（1.7.8） | effects.css `#ml-root[data-open="1"] .ml-ambient` | 13 层常驻动画 `animation-play-state: paused` + `will-change: auto` 释放合成层；选择器必须含 `.ml-ambient::before/::after`（主题光带与呼吸层），通配 `*::before/*::after` 覆盖不到自身伪元素；关闭后原地续跑，像素 `peak=0` | perf-layer / perf-pause-probe |
 
 ## 2. CSS 分区矩阵
 

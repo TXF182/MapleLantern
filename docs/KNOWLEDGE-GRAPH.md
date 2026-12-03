@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-01 / 版本 **1.7.7**。
+> 生成：2026-12-01 / 版本 **1.7.8**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -263,6 +263,7 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-170-SCENE | 1.7.0 · 图库全彩 + 场景层 | 1× 主包 212 张 512×256 RGBA 全彩、2× HD 包与 1× 二选一；九层逐层 alpha + 四混合 + `syncLayerParams`；预设绑定地点与 `applySceneOnPassage`；本地图 `processLayer` → 512×256 PNG → IDB data URL；系统页 `compatReport` + `selectorCanary`；320px+140% 三列页签；`pack.ps1 -Release` / `pack-image.ps1 -Release` / `version-check.js` / CI；367/367；主包 256,908 B / `96e356c0…efa5`；未发 Release |
 | KG-VER-176-CE | 1.7.6 · CE 图层与退出 | `#story.gateBlur` 的 `filter` 会造 fixed containing block：打开 CE 时 `markCeOpen` 写 `data-mln-ce-open`，CSS 摘 `filter/transform` 并抬 z 90005，面板从视口左缘铺满；文档级 pointerdown/click/touchstart 捕获 + 坐标兜底，X 32px/44×44；374/374 |
 | KG-VER-177-CE | 1.7.7 · CE 按钮交还原版 + 关闭兜底 | 删掉对所有 button 的 `min-height:32px / padding:3px 7px / font-size:13px` inline 强制，普通按钮几何交还 CE；仅保留纯箭头 34px 与 `numberStepper` 整树跳过；新增 `isTopRightCornerTap`，`ceCloseButton()` 取不到 `.CE-close-btn` 时按 overlay 右上角 110×110 关闭；384/384（20 文件）；主包 268,574 B / 21 条目 / `d74d1f6e…d91d4b`；Release v1.7.7 / 提交 `cc29cd1`。①页签右上角未填满、②底部错开仍未修（需真实 CE DOM） |
+| KG-VER-178-PERF | 1.7.8 · 侧栏死动画清理 + 停环境层 | `mln-bar-drift` 改 `background-position`，被 `#ui-bar` 的 `background: … !important` 简写锁成 `0% 0%`，实测 4s 内计算值恒定→删声明（外观零变化）；`#ml-root[data-open="1"] .ml-ambient` 六类选择器 `animation-play-state: paused` + `will-change: auto`，13 层归零并在关闭后原地续跑；首版漏 `.ml-ambient::before/::after` 只停 11 层；391/391（20 文件，新增 `perf-layer.test.js` 7 条）+ `perf-pause-probe.py` 四项（计数 / 时间轴 / will-change / 像素 peak=0）；体积上限 253→256 KB；主包 269,559 B / 21 条目 / `c8bfe55b…e506c5`；verify 指纹 `a53b3684…`；**未发 Release** |
 
 
 

@@ -623,14 +623,18 @@ html[data-ml-native="on"] #ui-bar#ui-bar {
   transition: background-color .34s ease, color .34s ease, border-color .34s ease;
 }
 
-/* 三套主题的侧栏环境光：低 alpha 斜向光带，28–32s 往返，只改背景位置。 */
+/* 三套主题的侧栏环境光：低 alpha 斜向光带。
+   1.7.8：删掉 animation: mln-bar-drift。该动画改 background-position，但基础块
+   #ui-bar#ui-bar 的 background 简写带 !important，background-position 被锁成
+   0% 0%，动画从未生效——实测 4s 内计算值恒为 0% 0%。
+   保留声明只会让人误读成「侧栏在漂移」；一旦有人拆掉那条 !important，
+   就会立刻变成每帧重绘整条全高侧栏。 */
 html[data-ml-native="on"][data-ml-theme="fog"] #ui-bar#ui-bar,
 html[data-ml-native="on"][data-ml-theme="school"] #ui-bar#ui-bar,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-bar#ui-bar {
   background-image: var(--mln-bar-ambient), var(--mln-bar-texture) !important;
   background-size: 230% 100%, 230% 100%, 100% 100%, 100% 100%, 100% 100% !important;
   background-repeat: repeat !important;
-  animation: mln-bar-drift var(--mln-bar-speed, 28s) ease-in-out infinite alternate;
 }
 
 html[data-ml-native="on"] #ui-bar .macro-button {

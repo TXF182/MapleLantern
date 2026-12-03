@@ -84,6 +84,10 @@
 
 /* ---------------------------------------------------------------- 原生层 */
 
+/* 侧栏光带漂移。
+ * 1.7.8 实测：宿主 #ui-bar#ui-bar 的 background 简写带 !important，把
+ * background-position 锁成 0% 0%，这个动画从此不会生效。保留关键帧只为
+ * .ml-fx-drift 工具类；侧栏本身已不再挂它（见 native.css 同名注释）。 */
 @keyframes mln-bar-drift {
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
@@ -724,6 +728,23 @@
     will-change: auto !important;
   }
   #ml-root[data-open="1"] .ml-ambient { display: none !important; }
+}
+
+/* 桌面端面板打开时，环境层已被压到 55% 并被遮罩盖住，暂停全部常驻动画省 GPU；
+   关闭后 animation-play-state 失效，自动从暂停点续跑，不需要重新挂动画。
+   两类伪元素都得写：#ml-root .ml-ambient::before/::after 是主题光带与呼吸层
+   （8 套主题各不相同），通配 .ml-ambient * 只覆盖后代、**覆盖不到自己**；
+   .ml-ambient *::before/*::after 才是天空与子层的。只写后者会漏掉主题那两层。
+   will-change 一起收回：veil 与天空伪层长期挂着 will-change，浏览器会为此
+   保留合成层，光停动画不撤它，显存与合成线程的占用不会降。 */
+#ml-root[data-open="1"] .ml-ambient,
+#ml-root[data-open="1"] .ml-ambient::before,
+#ml-root[data-open="1"] .ml-ambient::after,
+#ml-root[data-open="1"] .ml-ambient *,
+#ml-root[data-open="1"] .ml-ambient *::before,
+#ml-root[data-open="1"] .ml-ambient *::after {
+  animation-play-state: paused !important;
+  will-change: auto !important;
 }
 
 #ml-root[data-motion="off"] .ml-ambient,

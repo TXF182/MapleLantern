@@ -6,7 +6,7 @@
 
 | 脚本 | 判据 | 期望 | 产物（可再生） |
 |---|---|---|---|
-| `pwsh tools\verify.ps1` | 契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵，全量一次跑 | **384/384 PASS（20 文件）**；以 `[1/4] PASS` 实际输出为准（fail 0 / cancelled 0 / skipped 0） | `dist\verify.json` |
+| `pwsh tools\verify.ps1` | 契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵，全量一次跑 | **391/391 PASS（20 文件）**；以 `[1/4] PASS` 实际输出为准（fail 0 / cancelled 0 / skipped 0） | `dist\verify.json` |
 | `node tests\ce_overlay_mobile_probe.mjs` | CE 1.20.5 手机端 overlay 真实 CSS 级联：360 / 390 / 516 三档，面板贴满视口、内容区不窄栏、numberStepper 32×32、无横向溢出 | **3/3 PASS** | `%TEMP%\ml-ce-mobile-probe\probe.html` |
 | `node tests\native.test.js` | CE 标题层关闭按钮：`#customOverlayTitle .CE-close-btn` 接管、right 32px / 44×44、`pointerdown` 关闭、重开重新绑定；类名不匹配时右上角坐标兜底 | 按实际输出 PASS | — |
 | `tests\system-compat.test.js` | 系统页第三方兼容诊断区渲染；`appendChild(text(...))` 字符串当 Node 的 1.7.1 回归 | 2 条断言 PASS | — |
@@ -59,6 +59,7 @@
 | `_probe_bg_src.py` | 只读搜索 64 MB HTML（确认 DoL 本体没有 `#background` / `backgrounds\`） |
 | `_audit_probe.js` | 原生层几何批量检查 |
 | `sexdiagram_probe.py` | 属性页属性卡与中央立绘重叠取证：先复现旧 grid，再验修复后与关闭开关后的原版布局 |
+| `perf-pause-probe.py` | 面板打开时环境层是否真的省下来：`getAnimations()` 计数（13→0→13 且总数不变）、`currentTime` 时间轴（暂停必须原地冻住、恢复必须从冻住处续跑）、`will-change`（暂停收成 auto、恢复还回去） |
 
 **这些脚本都会自己建浏览器 profile 目录**（`_edge_profile_<名字>\`），首次跑要几十秒，之后复用。
 
@@ -66,9 +67,10 @@
 
 `_edge_profile_*`（每个约 12–53 MB）、`shots\`（约 20 MB）、`fmt\`（约 1 MB）、`fixtures\`（玩家素材副本）都在 `.gitignore` 里。删掉不影响仓库，重跑对应脚本会重建。
 
-## 4. 三条铁律
+## 4. 四条铁律
 
 1. **宿主页必须复刻真机 CSP**：`custom-host.html` 与真机差异最大的地方就是 CSP——不复刻就会把「被 CSP 拦」验成绿（ERR-20261117-010 / LRN-20261117-011）。
 2 **computed style 有 url ≠ 像素画出来**：可见性一律以截图取色为准，颜色判据用纯红/纯绿，不靠肉眼。
 3. **宿主页必须从工程根起服务**：脚本是 `../src/*.js`，以 `tests\` 为根会 404、探针全 false（ERR-20261118-009）。直接跑 `pwsh -NoProfile -File tools\host-probe.ps1`，它负责起服务、跑探针并收尾。
+4. **声明了动画 ≠ 动画在跑**：`animation: x` 只是候选值，更早层任何 `!important` 长/简写都能把它压死——`background` 简写里就含 `background-position`。判「在跑」要读 `getComputedStyle` 随时间变化或 `document.getAnimations()` 的 `playState`；判「暂停生效」还要看**动画总数是否不变**，`display:none` 同样能让 running 归零，两者别混。两个实例：`mln-bar-drift` 被 `#ui-bar#ui-bar` 的 `background: … !important` 压死（4s 内 `background-position` 恒 `0% 0%`，从未生效，1.7.8 已删声明）；暂停规则首版只写了 `*::before/*::after`，漏掉 `.ml-ambient::before/::after`，13 层只停 11 层（`perf-pause-probe.py` 抓到）。
 

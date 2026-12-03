@@ -1,5 +1,6 @@
-# 灯台 · Lantern（MapleLantern 1.7.7）
+# 灯台 · Lantern（MapleLantern 1.7.8）
 
+- **1.7.8 · 侧栏死动画清理 + 面板打开时停环境层**：`mln-bar-drift` 改的是 `background-position`，被 `#ui-bar` 的 `background` 简写 `!important` 锁成 `0% 0%`，实测 4 秒内计算值一次没动，声明已删（外观零变化）；面板打开期间 13 层常驻动画全部暂停并把 `will-change` 收成 `auto`，关闭后原地续跑（时间轴冻结、像素 `peak=0`）。全量 **391/391 PASS**（20 个测试文件，新增 `perf-layer.test.js`）。
 - **1.7.7 · CE 按钮交还原版 + 关闭兜底**：普通按钮不再被统一强制 32px 最小高 / 3px 7px 内边距 / 13px 字号，只保留纯箭头按钮 34px 固定宽；✖ 类名与 `.CE-close-btn` 不一致时按面板右上角 110×110 坐标兜底关闭。全量 **384/384 PASS**（20 个测试文件）。
 - **1.7.6 · CE 图层与退出修复**：CE 1.20.5 的 `#story.gateBlur` 带 `filter: blur(16px)`，滤镜会给 `position:fixed` 的 CE 容器造 containing block，面板只能从侧栏右缘起画，X 也被锁在缩窄容器里。现在打开 CE 时临时摘掉 `#story` 的滤镜/变换并抬到侧栏与浮层之上，面板从视口左缘铺满；关闭恢复原样。关闭改为文档级 `pointerdown/click/touchstart` 捕获 + 按钮坐标兜底，X 内收 32px、44×44，重开换按钮也能直接关。全量 **374/374 PASS**（19 个测试文件）。
 - **1.7.5 · CE 弹层退出修复**：CE 1.20.5 的 ✖ 在 `#customOverlayTitle`，灯台原先只在 content/tabs 里找，没接管到；全宽后按钮贴屏幕最右缘（`right:0`），点按落进 Android 侧边返回手势区。现在标题层按钮统一内收 14px、放大到 36×36，并在灯台作用域绑 `pointerdown` 立即关闭；CE 原 handler 优先，异常时回退 `window.closeOverlay()`，最后 DOM 隐藏兜底。CE 分类栏预留 50px，不再压住第一行页签；全量 **370/370 PASS**（19 个测试文件）。
@@ -153,7 +154,7 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ## 安装
 
 1. 打开游戏，`Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.7.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.8.mod.zip`；如果已装旧包（含 1.4.12 及更早），先停用旧包，再导入新包；同名技术身份只能启用一个版本。
 3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip`（图库保持 1.7.0） 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。安装后无需重启游戏。
 
@@ -271,7 +272,7 @@ Degrees of Lewdity `0.5.13.x` / SugarCube `2.36.1` 的**只读信息台 + 原生
 ```powershell
 node --test tests\*.test.js
 pwsh -NoProfile -File .\pack.ps1
-python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.7.mod.zip
+python <dol-ui-design>\scripts\check_ui_mod.py dist\MapleLantern-1.7.8.mod.zip
 node tools\game-smoke.js
 $env:HOST='1'; node tools\game-smoke.js
 ```

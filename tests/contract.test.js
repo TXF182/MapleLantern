@@ -33,7 +33,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.7");
+  assert.equal(boot.version, "1.7.8");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -220,7 +220,11 @@ test("三套主题动效：环境光、侧栏光带、页签淡入、环形呼�
   assert.match(fx, /@keyframes mln-bar-drift\s*\{/);
   assert.match(nativeCss, /background-image:\s*var\(--mln-bar-ambient\),\s*var\(--mln-bar-texture\) !important/);
   assert.match(nativeCss, /background-size:\s*230% 100%,\s*230% 100%,\s*100% 100%,\s*100% 100%,\s*100% 100% !important/);
-  assert.match(nativeCss, /\[data-ml-theme="fog"\] #ui-bar#ui-bar,[\s\S]*?animation:\s*mln-bar-drift/s);
+  /* 1.7.8：mln-bar-drift 改的是 background-position，但 #ui-bar#ui-bar 的 background
+     简写带 !important 把它锁成 0% 0%，动画从未生效（实测 4s 内计算值恒定）。
+     声明已从主题规则删除，这里反向锁住，防止死代码回来。 */
+  assert.doesNotMatch(nativeCss, /\[data-ml-theme="fog"\] #ui-bar#ui-bar,[\s\S]{0,500}?animation:\s*mln-bar-drift/s,
+    "#ui-bar 不得再挂 mln-bar-drift：它被 background !important 压制，不会产生任何视觉效果");
   assert.match(nativeCss, /\[data-ml-motion="off"\] #ui-bar#ui-bar,[\s\S]*?animation:\s*none !important/s);
   assert.match(nativeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?#ui-bar#ui-bar,[\s\S]*?animation:\s*none !important/s);
 });
@@ -705,8 +709,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.6.5：商店分页容器换行 + 按钮禁竖排 + 高权重重置，CSS 增至约 245KB；
        上限随实现上调到 252KB，仍远低于 1MB。
        1.7.6：CE 通用按钮排除 numberStepper（修手机端箭头错位），增至约 252.1KB；
-       上限随实现上调到 253KB，仍远低于 1MB。 */
-    assert.ok(size < 253 * 1024, f + " 过大: " + size);
+       上限随实现上调到 253KB，仍远低于 1MB。
+       1.7.8：删掉从未生效的侧栏漂移动画声明（被 background !important 压死）。
+       此时 253KB 只剩 1B 余量，任何注释都会破，故上调到 256KB 留出可读的注释空间。 */
+    assert.ok(size < 256 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
