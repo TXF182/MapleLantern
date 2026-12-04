@@ -1685,7 +1685,54 @@
     restoreCeStyle();
   }
 
+  /* 传送/换 passage 时 SugarCube 会重置 T，原版标题里的页签按钮还留在 DOM，
+     再点就是 T.tab.toggle() 读 undefined。原版没有跨 passage 保留作弊弹层
+     的约定：进新 passage 就把「模组作弊」页收掉，页签不会再留下死状态。 */
+  function closeCheatOverlayOnPassage() {
+    var overlay = null;
+    try { overlay = doc.getElementById("customOverlay"); } catch (e) { overlay = null; }
+    if (!overlay) { return; }
+    var isCheat = false;
+    try {
+      isCheat = overlay.getAttribute("data-overlay") === "cheats" ||
+        overlay.getAttribute("data-mln-ce") === "1" ||
+        !!overlay.querySelector("#cheat_extended_options");
+    } catch (e) { isCheat = false; }
+    if (!isCheat) { return; }
+    var host = doc.getElementById("customOverlayContainer");
+    try { overlay.classList.add("hidden"); } catch (e) { /* 旧 WebView 忽略 */ }
+    if (host) { try { host.classList.add("hidden"); } catch (e) { /* ignore */ } }
+    try {
+      if (window.jQuery && window.jQuery.event) {
+        window.jQuery.event.trigger(":oncloseoverlay", [(window.T && window.T.currentOverlay) || null]);
+      }
+    } catch (e) { /* 无 jQuery 时只做 DOM 收口 */ }
+    try {
+      if (window.T) { delete window.T.currentOverlay; }
+      if (window.V) { delete window.V.tempDisable; }
+    } catch (e) { /* 只读状态时忽略 */ }
+    markCeOpen(false);
+    restoreCeStyle();
+  }
+
+  /* 兜底：若弹层在换 passage 后仍被别的模组重新摆出来，页签第一次被按时
+     按当前 DOM 重建 Tab，至少不让 <<toggleTab>> 抛错。 */
+  function reviveOverlayTab(ev) {
+    var target = ev && ev.target;
+    if (!target || !target.closest) { return; }
+    var btn = null;
+    try { btn = target.closest("#overlayTabs button"); } catch (e) { btn = null; }
+    if (!btn) { return; }
+    if (!window.T || window.T.tab || typeof window.Tab !== "function") { return; }
+    try {
+      var tab = new window.Tab("overlayTabs", "tab-selected");
+      try { if (window.jQuery) { tab.tabs = window.jQuery("#overlayTabs").find("button"); } } catch (e) { /* setupTabs 自会补 */ }
+      window.T.tab = tab;
+    } catch (e) { /* 构造失败不影响原 handler */ }
+  }
+
   function onCeClosePointer(ev) {
+    reviveOverlayTab(ev);
     /* 明确点中关闭键（.CE-close-btn / .customOverlayClose）时不再看 overlay
        的 hidden 类：灯台的 display:flex 会把带 hidden 类的弹层顶成可见，
        只按类判会得到「看得见、判定已关、永远关不掉」。
@@ -1694,6 +1741,14 @@
     var btn = ceCloseButton(ev);
     if (btn) { closeCePanel(btn, ev); return; }
     if (!ceOverlayOpen()) {
+      /* 关闭手势同一拍还会补一个合成 click；弹层已藏起来后它会落到下面
+         的页签上，点出 <<toggleTab>> 的 undefined.toggle。这里直接掐断。 */
+      if (state.ceCloseAt && Date.now() - state.ceCloseAt < 600 && ev && ev.type !== "pointerdown") {
+        try {
+          if (ev.cancelable) { ev.preventDefault(); }
+          ev.stopPropagation();
+        } catch (e) { /* 合成事件可能不可取消 */ }
+      }
       if (doc.documentElement.hasAttribute("data-mln-ce-open")) { restoreCeStyle(); }
       return;
     }
@@ -1783,7 +1838,7 @@
       var host = doc.getElementById("customOverlayContainer");
       var stillVisible = false;
       try { stillVisible = !!(o && !o.classList.contains("hidden")); } catch (e) { stillVisible = true; }
-      if (!stillVisible) { markCeOpen(false); return; }
+      if (!stillVisible) { markCeOpen(false); restoreCeStyle(); return; }
       try {
         if (o) { o.classList.add("hidden"); }
         if (host) { host.classList.add("hidden"); }
@@ -2733,6 +2788,12 @@
   function bind() {
     installCeCloseGuard();
     doc.addEventListener("passageend", onPassage);
+    doc.addEventListener("passagestart", closeCheatOverlayOnPassage);
+    try {
+      if (window.jQuery) {
+        window.jQuery(doc).on(":passagestart.mlnCe", closeCheatOverlayOnPassage);
+      }
+    } catch (e) { /* 无 jQuery 时只靠原生事件 */ }
     doc.addEventListener("dol-ui-runtime-ready", schedule);
     doc.addEventListener("click", onClick, true);
     window.addEventListener("resize", onResize, { passive: true });
@@ -2748,6 +2809,12 @@
   function unbind() {
     uninstallCeCloseGuard();
     doc.removeEventListener("passageend", onPassage);
+    doc.removeEventListener("passagestart", closeCheatOverlayOnPassage);
+    try {
+      if (window.jQuery) {
+        window.jQuery(doc).off(":passagestart.mlnCe", closeCheatOverlayOnPassage);
+      }
+    } catch (e) { /* 无 jQuery */ }
     doc.removeEventListener("dol-ui-runtime-ready", schedule);
     doc.removeEventListener("click", onClick, true);
     window.removeEventListener("resize", onResize);

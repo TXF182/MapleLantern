@@ -1692,3 +1692,51 @@ test("原版弹层关闭：overlay 带 hidden 类仍被灯台顶着显示时，�
   assert.ok(container.classList.contains("hidden"), "容器必须被兜底隐藏，不能停在半开");
 });
 
+test("过场景时收起作弊浮层：传送/换 passage 后不再留下 T.tab 失效的页签", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  overlay.setAttribute("data-mln-ce", "1");
+  overlay.innerHTML =
+    '<div id="customOverlayTitle"><div id="overlayTabs"><button>状态</button><button>模组作弊</button></div></div>' +
+    '<div id="customOverlayContent" data-mln-ce-content="1"><div id="cheat_extended_options"></div></div>';
+  w.T = {};
+
+  w.document.dispatchEvent(new w.Event("passagestart"));
+  await tick(w, 40);
+
+  assert.ok(overlay.classList.contains("hidden"), "过场景后作弊浮层必须收起");
+  assert.ok(container.classList.contains("hidden"), "容器必须一起收起");
+  assert.equal(overlay.getAttribute("data-mln-ce"), null, "CE 让位属性必须撤掉");
+});
+
+test("T.tab 被 passage 重置后，页签被按前按当前 DOM 重建 Tab", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  title.innerHTML = '<div id="overlayTabs"><button>状态</button><button>外观</button></div>';
+  w.T = {};
+
+  let built = 0;
+  w.Tab = function (element, selectedClass) {
+    built++;
+    this.element = element;
+    this.selectedClass = selectedClass;
+  };
+
+  const second = title.querySelectorAll("#overlayTabs button")[1];
+  second.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
+
+  assert.equal(built, 1, "T.tab 缺失时应重建一次 Tab");
+  assert.ok(w.T.tab, "重建结果必须挂回 T.tab");
+  assert.equal(w.T.tab.element, "overlayTabs");
+});
+

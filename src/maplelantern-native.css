@@ -2883,6 +2883,10 @@ html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayCl
   top: 4px;
   border-radius: var(--mln-radius-sm);
   opacity: .8;
+  /* 秋枫白桦会在原版页签条尾部再塞一个「模组作弊」页签，页签一多就压到
+     右上角；关闭键必须在最上层，否则点上去只触发页签。 */
+  z-index: 5;
+  pointer-events: auto;
 }
 
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose:hover {

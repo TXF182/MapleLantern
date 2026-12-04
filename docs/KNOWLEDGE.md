@@ -696,3 +696,18 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 4. 纸灯 / 绿茵 / 星空的 `#customOverlay` 底色与赛博朋克 `#overlayTabs button` 规则缺 `data-mln-ce` 排除。
 
 修法：上述规则全部补 `:not([data-mln-ce="1"])` / `:not([data-mln-ce-content="1"])`；`.CEbuttonBar` 只留 `flex-wrap:nowrap` + 横向滚动；`.dol-shadow` 只留 6px 模糊降载。验证：**410/410 PASS**（20 文件）、`ce_overlay_mobile_probe` 3/3 PASS。
+### 17.5 1.8.3：换场景后页签失效与「退不出去」（2026-12-04）
+
+真游戏取证（Windows / Edge headless / Neo-1.0.4 + CE 0.5.12.13 包）：`titleCheats` 打开时执行 `Engine.play("Forest")`，SugarCube 重置 `T`，`T.tab` 变 undefined，标题与页签仍留在 DOM；点「外观」等页签即报
+`0.5.12.13 出错 (:: Shopping Centre): <<toggleTab>>: errors within widget code (<<run>>: bad evaluation: TypeError: Cannot read properties of undefined (reading 'toggle'))`
+——与用户截图逐字一致。页签按钮的 `<<toggleTab>>` 在点击时才读 `T.tab`，旧 passage 创建的按钮在新 passage 全部失效。
+
+另：秋枫白桦框架在 `titleCheats` 尾部追加第 6 个页签「模组作弊」；灯台把 `.customOverlayClose` 放大到 44×44（原版 24×24），页签条一长就压到 ✖，点击落到页签而不是关闭键。
+
+修法：
+1. `passagestart`（原生事件 + jQuery `:passagestart.mlnCe`）收起 `data-overlay="cheats"` / `data-mln-ce="1"` / 含 `#cheat_extended_options` 的弹层，并撤掉 `data-mln-ce` 让位标记；
+2. 捕获阶段发现 `#overlayTabs button` 被按时 `T.tab` 缺失，按当前 DOM 重建 `window.Tab("overlayTabs","tab-selected")`；
+3. `.customOverlayClose` 加 `z-index:5`；关闭后的合成 click 在 `!ceOverlayOpen()` 分支直接掐断；
+4. `syncCeClose` 的按钮级 `close()` 在 `!stillVisible` 时补 `restoreCeStyle()`。
+
+验证：新增 2 条 `native.test.js`（过场景收起、T.tab 重建），全量 **412/412 PASS**；真游戏探针复跑：`Engine.play("Forest")` 后 overlay `hidden` / host `hidden` / `data-mln-ce` 撤掉，点 ✖ 正常收起，页签点击不再出现 `undefined.toggle`。
