@@ -82,7 +82,7 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "1.8.6";
+  var VERSION = "1.8.7";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };

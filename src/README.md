@@ -1,5 +1,6 @@
-# 灯台 · Lantern（MapleLantern 1.8.6）
+# 灯台 · Lantern（MapleLantern 1.8.7）
 
+- **1.8.7 · 模组作弊页换页后仍能关**：点「模组作弊」时内容区会被整块替换，CE 节点短暂消失，旧逻辑会把面板判回纯原版页并撤掉 CE 让位标记，灯台标题层随即接管页签与关闭键。现在第六个第三方页签本身即作为 CE 归属证据，内容换页不再翻转；面板尺寸、页签排布与右上 ✖ 保持 CE 原版。纯原版五页签仍走灯台样式。全量 **419/419 PASS**（20 文件）。
 - **1.8.6 · 关闭键被事件链截断时仍能关**：1.8.5 只监听 document 冒泡；若 CE/宿主在 document 捕获阶段 `stopImmediatePropagation`，原生 ✖ 收不到 click，兜底也收不到。现在在 `window` 捕获阶段只记关闭意图，原生 inline / CE handler 仍先跑；0ms 后按 DOM 实际可见性兜底。click 被 WebView 吞掉时，`pointerup` / `touchend` 再留 120ms 兜底。不 `preventDefault`、不 `stopPropagation`、不摘 inline。全量 **418/418 PASS**（20 文件）。
 - **1.8.5 · 关闭回归 1.7.0 + CE 原版外观守住**：撤回 1.7.7 起对关闭键的 capture 接管——`.CE-close-btn` / `.customOverlayClose` 的原生 `onclick` 先执行，灯台只在冒泡后确认仍没关掉时异步兜底，不再 `preventDefault` / `stopPropagation` / 摘 inline。原版 `titleCheats` 只有在不含 CE 节点时才按灯台样式；一旦嵌了 CE 菜单/设置网格，仍按 CE 面板让位，底色、纹理、边框、按钮、页签排布保持 CE 原版。全量 **416/416 PASS**（20 文件）。
 - **1.8.4 · 作弊面板 ✖ 关闭兜底**：原版「模组作弊」页的 ✖ 增加按钮级 `pointerdown` / `touchstart` / `click` 关闭，不再只依赖文档级捕获；CE 只往 NPC 页注入内容、整块仍算原版弹层时也能直接关。关闭链路只调用一次 `closeOverlay`，它抛错后由 DOM 兜底隐藏。全量 **413/413 PASS**（20 文件）。

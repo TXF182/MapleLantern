@@ -758,3 +758,24 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 全量 **418/418 PASS**（20 文件）；`native.test.js` 81 条，新增「document 捕获 stopImmediatePropagation 后 window 仍兜底」「click 被吞时 pointerup 兜底」。
 - 真游戏探针 `_probe21.cjs`（360×800）：装 1.8.6，打开原版 `titleCheats` + `#CE_settingsDiv`，在 `document` 捕获注册 `stopImmediatePropagation` 后点 ✖，`closeOverlay` 调用 0 次，overlay/容器仍 `hidden`，`data-mln-ce` 清空，0 pageerror。
 - 对照 `_probe17` / `_probe20`：无拦截时 360/390/516 三档原生 handler 各 1 次、面板 `hidden`；CE 原版外观 `data-mln-ce=1` 不变。
+
+### 17.9 1.8.7：模组作弊页换页后不再翻回灯台（2026-12-05）
+
+用户三张截图给出关键对照：同样打开「模组作弊」，原版深色页可以关；切到灯台主题样式、面板变大后关不掉。差别不在点击链路，而在面板归属被内容换页翻转。
+
+真因链：
+1. 原版 `titleCheats` 只有五个页签；秋枫白桦在末尾注入第六个「模组作弊」页签，点击执行 `<<replace #cheatsShown>><<maplebirchCheats>>`，把内容区整块换掉；
+2. CE 的 `#cheat_extended_options` / `#CE_settingsDiv` 跟着被移除，`isOriginalCheatOverlay()` 从 false 翻成 true；
+3. `isCePanelActive()` 随即 false，`normalizeCheatLayout()` 走 `restoreCeStyle()` 早退，撤掉 `data-mln-ce` / `data-mln-ce-content` / `data-mln-ce-host`；
+4. 灯台 CSS 的 `#customOverlay:not([data-mln-ce="1"])` 规则重新命中标题层、页签与 `.customOverlayClose`，面板变回灯台几何，右上 ✖ 的触控区被改写。
+
+修法：
+1. 新增 `hasExtendedCheatTabs()`：`#overlayTabs` 页签数超过原版五个，或出现「模组作弊 / mods cheats」标签，即判定为第三方扩展；
+2. `isOriginalCheatOverlay()` 先排第三方页签，再排 CE 节点；六页签页面不再因内容里暂时没有 CE 节点而判回原版；
+3. `isCePanelActive()` 在 `tabs` 缺失时也认第三方页签，继续标 `data-mln-ce`；
+4. `overlayHasCe()` 同步认第三方页签，CE 打开时容器不被搬去 body。
+
+验证：
+- 全量 **419/419 PASS**（20 文件）；`native.test.js` 82 条，新增「六页签 + CE 节点被换掉后仍保持 CE 面板」。
+- 真游戏探针 `_probe23.cjs`（360×800）：装 1.8.7，打开原版六页签作弊页，初始 `mlnCe=1`；点「模组作弊」换页后仍 `mlnCe=1`，关闭键 24×24 / top 41 / right 12，点后 `hidden`、`closeOverlay` 1 次、0 pageerror。
+- `_probe24.cjs`：手工移除内容区全部 CE 节点模拟最坏时序，`mlnCe` 仍为 1，关闭键保持 24×24 可点，点后 `hidden`、`closeOverlay` 1 次。

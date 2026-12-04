@@ -1530,15 +1530,38 @@
     state.ceSig = "";
   }
 
-  /* 纯 DoL titleCheats 页（data-overlay="cheats" + #overlayTabs）且不含任何
-     CE 节点时，才按原版页走灯台样式。只要这一页嵌了 CE 菜单/设置网格，仍是
-     CE 面板：1.8.2 起 CE 的底色、纹理、边框、按钮、页签排布全部交还原版，
-     不能因为外层还是 titleCheats 就把整页重新染回灯台。 */
+  /* 原版 titleCheats 只有五个页签：状态 / 外观 / NPC / 传送 / 其它。
+     秋枫白桦会在末尾再塞一个「模组作弊」页签；点它时内容区会被
+     <<replace #cheatsShown>> 整块换掉，CE 节点可能在一瞬间全部消失。
+     页签本身是稳定的第三方扩展证据，不能只按“当前内容里有没有 CE 节点”
+     判归属，否则面板会在换页时翻回灯台样式，标题层/关闭键几何被一并接管。 */
+  function hasExtendedCheatTabs(overlay) {
+    if (!overlay || typeof overlay.querySelector !== "function") { return false; }
+    try {
+      var bar = overlay.querySelector("#overlayTabs");
+      if (!bar) { return false; }
+      var buttons = bar.querySelectorAll("button");
+      if (buttons.length > 5) { return true; }
+      for (var i = 0; i < buttons.length; i++) {
+        var label = (buttons[i].textContent || "").replace(/\s+/g, "").toLowerCase();
+        if (label.indexOf("模组作弊") >= 0 ||
+            label.indexOf("modscheats") >= 0 ||
+            label.indexOf("modcheats") >= 0) { return true; }
+      }
+    } catch (e) { return false; }
+    return false;
+  }
+
+  /* 纯 DoL titleCheats 页（data-overlay="cheats" + 只有五个原版页签）且不嵌
+     任何 CE 节点时，才按原版页走灯台样式。只要这一页多出第三方页签，或嵌了
+     CE 菜单/设置网格，仍是 CE 面板：1.8.2 起 CE 的底色、纹理、边框、按钮、
+     页签排布全部交还原版，不能因为内容换页就把整页重新染回灯台。 */
   function isOriginalCheatOverlay(overlay) {
     if (!overlay || typeof overlay.getAttribute !== "function") { return false; }
     try {
       if (overlay.getAttribute("data-overlay") !== "cheats" ||
           !overlay.querySelector("#overlayTabs")) { return false; }
+      if (hasExtendedCheatTabs(overlay)) { return false; }
       return !overlay.querySelector("#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root");
     } catch (e) { return false; }
   }
@@ -1551,6 +1574,9 @@
       if (overlay.classList.contains("hidden")) { return false; }
     } catch (e) { /* 旧 WebView 的 classList 异常时按可见处理 */ }
     if (tabs) { return true; }
+    /* 第六个第三方页签存在时，即使 CE 节点还没插回来（或本局没装 CE），
+       也要按 CE 面板让位；否则灯台会接管标题层和关闭键。 */
+    if (hasExtendedCheatTabs(overlay)) { return true; }
     /* 页签容器可能是 .CEtab / #CE_settingsDiv，或面板刚打开还没插进来；只要
        弹层里出现 CE 节点就按 CE 面板处理 —— CSS 的让位全靠 data-mln-ce 属性，
        属性设不上就会被灯台的标题栏/页签规则接管。 */
@@ -1937,6 +1963,7 @@
   function overlayHasCe(overlay) {
     if (!overlay || typeof overlay.querySelector !== "function") { return false; }
     if (isOriginalCheatOverlay(overlay)) { return false; }
+    if (hasExtendedCheatTabs(overlay)) { return true; }
     return !!overlay.querySelector("#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root");
   }
 

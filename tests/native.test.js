@@ -804,6 +804,43 @@ test("纯原版作弊页（无 CE 节点）仍按原版结构，不被标成 CE 
     "纯原版作弊页不得抬 CE 图层");
 });
 
+test("原版作弊页追加第六个第三方页签后，即使 CE 节点暂时消失也保持 CE 面板", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  const content = w.document.getElementById("customOverlayContent");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  title.innerHTML =
+    '<div id="overlayTabs"><button>状态</button><button>外观</button><button>NPC</button>' +
+    '<button>传送</button><button>其它</button><button>模组作弊</button></div>';
+  content.innerHTML =
+    '<div id="cheatsShown"><div id="CE_settingsDiv"><p>CE 内容</p></div></div>';
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  assert.equal(overlay.getAttribute("data-mln-ce"), "1",
+    "第六个「模组作弊」页签本身就是第三方扩展，不能判回纯原版页");
+  assert.equal(content.getAttribute("data-mln-ce-content"), "1");
+  assert.equal(container.getAttribute("data-mln-ce-host"), "1");
+  assert.equal(w.document.getElementById("story").getAttribute("data-mln-ce-open"), "1");
+
+  /* 模拟点击第六页：MapleBirch 的 <<replace #cheatsShown>> 会把 CE 节点整块换掉。
+     此时页签仍在，面板归属不能跟着内容翻回灯台。 */
+  content.innerHTML = '<div id="cheatsShown"><p>模组作弊内容</p></div>';
+  await tick(w, 400);
+
+  assert.equal(overlay.getAttribute("data-mln-ce"), "1",
+    "切到模组作弊页后 CE 节点消失，但第六页签仍在，必须继续按 CE 面板让位");
+  assert.equal(content.getAttribute("data-mln-ce-content"), "1",
+    "内容区不能因换页被灯台接管");
+  assert.equal(container.getAttribute("data-mln-ce-host"), "1");
+  assert.equal(w.document.getElementById("story").getAttribute("data-mln-ce-open"), "1");
+});
+
 test("原版作弊页嵌 CE 内容时仍按 CE 面板让位，外观保持 CE 原版", async () => {
   const { w } = createEnv();
   await tick(w);

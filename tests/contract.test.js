@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.6");
+  assert.equal(boot.version, "1.8.7");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -519,6 +519,12 @@ test("1.1.18：CE 面板不写 inline 布局，关闭时标记与样式都还原
     "必须能判断 CE 面板是否活跃");
   assert.match(native, /overlay\.querySelector\("#cheat_extended_options/,
     "页签容器缺失时也要按弹层内的 CE 节点识别，属性才设得上");
+  assert.match(native, /function hasExtendedCheatTabs/,
+    "原版作弊页的第三方页签必须单独识别，不能只按当前内容节点判归属");
+  assert.match(native, /buttons\.length > 5/,
+    "超过五个页签即第三方扩展，内容换页后仍要保持 CE 归属");
+  assert.match(native, /if \(hasExtendedCheatTabs\(overlay\)\) \{ return false; \}/,
+    "有第三方页签时不得判回纯原版页，否则灯台会接管标题层和关闭键");
   assert.match(native, /if \(!active\)[\s\S]{0,140}restoreCeStyle/,
     "watchOverlay 发现 CE 不活跃时要立刻还原，不能直接 return");
   assert.doesNotMatch(native, /imp\(overlay, "width", "calc\(100vw - "/,
