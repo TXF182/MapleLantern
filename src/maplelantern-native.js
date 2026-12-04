@@ -1633,6 +1633,10 @@
      会得到「看得见、判定已关、永远关不掉」的死锁。 */
   function closeCePanel(btn, ev) {
     if (!ceOverlayOpen() && !btn) { return; }
+    /* 同一个事件会先过文档级 capture、再落到按钮自己的 listener；按事件
+       对象本身去重（jsdom/旧 WebView 的 Event 可能不允许挂 expando）。 */
+    if (ev && state.ceCloseEvent === ev) { return; }
+    if (ev) { state.ceCloseEvent = ev; }
     var now = Date.now();
     /* 只拦 pointerdown 之后的合成 click/touchstart；新的 pointerdown 必须
        立即响应，否则玩家关掉再重开后 600ms 内点 X 会被误吞。合成 click 必须
@@ -1799,67 +1803,57 @@
     if (!closeBtn) {
       try { closeBtn = overlay.querySelector(".CE-close-btn"); } catch (e) { closeBtn = null; }
     }
+    /* 原版 titleCheats 的 ✖ 不是 CE 按钮：CE 只往 NPC 页注入内容时，整块
+       仍走 #customOverlay[data-overlay="cheats"]。之前的文档级 capture 在
+       部分 Android WebView 上收不到这一下，按钮自己没有灯台 handler，
+       inline closeOverlay() 又可能抛错，表现就是「点 ✖ 只变蓝、面板不动」。
+       这里把原版关闭键也纳入按钮级绑定，作为文档级守护之外的第二条路。 */
+    if (!closeBtn) {
+      try { closeBtn = overlay.querySelector("#customOverlayTitle .customOverlayClose"); } catch (e) { closeBtn = null; }
+    }
+    if (!closeBtn) {
+      try { closeBtn = overlay.querySelector(".customOverlayClose"); } catch (e) { closeBtn = null; }
+    }
     if (!closeBtn) { return; }
 
     closeBtn.setAttribute("data-mln-close", "1");
     /* 44×44 + right:32 会压掉标题右端的页签，也会把 ✖ 推离原版 right:12px；
        尺寸、定位、配色全部交还原版 CSS，这里只留 data-mln-close 标记。 */
 
-    if (closeBtn.__mlnCloseBound === true) { return; }
+    if (closeBtn.__mlnCloseBound === true) {
+      /* CE 重开面板可能复用同一个节点并换回 inline onclick；保留灯台已绑的
+         pointerdown/touchstart/click，只把 inline 再摘一次。 */
+      try { closeBtn.onclick = null; } catch (e) { /* 只读属性时保留原 handler */ }
+      try { closeBtn.removeAttribute("onclick"); } catch (e) { /* 旧 WebView 忽略 */ }
+      return;
+    }
     closeBtn.__mlnCloseBound = true;
 
     /* 保留 CE 原 handler 作为首选（它最了解 CE 的清理顺序）；只在它不可用
        或抛错时才走 window.closeOverlay，最后再用 DOM 兜底。 */
-    var originalClick = closeBtn.onclick;
+    /* 原版 ✖ 的 inline 就是 closeOverlay()；保留它只会在抛错后再走一次
+       window.closeOverlay，等于同一函数调两遍。CE 自己的按钮才保留原
+       handler（它可能带 CE 作用域的清理顺序）。 */
+    var isCeClose = false;
+    try { isCeClose = closeBtn.classList.contains("CE-close-btn"); } catch (e) { isCeClose = false; }
+    var originalClick = isCeClose ? closeBtn.onclick : null;
     try { closeBtn.__mlnCloseOriginal = originalClick; } catch (e) { /* 旧 WebView 只读属性 */ }
     try { closeBtn.onclick = null; } catch (e) { /* 只读属性时保留原 handler */ }
-    var handledAt = 0;
-    var close = function (ev) {
-      if (ev) {
-        if (ev.type === "pointerdown" && ev.pointerType === "mouse" && ev.button !== 0) { return; }
-        if (ev.cancelable) { ev.preventDefault(); }
-        ev.stopPropagation();
-      }
-      var now = Date.now();
-      if (handledAt && now - handledAt < 600) { return; }
-      handledAt = now;
-
-      var called = false;
-      if (typeof originalClick === "function") {
-        try { originalClick.call(closeBtn, ev); called = true; } catch (e) { called = false; }
-      }
-      if (!called) {
-        try {
-          if (typeof window.closeOverlay === "function") { window.closeOverlay(); called = true; }
-        } catch (e) { called = false; }
-      }
-
-      var o = doc.getElementById("customOverlay");
-      var host = doc.getElementById("customOverlayContainer");
-      var stillVisible = false;
-      try { stillVisible = !!(o && !o.classList.contains("hidden")); } catch (e) { stillVisible = true; }
-      if (!stillVisible) { markCeOpen(false); restoreCeStyle(); return; }
-      try {
-        if (o) { o.classList.add("hidden"); }
-        if (host) { host.classList.add("hidden"); }
-        var cur = (window.T && window.T.currentOverlay) || null;
-        try {
-          if (window.jQuery && window.jQuery.event) { window.jQuery.event.trigger(":oncloseoverlay", [cur]); }
-        } catch (e) { /* 旧 jQuery 无 event.trigger 时只做 DOM 兜底 */ }
-        try {
-          if (window.T) { delete window.T.currentOverlay; }
-          if (window.V) { delete window.V.tempDisable; }
-        } catch (e) { /* 只读状态时忽略 */ }
-      } catch (e) { /* 最后兜底失败也绝不把异常抛回游戏 */ }
-      markCeOpen(false);
-      restoreCeStyle();
-    };
-    /* 文档级捕获已经覆盖所有重开/遮挡场景；只有它没装上时才退回按钮自绑，
-       避免 pointerdown 同时被两处处理而重复调用 closeOverlay。 */
-    if (!state.ceGuardBound) {
-      closeBtn.addEventListener("pointerdown", close, { passive: false });
-      closeBtn.addEventListener("click", close, false);
+    /* 只清 property 不够：inline onclick 属性仍会在同一元素上再跑一次，
+       closeOverlay 就被调用两遍。DOM 兜底后必须把属性也摘掉。 */
+    try { closeBtn.removeAttribute("onclick"); } catch (e) { /* 旧 WebView 忽略 */ }
+    /* 按钮级与文档级走同一条关闭链路；closeCePanel 用事件标记去重，
+       同一次 touchstart/pointerdown 不会关两遍。 */
+    var close = function (ev) { closeCePanel(closeBtn, ev); };
+    /* 文档级 capture 在个别 Android WebView 上会漏掉这一下；按钮自己
+       始终保留 pointerdown / touchstart / click 三条路，不能只靠文档级。 */
+    closeBtn.addEventListener("pointerdown", close, { passive: false });
+    try {
+      closeBtn.addEventListener("touchstart", close, { passive: false });
+    } catch (e) {
+      try { closeBtn.addEventListener("touchstart", close, true); } catch (e2) { /* 无触摸事件 */ }
     }
+    closeBtn.addEventListener("click", close, false);
   }
 
   function normalizeCheatLayout() {
@@ -1867,6 +1861,16 @@
     var overlay = null;
     try { overlay = tabs ? tabs.closest("#customOverlay") : null; } catch (e) { overlay = null; }
     if (!overlay) { overlay = doc.getElementById("customOverlay"); }
+    /* 原版作弊页也要走按钮级关闭绑定：CE 只往 NPC 页注入内容时，整块仍是
+       data-overlay="cheats" 而不是 CE 面板，下面的 isCePanelActive 会提前
+       返回，原版 ✖ 就只剩 inline closeOverlay()——它一抛错就退不出去。 */
+    var cheatsOverlay = false;
+    try {
+      cheatsOverlay = !!overlay && (overlay.getAttribute("data-overlay") === "cheats" ||
+        overlay.getAttribute("data-mln-ce") === "1" ||
+        !!overlay.querySelector("#cheat_extended_options"));
+    } catch (e) { cheatsOverlay = false; }
+    if (cheatsOverlay) { syncCeClose(overlay); }
     if (!isCePanelActive(tabs, overlay)) {
       restoreCeStyle();
       state.ceReady = false;

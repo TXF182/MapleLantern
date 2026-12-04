@@ -1673,6 +1673,31 @@ test("原版弹层关闭：closeOverlay 抛错时 .customOverlayClose 仍必须�
   assert.equal(called, 1, "pointerdown 之后的合成 click 不得重复关闭");
 });
 
+test("原版作弊页的 ✖ 必须有按钮级关闭绑定：不能只靠文档 capture", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  title.innerHTML = '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
+  let called = 0;
+  w.closeOverlay = function () { called++; throw new Error("journalNotesTextareaSave is not defined"); };
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  const btn = title.querySelector(".customOverlayClose");
+  assert.equal(btn.__mlnCloseBound, true, "原版 ✖ 必须自己持有灯台关闭 handler");
+  assert.equal(btn.onclick, null, "inline closeOverlay 必须被摘掉，抛错时才有 DOM 兜底");
+
+  btn.dispatchEvent(new w.Event("touchstart", { bubbles: true, cancelable: true }));
+  assert.equal(called, 1, "touchstart 必须触发一次 closeOverlay");
+  assert.ok(overlay.classList.contains("hidden"), "touchstart 后必须隐藏 overlay");
+  assert.ok(container.classList.contains("hidden"), "容器必须一起隐藏");
+});
+
 test("原版弹层关闭：overlay 带 hidden 类仍被灯台顶着显示时，点 ✖ 仍必须关掉", async () => {
   const { w } = createEnv();
   await tick(w);

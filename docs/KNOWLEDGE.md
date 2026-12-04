@@ -711,3 +711,15 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 4. `syncCeClose` 的按钮级 `close()` 在 `!stillVisible` 时补 `restoreCeStyle()`。
 
 验证：新增 2 条 `native.test.js`（过场景收起、T.tab 重建），全量 **412/412 PASS**；真游戏探针复跑：`Engine.play("Forest")` 后 overlay `hidden` / host `hidden` / `data-mln-ce` 撤掉，点 ✖ 正常收起，页签点击不再出现 `undefined.toggle`。
+### 17.6 1.8.4：原版作弊页 ✖ 的按钮级关闭（2026-12-04）
+
+真机录屏复核（720×1570 / 14.33s）：打开的是**原版 `titleCheats` 弹层**（顶栏「状态 / 外观 / NPC / 传送 / 其它 / 模组作弊」），不是 CE 的 `CEcheatMenu`；右上 ✖ 是灯台放大后的 `.customOverlayClose`（44×44、right:6），点按时只变蓝、面板不动、无报错框。说明文档级 capture 在用户 WebView 上没有接住这一下，而原版 ✖ 只有 inline `onclick="closeOverlay()"`；`closeOverlay()` 首句 `wikifier("journalNotesTextareaSave")` 抛错后，`addClass("hidden")` 永远到不了。
+
+修法：
+1. `syncCeClose` 的候选选择器补 `.customOverlayClose`，不再只认 `.CE-close-btn`；
+2. `normalizeCheatLayout` 在 CE 早退**之前**，对任何 `data-overlay="cheats"` / `data-mln-ce="1"` / 含 `#cheat_extended_options` 的弹层调用 `syncCeClose`，原版入口也会绑；
+3. 按钮自己绑 `pointerdown` / `touchstart` / `click`，不再依赖文档级 capture；`touchstart` 用 `{passive:false}`，旧 WebView 回退 `true`；
+4. 摘掉 inline `onclick` **属性**（只清 property 不够，属性 handler 会在同一元素上再跑一次）；
+5. `closeCePanel` 按事件对象去重（`state.ceCloseEvent`），同一次点按只走一条链路、只调一次 `closeOverlay`；原版 ✖ 不保留 inline handler，CE `.CE-close-btn` 仍优先走 CE 原 handler。
+
+验证：新增 1 条 `native.test.js`（原版 ✖ 按钮级绑定 + touchstart 关闭），全量 **413/413 PASS**；真游戏探针 `_probe17.cjs`：原版 `data-mln-ce="1"` 形态 `bound:true / onclick:null / attr:null`，点 ✖ 后 `hidden`、`closeCalls:1`；CE `CEcheatMenu` 点 `.CE-close-btn` 后同样 `hidden`、`closeCalls:1`，两轮 0 pageerror。
