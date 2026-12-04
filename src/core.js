@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "1.7.10";
+  var VERSION = "1.7.11";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -462,8 +462,17 @@
     return sign + "£" + pounds.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + pad2(cents);
   }
 
-  function phaseKey(state) {
-    if (state === "night" || state === "dawn" || state === "day" || state === "dusk") { return state; }
+  /* 身心数值文本：整数原样，非整数最多两位小数并去掉尾随零。
+     DoL 的 stress / trauma 是 0–2000 量表，内部除法会留下 26.000000000000018 这类浮点尾巴；
+     直接 String(value) 会把整条尾巴喂给面板，宽度有限时数字被截断成乱码。 */
+  function numText(n) {
+    var v = num(n);
+    if (v === null) { return "—"; }
+    if (v === Math.round(v)) { return String(v); }
+    return String(Number(v.toFixed(2)));
+  }
+
+  function phaseKey(state) {    if (state === "night" || state === "dawn" || state === "day" || state === "dusk") { return state; }
     return "unknown";
   }
 
@@ -803,6 +812,7 @@
     formatDate: formatDate,
     formatWeekday: formatWeekday,
     formatMoney: formatMoney,
+    numText: numText,
     phaseKey: phaseKey,
     dayProgress: dayProgress,
     ratio: ratio,

@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-04 / 版本 **1.7.10**。
+> 生成：2026-12-04 / 版本 **1.7.11**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -266,6 +266,7 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-178-PERF | 1.7.8 · 侧栏死动画清理 + 停环境层 | `mln-bar-drift` 改 `background-position`，被 `#ui-bar` 的 `background: … !important` 简写锁成 `0% 0%`，实测 4s 内计算值恒定→删声明（外观零变化）；`#ml-root[data-open="1"] .ml-ambient` 六类选择器 `animation-play-state: paused` + `will-change: auto`，13 层归零并在关闭后原地续跑；首版漏 `.ml-ambient::before/::after` 只停 11 层；391/391（20 文件，新增 `perf-layer.test.js` 7 条）+ `perf-pause-probe.py` 四项（计数 / 时间轴 / will-change / 像素 peak=0）；体积上限 253→256 KB；主包 269,559 B / 21 条目 / `c8bfe55b…e506c5`；verify 指纹 `a53b3684…`；已发 Release `v1.7.8`（`c56e749`，附件 digest 与本地 SHA 全等） |
 | KG-VER-179-SHOP | 1.7.9 · 商店筛选 / 颜色弹窗 / 启动锚点 / 联动入口 | 四类根因：①`.filters-div` / `.options-div` 是原版 `position:fixed` 深色浮层，灯台 7 张表全 0 命中→补主题底、描边、文字与输入控件；② CE 排除规则让 `#customOverlayContent` / `#ui-dialog-body` 整块让位，颜色页被连带成纯黑→`:has(.colour-options-div)` 单独补底并让 `.colour-button` 跟随主题；③ canary 表写成 `#storyCaption`（游戏 0 命中，实际 `#storyCaptionDiv`）且系统页复用挂载期快照→改选择器并每次现算，CE 环境读 6/7；④ `findButton` 只查 `button/input/a`，DoL/CE 原生菜单多为 `div.div-link`→追加并限三根认「选项 / 设置」；396/396（新增 A3–A7 五条）；体积上限 256→288 KB；P4/P5 商店两套入口密度判定为原版设计差异，不改 |
 | KG-VER-1710-OPT | 1.7.10 · Options 浮层让位只认直接子元素 | 根因：CE 排除写成后代式 `:not(:has(CE…))`，浮层里任意深度出现一个 CE 残留节点（`#cheat_extended_options` / `#CE_settingsDiv` / `.CEtab` / `.CEbuttonBar` / `.CEDISPLAY` / `#mce-root`）就让 `#customOverlayContent` / `#ui-dialog-body` 上 328 条主题规则全部失效，Options「转化」分类与「图层调整」退回原版 `--850` 深底 + `gold` 标题、下拉框「默认」几乎不可见，颜色弹窗一并变黑；改为 `:not(:has(>CE…))` 只认直接子元素，CE 面板仍照原样让位；真机探针（Playwright + Edge，注入 src 绕开 ModLoader）：直接子 CE 节点仍让位 `rgb(51,51,51)/rgb(255,215,0)`，嵌套 CE 残留恢复 `rgb(16,24,48)/rgb(0,229,255)`；398/398（新增 A8 / A9） |
+| KG-VER-1711-NUM | 1.7.11 · 身心数值最多两位小数 | 根因：`readModel` 读到的心身值是浮点除法结果（stress / trauma 为 0–2000 量表），「此刻」页身心速览 `render.js` 直接 `String(v.value)`，把 `26.000000000000018` 整条浮点尾巴塞进窄格子，数字被挤成乱码；新增 `C.numText`（整数原样、非整数最多两位小数并去尾零、`null`/`NaN` 给 `—`），速览值、速览上限、「身心」页数值与上限统一改用它；`numText(26.000000000000018)="26"`、`numText(13.40625)="13.41"`、`numText(13.4)="13.4"`；399/399（新增 A10） |
 
 
 

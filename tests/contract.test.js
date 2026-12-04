@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(>#cheat_extended_options,>#CE_settingsDiv,>
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.10");
+  assert.equal(boot.version, "1.7.11");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1336,6 +1336,25 @@ test("A9 Options 分类标题与下拉框必须被主题接管", () => {
     "分类标题文字必须跟随主题强调色，否则金字在浅色主题下几乎看不见");
   assert.match(nativeCss, /\)\) select \{[^}]*background:\s*var\(--mln-surface-3\)/s,
     "「默认」这类下拉框必须跟随主题，否则浅色主题下几乎看不见");
+});
+
+test("A10 身心数值不得超过两位小数", () => {
+  /* DoL 的 stress / trauma 是 0–2000 量表，内部除法会留下 26.000000000000018 这类浮点尾巴；
+     直接 String(value) 会把整条尾巴喂进面板，「此刻」页身心速览的数字被挤成乱码。 */
+  assert.match(index, /val\.textContent = C\.numText\(v\.value\);/,
+    "「此刻」页身心速览必须走数值格式化");
+  assert.match(index, /small\.textContent = "\/" \+ C\.numText\(v\.max\)/,
+    "「身心」页的上限同样要格式化");
+  assert.doesNotMatch(index, /String\(Math\.round\(v\.value\)\)/,
+    "不得再用裸 Math.round 显示身心值，否则两页精度不一致");
+  const nt = coreModule.numText;
+  assert.equal(typeof nt, "function", "C.numText 必须导出");
+  assert.equal(nt(26.000000000000018), "26", "浮点尾巴必须归整");
+  assert.equal(nt(13.40625), "13.41", "最多两位小数");
+  assert.equal(nt(13.4), "13.4", "尾随零要收敛");
+  assert.equal(nt(1000), "1000", "整数原样");
+  assert.equal(nt(0), "0");
+  assert.equal(nt(null), "—", "读不到值时要给出占位符");
 });
 
 test("生命周期与兼容层静态契约：监听摘除、data URL、ctx 空、文件框复用", () => {

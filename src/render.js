@@ -723,7 +723,7 @@
         var name = el("span", "ml-quick-k");
         name.textContent = s["vital." + v.key];
         var val = el("span", "ml-quick-v");
-        val.textContent = String(v.value);
+        val.textContent = C.numText(v.value);
         top.appendChild(dot); top.appendChild(name); top.appendChild(val);
         var track = el("span", "ml-quick-track");
         var fill = el("i", "ml-bar-fill " + barTone(v.key));
@@ -910,10 +910,10 @@
       fill.style.width = String(Math.max(0, Math.min(100, v.pct))) + "%";
       bar.appendChild(fill);
       var val = el("span", "ml-vrow-v");
-      val.textContent = String(Math.round(v.value));
+      val.textContent = C.numText(v.value);
       if (v.max !== null && v.max !== undefined) {
         var small = el("small");
-        small.textContent = "/" + Math.round(v.max) + (v.over ? " ↑" : "");
+        small.textContent = "/" + C.numText(v.max) + (v.over ? " ↑" : "");
         val.appendChild(small);
       }
       row.appendChild(k); row.appendChild(bar); row.appendChild(val);
