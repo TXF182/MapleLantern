@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.5");
+  assert.equal(boot.version, "1.8.6");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1680,9 +1680,11 @@ test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex",
      1.8.5 撤回接管，只在冒泡后异步兜底。 */
   const closefn = native.slice(native.indexOf("function onCeCloseClick"), native.indexOf("function installCeCloseGuard"));
   assert.match(closefn, /ceCloseTarget/);
-  assert.match(closefn, /setTimeout/, "必须等原生 handler 先跑完，再检查是否关掉");
+  assert.match(closefn, /scheduleCeCloseSettle/, "必须等原生 handler 先跑完，再检查是否关掉");
   assert.doesNotMatch(closefn, /ev\.preventDefault|ev\.stopPropagation/,
     "关闭兜底不得拦截原生事件");
+  assert.match(native, /function scheduleCeCloseSettle\(\)[\s\S]{0,260}?setTimeout/,
+    "关闭确认必须延后到下一拍，不能抢在原生 handler 前收层");
   assert.match(native, /function installCeCloseGuard\(/,
     "关闭兜底仍要安装，但只做冒泡观察");
   assert.match(native, /function isOriginalCheatOverlay\(/,
@@ -1694,6 +1696,14 @@ test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex",
     "一旦嵌 CE 节点就不得再算原版页，CE 的底色/纹理/边框/按钮/页签必须保持原版");
   assert.match(native, /addEventListener\("pointerdown", onCePointerCapture, true\)/,
     "capture 只补 T.tab 与清残留标记，不碰关闭键");
+  assert.match(native, /window\.addEventListener\("click", onCeCloseSignal, true\)/,
+    "window 捕获必须先记关闭意图，防 document 层被 stopImmediatePropagation 截断");
+  assert.match(native, /window\.addEventListener\("pointerup", onCeCloseRelease, true\)/,
+    "click 被 WebView 吞掉时，pointerup 仍须留一条兜底");
+  assert.match(native, /window\.addEventListener\("touchend", onCeCloseRelease, true\)/,
+    "旧 WebView 无 PointerEvent 时，touchend 仍须留一条兜底");
+  assert.match(native, /function scheduleCeCloseSettle\(\)[\s\S]{0,260}?setTimeout/,
+    "关闭意图只能延后确认，不能抢在原生 handler 前收层");
   /* 灯台用 display:flex !important 接管弹层外形，原版 .hidden{display:none} 特异性不够，
      overlay 会带着 hidden 类继续可见 → JS 判「已关」、玩家看到「点 X 没反应」。 */
   assert.match(nativeCss,

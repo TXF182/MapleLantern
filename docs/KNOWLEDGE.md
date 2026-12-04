@@ -740,5 +740,21 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 
 验证：
 - 全量 **416/416 PASS**（20 文件）；`native.test.js` 78 条，覆盖「原生 inline 保留」「CE onclick 保留」「普通页签不触发兜底」「纯原版页不标 CE」「嵌 CE 内容仍按 CE 面板让位」「系统返回键残留标记清理」。
-- 真游戏探针（`ml-ce-repro`，360×800 / Edge headless）：原生 `data-overlay="cheats"` + `#overlayTabs` + `#CE_settingsDiv` 形态 `data-mln-ce="1"`、44px ✖ 保留 inline、点后 `hidden`、`closeCalls=1`、0 pageerror；纯原版形态 `data-mln-ce=null`；CE `CEcheatMenu` 形态点 `.CE-close-btn` 后 `hidden`、`mlnCe` 清空。
+- 真游戏探针（`ml-ce-repro`，360×800 / Edge headless）：原生 `data-overlay="cheats"` + `#overlayTabs` + `#CE_settingsDiv` 形态 `data-mln-ce="1"`、24px CE 原版 ✖ 保留 inline、点后 `hidden`、`closeCalls=1`、0 pageerror；纯原版形态 `data-mln-ce=null`；CE `CEcheatMenu` 形态点 `.CE-close-btn` 后 `hidden`、`mlnCe` 清空。
 - 外观 A/B（1.7.0 vs 1.8.5，同一原版页）：`#customOverlay` 底色与纹理、`#customOverlayContent`、`#overlayTabs button` 的底色/文字/圆角/高度/字号逐项一致；1.8.5 只多出 1.8.2 已确认的容器壳（1px 边、8px 圆角、阴影）。
+
+### 17.8 1.8.6：关闭键被事件链截断时的 window 捕获兜底（2026-12-05）
+
+用户复报「又出现没法关闭」。1.8.5 的兜底只在 `document` 冒泡阶段；如果 CE 或宿主在 `document` 捕获阶段 `stopImmediatePropagation()`，事件走不到 ✖，原生 inline 不执行；若只因 `closeOverlay()` 抛错，冒泡兜底也不会被调用。另一种是 WebView 在 pointerdown/touchstart 被 `preventDefault` 后不再派发 click。
+
+修法：
+1. `window` 捕获 `click` → `onCeCloseSignal`：只判断 `ceCloseTarget(ev)` 并排一拍，绝不 `preventDefault` / `stopPropagation`；
+2. 原生 handler 仍先执行；`onCeCloseClick` 在冒泡阶段同步撤抬层/让位标记，再排兜底；
+3. `pointerup` / `touchend` 捕获 → `onCeCloseRelease`：click 被吞时留 120ms，仍按 DOM 实际可见性收层；
+4. `settleCeClose()` 用 computed `display` 判层是否还开着（不能只信 `hidden` 类），仍开着才 `hideCeLayers()`；已经关干净只 `restoreCeStyle()`；
+5. 卸载时清 `ceCloseTimer`，避免旧监听在新一轮重绑后误关。
+
+验证：
+- 全量 **418/418 PASS**（20 文件）；`native.test.js` 81 条，新增「document 捕获 stopImmediatePropagation 后 window 仍兜底」「click 被吞时 pointerup 兜底」。
+- 真游戏探针 `_probe21.cjs`（360×800）：装 1.8.6，打开原版 `titleCheats` + `#CE_settingsDiv`，在 `document` 捕获注册 `stopImmediatePropagation` 后点 ✖，`closeOverlay` 调用 0 次，overlay/容器仍 `hidden`，`data-mln-ce` 清空，0 pageerror。
+- 对照 `_probe17` / `_probe20`：无拦截时 360/390/516 三档原生 handler 各 1 次、面板 `hidden`；CE 原版外观 `data-mln-ce=1` 不变。

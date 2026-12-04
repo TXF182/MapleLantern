@@ -1731,6 +1731,54 @@ test("原版关闭：inline closeOverlay 先跑，抛错后才异步兜底", asy
   assert.ok(overlay.parentNode.classList.contains("hidden"), "容器必须一起隐藏");
 });
 
+test("原版关闭：document 捕获被 stopImmediatePropagation 截断时，window 捕获仍能兜底", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  openOptions(w);
+  const overlay = w.document.getElementById("customOverlay");
+  const container = w.document.getElementById("customOverlayContainer");
+  const title = w.document.getElementById("customOverlayTitle");
+  title.innerHTML = '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
+  let called = 0;
+  w.closeOverlay = function () {
+    called++;
+    throw new Error("journalNotesTextareaSave is not defined");
+  };
+  const block = (ev) => ev.stopImmediatePropagation();
+  w.document.addEventListener("click", block, true);
+  await tick(w, 400);
+
+  const btn = title.querySelector(".customOverlayClose");
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(called, 0,
+    "document 捕获被 stopImmediatePropagation 后，原生 inline 收不到这一下");
+  await tick(w, 30);
+  assert.ok(overlay.classList.contains("hidden"),
+    "事件到不了按钮时，window 捕获必须仍按 DOM 状态兜底收起");
+  assert.ok(container.classList.contains("hidden"), "容器必须一起收起");
+  w.document.removeEventListener("click", block, true);
+});
+
+test("原版关闭：click 被吞掉时，pointerup 仍能兜底收层", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  openOptions(w);
+  const overlay = w.document.getElementById("customOverlay");
+  const container = w.document.getElementById("customOverlayContainer");
+  const title = w.document.getElementById("customOverlayTitle");
+  title.innerHTML = '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
+  let called = 0;
+  w.closeOverlay = function () { called++; throw new Error("boom"); };
+  await tick(w, 400);
+
+  const btn = title.querySelector(".customOverlayClose");
+  btn.dispatchEvent(new w.Event("pointerup", { bubbles: true, cancelable: true }));
+  assert.equal(called, 0, "没有 click 时原生 handler 不会跑");
+  await tick(w, 180);
+  assert.ok(overlay.classList.contains("hidden"), "松手落在关闭键上，click 被吞也必须收起");
+  assert.ok(container.classList.contains("hidden"), "容器必须一起收起");
+});
+
 test("原版作弊页的 ✖ 不被灯台接管：inline 保留、只调用一次", async () => {
   const { w } = createEnv();
   await tick(w);

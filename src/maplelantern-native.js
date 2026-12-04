@@ -50,6 +50,7 @@
     ceSig: "",
     ceStyleHome: null,
     ceGuardBound: false,
+    ceCloseTimer: null,
     perf: { applies: 0, sweeps: 0, ceNorm: 0, packs: 0, writes: 0, writesSaved: 0 }
   };
 
@@ -1613,24 +1614,65 @@
     restoreCeStyle();
   }
 
+  /* 只看“层现在是不是还开着”。不能用 hidden 类单独判：灯台的
+     display:flex !important 曾经压过 .hidden，类在、层仍可见。 */
+  function layerStillVisible(el) {
+    if (!el) { return false; }
+    var shown = true;
+    try { shown = getComputedStyle(el).display !== "none"; } catch (e) { shown = true; }
+    if (!shown) { return false; }
+    if (el.classList && el.classList.contains("hidden")) {
+      /* 类 hidden 但计算值不是 none，说明被更硬的规则顶着，仍算开着。 */
+      try { return getComputedStyle(el).display !== "none"; } catch (e) { return false; }
+    }
+    return true;
+  }
+
+  function settleCeClose() {
+    var overlay = doc.getElementById("customOverlay");
+    var host = doc.getElementById("customOverlayContainer");
+    var menu = doc.getElementById("cheat_extended_options");
+    if (layerStillVisible(overlay) || layerStillVisible(host) || layerStillVisible(menu)) {
+      hideCeLayers();
+    } else {
+      /* 原生已经收干净，只把灯台加的抬层/让位标记撤回。 */
+      restoreCeStyle();
+    }
+  }
+
+  function scheduleCeCloseSettle() {
+    if (state.ceCloseTimer) { return; }
+    state.ceCloseTimer = setTimeout(function () {
+      state.ceCloseTimer = null;
+      settleCeClose();
+    }, 0);
+  }
+
+  /* window 捕获阶段只记录意图：即使 CE / 宿主在 document 捕获阶段
+     stopImmediatePropagation，原生 ✖ 根本收不到这一下，灯台仍能在
+     下一拍按 DOM 实际状态兜底。这里绝不 preventDefault / stopPropagation。 */
+  function onCeCloseSignal(ev) {
+    if (!ceCloseTarget(ev)) { return; }
+    scheduleCeCloseSettle();
+  }
+
+  /* 有些 WebView 在 pointerdown/touchstart 被第三方 preventDefault 后不再派发
+     click；松手仍落在关闭键上时，给 click 留 120ms，再按 DOM 状态兜底。 */
+  function onCeCloseRelease(ev) {
+    if (!ceCloseTarget(ev) || state.ceCloseTimer) { return; }
+    state.ceCloseTimer = setTimeout(function () {
+      state.ceCloseTimer = null;
+      settleCeClose();
+    }, 120);
+  }
+
   function onCeCloseClick(ev) {
     if (!ceCloseTarget(ev)) { return; }
-    /* 原生 handler 可能只关层、不撤灯台的抬层标记；点中关闭键就当已关闭，
-       先把标记收回，再异步确认是否还需要 DOM 兜底。 */
+    /* 冒泡阶段原生 handler 已经先执行；这里同步撤掉抬层/让位标记，
+       让正常关闭路径的观感与 1.7.0 一致。层没关掉时再由下一拍兜底。 */
     markCeOpen(false);
     restoreCeStyle();
-    /* 不 preventDefault / 不 stopPropagation：让原版 inline onclick 或 CE 自己
-       的 handler 先完整执行。只有它抛错或没把层收掉时，才在下一拍兜底。 */
-    setTimeout(function () {
-      var overlay = doc.getElementById("customOverlay");
-      var host = doc.getElementById("customOverlayContainer");
-      var menu = doc.getElementById("cheat_extended_options");
-      var overlayOpen = !!overlay && !overlay.classList.contains("hidden");
-      var hostOpen = !!host && !host.classList.contains("hidden");
-      var menuOpen = !!menu && !menu.classList.contains("hidden") &&
-        (!menu.style || menu.style.display !== "none");
-      if (overlayOpen || hostOpen || menuOpen) { hideCeLayers(); }
-    }, 0);
+    scheduleCeCloseSettle();
   }
 
   /* 传送/换 passage 时 SugarCube 会重置 T，原版标题里的页签按钮还留在 DOM，
@@ -1678,6 +1720,9 @@
   function installCeCloseGuard() {
     if (state.ceGuardBound) { return; }
     state.ceGuardBound = true;
+    window.addEventListener("click", onCeCloseSignal, true);
+    window.addEventListener("pointerup", onCeCloseRelease, true);
+    window.addEventListener("touchend", onCeCloseRelease, true);
     doc.addEventListener("pointerdown", onCePointerCapture, true);
     doc.addEventListener("click", onCePointerCapture, true);
     doc.addEventListener("click", onCeCloseClick, false);
@@ -1686,9 +1731,16 @@
   function uninstallCeCloseGuard() {
     if (!state.ceGuardBound) { return; }
     state.ceGuardBound = false;
+    window.removeEventListener("click", onCeCloseSignal, true);
+    window.removeEventListener("pointerup", onCeCloseRelease, true);
+    window.removeEventListener("touchend", onCeCloseRelease, true);
     doc.removeEventListener("pointerdown", onCePointerCapture, true);
     doc.removeEventListener("click", onCePointerCapture, true);
     doc.removeEventListener("click", onCeCloseClick, false);
+    if (state.ceCloseTimer) {
+      clearTimeout(state.ceCloseTimer);
+      state.ceCloseTimer = null;
+    }
   }
 
   function normalizeCheatLayout() {

@@ -3,7 +3,15 @@
 Degrees of Lewdity `0.5.12.13`–`0.5.13.x` 的只读信息台 + 原生界面替换层。只改呈现，不碰游戏数值与存档写入。
 QQ群:630879012
 
-当前版本：**1.8.5**
+当前版本：**1.8.6**
+
+## 1.8.6 重点
+
+1.8.6 修「事件还没到 ✖ 就被上层截断」这一种关不掉。
+
+- **window 捕获先记意图**：即使 CE/宿主在 document 捕获阶段 `stopImmediatePropagation`，灯台仍知道这一下是点关闭键；
+- **原生 handler 仍先跑**：不 `preventDefault`、不 `stopPropagation`、不摘 inline；
+- **下一拍按实际可见性兜底**：click 被 WebView 吞掉时，`pointerup` / `touchend` 再留 120ms；只有层还开着才收。
 
 ## 1.8.5 重点
 
@@ -407,7 +415,7 @@ QQ群:630879012
 ## 安装
 
 1. 打开游戏，按 `Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.8.5.mod.zip`；已装旧包先停用再导入，同名技术身份只能启用一个版本。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.8.6.mod.zip`；已装旧包先停用再导入，同名技术身份只能启用一个版本。
 3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip` 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。
 
