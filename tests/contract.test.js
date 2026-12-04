@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(>#cheat_extended_options,>#CE_settingsDiv,>
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.11");
+  assert.equal(boot.version, "1.7.12");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1355,6 +1355,66 @@ test("A10 身心数值不得超过两位小数", () => {
   assert.equal(nt(1000), "1000", "整数原样");
   assert.equal(nt(0), "0");
   assert.equal(nt(null), "—", "读不到值时要给出占位符");
+});
+
+test("A11 商店线稿图标必须在浅色主题下反相", () => {
+  /* DoL 的商店图标是纯白 PNG（img/ui/clothes/categories/*.png，30×30），
+     原版靠 .category-tab:hover/active 的 filter:invert() 在深色底上显示。
+     灯台把底换成 --mln-surface-2 后没跟着反相，浅色主题下白线全部消失。 */
+  const LIGHT = ':is\\(\\[data-ml-theme="paper"\\], \\[data-ml-theme="grass"\\]\\)';
+  const rule = nativeCss.match(new RegExp(LIGHT + "[^{]*#clothingShop-div > img\\.icon[^{]*\\{[^}]*\\}", "s"));
+  assert.ok(rule, "缺浅色主题下的商店首层图标反相规则；白线 PNG 会直接消失在浅米底上");
+  assert.match(rule[0], /filter:\s*brightness\(0\)/, "反相必须用 brightness(0)，不能只改尺寸");
+  assert.match(rule[0], /opacity\(/, "必须给半透明档位，纯黑在白底上过硬");
+
+  const tabs = nativeCss.match(new RegExp(LIGHT + "[^{]*#shopCategories \\.category-tab > img[^{]*\\{[^}]*\\}", "s"));
+  assert.ok(tabs, "缺分类页签图标的反相规则");
+
+  const active = nativeCss.match(new RegExp(LIGHT + "[^{]*#shopCategories \\.category-tab\\.active > img[^{]*\\{[^}]*\\}", "s"));
+  assert.ok(active, "选中态必须单独加深，否则分不出当前分类");
+  const base = Number((tabs[0].match(/opacity\(([\d.]+)\)/) || [0, 0])[1]);
+  const on = Number((active[0].match(/opacity\(([\d.]+)\)/) || [0, 0])[1]);
+  assert.ok(on > base, "选中态不透明度必须高于默认态");
+});
+
+test("A12 商店三枚浮层按钮的 hover 不得回退原版深块", () => {
+  const hover = nativeCss.match(/[^{]*\.filters-button:hover[^{]*\{[^}]*\}/s);
+  assert.ok(hover, "缺筛选按钮 hover 规则");
+  assert.match(hover[0], /background-color:\s*var\(--mln-surface-3\)/, "hover 必须用主题面，不能留原版 --850 深块");
+  assert.match(hover[0], /\.shop-legend-button\.active/, "图例按钮的选中态必须一并接管");
+
+  const icon = nativeCss.match(/:is\(\[data-ml-theme="paper"\], \[data-ml-theme="grass"\]\)[^{]*\.filters-button > img[^{]*\{[^}]*\}/s);
+  assert.ok(icon, "三枚按钮内的线稿图标同样要反相");
+});
+
+test("A13 正文下拉框必须接管配色", () => {
+  /* DoL 的 <<listbox>> 生成原生 <select>，只带 color:var(--100)（原版浅色）。
+     灯台此前只在 #customOverlayContent / #ui-dialog-body 接管，
+     正文里的「每页数量」「行动集」仍是浅色字压在浅底上。 */
+  const sel = nativeCss.match(/html\[data-ml-native="on"\] #passages \.passage select\s*\{[^}]*\}/s);
+  assert.ok(sel, "缺正文 select 的主题接管；每页数量与设置页下拉会继续看不清");
+  assert.match(sel[0], /color:\s*var\(--mln-text\)/, "select 文字必须用主题前景色");
+  assert.match(sel[0], /background:\s*var\(--mln-surface-2\)/, "select 必须配主题底，否则浅字仍压浅底");
+
+  const opt = nativeCss.match(/html\[data-ml-native="on"\] #passages \.passage select > option\s*\{[^}]*\}/s);
+  assert.ok(opt, "展开后的 option 也要接管，否则下拉列表还是原版深色");
+});
+
+test("A14 超市 / 厨房 / 集市面板必须换掉原版深灰底", () => {
+  /* 原版 .food_ui 是 background:var(--850) 的整块深灰，内部搜索条/数量条用 --800，
+     输入框用 --750。灯台从未接管，浅色主题下整块黑底 + 深色商品名 = 看不见。 */
+  const panel = nativeCss.match(/html\[data-ml-native="on"\] \.food_ui\s*\{[^}]*\}/s);
+  assert.ok(panel, "缺 .food_ui 主题接管");
+  assert.match(panel[0], /background-color:\s*var\(--mln-surface-2\)/, "面板底必须换成主题面");
+  assert.match(panel[0], /color:\s*var\(--mln-text\)/, "面板文字必须换成主题前景色，否则商品名消失");
+
+  const bar = nativeCss.match(/[^{]*\.food_ui #search[^{]*\{[^}]*\}/s);
+  assert.ok(bar, "搜索条必须单独接管，原版带 !important 的 --800");
+  assert.match(bar[0], /background-color:\s*var\(--mln-surface-3\)/, "搜索条底要盖过原版 !important");
+
+  const stepper = nativeCss.match(/[^{]*\.food_ui \.numberStepperGroup[^{]*\{[^}]*\}/s);
+  assert.ok(stepper, "数量条 .numberStepperGroup 是 --800，必须一并接管");
+  assert.match(stepper[0], /\.numberStepper:disabled/, "禁用态原版用 --550/--850，也要覆盖");
 });
 
 test("生命周期与兼容层静态契约：监听摘除、data URL、ctx 空、文件框复用", () => {

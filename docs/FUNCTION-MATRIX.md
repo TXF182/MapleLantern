@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-04 / 版本 **1.7.11**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-04 / 版本 **1.7.12**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.7.11 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **399 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 399/399 + host PASS。1.7.1–1.7.11 增量见 1.9。
+> **1.7.12 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **403 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 403/403 + host PASS。1.7.1–1.7.12 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -199,6 +199,8 @@
 | FN-1723 | 联动入口扩到 `div.div-link`（1.7.9） | render.js `findButton` / `findOptionsButton` | DoL 与 CE 原生菜单项多为 `div.div-link`（内部 `a` 带 `pointer-events:none`），只查 `button/input/a` 必然漏；范围追加 `div.div-link`，并在 `#customOverlay` / `#ui-bar` / `#menu` 三个原生根里认「选项 / 设置」，全文档兜底仍严格匹配「选项 / Options」；找游戏 Options 时跳过 CE 面板自己的「设置」页签（`skipCe`，排除 `#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root`） | contract A2 / A6 |
 | FN-1724 | Options 浮层让位只认直接子元素（1.7.10） | native.css 328 处 `:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>#CEbuttonBar,>#CEDISPLAY,>#mce-root))`；测试常量 `FOREIGN_GUARD` | CE 排除写成后代式 `:not(:has(CE…))`，浮层里任意位置出现一个 CE 残留节点就让 `#customOverlayContent` / `#ui-dialog-body` 整个主题块失效，Options「转化」分类与「图层调整」退回原版 `--850` 深底 + `gold` 标题、下拉框「默认」几乎不可见，颜色弹窗连带变黑；改为只认直接子元素，CE 面板仍照原样让位 | native / contract A8 / A9 |
 | FN-1725 | 身心数值最多两位小数（1.7.11） | core.js `numText`（导出 `C.numText`）；render.js 此刻页 `.ml-quick-v` 与身心页 `.ml-vrow-v` / `<small>` 上限 | `readModel` 读到的心身值是浮点除法结果（stress / trauma 为 0–2000 量表），此刻页直接 `String(v.value)` 把 `26.000000000000018` 整条尾巴塞进窄格子；统一为整数原样、非整数最多两位小数并去尾零，`null` / `NaN` 给 `—` | contract A10 |
+| FN-1726 | 商店线稿图标浅色主题反相（1.7.12） | native.css `:is([data-ml-theme="paper"],[data-ml-theme="grass"])` 作用域下的 `#clothingShop-div > img.icon` / `#shopCategories .category-tab > img` / `.filters-button > img` 等 | DoL 分类图标是纯白 PNG（`img/ui/clothes/categories/*.png`），原版靠深色底 + `.category-tab:hover/active` 的 `filter:invert()` 显示；灯台把底换成 `--mln-surface-2` 后未配套反相，浅色主题下白线直接消失。改为 `filter: brightness(0) opacity(.58)`，hover `.8`、active `.92` 分档。测试 A11 / A12。 |
+| FN-1727 | 正文 select 与超市面板主题化（1.7.12） | native.css `#passages .passage select` / `select > option` / `.food_ui` / `.food_ui #search` / `.food_ui .numberStepperGroup` / `.food_ui .titlePercentage` | `<<listbox>>` 生成原生 `select`，DoL 只给 `color:var(--100)`（原版浅色），灯台此前仅在 `#customOverlayContent` / `#ui-dialog-body` 接管，正文里的「每页数量」「行动集」浅字压浅底；`.food_ui`（超市/厨房/集市）是 `background:var(--850)` 整块深灰 + `--800` 搜索条/数量条 + `--750` 输入框，零接管导致浅色主题下整块黑底配深色商品名。两者一并跟随主题。测试 A13 / A14。 |
 
 ## 2. CSS 分区矩阵
 
@@ -391,7 +393,6 @@ cd MapleLantern\src
 Select-String -Path *.js -Pattern '^  (function \w+|var [A-Z_]+ =)' | ForEach-Object { $_.Filename + ":" + $_.LineNumber }
 Select-String -Path *.css -Pattern '^-{1,3} [-=]+ .*' | ForEach-Object { $_.Filename + ":" + $_.LineNumber }
 ```
-
 
 
 

@@ -2194,6 +2194,99 @@ html[data-ml-native="on"] #passages .passage #clothingShop-div > img.icon + a.ma
   vertical-align: middle;
 }
 
+/* 商店线稿图标：原版用纯白 PNG（img/ui/clothes/categories/*.png），
+   靠深色底 + .category-tab:hover/active 的 filter:invert() 才看得见。
+   浅色主题（paper / grass）把底换成浅米后白线直接消失——这里反相成深色，
+   悬停/选中逐级加深，保留原版的可读层次。 */
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage #clothingShop-div > img.icon,
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage #shopCategories .category-tab > img,
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) .filters-button > img,
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) .clothingshop-options-button > img,
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) .shop-legend-button > img {
+  filter: brightness(0) opacity(.58);
+}
+
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage #shopCategories .category-tab:hover > img {
+  filter: brightness(0) opacity(.8);
+}
+
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage #shopCategories .category-tab.active > img {
+  filter: brightness(0) opacity(.92);
+}
+
+/* 筛选 / 选项 / 图例三枚浮层按钮：原版 hover 直接把底刷成 --850 深块，
+   浅色主题下会突然砸出一块黑。改成主题底。 */
+html[data-ml-native="on"] .filters-button:hover,
+html[data-ml-native="on"] .clothingshop-options-button:hover,
+html[data-ml-native="on"] .shop-legend-button:hover,
+html[data-ml-native="on"] .shop-legend-button.active {
+  border-color: var(--mln-border-strong) !important;
+  background-color: var(--mln-surface-3) !important;
+}
+
+/* 正文下拉框：<<listbox>> 生成原生 <select>，DoL 只给了 color:var(--100)。
+   灯台此前仅在 #customOverlayContent / #ui-dialog-body 接管，正文里的
+   商店「每页数量」、设置页「行动集」仍是原版浅色字压在浅底上。 */
+html[data-ml-native="on"] #passages .passage select {
+  border-color: var(--mln-border) !important;
+  background: var(--mln-surface-2) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] #passages .passage select > option {
+  background: var(--mln-surface) !important;
+  color: var(--mln-text) !important;
+}
+
+/* 超市 / 厨房 / 集市面板：原版 .food_ui 是 background:var(--850) 整块深灰，
+   内部还有 --800 的搜索条与数量条、--750 的输入框，灯台从未接管。
+   浅色主题下整块黑底 + 深色商品名，等于看不见。 */
+html[data-ml-native="on"] .food_ui {
+  border-color: var(--mln-border) !important;
+  background-color: var(--mln-surface-2) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] .food_ui #search,
+html[data-ml-native="on"] .food_ui #basket,
+html[data-ml-native="on"] .food_ui #recipe {
+  border-bottom-color: var(--mln-border) !important;
+  background-color: var(--mln-surface-3) !important;
+  color: var(--mln-accent) !important;
+}
+
+html[data-ml-native="on"] .food_ui #mainSection {
+  border-right-color: var(--mln-border) !important;
+}
+
+html[data-ml-native="on"] .food_ui input[type="text"] {
+  border-color: var(--mln-border) !important;
+  background-color: var(--mln-surface) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] .food_ui input[type="text"]:hover,
+html[data-ml-native="on"] .food_ui input[type="text"]:focus {
+  border-color: var(--mln-border-strong) !important;
+  background-color: var(--mln-surface) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] .food_ui .numberStepperContainer {
+  border-color: var(--mln-border) !important;
+}
+
+html[data-ml-native="on"] .food_ui .numberStepperGroup,
+html[data-ml-native="on"] .food_ui .numberStepper,
+html[data-ml-native="on"] .food_ui .numberStepper:disabled {
+  background-color: var(--mln-surface-3) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] .food_ui .titlePercentage {
+  color: var(--mln-text) !important;
+}
+
 html[data-ml-native="on"] #passages .passage .ml-shop-tools {
   display: flex !important;
   flex-wrap: wrap;
