@@ -608,7 +608,7 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 ### 15.7 当前验证与测试缺口
 
 - 本机 `tools\verify.ps1`：**410/410 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE），1.7.8 环境层暂停探针四项 PASS。
-- **1.7.7 遗留缺口（1.8.1 已清，见第 17 节）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
+- **1.7.7 遗留缺口（1.8.2 已清，见第 17 节）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
 - 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；1.7.5 已补 `syncCeClose` 的标题层接管、`pointerdown`、重开重绑与异常兜底断言；1.7.6 补 `markCeOpen`、文档级捕获、坐标兜底、无 `data-mln-ce` 的新按钮关闭、系统返回后残留标记清理与图层 CSS 契约。真实手机手势区仍需实机复验。
 - 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**（1.7.4）；1.7.6 重打后以新 `dist\SHA256.txt` 为准。差异来自 Windows 工作区 CRLF 被直接写入 zip。
 
@@ -685,3 +685,14 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 全量 **410/410 PASS**（20 文件）；\erify.ps1\ 四关 PASS（版本六源 1.8.1 / 宿主探针 / 防漂移 / 指纹）。
 - \	ests/ce_overlay_mobile_probe.mjs\（Edge headless，360/390/516 三档）：overlay 8..width-8、content 不窄、tabs 不超宽、numberStepper 32×32；新增断言 \	itle.position === "static"\、\	itle.paddingRight !== "88px"\、页签不再 40px/999px —— 确认灯台标题与页签规则不再命中 CE。
 - 契约测试同步改写：A19 从「必须被接管」改为「必须可关闭 + CE 标题层不得被命中」；1.1.9 / 1.1.18 / CE 页签 / 传送页 / numberStepper 全部改为「不得写 inline」。
+
+### 17.4 1.8.2 补漏：CE 面板的灯台配色与材质清零（2026-12-04）
+
+1.8.1 只让出了外壳，复查发现仍有四类规则会命中 CE：
+
+1. `#customOverlay` / `#customOverlayContent` 的 rgba + 纹理兜底（旧 WebView 无 `:has()` 时走的那份）没带 CE 排除；
+2. `.CEbuttonBar` 仍被写入灯台底色与 `--mln-overlay-texture`；
+3. `.dol-shadow` / `.CEDISPLAY_setting` / `#CE_settingsDiv` 仍套主题边框、文字色与遮罩色；
+4. 纸灯 / 绿茵 / 星空的 `#customOverlay` 底色与赛博朋克 `#overlayTabs button` 规则缺 `data-mln-ce` 排除。
+
+修法：上述规则全部补 `:not([data-mln-ce="1"])` / `:not([data-mln-ce-content="1"])`；`.CEbuttonBar` 只留 `flex-wrap:nowrap` + 横向滚动；`.dol-shadow` 只留 6px 模糊降载。验证：**410/410 PASS**（20 文件）、`ce_overlay_mobile_probe` 3/3 PASS。

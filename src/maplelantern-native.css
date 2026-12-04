@@ -466,17 +466,17 @@ html[data-ml-native="on"][data-ml-theme="paper"] #gameVersionDisplay,
 html[data-ml-native="on"][data-ml-theme="paper"] #gameVersionDisplay2 { color: var(--mln-muted); }
 
 /* 普通 OPTIONS / 存档弹层里的 .gold、.linkBlue、外部链接同样是亮底写死色。 */
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
 html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold { color: #6F5210; }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
 html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue { color: #2C4F85; }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
 html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external { color: #2C4F85; }
@@ -489,7 +489,7 @@ html[data-ml-native="on"][data-ml-theme="paper"] #ui-bar#ui-bar {
   box-shadow: 8px 0 24px rgb(120 95 64 / 16%);
 }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-mln-ce="1"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgb(241 231 211 / 58%);
 }
@@ -573,12 +573,12 @@ html[data-ml-native="on"][data-ml-theme="grass"] #passages .passage > :not(#phon
 html[data-ml-native="on"][data-ml-theme="grass"] #gameVersionDisplay,
 html[data-ml-native="on"][data-ml-theme="grass"] #gameVersionDisplay2 { color: var(--mln-muted); }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
 html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold { color: #6F5210; }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
 html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue { color: #2C4F85; }
@@ -591,7 +591,7 @@ html[data-ml-native="on"][data-ml-theme="grass"] #ui-bar#ui-bar {
   box-shadow: 8px 0 24px rgb(30 60 30 / 16%);
 }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-mln-ce="1"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgb(230 240 212 / 62%);
 }
@@ -605,7 +605,7 @@ html[data-ml-native="on"][data-ml-theme="star"] #ui-bar#ui-bar {
   background-image: var(--mln-bar-texture) !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="star"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="star"] #customOverlay:not([data-mln-ce="1"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-image: var(--mln-overlay-texture);
 }
 
@@ -4975,14 +4975,14 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([
     var(--mln-surface-texture) !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #overlayTabs button {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button {
   border-radius: 6px;
   border-color: rgb(0 229 255 / 22%);
   background: #0A1120;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #overlayTabs button:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #overlayTabs button[aria-selected="true"] {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button[aria-selected="true"] {
   border-color: #00E5FF !important;
   background: linear-gradient(180deg, rgb(0 229 255 / 16%), rgb(255 61 154 / 7%)), #10182A !important;
   color: #E9FFFF !important;
@@ -5183,7 +5183,7 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE
 /* :has() 兜底：Android WebView 若低于 Chrome 105，上面带 :has() 的选择器会
    整条失效，普通弹层就退回实色。这里用不含 :has() 的平铺规则再给一遍主题底 +
    页纹理；CE 的 inline rgba/纹理由 JS 覆盖，不会退回实色。 */
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay:not([data-overlay="modloader"]) {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]) {
   background-color: rgba(11, 13, 16, .58);
   background-color: color-mix(in srgb, var(--mln-bg) 58%, transparent);
   background-image: var(--mln-overlay-texture), var(--mln-page-texture);
@@ -5192,7 +5192,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay:not([data-over
   background-repeat: no-repeat;
 }
 
-html[data-ml-native="on"] #customOverlayContent {
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]) {
   background-color: rgba(18, 22, 27, .62);
   background-color: color-mix(in srgb, var(--mln-surface) 62%, transparent);
   background-image: var(--mln-page-texture), var(--mln-surface-texture);
@@ -5355,12 +5355,6 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEbuttonBar {
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch;
-  border-color: var(--mln-border) !important;
-  background-color: rgba(23, 28, 34, .76) !important;
-  background-color: color-mix(in srgb, var(--mln-surface-2) 76%, transparent) !important;
-  background-image: var(--mln-overlay-texture) !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
 }
 
 /* 1.20.4 把页签容器改成 grid 后，flex-wrap 无法阻止 5+2 折行；这里直接改回
@@ -5386,31 +5380,11 @@ html[data-ml-native="on"] #customOverlay #CE_settingsDiv {
   max-width: 100% !important;
 }
 
+/* CE 的 .dol-shadow / .CEDISPLAY_setting / #CE_settingsDiv / .CE-category-bar
+   配色与排布一律交还原版，灯台只保留上面的溢出兜底；仅保留移动端模糊降载。 */
 html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .dol-shadow {
-  background-color: rgba(18, 22, 27, .58) !important;
-  background-color: color-mix(in srgb, var(--mln-surface) 58%, transparent) !important;
-  background-image: var(--mln-overlay-texture) !important;
-  background-size: cover !important;
-  border-color: var(--mln-border-strong) !important;
-  color: var(--mln-text) !important;
   backdrop-filter: blur(6px) saturate(1.08);
   -webkit-backdrop-filter: blur(6px) saturate(1.08);
-}
-
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CEDISPLAY_setting {
-  border-color: var(--mln-border) !important;
-}
-
-html[data-ml-native="on"] #customOverlay #CE_settingsDiv {
-  background: transparent !important;
-  color: var(--mln-text) !important;
-}
-
-/* CE 页签：旧版平铺页签等分一行；两层页签保留横向滚动，不换第二行。
-   第一行右端给关闭按钮留 36px，避免页签文字被 ✖ 压住。 */
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlay .CE-category-bar {
-  padding-right: 36px !important;
-  box-sizing: border-box !important;
 }
 
 html[data-ml-native="on"] #customOverlay #cheat_extended_options button,

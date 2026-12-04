@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.1");
+  assert.equal(boot.version, "1.8.2");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -408,12 +408,16 @@ test("1.3.1：原生菜单打开时灯台浮卡必须退场", () => {
     "点击打开原生菜单时必须按实际几何补关一次；从灯台入口反开浮卡时跳过");
 });
 
-test("第三方 cheat overlay：customOverlayContent 排除 CE，CE 面板保留主题材质", () => {
+test("第三方 cheat overlay：内容区让位 CE，面板材质与配色全部交还原版", () => {
   assert.match(nativeCss, new RegExp("#customOverlayContent" + FOREIGN_GUARD + " \\{", "s"));
-  assert.match(nativeCss, /#customOverlay #cheat_extended_options[\s\S]{0,500}background-color:\s*rgba\(23, 28, 34, \.76\) !important/s);
-  assert.match(nativeCss, /#customOverlay #cheat_extended_options[\s\S]{0,500}background-image:\s*var\(--mln-overlay-texture\) !important/s);
-  assert.match(nativeCss, /#customOverlay \.dol-shadow[\s\S]{0,300}background-color:\s*rgba\(18, 22, 27, \.58\) !important/s);
-  assert.match(nativeCss, /#customOverlay \.dol-shadow[\s\S]{0,300}background-image:\s*var\(--mln-overlay-texture\) !important/s);
+  assert.doesNotMatch(nativeCss, /#customOverlay #cheat_extended_options[\s\S]{0,500}background-color:\s*rgba\(23, 28, 34, \.76\) !important/s,
+    "CE 页签条不得再套灯台底色");
+  assert.doesNotMatch(nativeCss, /#customOverlay #cheat_extended_options[\s\S]{0,500}background-image:\s*var\(--mln-overlay-texture\) !important/s,
+    "CE 页签条不得再套灯台纹理");
+  assert.doesNotMatch(nativeCss, /#customOverlay \.dol-shadow[\s\S]{0,300}background-color:\s*rgba\(18, 22, 27, \.58\) !important/s,
+    "CE 遮罩不得再套灯台底色");
+  assert.doesNotMatch(nativeCss, /#customOverlay \.dol-shadow[\s\S]{0,300}background-image:\s*var\(--mln-overlay-texture\) !important/s,
+    "CE 遮罩不得再套灯台纹理");
   assert.match(nativeCss, /#cheat_extended_options ~ \* \.settingsGrid[\s\S]{0,300}grid-template-columns:\s*minmax\(0,\s*1fr\) !important/s);
   assert.match(nativeCss, /#customOverlay \.CEtab[\s\S]{0,300}flex-wrap:\s*nowrap !important/s);
   assert.match(nativeCss, /#customOverlay #cheat_extended_options[^{]*\{[\s\S]{0,200}display:\s*flex !important/s,
@@ -589,7 +593,7 @@ test("普通弹层：主题页纹理与半透明材质透出，不只是纯色�
   assert.match(nativeCss, /background-color:\s*color-mix\(in srgb,\s*var\(--mln-surface\) 62%,\s*transparent\)/);
   assert.match(nativeCss, /#customOverlayContent[\s\S]{0,300}background-image:\s*var\(--mln-page-texture\),\s*var\(--mln-surface-texture\)/);
   /* 旧 WebView 不支持 :has()/color-mix() 时的 rgba + 页纹理兜底。 */
-  assert.match(nativeCss, /#customOverlay:not\(\[data-overlay="modloader"\]\)\s*\{[\s\S]{0,200}background-color:\s*rgba\(11, 13, 16, \.58\)/);
+  assert.match(nativeCss, /#customOverlay:not\(\[data-mln-ce="1"\]\):not\(\[data-overlay="modloader"\]\)\s*\{[\s\S]{0,200}background-color:\s*rgba\(11, 13, 16, \.58\)/);
 });
 
 test("赛博朋克主题：默认调色板、双 CSS 入口与设置项齐全，旧主题仍保留", () => {
@@ -640,7 +644,7 @@ test("新增主题：雾港/旧校舍/纸灯 的调色板、双语文案、设�
   assert.ok(nativeCss.includes('.gold { color: #6F5210; }'));
   assert.ok(nativeCss.includes('.linkBlue { color: #2C4F85; }'));
   assert.ok(nativeCss.includes('a.link-external { color: #2C4F85; }'));
-  assert.ok(nativeCss.includes('#customOverlay:not([data-overlay="modloader"]):not(:has('));
+  assert.ok(nativeCss.includes('#customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has('));
   assert.match(nativeCss, /data-ml-theme="fog"\] #history-backward/);
   assert.match(nativeCss, /data-ml-theme="school"\] #history-backward/);
   assert.match(nativeCss, /data-ml-theme="fog"\] #passages \.passage > :not\(#phone-wrapper\) \.red\s*\{[^}]*#E58C7F/s);
