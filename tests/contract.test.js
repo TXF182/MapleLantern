@@ -28,12 +28,13 @@ const decoPanel = fs.readFileSync(path.join(SRC, "deco-panel.js"), "utf8");
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 /* 第三方 cheat overlay 的排除前导：CheatExtended 落在 #customOverlayContent 内，
-   带 #cheat_extended_options / #CE_settingsDiv / .CEtab；MapleBirchCE 则是 #mce-root。 */
-const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root\\)\\)";
+   带 #cheat_extended_options / #CE_settingsDiv / .CEtab；MapleBirchCE 则是 #mce-root。
+   1.7.10 起只认直接子元素——后代式 :has() 会让浮层里任意一个 CE 残留节点废掉全部主题规则。 */
+const FOREIGN_GUARD = ":not\\(:has\\(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root\\)\\)";
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.9");
+  assert.equal(boot.version, "1.7.10");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -599,8 +600,8 @@ test("赛博朋克主题：默认调色板、双 CSS 入口与设置项齐全，
   assert.match(css, /赛博朋克主题装饰/);
   assert.match(nativeCss, /data-ml-theme="cyberpunk"\]\s*\{[\s\S]*--mln-accent:\s*#00E5FF/);
   assert.match(nativeCss, /赛博朋克主题装饰/);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlay:not\(:has\(#cheat_extended_options[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#05070F 58%,\s*transparent\)/s);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlayContent:not\(:has\(#cheat_extended_options[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#080D19 62%,\s*transparent\)/s);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlay:not\(:has\(>#cheat_extended_options[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#05070F 58%,\s*transparent\)/s);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlayContent:not\(:has\(>#cheat_extended_options[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#080D19 62%,\s*transparent\)/s);
   for (const old of ["amber", "jade", "grass", "star"]) {
     assert.ok(core.includes("theme." + old), "旧主题 " + old + " 不应被删除");
   }
@@ -1314,6 +1315,27 @@ test("A7 颜色弹窗浮层与筛选面板输入控件也被接管", () => {
     "CE 排除规则会让含配色条的浮层整块让位，必须单独补主题底");
   assert.match(nativeCss, /\.filters-div input:not\(\[type="range"\]\):not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/,
     "筛选面板里的输入框也要跟随主题，否则浅色面板里会留一排深色框");
+});
+
+test("A8 CE 让位只认直接子元素，任意层级出现 CE 节点不得整块失效", () => {
+  /* 旧写法 :not(:has(CE…)) 是后代式：浮层里任意深度出现一个 CE 残留节点，
+     整块主题规则全部失效，Options 整页退回原版 --850 深底 + gold 标题。
+     现在只认直接子元素，CE 面板本身仍照原样让位。 */
+  const legacy = nativeCss.match(/:has\((?!>)[^)]*#cheat_extended_options/g) || [];
+  assert.equal(legacy.length, 0,
+    `后代式 :has(CE…) 会让浮层里任意一个 CE 残留节点废掉全部主题规则（${legacy.length} 条），Options 整页回退原版 --850/gold`);
+  const direct = nativeCss.match(/:not\(:has\(>#cheat_extended_options,>#CE_settingsDiv,>\.CEtab,>\.CEbuttonBar,>\.CEDISPLAY,>#mce-root\)\)/g) || [];
+  assert.ok(direct.length >= 300,
+    `直接子元素的 CE 让位规则应覆盖全部主题块，实际只有 ${direct.length} 条`);
+});
+
+test("A9 Options 分类标题与下拉框必须被主题接管", () => {
+  assert.match(nativeCss, /\)\) \.settingsHeader \{[^}]*background:\s*var\(--mln-surface-2\)/s,
+    "Options 分类标题（含「转化」）必须用主题底，否则退回原版 --850 深底 + gold 金字");
+  assert.match(nativeCss, /\)\) \.settingsHeader \{[^}]*color:\s*var\(--mln-accent\) !important/s,
+    "分类标题文字必须跟随主题强调色，否则金字在浅色主题下几乎看不见");
+  assert.match(nativeCss, /\)\) select \{[^}]*background:\s*var\(--mln-surface-3\)/s,
+    "「默认」这类下拉框必须跟随主题，否则浅色主题下几乎看不见");
 });
 
 test("生命周期与兼容层静态契约：监听摘除、data URL、ctx 空、文件框复用", () => {

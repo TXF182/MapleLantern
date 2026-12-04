@@ -1,6 +1,6 @@
 /* ============================================================================
  * 灯台 · MapleLantern — native.css
- * 只接管原版五个原生根：#ui-bar / #mobileStats / #passages / #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) / #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))
+ * 只接管原版五个原生根：#ui-bar / #mobileStats / #passages / #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) / #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))
  * 所有规则以 html[data-ml-native="on"] 前导；原生层关闭 / DoLGameUI 启用时零匹配。
  * ========================================================================== */
 
@@ -466,22 +466,22 @@ html[data-ml-native="on"][data-ml-theme="paper"] #gameVersionDisplay,
 html[data-ml-native="on"][data-ml-theme="paper"] #gameVersionDisplay2 { color: var(--mln-muted); }
 
 /* 普通 OPTIONS / 存档弹层里的 .gold、.linkBlue、外部链接同样是亮底写死色。 */
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold,
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold,
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold,
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold { color: #6F5210; }
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold { color: #6F5210; }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue,
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue,
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue,
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue { color: #2C4F85; }
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue { color: #2C4F85; }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) a.link-external,
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) a.link-external,
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) a.link-external,
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) a.link-external { color: #2C4F85; }
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external,
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-external { color: #2C4F85; }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saves-clear {
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear {
   color: var(--mln-danger) !important;
 }
 
@@ -489,13 +489,13 @@ html[data-ml-native="on"][data-ml-theme="paper"] #ui-bar#ui-bar {
   box-shadow: 8px 0 24px rgb(120 95 64 / 16%);
 }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]),
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgb(241 231 211 / 58%);
 }
 
-html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)),
-html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)),
+html[data-ml-native="on"][data-ml-theme="paper"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgb(251 244 230 / 62%);
 }
 
@@ -573,17 +573,17 @@ html[data-ml-native="on"][data-ml-theme="grass"] #passages .passage > :not(#phon
 html[data-ml-native="on"][data-ml-theme="grass"] #gameVersionDisplay,
 html[data-ml-native="on"][data-ml-theme="grass"] #gameVersionDisplay2 { color: var(--mln-muted); }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-overlay="modloader"]):not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold,
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold,
-html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold,
-html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .gold { color: #6F5210; }
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold,
+html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .gold { color: #6F5210; }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-overlay="modloader"]):not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue,
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue,
-html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue,
-html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .linkBlue { color: #2C4F85; }
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not([data-overlay="modloader"]):not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue,
+html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .linkBlue { color: #2C4F85; }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saves-clear {
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear {
   color: var(--mln-danger) !important;
 }
 
@@ -591,13 +591,13 @@ html[data-ml-native="on"][data-ml-theme="grass"] #ui-bar#ui-bar {
   box-shadow: 8px 0 24px rgb(30 60 30 / 16%);
 }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]),
-html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
+html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgb(230 240 212 / 62%);
 }
 
-html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)),
-html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)),
+html[data-ml-native="on"][data-ml-theme="grass"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgb(244 249 233 / 68%);
 }
 
@@ -605,7 +605,7 @@ html[data-ml-native="on"][data-ml-theme="star"] #ui-bar#ui-bar {
   background-image: var(--mln-bar-texture) !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="star"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="star"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-image: var(--mln-overlay-texture);
 }
 
@@ -2518,7 +2518,7 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-ce-host="1"] {
   z-index: 90010 !important;
 }
 
-html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):not(:has(#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root)) {
+html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):not(:has(>#cheat_extended_options, >#CE_settingsDiv, >.CEtab, >.CEbuttonBar, >.CEDISPLAY, >#mce-root)) {
   position: fixed;
   inset: 0;
   left: 0 !important;
@@ -2538,7 +2538,7 @@ html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):no
   backdrop-filter: none;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]) {
   position: fixed !important;
   top: 48px !important;
   /* fixed 的包含块被游戏缩放祖先撑高时，top+bottom 会把面板拉出屏幕；
@@ -2587,7 +2587,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayTitle {
   text-overflow: ellipsis;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   margin: 0 8px 8px;
   padding: 14px 14px 20px;
   border: 1px solid var(--mln-border);
@@ -2863,52 +2863,52 @@ html[data-ml-native="on"] #overlayTabs button[aria-selected="true"] {
   color: var(--mln-text);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h1,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h2,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h3,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h4 {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h1,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h2,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h3,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h4 {
   margin: 1.1em 0 .45em;
   color: var(--mln-text);
   line-height: 1.4;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h1 {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h1 {
   font-size: 16px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h2 {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h2 {
   font-size: 14.5px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h3,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h4 {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h3,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h4 {
   font-size: 13.5px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) p,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) li {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) p,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) li {
   line-height: 1.62;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) p {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) p {
   margin: .6em 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) li {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) li {
   margin: 3px 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) ul,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) ol {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) ul,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) ol {
   padding-left: 1.2em;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) a.link-internal {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) a.link-internal {
   color: var(--mln-accent);
   text-underline-offset: .12em;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) hr {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) hr {
   border: 0;
   border-top: 1px solid var(--mln-border);
 }
@@ -2920,7 +2920,7 @@ html[data-ml-native="on"] #ui-overlay {
   backdrop-filter: none;
 }
 
-html[data-ml-native="on"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   border: 1px solid var(--mln-border-strong);
   border-radius: var(--mln-radius);
   background: var(--mln-bg);
@@ -2931,7 +2931,7 @@ html[data-ml-native="on"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settin
   animation: mln-overlay-in var(--ml-fx-dur-native) ease-out both;
 }
 
-html[data-ml-native="on"] #ui-dialog-titlebar:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #ui-dialog-titlebar:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background: var(--mln-surface);
   border-bottom: 1px solid var(--mln-border);
   color: var(--mln-text);
@@ -2945,7 +2945,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #ui-dialog-title {
   padding: 0;
 }
 
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   border: 0;
   background: var(--mln-surface);
   color: var(--mln-text);
@@ -3002,8 +3002,8 @@ html[data-ml-native="on"] #passages .passage > button {
   transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button {
   min-height: 44px;
   padding: 9px 14px;
   box-sizing: border-box;
@@ -3029,8 +3029,8 @@ html[data-ml-native="on"] #passages .passage > button:hover {
   background-color: var(--mln-surface-3);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:hover,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:hover {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover {
   border-color: var(--mln-accent);
   background-color: var(--mln-surface-3);
 }
@@ -3040,8 +3040,8 @@ html[data-ml-native="on"] #passages .passage > button:active {
   transform: scale(.985);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:active,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:active {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:active,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:active {
   transform: scale(.985);
 }
 
@@ -3059,18 +3059,18 @@ html[data-ml-native="on"][data-ml-opt-sidebar="1"] #overlayButtons button:focus-
   outline-offset: 2px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:focus-visible,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:focus-visible {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:focus-visible,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:focus-visible {
   outline: 2px solid var(--mln-accent);
   outline-offset: 2px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) select,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) textarea,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) select,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) textarea {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea {
   min-height: 44px;
   padding: 9px 11px;
   box-sizing: border-box;
@@ -3082,27 +3082,27 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_s
   font-size: 13px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) textarea,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) textarea {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea {
   min-height: 96px;
   resize: vertical;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input:focus,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) select:focus,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) textarea:focus,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input:focus,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) select:focus,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) textarea:focus {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:focus,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select:focus,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea:focus,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:focus,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select:focus,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea:focus {
   border-color: var(--mln-accent);
   outline: 2px solid rgb(227 178 95 / 24%);
   outline-offset: 1px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"],
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"],
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"],
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"] {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"],
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"],
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"],
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"] {
   accent-color: var(--mln-accent);
   -webkit-appearance: none !important;
   appearance: none !important;
@@ -3118,38 +3118,38 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_s
   cursor: pointer;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"],
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"] {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"],
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"] {
   border-radius: 5px !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"],
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"] {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"],
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"] {
   border-radius: 50% !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"]:checked,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"]:checked {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"]:checked,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"]:checked {
   border-color: var(--mln-jade) !important;
   background: var(--mln-jade) !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"]:checked,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"]:checked {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"]:checked,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"]:checked {
   border-color: var(--mln-accent) !important;
   background: var(--mln-accent) !important;
   box-shadow: inset 0 0 0 5px var(--mln-surface);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"]:focus-visible,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"]:focus-visible,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="checkbox"]:focus-visible,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="radio"]:focus-visible {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"]:focus-visible,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"]:focus-visible,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="checkbox"]:focus-visible,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="radio"]:focus-visible {
   outline: 2px solid var(--mln-accent);
   outline-offset: 2px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsGrid {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsGrid {
   margin: 8px 0;
   padding: 6px;
   border: 1px solid var(--mln-border);
@@ -3157,7 +3157,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   background: var(--mln-surface);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsHeader {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsHeader {
   padding: 6px 8px 7px;
   margin: 0 -6px 4px;
   border-bottom: 1px solid var(--mln-border);
@@ -3169,13 +3169,13 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   letter-spacing: .01em;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsHeader span,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem > span.gold {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsHeader span,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem > span.gold {
   color: var(--mln-accent) !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItemWide {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItemWide {
   /* 原版这些条目靠 <br> 和块级流排版；改成 flex 会把 <br> 当成 flex 项，
      按钮与说明全部挤到一行，MEE 的衣物槽网格也会塌成一列。 */
   display: block;
@@ -3204,7 +3204,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .settingsGrid butto
   transform: none !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsGrid button {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsGrid button {
   min-height: 32px !important;
   padding: 2px 8px !important;
   border-radius: 6px !important;
@@ -3226,8 +3226,8 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .settingsGrid .numb
   transform: none !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsGrid .numberStepper,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsGrid .numberStepper:disabled {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsGrid .numberStepper,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsGrid .numberStepper:disabled {
   width: 32px !important;
   min-width: 32px !important;
   max-width: 32px !important;
@@ -3263,8 +3263,8 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .numberStepper:not(
   transform: none !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .numberStepper,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .numberStepper:disabled {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:disabled {
   width: 32px !important;
   min-width: 32px !important;
   max-width: 32px !important;
@@ -3282,25 +3282,25 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   transform: none !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .numberStepper:hover {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:hover {
   border: none !important;
   background-color: transparent !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:hover,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItemWide:hover {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:hover,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItemWide:hover {
   border-color: var(--mln-border);
   background: var(--mln-surface-2);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem label {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -3309,18 +3309,18 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.45;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > span.gold {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > span.gold {
   display: block;
   flex: 0 0 100%;
   margin-bottom: 2px;
   font-size: 12px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > #optionsThemeDefault-dateFormat {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > #optionsThemeDefault-dateFormat {
   display: none;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label {
   display: inline-flex;
   flex: 1 1 0;
   width: auto !important;
@@ -3341,17 +3341,17 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   white-space: nowrap;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label.en-GB,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label.en-US {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label.en-GB,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label.en-US {
   width: auto !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label.zh-CN {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:has(#optionsThemeDefault-dateFormat) > label.zh-CN {
   width: auto !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) select,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) select {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select {
   min-height: 36px;
   padding: 4px 10px;
   border-radius: 8px;
@@ -3364,7 +3364,7 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_s
    原生卡片的页面都会继承布局覆盖；属性页 `#sex-diagram` 的左右双列被顶成
    横铺并在桌面上压住立绘。现在恢复原生 flex，后续新增属性/技能/成绩页
    也不会再被这套皮肤改坏。 */
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-box-list {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-box-list {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -3374,7 +3374,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   margin: 6px 0;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-box {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-box {
   position: relative;
   display: block;
   min-width: 0;
@@ -3385,14 +3385,14 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   box-sizing: border-box;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-top-line {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-top-line {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-title {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-title {
   flex: 1 1 0;
   min-width: 0;
   color: var(--mln-text);
@@ -3400,7 +3400,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   font-weight: 600;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-level {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-level {
   flex: 0 0 auto;
   margin-left: auto;
   color: var(--mln-accent);
@@ -3409,16 +3409,16 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   font-variant-numeric: tabular-nums;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-level big {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-level big {
   font-size: 13px;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-level small {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-level small {
   color: var(--mln-muted);
   font-size: 10px;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-description {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-description {
   display: block;
   margin-top: 2px;
   color: var(--mln-muted);
@@ -3426,14 +3426,14 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   line-height: 1.35;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-icon {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-icon {
   width: 22px;
   height: 22px;
   margin: 0;
   object-fit: contain;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-box .meter {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-box .meter {
   position: absolute;
   left: 9px;
   right: 9px;
@@ -3448,7 +3448,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   z-index: 3;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .characteristic-box .meter > div {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .characteristic-box .meter > div {
   height: 4px !important;
   border-radius: inherit;
 }
@@ -3456,7 +3456,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
 /* 属性页原版双列：DoL 的 #sex-diagram 用左右两列 50% flex 包住中央立绘。
    通用卡列表已经恢复原生 flex-wrap；这里再显式固定左右列，避免任何缩放下
    卡片横铺到中央、压住人物。 */
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #sex-diagram .characteristic-box-list {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #sex-diagram .characteristic-box-list {
   display: flex;
   flex-flow: column nowrap;
   width: 50%;
@@ -3465,14 +3465,14 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
   padding: 0;
 }
 
-html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #sex-diagram .characteristic-box-list > .sex-diagram-box {
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #sex-diagram .characteristic-box-list > .sex-diagram-box {
   display: flex;
   width: 100%;
   min-width: 0;
 }
 
 @media (max-width: 450px) {
-  html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #sex-diagram .characteristic-box-list {
+  html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #sex-diagram .characteristic-box-list {
     width: 100%;
   }
 }
@@ -3480,12 +3480,12 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayContent:not(:ha
 /* 社交卡同样只换皮：DoL 原生用 grid/flex 按页面给不同列宽
    （#secondary-npcs / #npc-relations / #faction-reputations 各自不同），
    这里不再统一压成单列，避免桌面端关系页被一并改版。 */
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-box-list {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-box-list {
   min-width: 0;
   margin: 6px 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-box {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-box {
   box-sizing: border-box;
   padding: 9px 11px;
   border: 1px solid var(--mln-border);
@@ -3494,7 +3494,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow: visible;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-top-line {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-top-line {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -3504,7 +3504,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   background: none;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-icon {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-icon {
   width: 24px;
   height: 24px;
   margin: 0;
@@ -3512,7 +3512,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   flex: 0 0 auto;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-name {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-name {
   flex: 1 1 0;
   min-width: 0;
   color: var(--mln-text);
@@ -3521,7 +3521,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   text-align: left;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-description {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-description {
   display: block;
   width: auto;
   max-width: 100%;
@@ -3536,7 +3536,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   box-sizing: border-box;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-box .meter {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-box .meter {
   position: relative;
   left: auto;
   right: auto;
@@ -3550,16 +3550,16 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow: hidden;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .relation-box .meter > div {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .relation-box .meter > div {
   height: 4px !important;
   border-radius: inherit;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #global-recognition .relation-box {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #global-recognition .relation-box {
   padding: 7px 9px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitListsSearch .foldout {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitListsSearch .foldout {
   margin: 4px 0 8px;
   border: 1px solid var(--mln-border);
   border-radius: var(--mln-radius-sm);
@@ -3567,7 +3567,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow: hidden;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitListsSearch .foldoutHeader {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitListsSearch .foldoutHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3578,12 +3578,12 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   font-weight: 600;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody {
   padding: 8px 10px;
   border-top: 1px solid var(--mln-border);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists {
   width: auto !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -3591,7 +3591,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   background: transparent !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists .traitList {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists .traitList {
   width: auto !important;
   margin: 0 0 10px;
   padding: 0 !important;
@@ -3600,7 +3600,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   box-sizing: border-box;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists .traitHeading {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists .traitHeading {
   padding: 7px 2px 5px;
   border: 0 !important;
   border-bottom: 1px solid var(--mln-border) !important;
@@ -3611,14 +3611,14 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   text-align: left;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists .traits {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists .traits {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-top: 7px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists .trait {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists .trait {
   display: block;
   padding: 8px 10px;
   border: 1px solid var(--mln-border);
@@ -3629,12 +3629,12 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.4;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists .trait > span {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists .trait > span {
   font-size: 12.5px;
   font-weight: 600;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #traitLists .trait > small {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #traitLists .trait > small {
   display: block;
   margin-top: 2px;
   color: var(--mln-muted);
@@ -3642,13 +3642,13 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.4;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .feat {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .feat {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   align-items: center;
@@ -3661,7 +3661,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   background: var(--mln-surface);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .featImage {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .featImage {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3672,13 +3672,13 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   background: transparent !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .featImage img {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .featImage img {
   width: 22px;
   height: 22px;
   object-fit: contain;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .featText {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .featText {
   display: block !important;
   min-width: 0;
   height: auto !important;
@@ -3688,11 +3688,11 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.3;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .featText > br {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .featText > br {
   display: none;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .featText .title {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .featText .title {
   display: block;
   color: var(--mln-accent);
   font-size: 12.5px;
@@ -3700,7 +3700,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.3;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #featsList .featText .text {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #featsList .featText .text {
   display: block;
   margin-top: 1px;
   color: var(--mln-muted);
@@ -3708,27 +3708,27 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.4;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList h3,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList h3.red {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList h3,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList h3.red {
   margin: 4px 0 6px;
   color: var(--mln-danger);
   font-size: 13px;
   font-weight: 650;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList p,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-export-reminder {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList p,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-export-reminder {
   margin: 4px 0 10px;
   color: var(--mln-muted);
   font-size: 11.5px;
   line-height: 1.45;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container > .savesListRow:first-child {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container > .savesListRow:first-child {
   display: none;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .savesListRow {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .savesListRow {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -3748,7 +3748,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow: visible;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveGroup {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveGroup {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   grid-template-rows: auto auto auto;
@@ -3763,7 +3763,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   box-sizing: border-box;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveId {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveId {
   grid-column: 1;
   grid-row: 1 / 3;
   align-self: start;
@@ -3776,7 +3776,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   text-align: left;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveName {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveName {
   grid-column: 2;
   grid-row: 1;
   align-self: start;
@@ -3787,7 +3787,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   text-align: left;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveDetails {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveDetails {
   grid-column: 2;
   grid-row: 2;
   align-self: start;
@@ -3801,15 +3801,15 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow-wrap: anywhere;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveDetails:not(:has(> span:not(:empty))) {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveDetails:not(:has(> span:not(:empty))) {
   display: none !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .datestamp {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp {
   color: var(--mln-faint);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton {
   grid-column: 2;
   grid-row: 3;
   display: flex !important;
@@ -3826,12 +3826,12 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   text-align: left;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton button,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton button,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .deleteButton {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton button,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .deleteButton {
   min-height: 32px;
   padding: 4px 9px;
   border: 1px solid var(--mln-border);
@@ -3843,40 +3843,40 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.2;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveMenuButton {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton {
   border: 1px solid var(--mln-border);
   border-radius: 8px;
   background: var(--mln-surface-2) !important;
   color: var(--mln-text) !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveMenuButton:hover {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton:hover {
   border-color: var(--mln-border-strong);
   background: var(--mln-surface-3) !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saves-clear {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear {
   border-color: var(--mln-danger) !important;
   background: linear-gradient(180deg, rgb(255 79 112 / 18%), transparent), var(--mln-surface) !important;
   color: #FFE9EE !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saves-clear:hover {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear:hover {
   border-color: var(--mln-danger) !important;
   background: linear-gradient(180deg, rgb(255 79 112 / 30%), transparent), var(--mln-surface-2) !important;
   color: #FFF4F6 !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton button:disabled,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input:disabled,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input:disabled,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton button:disabled,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input:disabled,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .deleteButton:disabled {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button:disabled,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input:disabled,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input:disabled,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton button:disabled,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input:disabled,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .deleteButton:disabled {
   opacity: .42;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .deleteButton.right {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .deleteButton.right {
   position: absolute;
   right: 9px;
   top: 8px;
@@ -3887,37 +3887,37 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
 }
 
 /* 空槽只留「槽位号 + 保存/读取 + 删除」一行；详情行的两个 &nbsp; 不再撑高卡片。 */
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] {
   margin-bottom: 5px;
   padding: 6px 10px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveGroup {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveGroup {
   grid-template-rows: auto;
   align-items: center;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveId {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveId {
   grid-row: 1;
   align-self: center;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveName,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveDetails {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveName,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveDetails {
   display: none !important;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveButton {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .saveButton {
   grid-row: 1;
   align-self: center;
   margin-top: 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .deleteButton.right {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) :is(#saves-list-container,#savesListContainer) .savesListRow[data-ml-save-empty="1"] .deleteButton.right {
   top: 6px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .buttons {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .buttons {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
@@ -3925,18 +3925,18 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   padding: 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .buttons li {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .buttons li {
   display: block;
   margin: 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .buttons button {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .buttons button {
   width: 100%;
   min-height: 34px;
   font-size: 11px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) ul.journal {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) ul.journal {
   margin: 8px 0;
   padding: 9px 12px;
   border: 1px solid var(--mln-border);
@@ -3947,30 +3947,30 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   line-height: 1.5;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) ul.journal li {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) ul.journal li {
   margin: 3px 0 3px 10px;
 }
 
 /* 原版 ul.journal.carry 用 padding-left:40px + text-indent:-35px 把 30px 图标挂在文字左侧；
    卡片的 padding 简写会把 padding-left 压成 12px，图标就外溢到边框外。这里还原悬挂缩进，
    并清掉通用 li 的 10px 左边距，让图标落在卡片内 5px 处。 */
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) ul.journal.carry {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) ul.journal.carry {
   padding-left: 40px;
   text-indent: -35px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) ul.journal.carry li {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) ul.journal.carry li {
   margin-left: 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) div.map img {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) div.map img {
   max-width: 100%;
   height: auto;
   border: 1px solid var(--mln-border);
   border-radius: var(--mln-radius-sm);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) details.journal {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) details.journal {
   margin: 7px 0;
   border: 1px solid var(--mln-border);
   border-radius: var(--mln-radius-sm);
@@ -3978,7 +3978,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow: hidden;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) summary.journal {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) summary.journal {
   padding: 8px 10px;
   background: transparent !important;
   color: var(--mln-accent);
@@ -3987,7 +3987,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   cursor: pointer;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .itemCollectible {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .itemCollectible {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
   gap: 4px;
@@ -3995,7 +3995,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   border-top: 1px solid var(--mln-border);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .itemCollectible .item {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .itemCollectible .item {
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1;
@@ -4005,13 +4005,13 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   overflow: hidden;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .itemCollectible .item img {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .itemCollectible .item img {
   width: 24px;
   height: 24px;
   object-fit: contain;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) h1.header.gold.bold {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h1.header.gold.bold {
   margin: 10px 0 6px;
   color: var(--mln-accent);
   font-size: 14px;
@@ -4022,8 +4022,8 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
 
 
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="range"],
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) input[type="range"] {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="range"],
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input[type="range"] {
   width: 100%;
   height: 28px;
   accent-color: var(--mln-accent);
@@ -4035,7 +4035,7 @@ html[data-ml-native="on"] #passages .passage table {
   font-size: 12.5px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) table {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
@@ -4051,8 +4051,8 @@ html[data-ml-native="on"] #passages .passage td {
   overflow-wrap: anywhere;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) th,
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) td {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) th,
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) td {
   padding: 7px 8px;
   border-bottom: 1px solid var(--mln-border);
   text-align: left;
@@ -4067,7 +4067,7 @@ html[data-ml-native="on"] #passages .passage th {
   font-weight: 650;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) th {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) th {
   color: var(--mln-muted);
   font-size: 11.5px;
   font-weight: 650;
@@ -4077,7 +4077,7 @@ html[data-ml-native="on"] #passages .passage tr:last-child td {
   border-bottom: 0;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) tr:last-child td {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) tr:last-child td {
   border-bottom: 0;
 }
 
@@ -4085,18 +4085,18 @@ html[data-ml-native="on"] #passages .passage table {
   display: table;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) table {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) table {
   display: table;
 }
 
 /* ---------------------------------------------------------------- Feats 说明卡 */
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   font-size: 12.5px;
   line-height: 1.56;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) > [data-ml-feats-intro] {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) > [data-ml-feats-intro] {
   margin: 0 0 10px;
   padding: 11px 13px 12px;
   border: 1px solid var(--mln-border);
@@ -4109,18 +4109,18 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   overflow-wrap: anywhere;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) [data-ml-feats-intro] > br:first-child {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) [data-ml-feats-intro] > br:first-child {
   display: none;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) [data-ml-feats-intro] > span {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="gameFeats"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) [data-ml-feats-intro] > span {
   font-size: inherit;
   line-height: inherit;
 }
 
 /* ---------------------------------------------------------------- Statistics 折叠卡 */
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldout {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldout {
   margin: 0 0 6px;
   border: 1px solid var(--mln-border);
   border-radius: var(--mln-radius-sm);
@@ -4128,7 +4128,7 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   overflow: hidden;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutHeader {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutHeader {
   display: flex !important;
   align-items: center;
   gap: 8px;
@@ -4143,17 +4143,17 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   text-align: left;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutHeader .foldoutToggle {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutHeader .foldoutToggle {
   flex: 0 0 auto;
   margin-left: auto;
   opacity: .72;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutHeader:hover {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutHeader:hover {
   background: var(--mln-surface-2) !important;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody {
   padding: 9px 12px 11px !important;
   border-top: 1px solid var(--mln-border);
   background: var(--mln-surface-2);
@@ -4162,7 +4162,7 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   line-height: 1.55;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody button {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody button {
   min-height: 34px;
   padding: 5px 10px;
   margin: 3px 4px 3px 0;
@@ -4173,15 +4173,15 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   font-size: 11.5px;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody[data-ml-stat-rows="1"] {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody[data-ml-stat-rows="1"] {
   padding: 4px 12px 8px !important;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-rows {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-rows {
   display: block;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -4191,34 +4191,34 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   animation: mln-stat-row-in var(--ml-fx-dur-native) ease-out both;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+2) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+2) {
   animation-delay: 18ms;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+3) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+3) {
   animation-delay: 36ms;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+4) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+4) {
   animation-delay: 54ms;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+5) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row:nth-child(n+5) {
   animation-delay: 72ms;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row:last-child {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row:last-child {
   border-bottom: 0;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-label {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-label {
   min-width: 0;
   color: var(--mln-muted);
   font-size: 11.5px;
   line-height: 1.5;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-value {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-value {
   max-width: none;
   color: var(--mln-text);
   font-size: 12px;
@@ -4228,7 +4228,7 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   white-space: nowrap;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-note {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-note {
   padding: 4px 0;
   color: var(--mln-muted);
   font-size: 11.5px;
@@ -4295,8 +4295,8 @@ html[data-ml-native="on"] #passages {
   scrollbar-color: var(--mln-border-strong) transparent;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)),
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)),
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   scrollbar-width: thin;
   scrollbar-color: var(--mln-border-strong) transparent;
 }
@@ -4307,8 +4307,8 @@ html[data-ml-native="on"] #passages::-webkit-scrollbar {
   height: 8px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))::-webkit-scrollbar,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))::-webkit-scrollbar {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))::-webkit-scrollbar,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
@@ -4319,8 +4319,8 @@ html[data-ml-native="on"] #passages::-webkit-scrollbar-thumb {
   border-radius: 999px;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))::-webkit-scrollbar-thumb,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))::-webkit-scrollbar-thumb {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))::-webkit-scrollbar-thumb,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))::-webkit-scrollbar-thumb {
   background: var(--mln-border-strong);
   border-radius: 999px;
 }
@@ -4336,9 +4336,9 @@ html[data-ml-native="on"][data-ml-motion="off"] #passages .passage {
   animation: none !important;
 }
 
-html[data-ml-native="on"][data-ml-motion="off"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]),
-html[data-ml-native="on"][data-ml-motion="off"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)),
-html[data-ml-native="on"][data-ml-motion="off"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row {
+html[data-ml-native="on"][data-ml-motion="off"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
+html[data-ml-native="on"][data-ml-motion="off"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)),
+html[data-ml-native="on"][data-ml-motion="off"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row {
   animation: none !important;
 }
 
@@ -4350,8 +4350,8 @@ html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-motion="off"] #overla
   animation: none !important;
 }
 
-html[data-ml-native="on"][data-ml-motion="off"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button,
-html[data-ml-native="on"][data-ml-motion="off"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button {
+html[data-ml-native="on"][data-ml-motion="off"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button,
+html[data-ml-native="on"][data-ml-motion="off"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button {
   transition: none !important;
   animation: none !important;
 }
@@ -4386,9 +4386,9 @@ html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-motion="off"] #menu b
     animation: none !important;
   }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]),
-html[data-ml-native="on"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)),
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .foldoutBody .ml-stat-row {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]),
+html[data-ml-native="on"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)),
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody .ml-stat-row {
     animation: none !important;
   }
   html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.link-internal.macro-link,
@@ -4399,8 +4399,8 @@ html[data-ml-native="on"][data-ml-opt-sidebar="1"] #overlayButtons button {
     animation: none !important;
   }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button {
     transition: none !important;
     animation: none !important;
   }
@@ -4616,7 +4616,7 @@ html[data-ml-native="on"]:not([data-ml-opt-stats="1"]) #stats#stats .centered-el
     width: 13px;
     height: 13px;
   }
-  html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+  html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
     margin: 0 4px 4px;
     padding: 10px;
   }
@@ -4840,7 +4840,7 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > :not(#
   text-decoration-color: rgb(0 229 255 / 48%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]) {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]) {
   border-color: rgb(0 229 255 / 44%) !important;
   background-color: rgba(5, 7, 15, .58) !important;
   background-color: color-mix(in srgb, #05070F 58%, transparent) !important;
@@ -4862,7 +4862,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"][data-ml-theme="cyberpunk"] #c
   letter-spacing: .08em;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   border-color: rgb(0 229 255 / 20%) !important;
   background-color: rgba(8, 13, 25, .62) !important;
   background-color: color-mix(in srgb, #080D19 62%, transparent) !important;
@@ -4891,8 +4891,8 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > button
   background: linear-gradient(180deg, rgb(0 229 255 / 5%), transparent 72%), #0A1120;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button {
   border-color: rgb(0 229 255 / 24%);
   background: linear-gradient(180deg, rgb(0 229 255 / 5%), transparent 72%), #0A1120;
 }
@@ -4903,37 +4903,37 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > button
   background: linear-gradient(180deg, rgb(255 61 154 / 10%), transparent 72%), #111A2D !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:hover {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover {
   border-color: #FF3D9A !important;
   background: linear-gradient(180deg, rgb(255 61 154 / 10%), transparent 72%), #111A2D !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .savesListRow {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .savesListRow {
   border-color: rgb(0 229 255 / 22%);
   background: linear-gradient(135deg, rgb(0 229 255 / 5%), transparent 52%), #0A1120;
   box-shadow: inset 0 0 0 1px rgb(255 61 154 / 4%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveId {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveId {
   color: #7DF9FF;
   font-family: var(--mln-mono);
   text-shadow: 0 0 7px rgb(0 229 255 / 34%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton button,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton button,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .deleteButton {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton button,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .deleteButton {
   border-color: rgb(0 229 255 / 28%);
   background: #10182A;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input {
   border: 1px solid rgb(0 229 255 / 42%);
   border-radius: 6px;
   background: linear-gradient(180deg, rgb(0 229 255 / 16%), rgb(255 61 154 / 5%)), #0A1524;
@@ -4942,20 +4942,20 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:
   text-shadow: 0 0 8px rgb(0 229 255 / 30%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input:hover {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input:hover {
   border-color: #FF3D9A;
   background: linear-gradient(180deg, rgb(255 61 154 / 20%), rgb(0 229 255 / 6%)), #151A31;
   box-shadow: 0 0 12px rgb(255 61 154 / 18%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton button,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton button,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton button,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton button,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton button,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input {
   border: 1px solid rgb(0 229 255 / 42%) !important;
   border-radius: 6px;
   background: linear-gradient(180deg, rgb(0 229 255 / 16%), rgb(255 61 154 / 5%)), #0A1524 !important;
@@ -4964,47 +4964,47 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:
   text-shadow: 0 0 8px rgb(0 229 255 / 30%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton button:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saves-list-container .saveButton input:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton button:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) #saveList .saveButton input:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton button:hover,
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveButton input:hover {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton button:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton button:hover,
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input:hover {
   border-color: #FF3D9A !important;
   background: linear-gradient(180deg, rgb(255 61 154 / 20%), rgb(0 229 255 / 6%)), #151A31 !important;
   box-shadow: 0 0 12px rgb(255 61 154 / 18%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveMenuButton {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton {
   border-color: rgb(0 229 255 / 36%) !important;
   background: linear-gradient(180deg, rgb(0 229 255 / 10%), transparent 72%), #0A1524 !important;
   color: #E9FFFF !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saveMenuButton:hover {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton:hover {
   border-color: #FF3D9A !important;
   background: linear-gradient(180deg, rgb(255 61 154 / 16%), rgb(0 229 255 / 6%)), #151A31 !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saves-clear {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear {
   border-color: #FF4F70 !important;
   background: linear-gradient(180deg, rgb(255 79 112 / 22%), transparent), #2A0B14 !important;
   color: #FFE9EE !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) .saves-clear:hover {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear:hover {
   border-color: #FF4F70 !important;
   background: linear-gradient(180deg, rgb(255 79 112 / 34%), transparent), #3A1020 !important;
   color: #FFF4F6 !important;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   border-color: rgb(0 229 255 / 42%);
   background: #05070F;
   box-shadow: 0 0 0 1px rgb(255 61 154 / 14%), 0 24px 70px rgb(0 0 0 / 52%), 0 0 30px rgb(0 229 255 / 10%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-titlebar:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-titlebar:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   border-bottom-color: rgb(0 229 255 / 24%);
   background: linear-gradient(90deg, rgb(0 229 255 / 12%), rgb(255 61 154 / 6%) 54%, transparent), #070C18;
   color: #9FEFFF;
@@ -5015,7 +5015,7 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"][data-ml-theme="cyberpunk"] #u
   letter-spacing: .04em;
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background: #080D19;
 }
 
@@ -5028,7 +5028,7 @@ html[data-ml-native="on"] #ui-bar#ui-bar {
   background-image: var(--mln-bar-texture) !important;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)):not([data-overlay="modloader"]) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]) {
   background-color: rgba(11, 13, 16, .58);
   background-color: color-mix(in srgb, var(--mln-bg) 58%, transparent);
   background-image: var(--mln-overlay-texture), var(--mln-page-texture);
@@ -5037,7 +5037,7 @@ html[data-ml-native="on"] #customOverlay:not(:has(#cheat_extended_options,#CE_se
   background-repeat: no-repeat;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgba(18, 22, 27, .62);
   background-color: color-mix(in srgb, var(--mln-surface) 62%, transparent);
   background-image: var(--mln-page-texture), var(--mln-surface-texture);
@@ -5046,7 +5046,7 @@ html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options
   background-repeat: no-repeat;
 }
 
-html[data-ml-native="on"] #ui-dialog:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgba(11, 13, 16, .58);
   background-color: color-mix(in srgb, var(--mln-bg) 58%, transparent);
   background-image: var(--mln-overlay-texture), var(--mln-page-texture);
@@ -5061,13 +5061,13 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayTitle {
   background-image: linear-gradient(180deg, var(--mln-glow), transparent 58%), var(--mln-surface-texture);
 }
 
-html[data-ml-native="on"] #ui-dialog-titlebar:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #ui-dialog-titlebar:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgba(18, 22, 27, .72);
   background-color: color-mix(in srgb, var(--mln-surface) 72%, transparent);
   background-image: linear-gradient(180deg, var(--mln-glow), transparent 58%), var(--mln-surface-texture);
 }
 
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) {
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
   background-color: rgba(18, 22, 27, .72);
   background-color: color-mix(in srgb, var(--mln-surface) 72%, transparent);
   background-image: var(--mln-page-texture), var(--mln-surface-texture);
@@ -5142,8 +5142,8 @@ html[data-ml-native="on"] .ml-native-entry {
   transition: transform .1s ease, filter .12s ease, box-shadow .12s ease;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button {
   transition: transform .1s ease, filter .12s ease, box-shadow .12s ease;
 }
 
@@ -5160,8 +5160,8 @@ html[data-ml-native="on"] #ui-bar-history button:active {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px var(--mln-glow), 0 0 18px -6px var(--mln-glow);
 }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:active,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:active {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:active,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:active {
   transform: scale(.972);
   filter: brightness(1.12);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px var(--mln-glow), 0 0 18px -6px var(--mln-glow);
@@ -5231,8 +5231,8 @@ html[data-ml-native="on"] .ml-native-entry.mln-is-pressed {
     box-shadow: none;
   }
 
-html[data-ml-native="on"] #customOverlayContent:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:active,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root)) button:active {
+html[data-ml-native="on"] #customOverlayContent:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:active,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:active {
     transform: none;
     filter: none;
     box-shadow: none;

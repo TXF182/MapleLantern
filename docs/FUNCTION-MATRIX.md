@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-04 / 版本 **1.7.9**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-04 / 版本 **1.7.10**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.7.9 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **396 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 396/396 + host PASS。1.7.1–1.7.9 增量见 1.9。
+> **1.7.10 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **398 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 398/398 + host PASS。1.7.1–1.7.10 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -197,6 +197,7 @@
 | FN-1721 | 颜色弹窗补主题底（1.7.9） | native.css `#customOverlayContent:has(.colour-options-div)` / `#ui-dialog-body:has(…)` / `.colour-button` | CE 排除规则把颜色页连带排除成纯黑；只给含配色条的浮层补底与文字色，配色按钮与 active 态跟随主题，不碰 CE 面板本体 | native / contract |
 | FN-1722 | 启动锚点修正（1.7.9） | core.js `CANARY_SELECTORS`；render.js 三处 `selectorCanary(doc)` | 侧栏说明栏写成 `#storyCaption`（游戏里 0 命中，实际是 `#storyCaptionDiv`），该项从加入起不可能命中；系统页 / 复制诊断 / 诊断快照原用挂载期快照，改为每次现算；`required` 仍是 `#passages` + `#ui-bar` 两项 | contract A3 / A4 |
 | FN-1723 | 联动入口扩到 `div.div-link`（1.7.9） | render.js `findButton` / `findOptionsButton` | DoL 与 CE 原生菜单项多为 `div.div-link`（内部 `a` 带 `pointer-events:none`），只查 `button/input/a` 必然漏；范围追加 `div.div-link`，并在 `#customOverlay` / `#ui-bar` / `#menu` 三个原生根里认「选项 / 设置」，全文档兜底仍严格匹配「选项 / Options」；找游戏 Options 时跳过 CE 面板自己的「设置」页签（`skipCe`，排除 `#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root`） | contract A2 / A6 |
+| FN-1724 | Options 浮层让位只认直接子元素（1.7.10） | native.css 328 处 `:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>#CEbuttonBar,>#CEDISPLAY,>#mce-root))`；测试常量 `FOREIGN_GUARD` | CE 排除写成后代式 `:not(:has(CE…))`，浮层里任意位置出现一个 CE 残留节点就让 `#customOverlayContent` / `#ui-dialog-body` 整个主题块失效，Options「转化」分类与「图层调整」退回原版 `--850` 深底 + `gold` 标题、下拉框「默认」几乎不可见，颜色弹窗连带变黑；改为只认直接子元素，CE 面板仍照原样让位 | native / contract A8 / A9 |
 
 ## 2. CSS 分区矩阵
 
