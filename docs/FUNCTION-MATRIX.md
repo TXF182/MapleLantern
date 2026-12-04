@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-01 / 版本 **1.7.8**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-04 / 版本 **1.7.9**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.7.8 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **391 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 391/391 + host PASS。1.7.1–1.7.8 增量见 1.9。
+> **1.7.9 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **394 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 394/394 + host PASS。1.7.1–1.7.9 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -178,7 +178,7 @@
 | FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
 | FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；本体版本源 + 图库依赖（图库未改不升版）+ 文档一致性 | pack / version-check |
 
-### 1.9 1.7.1–1.7.8 增量（系统页 / 刷新 / 让位 / 单选组 / CE / 渲染层）
+### 1.9 1.7.1–1.7.9 增量（系统页 / 刷新 / 让位 / 单选组 / CE / 渲染层）
 
 | ID | 功能 | 位置 | 要点 | 测试 |
 |---|---|---|---|---|
@@ -193,6 +193,10 @@
 | FN-1717 | CE 右上角关闭坐标兜底（1.7.7） | native.js `isTopRightCornerTap` / `onCeClosePointer` | `ceCloseButton()` 取不到按钮时，overlay 右上角 110×110 区域命中即 `closeCePanel(null, ev)`：原 handler → `closeOverlay()` → DOM 隐藏 | native |
 | FN-1718 | 侧栏漂移动画清理（1.7.8） | native.css 三主题 `#ui-bar`；effects.css `@keyframes mln-bar-drift` | 删掉 `animation: mln-bar-drift`——它改 `background-position`，被同元素 `background: … !important` 简写锁成 `0% 0%`，实测从未生效；背景图 / 尺寸 / 重复保持不变，外观零变化；关键帧留给 `.ml-fx-drift` 工具类 | perf-layer / contract |
 | FN-1719 | 面板打开时停环境层（1.7.8） | effects.css `#ml-root[data-open="1"] .ml-ambient` | 13 层常驻动画 `animation-play-state: paused` + `will-change: auto` 释放合成层；选择器必须含 `.ml-ambient::before/::after`（主题光带与呼吸层），通配 `*::before/*::after` 覆盖不到自身伪元素；关闭后原地续跑，像素 `peak=0` | perf-layer / perf-pause-probe |
+| FN-1720 | 商店筛选 / 选项面板接主题（1.7.9） | native.css `.filters-div` / `.options-div` / `.filter-buttons-div` / `.options-buttons-div` / `.filter-block` | 原版两块是 `position:fixed` 深色浮层（`border:2px solid --000` / `background: --850`），灯台此前 7 个样式表全 0 命中；只换底、描边、文字、圆角与分隔线，不动布局和滚动 | native / contract A5 |
+| FN-1721 | 颜色弹窗补主题底（1.7.9） | native.css `#customOverlayContent:has(.colour-options-div)` / `#ui-dialog-body:has(…)` / `.colour-button` | CE 排除规则把颜色页连带排除成纯黑；只给含配色条的浮层补底与文字色，配色按钮与 active 态跟随主题，不碰 CE 面板本体 | native / contract |
+| FN-1722 | 启动锚点修正（1.7.9） | core.js `CANARY_SELECTORS`；render.js 三处 `selectorCanary(doc)` | 侧栏说明栏写成 `#storyCaption`（游戏里 0 命中，实际是 `#storyCaptionDiv`），该项从加入起不可能命中；系统页 / 复制诊断 / 诊断快照原用挂载期快照，改为每次现算；`required` 仍是 `#passages` + `#ui-bar` 两项 | contract A3 / A4 |
+| FN-1723 | 联动入口扩到 `div.div-link`（1.7.9） | render.js `findButton` / `findOptionsButton` | DoL 与 CE 原生菜单项多为 `div.div-link`（内部 `a` 带 `pointer-events:none`），只查 `button/input/a` 必然漏；范围追加 `div.div-link`，并在 `#customOverlay` / `#ui-bar` / `#menu` 三个原生根里认「选项 / 设置」，全文档兜底仍严格匹配「选项 / Options」 | contract A2 |
 
 ## 2. CSS 分区矩阵
 

@@ -2036,6 +2036,37 @@ html[data-ml-native="on"] #passages .passage #shopCategories {
   margin: 8px 0 12px !important;
 }
 
+/* 商店筛选 / 原生选项面板：原版 .filters-div / .options-div 是 position:fixed 的深色浮层
+   （border: 2px solid --000 / background: --850），灯台此前完全没接管，
+   浅色主题下整块纯黑、内部奶白按钮反差极大。只换底与描边，不动布局和滚动。 */
+html[data-ml-native="on"] .filters-div,
+html[data-ml-native="on"] .options-div {
+  border-color: var(--mln-border-strong) !important;
+  background: var(--mln-surface) !important;
+  color: var(--mln-text) !important;
+  border-radius: var(--mln-radius-sm);
+}
+
+html[data-ml-native="on"] .filter-buttons-div,
+html[data-ml-native="on"] .options-buttons-div {
+  border-bottom-color: var(--mln-border) !important;
+}
+
+html[data-ml-native="on"] .filter-block {
+  border-color: var(--mln-border) !important;
+}
+
+/* 这两个浮层里的输入控件此前只被 #customOverlayContent / #ui-dialog-body 的规则覆盖，
+   在这里落不到，浅色面板里会留一排原版深色输入框。 */
+html[data-ml-native="on"] .filters-div input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html[data-ml-native="on"] .filters-div select,
+html[data-ml-native="on"] .options-div input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html[data-ml-native="on"] .options-div select {
+  border-color: var(--mln-border) !important;
+  background: var(--mln-surface-2) !important;
+  color: var(--mln-text) !important;
+}
+
 html[data-ml-native="on"] #passages .passage #shopCategories .category-group {
   display: contents !important;
 }
@@ -2919,6 +2950,25 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(#cheat_extended_options,#CE_s
   background: var(--mln-surface);
   color: var(--mln-text);
   padding: 14px;
+}
+
+/* 颜色选择弹窗：CE 环境里 #customOverlayContent 的底色规则带 :not(:has(CE…)) 整块让位，
+   但颜色页本身不是 CE 面板，浅色主题下会露出原版 --850 深底，整块纯黑、按钮发白。
+   这里只给「含 .colour-options-div 的浮层」补主题底与文字色，不碰 CE 面板本体。 */
+html[data-ml-native="on"] #customOverlayContent:has(.colour-options-div),
+html[data-ml-native="on"] #ui-dialog-body:has(.colour-options-div) {
+  background: var(--mln-surface) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] .colour-button {
+  border-color: var(--mln-border) !important;
+  background-color: var(--mln-surface-2) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] .colour-button.div-link.active {
+  border-color: var(--mln-border-strong) !important;
 }
 
 /* 通用控件 */

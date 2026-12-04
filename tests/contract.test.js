@@ -33,7 +33,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(#cheat_extended_options,#CE_settingsDiv,.CE
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.8");
+  assert.equal(boot.version, "1.7.9");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -711,8 +711,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.7.6：CE 通用按钮排除 numberStepper（修手机端箭头错位），增至约 252.1KB；
        上限随实现上调到 253KB，仍远低于 1MB。
        1.7.8：删掉从未生效的侧栏漂移动画声明（被 background !important 压死）。
-       此时 253KB 只剩 1B 余量，任何注释都会破，故上调到 256KB 留出可读的注释空间。 */
-    assert.ok(size < 256 * 1024, f + " 过大: " + size);
+       此时 253KB 只剩 1B 余量，任何注释都会破，故上调到 256KB 留出可读的注释空间。
+       1.7.9：商店 .filters-div/.options-div 与颜色弹窗此前完全没被接管，补主题底、
+       控件底与配色按钮，CSS 增至约 255.4KB；256KB 只剩 593B，故上调到 288KB。 */
+    assert.ok(size < 288 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
@@ -1275,9 +1277,29 @@ test("D3 选择器列表不得平铺成员与 :has 成员混排（旧引擎会�
   assert.equal(mixed.length, 0, "混排列表必须拆净，否则旧 WebView 把平铺按压/表格规则整条丢弃: " + mixed.slice(0, 3).join(" ||| "));
 });
 
-test("A2 桥接入口查询支持 button / input / a", () => {
-  assert.match(index, /querySelectorAll\("button,input\[type=button\],a"\)/,
-    "第三方把入口改成 <a> 时仍应能定位");
+test("A2 桥接入口查询支持 button / input / a / div.div-link", () => {
+  assert.match(index, /querySelectorAll\("button,input\[type=button\],a,div\.div-link"\)/,
+    "第三方把入口改成 <a>，或原版用 DoL 常见的 div.div-link 时仍应能定位");
+});
+
+test("A3 启动锚点必须认 DoL 真实的 storyCaptionDiv", () => {
+  assert.match(core, /#storyCaptionDiv/, "storyCaption 锚点必须含 storyCaptionDiv，否则该锚点在 DoL 里永远为 0");
+  const block = core.match(/CANARY_SELECTORS = \[([\s\S]*?)\n  \];/);
+  assert.ok(block, "CANARY_SELECTORS 必须存在");
+  assert.equal((block[1].match(/required:\s*true/g) || []).length, 2, "必需锚点必须仍是 2 个（#passages / #ui-bar）");
+});
+
+test("A4 系统页每次重算锚点，不复用挂载期快照", () => {
+  assert.doesNotMatch(index, /state\.canary \|\| C\.selectorCanary/,
+    "系统页若复用挂载期快照，首屏渲染前采样会永远停在 2/7");
+  assert.match(index, /var canary = C\.selectorCanary\(doc\);/);
+});
+
+test("A5 商店筛选面板与颜色按钮跟随主题底色", () => {
+  assert.match(nativeCss, /\.filters-div,\s*\nhtml\[data-ml-native="on"\] \.options-div \{[^}]*background:\s*var\(--mln-surface\) !important/s,
+    "原版 .filters-div / .options-div 是固定 --850 深底，必须被主题接管");
+  assert.match(nativeCss, /\.colour-button \{[^}]*background-color:\s*var\(--mln-surface-2\) !important/s,
+    "颜色选择按钮必须跟随主题，否则浅色主题下是黑底白卡");
 });
 
 test("生命周期与兼容层静态契约：监听摘除、data URL、ctx 空、文件框复用", () => {

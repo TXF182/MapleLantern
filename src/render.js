@@ -825,7 +825,7 @@
 
   function findButton(root, rx, allowAnchor) {
     if (!root) { return null; }
-    var nodes = root.querySelectorAll("button,input[type=button],a");
+    var nodes = root.querySelectorAll("button,input[type=button],a,div.div-link");
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
       /* 原生 Options 只认按钮；第三方入口可能是 <a>，由 allowAnchor 放行。 */
@@ -837,7 +837,14 @@
   }
 
   function findOptionsButton() {
-    /* 原生 Options 是按钮；不要扩大到全文档 <a>，否则正文里恰好叫“选项”的链接会被误认。 */
+    /* 原生 Options 是按钮；不要扩大到全文档 <a>，否则正文里恰好叫“选项”的链接会被误认。
+       DoL 与 CE 的原生菜单项有相当一部分是 div.div-link（内部 a 带 pointer-events:none），
+       只在浮层/侧栏/菜单三个原生根里放宽文字，不放宽到全文档。 */
+    var scoped = [doc.getElementById("customOverlay"), doc.getElementById("ui-bar"), doc.getElementById("menu")];
+    for (var i = 0; i < scoped.length; i++) {
+      var hit = findButton(scoped[i], /^(选项|Options|设置|Settings)$/i, true);
+      if (hit) { return hit; }
+    }
     return findButton(doc, /^(选项|Options)$/i, false);
   }
 
@@ -977,7 +984,7 @@
     dl.appendChild(dlRow(s["sys.storage"], state.storageOK ? s["storage.ok"] : s["storage.no"]));
     dl.appendChild(dlRow(s["sys.motion"], state.settings.motion ? s["motion.system"] : s["motion.off"]));
     dl.appendChild(dlRow(s["sys.mode"], state.settings.theme === "auto" ? s["mode.auto"] : s["mode.manual"]));
-    var canary = state.canary || C.selectorCanary(doc);
+    var canary = C.selectorCanary(doc);
     dl.appendChild(dlRow(s["system.canary"], canary.ok ? (s["system.canaryOk"] + " · " + canary.hit + "/" + canary.total) : (s["system.canaryBad"] + ": " + canary.requiredMissing.join(", "))));
     pane.appendChild(dl);
 
@@ -1020,7 +1027,7 @@
         lang: state.lang,
         repaired: state.repaired,
         stateReadable: !!getVars(),
-        canary: state.canary || C.selectorCanary(doc),
+        canary: C.selectorCanary(doc),
         compat: nativeCompat(),
         at: new Date().toISOString()
       }), null, 2);
@@ -1997,7 +2004,7 @@
         reducedMotion: prefersReduced(), theme: state.settings && state.settings.theme,
         lang: state.lang, repaired: state.repaired, stateReadable: !!getVars(),
         renderMs: state.lastRenderMs,
-        canary: state.canary || C.selectorCanary(doc),
+        canary: C.selectorCanary(doc),
         compat: nativeCompat(),
         at: new Date().toISOString()
       });

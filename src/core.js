@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "1.7.8";
+  var VERSION = "1.7.9";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -732,7 +732,7 @@
     { id: "passage", selector: ".passage", required: false },
     { id: "customOverlay", selector: "#customOverlay", required: false },
     { id: "mobileStats", selector: "#mobileStats", required: false },
-    { id: "storyCaption", selector: "#storyCaption, .storyCaption", required: false },
+    { id: "storyCaption", selector: "#storyCaptionDiv, #storyCaption, .storyCaption", required: false },
     { id: "cheatPage", selector: "#cheat_extended_options", required: false }
   ];
 
