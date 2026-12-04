@@ -34,6 +34,7 @@
     sidebarObserver: null,
     sidebarBar: null,
     sidebarTimer: null,
+    sidebarOpen: false,
     zoomObserver: null,
     zoom: 1,
     sweep: null,
@@ -2782,6 +2783,7 @@
       state.sidebarObserver = null;
     }
     state.sidebarBar = bar;
+    state.sidebarOpen = false;
     if (typeof window.MutationObserver !== "function") { return; }
     state.sidebarObserver = new window.MutationObserver(function () {
       if (state.disposed) { return; }
@@ -2850,19 +2852,33 @@
      只在实际可见且未收起时挂 data-ml-sidebar-open，CSS 再据此隐藏正文。 */
   function syncSidebar() {
     var bar = doc.getElementById("ui-bar");
-    var open = false;
-    if (bar && !bar.classList.contains("stowed")) {
-      try {
-        var cs = window.getComputedStyle(bar);
-        var r = bar.getBoundingClientRect();
-        open = cs.display !== "none" && cs.visibility !== "hidden" &&
-          parseFloat(cs.opacity) !== 0 && r.width > 4 && r.height > 4 &&
-          r.right > 1 && r.left < window.innerWidth;
-      } catch (e) { open = false; }
-    }
     var root = doc.documentElement;
-    if (open) { root.setAttribute("data-ml-sidebar-open", "1"); }
-    else { root.removeAttribute("data-ml-sidebar-open"); }
+    var geo = function () { return bar ? bar.getBoundingClientRect() : null; };
+    var open = false;
+    if (bar) {
+      var cs = null;
+      try { cs = window.getComputedStyle(bar); } catch (e) { cs = null; }
+      /* class 收起、宿主 display:none、样式层不可见，这三种都直接否定，
+         不读布局；只有真要判定「是不是在屏内」时才量。 */
+      if (cs && !bar.classList.contains("stowed") &&
+          cs.display !== "none" && cs.visibility !== "hidden" &&
+          parseFloat(cs.opacity) !== 0) {
+        if (state.sidebarOpen) {
+          /* 已确认展开就沿用上次结论：过渡期间每拍重读几何会强制同步布局，
+             正文跟着一帧一帧重排，打开侧栏时的抖动就是这么来的。 */
+          open = true;
+        } else {
+          var r = geo();
+          open = r.width > 4 && r.height > 4 && r.right > 1 && r.left < window.innerWidth;
+        }
+      }
+    }
+    state.sidebarOpen = open;
+    var want = open ? "1" : null;
+    if (root.getAttribute("data-ml-sidebar-open") !== want) {
+      if (want) { root.setAttribute("data-ml-sidebar-open", want); }
+      else { root.removeAttribute("data-ml-sidebar-open"); }
+    }
   }
 
   function onReady() { schedule(); }
@@ -2871,6 +2887,7 @@
   function onResize() {
     state.ceDirty = true;
     state.zoom = zoomFactor();
+    state.sidebarOpen = false;
     syncSidebar();
     schedule();
   }

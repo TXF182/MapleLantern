@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(>#cheat_extended_options,>#CE_settingsDiv,>
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.12");
+  assert.equal(boot.version, "1.7.13");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1607,4 +1607,57 @@ test("CE 手机端：普通弹层的 left:0 不得压到 CE，CE 必须保留原
     "CE 面板必须左移 17.6em 并贴住视口左缘，才能盖住 2em 侧栏");
   assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,220}?right: 8px !important/,
     "CE 面板右侧必须收回 8px，不能溢出视口");
+});
+
+test("A15 战斗界面的「切换到…行动」必须按原版结构接管，不能只认 macro-link", () => {
+  /* DoL 的 replaceActionLink 是手写 <a onclick>，不带 link-internal / macro-link，
+     玩家点过切换后整排退回原版蓝字。只能按 #replaceAction 结构接管。 */
+  const clean = strip(nativeCss);
+  assert.match(clean,
+    /\[data-ml-native="on"\] #passages \.passage #replaceAction\s*\{[^}]*display:\s*flex !important[^}]*color:\s*transparent/s,
+    "切换栏必须收成 flex，并用整块透明吃掉原版的「|」分隔符");
+  assert.match(clean,
+    /#replaceAction > a\s*\{[^}]*border-radius:\s*999px !important[^}]*background:\s*var\(--mln-surface-2\) !important/s,
+    "切换链接必须变成主题胶囊，不能留原版蓝字");
+  assert.match(clean,
+    /#replaceAction > a\s*\{[^}]*color:\s*var\(--mln-text\) !important/s,
+    "胶囊文字要取回主题前景色");
+  assert.match(clean,
+    /#replaceAction > br\s*\{\s*display:\s*none !important/,
+    "原版换行 <br> 要在 flex 里隐掉，否则胶囊被撑成两行");
+});
+
+test("A16 战斗行动容器必须收成单列，卡片不能被原版 flex row wrap 挤塌", () => {
+  const clean = strip(nativeCss);
+  assert.match(clean,
+    /\[data-ml-native="on"\] #passages \.passage #listContainer\s*\{[^}]*flex-flow:\s*column nowrap !important/s,
+    "#listContainer 原版是 flex row wrap，卡片全宽会互相挤塌");
+  assert.match(clean,
+    /#listContainer > \.Control\s*\{[^}]*width:\s*100% !important/s,
+    "每个部位容器必须独占一行");
+  assert.match(clean,
+    /#listContainer > \.Control > span\s*\{[\s\S]{0,200}?opacity:\s*\.82/s,
+    "部位说明当分组标题，要和卡片同列排布");
+});
+
+test("A17 窄屏抽屉展开时正文让位要等侧栏滑入结束", () => {
+  const clean = strip(nativeCss);
+  assert.match(clean,
+    /@media[^{]*max-width:\s*560px[^{]*\{[\s\S]*?\[data-ml-sidebar-open="1"\] #story\s*\{[^}]*visibility 0s linear \.2s/s,
+    "可见性切换必须延迟 200ms，等原版 0.2s 的侧栏滑入结束，不能一开就白屏");
+  assert.match(clean,
+    /\[data-ml-native="on"\] #story\s*\{\s*transition:\s*margin-left \.2s ease-in, visibility 0s linear 0s/,
+    "收起方向必须零延迟恢复正文");
+});
+
+test("A18 syncSidebar 不能在开合过渡里每拍重读几何", () => {
+  assert.match(native,
+    /function syncSidebar\(\)[\s\S]{0,200}?getBoundingClientRect[\s\S]{0,600}?state\.sidebarOpen/,
+    "展开态必须命中缓存，几何只在首次判定/收起后重新展开时才量");
+  assert.match(native,
+    /getAttribute\("data-ml-sidebar-open"\) !== want/,
+    "同值不能重复写属性，否则每次都触发样式失效");
+  assert.match(native,
+    /bar\.classList\.contains\("stowed"\)[\s\S]{0,400}?cs\.display !== "none"/,
+    "class 只是快速否定，宿主 display:none 收起仍必须能识别");
 });

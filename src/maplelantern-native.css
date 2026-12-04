@@ -5906,3 +5906,81 @@ html[data-ml-native="on"] .skinToneRange input[type="range"]::-moz-range-thumb {
     background: var(--mln-surface-2);
   }
 }
+
+/* ---------------------------------------------------------------- 战斗界面
+   战斗页的「切换到可选 / 反抗 / 一般行动」是 DoL 手写的 <a onclick>，不带
+   link-internal / macro-link，灯台所有选项卡片规则都匹配不到；点过切换后
+   整排退回原版蓝字，玩家看到的就是「UI 退回原版」。
+   行动按钮本身挂在 #listContainer > .Control 里，原版容器是 flex row wrap，
+   卡片是全宽的，不收成单列会互相挤塌。
+   这里按原版真实结构（#replaceAction / #listContainer）接管，不依赖 class。 */
+html[data-ml-native="on"] #passages .passage #replaceAction {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 6px !important;
+  margin: 2px 0 10px !important;
+  /* 原版用「|」当分隔符，是裸文本节点，选择器碰不到；整块透明再由 a 取回颜色。 */
+  color: transparent;
+}
+
+html[data-ml-native="on"] #passages .passage #replaceAction > a {
+  display: inline-flex !important;
+  align-items: center;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 4px 12px !important;
+  border: 1px solid var(--mln-border) !important;
+  border-radius: 999px !important;
+  background: var(--mln-surface-2) !important;
+  color: var(--mln-text) !important;
+  font-size: 12.5px !important;
+  line-height: 1.3 !important;
+  text-decoration: none !important;
+}
+
+html[data-ml-native="on"] #passages .passage #replaceAction > a:hover {
+  background: var(--mln-surface-3) !important;
+  border-color: var(--mln-border-strong, var(--mln-border)) !important;
+  color: var(--mln-accent) !important;
+}
+
+html[data-ml-native="on"] #passages .passage #replaceAction > br {
+  display: none !important;
+}
+
+html[data-ml-native="on"] #passages .passage #listContainer {
+  display: flex !important;
+  flex-flow: column nowrap !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+html[data-ml-native="on"] #passages .passage #listContainer > .Control {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0;
+}
+
+/* 部位说明（Your left hand is free.）当分组标题，跟着卡片一起排。 */
+html[data-ml-native="on"] #passages .passage #listContainer > .Control > span {
+  display: block;
+  margin: 2px 0 4px;
+  color: var(--mln-text);
+  opacity: .82;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* 窄屏侧栏是抽屉：展开时正文让位。原版 #story 的 margin 在 <=632px 恒为
+   3em，立刻切 visibility 会在侧栏还没滑到位时就把正文整块抹掉，观感是
+   「点开侧栏正文先白一下」。把隐藏延后到滑入结束（200ms），收起仍即时恢复。 */
+@media screen and (max-width: 560px) {
+  html[data-ml-native="on"] #story {
+    transition: margin-left .2s ease-in, visibility 0s linear 0s;
+  }
+
+  html[data-ml-native="on"][data-ml-sidebar-open="1"] #story {
+    transition: margin-left .2s ease-in, visibility 0s linear .2s;
+  }
+}
