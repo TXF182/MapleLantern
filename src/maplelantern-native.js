@@ -1531,12 +1531,18 @@
   }
 
   function isCePanelActive(tabs, overlay) {
-    if (!tabs || !overlay) { return false; }
+    if (!overlay) { return false; }
     if (overlay.hidden) { return false; }
     try {
       if (overlay.classList.contains("hidden")) { return false; }
     } catch (e) { /* 旧 WebView 的 classList 异常时按可见处理 */ }
-    return true;
+    if (tabs) { return true; }
+    /* 页签容器可能是 .CEtab / #CE_settingsDiv，或面板刚打开还没插进来；只要
+       弹层里出现 CE 节点就按 CE 面板处理 —— CSS 的让位全靠 data-mln-ce 属性，
+       属性设不上就会被灯台的标题栏/页签规则接管。 */
+    try {
+      return !!(overlay.querySelector("#cheat_extended_options, .CEtab, .CEbuttonBar, .CEDISPLAY, #CE_settingsDiv, #mce-root"));
+    } catch (e) { return false; }
   }
 
   function setImp(el, prop, val) {
@@ -1741,24 +1747,8 @@
     if (!closeBtn) { return; }
 
     closeBtn.setAttribute("data-mln-close", "1");
-    setImp(closeBtn, "right", "32px");
-    setImp(closeBtn, "top", "4px");
-    setImp(closeBtn, "width", "44px");
-    setImp(closeBtn, "height", "44px");
-    setImp(closeBtn, "min-height", "44px");
-    setImp(closeBtn, "max-height", "44px");
-    setImp(closeBtn, "min-width", "44px");
-    setImp(closeBtn, "max-width", "44px");
-    setImp(closeBtn, "font-size", "20px");
-    setImp(closeBtn, "line-height", "1");
-    setImp(closeBtn, "padding", "0");
-    setImp(closeBtn, "box-sizing", "border-box");
-    setImp(closeBtn, "z-index", "1000");
-    setImp(closeBtn, "touch-action", "none");
-    setImp(closeBtn, "-webkit-tap-highlight-color", "transparent");
-    setImp(closeBtn, "-webkit-touch-callout", "none");
-    setImp(closeBtn, "user-select", "none");
-    setImp(closeBtn, "-webkit-user-select", "none");
+    /* 44×44 + right:32 会压掉标题右端的页签，也会把 ✖ 推离原版 right:12px；
+       尺寸、定位、配色全部交还原版 CSS，这里只留 data-mln-close 标记。 */
 
     if (closeBtn.__mlnCloseBound === true) { return; }
     closeBtn.__mlnCloseBound = true;
@@ -1846,75 +1836,6 @@
        正文换页的十几次 apply 不再重复扫 300 个元素。 */
     if (state.ceReady && !state.ceDirty) { return; }
     state.perf.ceNorm++;
-    var vw = doc.documentElement.clientWidth || window.innerWidth || 390;
-    var imp = setImp;
-    var themeColor = function (name, fallback) {
-      try {
-        var v = window.getComputedStyle(doc.documentElement).getPropertyValue(name).trim();
-        return v || fallback;
-      } catch (e) { return fallback; }
-    };
-    var tint = function (hex, alpha) {
-      var h = String(hex || "").replace(/^#/, "");
-      if (h.length === 3) { h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2); }
-      if (h.length !== 6) { return "rgba(5, 7, 15, " + alpha + ")"; }
-      var r = parseInt(h.slice(0, 2), 16);
-      var g = parseInt(h.slice(2, 4), 16);
-      var b = parseInt(h.slice(4, 6), 16);
-      return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
-    };
-    if (vw <= 899) {
-      /* CE 面板已从视口左缘 0 起画，右侧只留 8px；普通弹层仍保持左右各 8px。
-         宽度必须写死，width:auto 会在主菜单复用 overlay 时留下收缩态。 */
-      var ceGap = overlay.getAttribute("data-mln-ce") === "1" ? 8 : 16;
-      imp(overlay, "width", "calc(100vw - " + ceGap + "px)");
-      imp(overlay, "max-width", "calc(100vw - " + ceGap + "px)");
-      /* 再叠一层本地视口上限：小于 100% 时本地视口比 100vw 大，大于 100% 时更小。 */
-      imp(overlay, "width", "calc(var(--ml-vw, 100vw) - " + ceGap + "px)");
-      imp(overlay, "max-width", "calc(var(--ml-vw, 100vw) - " + ceGap + "px)");
-      imp(overlay, "box-sizing", "border-box");
-      imp(overlay, "overflow-x", "hidden");
-      imp(content, "width", "auto");
-      imp(content, "max-width", "100%");
-      imp(content, "box-sizing", "border-box");
-      imp(content, "overflow-x", "hidden");
-      imp(tabs, "width", "100%");
-      imp(tabs, "max-width", "100%");
-      imp(tabs, "box-sizing", "border-box");
-    }
-    /* 一部分 Android WebView 不支持 color-mix()，CSS 里的半透明会整条失效；
-       这里用主题 --mln-bg / --mln-surface 算成 rgba 直接写 inline。 */
-    var bg = themeColor("--mln-bg", "#0B0D10");
-    var surface = themeColor("--mln-surface", "#12161B");
-    if (overlay) {
-      imp(overlay, "background-color", tint(bg, 0.60));
-      imp(overlay, "background-image", "var(--mln-page-texture)");
-      imp(overlay, "background-size", "cover");
-      imp(overlay, "background-repeat", "no-repeat");
-      imp(overlay, "background-attachment", "fixed");
-    }
-    if (content) {
-      imp(content, "background-color", tint(surface, 0.64));
-      imp(content, "background-image", "var(--mln-page-texture), var(--mln-surface-texture)");
-      imp(content, "background-size", "cover");
-      imp(content, "background-repeat", "no-repeat");
-      imp(content, "background-attachment", "fixed");
-    }
-    imp(tabs, "flex-wrap", "nowrap");
-    imp(tabs, "overflow-x", "auto");
-    imp(tabs, "overflow-y", "hidden");
-    imp(tabs, "scrollbar-width", "thin");
-    imp(tabs, "-webkit-overflow-scrolling", "touch");
-    var twoLevel = !!(tabs.querySelector(".CE-category-bar, .CE-subtab-bar, .CE-category, .CE-subtab"));
-    if (twoLevel) { tabs.setAttribute("data-mln-ce-two-level", "1"); }
-    else { tabs.removeAttribute("data-mln-ce-two-level"); }
-    /* 1.20.4 的七页签改成 grid/固定列后仍会折成 5+2 两行。只设 flex-wrap 对
-       grid 无效，必须同时把容器改回 flex；平铺页签用等分，两层页签用横滚。 */
-    if (!twoLevel) {
-      imp(tabs, "display", "flex");
-      imp(tabs, "align-items", "stretch");
-      imp(tabs, "gap", "6px");
-    }
     var selectedTab = findCeSelectedTab(tabs);
     var selectedLabel = selectedTab ? (selectedTab.textContent || "").trim() : "";
     var isTeleport = selectedLabel.indexOf("传送") >= 0;
@@ -1923,209 +1844,6 @@
         overlay.setAttribute("data-mln-ce-page", "teleport");
       } else if (overlay.getAttribute("data-mln-ce-page") === "teleport") {
         overlay.removeAttribute("data-mln-ce-page");
-      }
-    }
-    var tabButtons = tabs.querySelectorAll("button");
-    for (var t = 0; t < tabButtons.length; t++) {
-      var tb = tabButtons[t];
-      tb.setAttribute("data-mln-tab", "1");
-      imp(tb, "width", "auto");
-      imp(tb, "min-width", "0");
-      imp(tb, "max-width", "100%");
-      imp(tb, "height", "34px");
-      imp(tb, "min-height", "34px");
-      imp(tb, "padding", "3px 5px");
-      imp(tb, "font-size", "11px");
-      imp(tb, "letter-spacing", "0");
-      imp(tb, "text-indent", "0");
-      imp(tb, "line-height", "1.2");
-      imp(tb, "white-space", "nowrap");
-      imp(tb, "border-radius", "8px");
-      /* 先按内容宽度排；只有总宽真的放得下时才等分填满。放不下就保留
-         自然宽度 + 横向滚动，不能把 9 个页签压成一行省略号（CE 一级菜单
-         原本可以滑，压扁后会变成“无法滑动”）。 */
-      imp(tb, "flex", "0 0 auto");
-    }
-    if (!twoLevel) {
-      var tabOverflow = tabs.scrollWidth > tabs.clientWidth + 2;
-      if (!tabOverflow) {
-        for (var f = 0; f < tabButtons.length; f++) { imp(tabButtons[f], "flex", "1 1 0"); }
-      }
-      imp(tabs, "padding-bottom", tabOverflow ? "4px" : "0");
-    }
-    /* CE 的关闭按钮在 title 层，由 syncCeClose 统一接管；这里只给页签栏
-       留出按钮占位（right 14 + 36 = 50px），避免第一行页签被按钮压住。 */
-    var catBar = tabs.querySelector(".CE-category-bar");
-    if (catBar) {
-      /* padding-right 只加在滚动内容的尾部，不能阻止页签滚到关闭按钮下面。
-         直接把分类栏收窄 50px，右侧留出真正的空白缺口。 */
-      imp(catBar, "width", "calc(100% - 50px)");
-      imp(catBar, "max-width", "calc(100% - 50px)");
-      imp(catBar, "box-sizing", "border-box");
-    }
-    /* 单行页签必然有滚动余量，右边缘直接切断文字像“坏了”。加一层不吃事件的
-       渐隐，提示还能横向滑，同时不遮关闭按钮。 */
-    var barNodes = tabs.querySelectorAll(".CE-category-bar, .CE-subtab-bar, .CEbuttonBar");
-    for (var f = 0; f < barNodes.length; f++) {
-      var bar = barNodes[f];
-      var oldFade = bar.querySelector(".mln-tab-fade");
-      if (oldFade && oldFade.parentNode) { oldFade.parentNode.removeChild(oldFade); }
-      if (bar.scrollWidth > bar.clientWidth + 2) {
-        imp(bar, "position", "relative");
-        var fade = doc.createElement("span");
-        fade.className = "mln-tab-fade";
-        fade.setAttribute("aria-hidden", "true");
-        fade.style.cssText = "position:absolute;top:0;right:0;width:26px;height:100%;pointer-events:none;z-index:2;background:linear-gradient(90deg,rgba(5,8,19,0)," + tint(bg, 0.82) + ")";
-        bar.appendChild(fade);
-      }
-    }
-    /* 传送页的地点列表在 1.20.4 里是“按行内文本自然换行”的链接组：三项一行，
-       行宽由文字长度决定，长地名贴到面板右缘、组间留大洞。这里只在该页把
-       含三个以上地点链接的容器收成纵向列表，每个直接子项占满一行；不改
-       页面级状态条，也不碰其它页签。 */
-    if (isTeleport && content) {
-      var locText = (content.textContent || "").replace(/\s+/g, " ");
-      if (locText.indexOf("城镇地点") >= 0 || locText.indexOf("城镇街道") >= 0) {
-        var locNodes = content.querySelectorAll("*");
-        for (var ln = 0; ln < locNodes.length && ln < 300; ln++) {
-          var loc = locNodes[ln];
-          if (loc.children.length < 2) { continue; }
-          if (loc.querySelector("input, select, textarea")) { continue; }
-          var links = loc.querySelectorAll("a").length;
-          if (links < 3) { continue; }
-          /* 只收最内层列表：外层容器交给内层行自己排，避免把整个内容区
-             改成 flex 后影响别的块级装饰。 */
-          var hasInnerList = false;
-          for (var lk = 0; lk < loc.children.length; lk++) {
-            var kid = loc.children[lk];
-            if (kid.children.length >= 2 && kid.querySelectorAll("a").length >= 3) {
-              hasInnerList = true;
-              break;
-            }
-          }
-          if (hasInnerList) { continue; }
-          /* 1.20.4 的地点是 `<<icon>><<link>>` 交替平铺：如果直接把每个直接
-             子项都撑满一行，图标会和地名各占一行。先把相邻的「图标 + 链接」
-             包成一行，剩下的标题/纯文本仍按原顺序保留。 */
-          var pairKids = Array.prototype.slice.call(loc.children);
-          for (var lp = 0; lp + 1 < pairKids.length; lp++) {
-            var p1 = pairKids[lp];
-            var p2 = pairKids[lp + 1];
-            if (p1.parentNode !== loc || p2.parentNode !== loc) { continue; }
-            var iconFirst = isCeIconNode(p1) && isCeAnchorNode(p2);
-            var linkFirst = isCeAnchorNode(p1) && isCeIconNode(p2);
-            if (!iconFirst && !linkFirst) { continue; }
-            var row = doc.createElement("div");
-            row.className = "mln-ce-loc-row";
-            row.setAttribute("data-mln-ce-loc-row", "1");
-            loc.insertBefore(row, p1);
-            row.appendChild(p1);
-            row.appendChild(p2);
-            lp++;
-          }
-          imp(loc, "display", "flex");
-          imp(loc, "flex-direction", "column");
-          imp(loc, "align-items", "stretch");
-          imp(loc, "gap", "6px");
-          for (var lc = 0; lc < loc.children.length; lc++) {
-            var lchild = loc.children[lc];
-            if (isCeIconNode(lchild)) { continue; }
-            imp(lchild, "width", "100%");
-            imp(lchild, "max-width", "100%");
-            imp(lchild, "flex", "0 0 auto");
-            imp(lchild, "box-sizing", "border-box");
-          }
-        }
-      }
-    }
-    var scope = content || overlay;
-    if (!scope) { return; }
-    var buttons = scope.querySelectorAll("button");
-    for (var b = 0; b < buttons.length && b < 320; b++) {
-      var btn = buttons[b];
-      if (btn.getAttribute("data-mln-tab") || btn.getAttribute("data-mln-close")) { continue; }
-      /* 原版 <<numberStepper>> 的箭头按钮里是两个 .fa-icon 叠合成的 |< … >|，
-         尺寸和内边距必须完全交给原版 CSS。通用按钮规则给 3px 7px 内边距后，
-         32px 宽只剩 4px 内容区，两根图标会被挤出按钮，表现就是「箭头错位」。
-         CSS 的 !important 也压不过这里的 inline !important，只能在入口跳过。 */
-      if (btn.classList.contains("numberStepper") ||
-          (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains("numberStepperGroup"))) { continue; }
-      var label = (btn.textContent || "").trim();
-      /* 用户要求按钮按 CE 原版排布：不再对普通按钮统一强制字号/内边距/最小高，
-         交还原版几何；仅保留状态条纯箭头按钮的固定 34px（否则箭头继承超大字号被撑成整块）。 */
-      if (/^[<>‹›←→«»▲▼◀▶⏪⏩]+$/.test(label)) {
-        imp(btn, "width", "34px");
-        imp(btn, "min-width", "34px");
-        imp(btn, "max-width", "34px");
-        imp(btn, "height", "34px");
-        imp(btn, "padding", "0");
-        imp(btn, "font-size", "16px");
-      }
-    }
-    /* 只把“页面级分栏”收成一列：格子里直接放两个按钮的是状态条本体，
-       把它压成一列会把左右箭头叠到数值上方。 */
-    var nodes = scope.querySelectorAll("*");
-    for (var n = 0; n < nodes.length && n < 300; n++) {
-      var el = nodes[n];
-      if (el.tagName === "BUTTON") { continue; }
-      /* 原版 <<numberStepper>> 的整棵子树（容器/标题行/箭头组/数值/图标 span）
-         必须完全交还原版 CSS。这里再叠 max-width/min-width/overflow-wrap 等
-         inline !important，会把 .doubleIcon span 的 -12px 叠合与数值垂直居中
-         打乱，表现就是“箭头仍错位 + 竖线像分隔符”。整树入口跳过。 */
-      if (el.closest && el.closest(".numberStepperContainer")) { continue; }
-      /* CE 的内部容器常带固定宽度（实测 teleport 列表 598px，父容器只有
-         374px）。不逐层收回 max-width，overlay 会把它裁在右边，箭头和地点
-         就会“超出边框”。min-width:0 允许 flex/grid 子项真正压缩。 */
-      imp(el, "max-width", "100%");
-      imp(el, "min-width", "0");
-      imp(el, "box-sizing", "border-box");
-      imp(el, "overflow-wrap", "anywhere");
-      /* 部分 CE 皮肤把状态条箭头做成 <div>/<span> 而不是 <button>，
-         只用按钮规则会漏掉，箭头仍会撑成整格。只认“叶子节点 + 纯箭头文字”，
-         带子元素的包裹层（文字同样是 ‹<）不会被误缩。 */
-      if (!el.children.length && /^[<>‹›←→«»▲▼◀▶⏪⏩]+$/.test((el.textContent || "").trim())) {
-        imp(el, "width", "34px");
-        imp(el, "min-width", "34px");
-        imp(el, "max-width", "34px");
-        imp(el, "height", "34px");
-        imp(el, "min-height", "34px");
-        imp(el, "padding", "0");
-        imp(el, "font-size", "16px");
-        imp(el, "line-height", "34px");
-        imp(el, "text-align", "center");
-        imp(el, "flex", "0 0 auto");
-      }
-      var cs = null;
-      try { cs = window.getComputedStyle(el); } catch (e) { cs = null; }
-      if (!cs) { continue; }
-      var directButtons = 0;
-      for (var c = 0; c < el.children.length; c++) {
-        if (el.children[c].tagName === "BUTTON") { directButtons++; }
-      }
-      /* 状态条也常是 grid/flex：里面一定有 ◀ ▶ 这类纯箭头按钮。
-         只有“没有箭头按钮”的容器才是传送地点这类分栏列表，才收成一列；
-         否则会把左右箭头叠到数值上方/下方。 */
-      var arrowButton = false;
-      var bs = el.querySelectorAll("button");
-      for (var q = 0; q < bs.length && q < 24; q++) {
-        if (/^[<>‹›←→«»▲▼◀▶⏪⏩]+$/.test((bs[q].textContent || "").trim())) { arrowButton = true; break; }
-      }
-      var display = cs.display || "";
-      if (display.indexOf("grid") >= 0 && !arrowButton) {
-        var cols = cs.gridTemplateColumns || "";
-        if (cols && cols !== "none" && cols.split(" ").length > 1) {
-          imp(el, "grid-template-columns", "minmax(0, 1fr)");
-        }
-      }
-      if (parseFloat(cs.columnCount) > 1) { imp(el, "column-count", "1"); }
-      /* 传送地点这类 flex-wrap 列表：每项占满一行，避免两列参差。 */
-      if (display.indexOf("flex") >= 0 && cs.flexWrap === "wrap" && !arrowButton &&
-          el.children.length >= 4 &&
-          !el.querySelector("input, select, textarea")) {
-        for (var k = 0; k < el.children.length; k++) {
-          imp(el.children[k], "flex-basis", "100%");
-          imp(el.children[k], "max-width", "100%");
-        }
       }
     }
     state.ceReady = true;

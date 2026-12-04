@@ -680,7 +680,7 @@ test("只读：原生层全程不写 State.variables", async () => {
   assert.equal(getWrites(), 0, "出现了 State.variables 写入");
 });
 
-test("CE 平铺页签：七颗胶囊同一行等分，不被 1.20.4 的 grid 撑成两行", async () => {
+test("CE 平铺页签：灯台不写 inline，排布交还原版", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -692,15 +692,12 @@ test("CE 平铺页签：七颗胶囊同一行等分，不被 1.20.4 的 grid 撑
   await tick(w, 320);
   const tabs = content.querySelector("#cheat_extended_options");
   assert.ok(tabs, "CE 面板应存在");
-  assert.equal(tabs.style.getPropertyValue("display"), "flex", "页签容器必须从 grid 改回 flex");
-  assert.equal(tabs.style.getPropertyValue("flex-wrap"), "nowrap", "页签必须单行");
+  assert.equal(tabs.getAttribute("style") || "", "", "页签容器不得被灯台写 inline 布局");
   const buttons = tabs.querySelectorAll("button");
   assert.equal(buttons.length, 7);
   for (const b of buttons) {
-    assert.equal(b.getAttribute("data-mln-tab"), "1", "页签应被标记，避免被内容按钮规则二次改写");
-    assert.equal(b.style.getPropertyValue("width"), "auto", "固定 100px 必须被解除");
-    assert.equal(b.style.getPropertyValue("font-size"), "11px");
-    assert.match(b.style.getPropertyValue("flex"), /^1 1 0(px)?$/, "平铺页签应等分一行");
+    assert.ok(!/width|font-size|border-radius|flex/.test(b.getAttribute("style") || ""),
+      "页签按钮外观与排布交还原版，不得写 inline，实际: " + (b.getAttribute("style") || ""));
   }
 });
 
@@ -738,7 +735,7 @@ test("CE numberStepper：非按钮循环整树跳过，不写 inline 破坏叠�
   }
 });
 
-test("CE 传送页：地点行内列表收成纵向行，长地名不再越出右缘", async () => {
+test("CE 传送页：只打页面标记，列表布局交还原版", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -755,12 +752,10 @@ test("CE 传送页：地点行内列表收成纵向行，长地名不再越出�
   const overlay = w.document.getElementById("customOverlay");
   const list = content.querySelector("#loc-list");
   assert.equal(overlay.getAttribute("data-mln-ce-page"), "teleport", "传送页应打上页面标记");
-  assert.equal(list.style.getPropertyValue("display"), "flex");
-  assert.equal(list.style.getPropertyValue("flex-direction"), "column", "地点列表应收成纵向");
-  assert.equal(list.children[0].style.getPropertyValue("width"), "100%", "每个地点占满一行");
+  assert.equal(list.getAttribute("style") || "", "", "地点列表不得被灯台改成纵向 flex");
 });
 
-test("CE 传送页：图标与链接交替平铺时按对子收成一行", async () => {
+test("CE 传送页：图标与链接交还原版平铺，不插入包装行", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -778,18 +773,12 @@ test("CE 传送页：图标与链接交替平铺时按对子收成一行", async
   await tick(w, 320);
   const list = content.querySelector("#loc-list");
   const rows = list.querySelectorAll('[data-mln-ce-loc-row="1"]');
-  assert.equal(rows.length, 3, "三组图标+链接应包成三行");
-  assert.ok(list.querySelector("b"), "分组标题必须保留在列表里");
-  for (const row of rows) {
-    assert.ok(row.querySelector("img.icon"), "每行必须保留图标");
-    assert.ok(row.querySelector("a"), "每行必须保留链接");
-  }
-  assert.equal(list.style.getPropertyValue("flex-direction"), "column");
-  const looseIcons = Array.from(list.children).filter((n) => !n.matches('[data-mln-ce-loc-row="1"]') && n.tagName === "IMG");
-  assert.equal(looseIcons.length, 0, "图标不得再作为列表的独立行");
+  assert.equal(rows.length, 0, "灯台不得再插入地点包装行");
+  assert.ok(list.querySelector("b"), "分组标题必须保持原样");
+  assert.equal(list.getAttribute("style") || "", "", "列表容器不得被写 inline 布局");
 });
 
-test("CE 关闭按钮：标题层按钮必须被接管、向内收 32px 并在 pointerdown 关闭", async () => {
+test("CE 关闭按钮：尺寸交还原版，pointerdown 仍能关闭", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -811,11 +800,11 @@ test("CE 关闭按钮：标题层按钮必须被接管、向内收 32px 并在 p
 
   const btn = title.querySelector(".CE-close-btn");
   assert.ok(btn, "CE 关闭按钮必须在标题层");
-  assert.equal(btn.getAttribute("data-mln-close"), "1", "标题层按钮必须被灯台接管");
-  assert.equal(btn.style.getPropertyValue("right"), "32px", "必须离开 Android 侧边手势区");
-  assert.equal(btn.style.getPropertyValue("width"), "44px", "触控区必须放大到 44px");
-  assert.equal(btn.style.getPropertyValue("height"), "44px");
-  assert.equal(btn.style.getPropertyValue("touch-action"), "none");
+  assert.equal(btn.getAttribute("data-mln-close"), "1", "标题层按钮仍标记为灯台识别对象");
+  assert.equal(btn.style.getPropertyValue("right"), "", "不得改写原版 right:12px");
+  assert.equal(btn.style.getPropertyValue("width"), "", "不得把 24px 放大成 44px");
+  assert.equal(btn.style.getPropertyValue("height"), "");
+  assert.equal(btn.style.getPropertyValue("touch-action"), "");
 
   const down = new w.Event("pointerdown", { bubbles: true, cancelable: true });
   btn.dispatchEvent(down);
@@ -826,7 +815,7 @@ test("CE 关闭按钮：标题层按钮必须被接管、向内收 32px 并在 p
   btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
   assert.equal(closed, 1, "pointerdown 之后的合成 click 不得重复关闭");
 
-  /* CE 重开面板会换一个新按钮；页签结构没变时也必须重新接管。 */
+  /* CE 重开面板会换一个新按钮；页签结构没变时也必须重新识别。 */
   overlay.classList.remove("hidden");
   overlay.parentNode.classList.remove("hidden");
   title.innerHTML =
@@ -834,8 +823,8 @@ test("CE 关闭按钮：标题层按钮必须被接管、向内收 32px 并在 p
     '<button class="CE-close-btn">✖</button>';
   await tick(w, 400);
   const btn2 = title.querySelector(".CE-close-btn");
-  assert.equal(btn2.getAttribute("data-mln-close"), "1", "新按钮必须重新接管");
-  assert.equal(btn2.style.getPropertyValue("right"), "32px");
+  assert.equal(btn2.getAttribute("data-mln-close"), "1", "新按钮必须重新标记");
+  assert.equal(btn2.style.getPropertyValue("right"), "", "新按钮同样不得改尺寸");
   btn2.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
   assert.equal(closed, 2, "新按钮的 pointerdown 必须能关闭");
 });
@@ -1118,7 +1107,7 @@ test("性能：状态卡同值不重复写，数值变化仍更新", async () =>
   assert.equal(w.MapleLanternNative.stats().writes > steady.writes, true, "变化时应产生写入");
 });
 
-test("1.1.18：CE 关闭后 #customOverlay 的内联宽度必须还原", async () => {
+test("1.1.18：CE 面板不写 inline 宽度，关闭后标记与样式都还原", async () => {
   const { w } = createEnv();
   await tick(w);
   w.innerWidth = 390;
@@ -1134,10 +1123,10 @@ test("1.1.18：CE 关闭后 #customOverlay 的内联宽度必须还原", async (
   content.appendChild(tabs);
   w.MapleLanternNative.refresh();
   await tick(w, 200);
-  assert.ok(overlay.getAttribute("style").includes("width"),
-    "CE 打开时应写入宽度约束");
-  /* 手机端 CSS 靠这两个标记把 CE 从普通弹层的 left:0 里分流出来；
-     标记缺失时面板会从侧栏右缘开始并溢出屏幕右缘。 */
+  assert.equal(overlay.style.getPropertyValue("width"), "",
+    "CE 面板的宽度与排版交还原版，灯台不得写 inline 宽度");
+  /* 手机端 CSS 靠这两个标记把 CE 面板与灯台自己的弹层分流；
+     标记缺失时 CE 会被灯台的标题栏/页签规则接管。 */
   assert.equal(overlay.getAttribute("data-mln-ce"), "1",
     "CE 打开时必须给 #customOverlay 打上 CE 标记");
   assert.equal(w.document.getElementById("customOverlayContainer").getAttribute("data-mln-ce-host"), "1",

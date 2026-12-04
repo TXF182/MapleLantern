@@ -30,11 +30,11 @@ const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 /* 第三方 cheat overlay 的排除前导：CheatExtended 落在 #customOverlayContent 内，
    带 #cheat_extended_options / #CE_settingsDiv / .CEtab；MapleBirchCE 则是 #mce-root。
    1.7.10 起只认直接子元素——后代式 :has() 会让浮层里任意一个 CE 残留节点废掉全部主题规则。 */
-const FOREIGN_GUARD = ":not\\(:has\\(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root\\)\\)";
+const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(?:#cheat_extended_options,)?#CE_settingsDiv,>\\.CEtab,>\\.CEbuttonBar,>\\.CEDISPLAY,>#mce-root\\)\\)";
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.0");
+  assert.equal(boot.version, "1.8.1");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -502,7 +502,7 @@ test("CE 步进器 doubleIcon：bar+chevron 按字号缩放贴合并上抬对齐
     "bar 的 1px margin-bottom 微调必须清掉，避免叠加进上抬量");
 });
 
-test("1.1.18：CE 关闭后必须还原 #customOverlay 内联样式", () => {
+test("1.1.18：CE 面板不写 inline 布局，关闭时标记与样式都还原", () => {
   assert.match(native, /function rememberCeStyle/,
     "打开 CE 前必须记录 #customOverlay / #customOverlayContent 的原始 inline style");
   assert.match(native, /function restoreCeStyle/,
@@ -512,17 +512,15 @@ test("1.1.18：CE 关闭后必须还原 #customOverlay 内联样式", () => {
   assert.match(native, /removeProperty\(CE_LAYOUT_PROPS\[p\]\)/,
     "即使 CE 自己写过 width:auto，关闭时也要清掉布局属性");
   assert.match(native, /function isCePanelActive/,
-    "必须同时判断页签存在与 overlay 是否 hidden");
+    "必须能判断 CE 面板是否活跃");
+  assert.match(native, /overlay\.querySelector\("#cheat_extended_options/,
+    "页签容器缺失时也要按弹层内的 CE 节点识别，属性才设得上");
   assert.match(native, /if \(!active\)[\s\S]{0,140}restoreCeStyle/,
     "watchOverlay 发现 CE 不活跃时要立刻还原，不能直接 return");
-  assert.match(native, /imp\(overlay, "width", "calc\(100vw - " \+ ceGap \+ "px\)"\)/,
-    "手机端宽度必须是明确视口宽度，不能用 width:auto 收缩到左侧；回退值也要随 CE/普通弹层取 8/16");
-  assert.match(native, /var ceGap = overlay\.getAttribute\("data-mln-ce"\) === "1" \? 8 : 16/,
-    "CE 面板从视口左缘 0 起画，右侧必须只留 8px，不能沿用普通弹层的 16px");
-  assert.match(native, /calc\(var\(--ml-vw, 100vw\) - " \+ ceGap \+ "px\)/,
-    "CE 宽度要跟随本地视口变量，避免 100vw 与 WebView 可视宽度不等");
-  assert.doesNotMatch(native, /imp\(overlay, "width", "auto"\)/,
-    "width:auto 会在主菜单复用 overlay 时留下收缩态");
+  assert.doesNotMatch(native, /imp\(overlay, "width", "calc\(100vw - "/,
+    "CE 面板宽度与排版交还原版，不得写 inline 宽度");
+  assert.doesNotMatch(native, /var ceGap = overlay\.getAttribute/,
+    "不得再按 CE/普通弹层分流宽度");
 });
 
 test("1.1.15：正文图标按钮不得被 background 简写清空图标", () => {
@@ -576,10 +574,13 @@ test("1.1.12：移动端背景锚定视口，长页底部不再露出渐变截�
     "fixed 被旧 WebView 忽略时仍要有底色兜底");
   assert.match(native, /selectedLabel\.indexOf\("传送"\) >= 0/);
   assert.match(native, /setAttribute\("data-mln-ce-page", "teleport"\)/);
-  assert.match(native, /data-mln-ce-loc-row/);
   assert.match(native, /function findCeSelectedTab/);
-  assert.match(nativeCss, /data-mln-ce-loc-row="1"/);
-  assert.match(native, /flex-direction", "column"/);
+  assert.doesNotMatch(native, /data-mln-ce-loc-row/,
+    "传送页地点列表交还原版，不得再插入包装行");
+  assert.doesNotMatch(nativeCss, /data-mln-ce-loc-row="1"/,
+    "CSS 也不得残留地点行样式");
+  assert.doesNotMatch(native, /imp\(loc, "flex-direction", "column"\)/,
+    "不得再把地点列表改成纵向 flex");
 });
 
 test("普通弹层：主题页纹理与半透明材质透出，不只是纯色底", () => {
@@ -600,8 +601,8 @@ test("赛博朋克主题：默认调色板、双 CSS 入口与设置项齐全，
   assert.match(css, /赛博朋克主题装饰/);
   assert.match(nativeCss, /data-ml-theme="cyberpunk"\]\s*\{[\s\S]*--mln-accent:\s*#00E5FF/);
   assert.match(nativeCss, /赛博朋克主题装饰/);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlay:not\(:has\(>#cheat_extended_options[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#05070F 58%,\s*transparent\)/s);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlayContent:not\(:has\(>#cheat_extended_options[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#080D19 62%,\s*transparent\)/s);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlay:not\(\[data-mln-ce="1"\]\):not\(:has\(>#CE_settingsDiv[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#05070F 58%,\s*transparent\)/s);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlayContent:not\(\[data-mln-ce-content="1"\]\):not\(:has\(>#CE_settingsDiv[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#080D19 62%,\s*transparent\)/s);
   for (const old of ["amber", "jade", "grass", "star"]) {
     assert.ok(core.includes("theme." + old), "旧主题 " + old + " 不应被删除");
   }
@@ -826,48 +827,51 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
   /* CE：不依赖 :has() 的实体规则 + 视口硬约束 + 箭头回缩。 */
   assert.match(nativeCss, /#customOverlay #cheat_extended_options/);
   assert.doesNotMatch(nativeCss, /#customOverlay:has\(#cheat_extended_options/,
-    "CE 关键规则不得再依赖 :has()（Android WebView 可能整条丢弃）");
+    "CE 关键规则不得依赖 :has()（Android WebView 可能整条丢弃）");
   assert.match(nativeCss, /max-width: calc\(100vw - 16px\) !important/);
   assert.match(nativeCss, /grid-template-columns: minmax\(0, 1fr\) !important/);
-  assert.match(native, /data-mln-ce-two-level/);
-  assert.match(native, /var tabOverflow = tabs\.scrollWidth > tabs\.clientWidth \+ 2/,
-    "页签放不下时必须保留自然宽度并横向滚动");
+  assert.doesNotMatch(native, /data-mln-ce-two-level/,
+    "页签是否两行交还原版，不再写两层页签标记");
+  assert.doesNotMatch(native, /var tabOverflow = tabs\.scrollWidth/,
+    "页签不再由灯台横向滚动接管");
   assert.match(native, /normalizeCheatLayout/);
-  assert.match(native, /\[<>‹›←→«»▲▼◀▶⏪⏩\]/);
+  assert.doesNotMatch(native, /imp\(btn, "width", "34px"\)/,
+    "箭头按钮的固定宽交还原版，灯台不再写 inline 尺寸");
   /* CE 面板是点开 OPTIONS 后异步挂载的，必须单独观察 #customOverlay；否则
-     inline 约束根本不会在真实面板上执行，1.1.8 的溢出就是这样漏掉的。 */
+     data-mln-ce 属性设不上，CSS 让位规则全部失效。 */
   assert.match(native, /function watchOverlay\(/);
   assert.match(native, /overlayObserver/);
   assert.match(native, /CE-close-btn/);
   assert.match(native, /#customOverlayTitle \.CE-close-btn/,
     "CE 1.20.5 的关闭按钮在标题层，不能只在 content/tabs 里找");
-  assert.match(native, /setImp\(closeBtn, "right", "32px"\)/,
-    "关闭按钮必须向内收 32px（含安全区），离开 Android 侧边返回手势区");
-  assert.match(native, /setImp\(closeBtn, "width", "44px"\)/,
-    "关闭按钮触控区必须放大到 44px");
+  assert.doesNotMatch(native, /setImp\(closeBtn, "right", "32px"\)/,
+    "关闭按钮的尺寸与位置交还原版，不再写 inline");
+  assert.doesNotMatch(native, /setImp\(closeBtn, "width", "44px"\)/,
+    "触控区不再放大到 44px");
   assert.match(native, /addEventListener\("pointerdown", close/,
     "关闭必须绑 pointerdown，不能只依赖长按后的 click");
   assert.match(native, /function installCeCloseGuard\(/,
     "必须有文档级关闭捕获，不能只依赖每颗按钮自己去绑");
   assert.match(native, /function ceCloseButton\(ev\)/,
     "被透明层挡住时要能按坐标回退到关闭按钮");
-  assert.match(nativeCss, /#customOverlayTitle \.CE-close-btn[\s\S]{0,420}right: 32px !important/,
-    "CSS 兜底也必须把关闭按钮向内收 32px");
+  assert.doesNotMatch(nativeCss, /#customOverlayTitle \.CE-close-btn[\s\S]{0,420}right: 32px !important/,
+    "CSS 兜底也不得再改关闭按钮位置，交给原版 right:12px");
   assert.match(nativeCss, /#story\[data-mln-ce-open="1"\][\s\S]{0,160}z-index: 90005 !important/,
     "CE 打开时必须把 #story 抬到 #ui-bar 与 #ml-root 之上");
   assert.match(nativeCss, /#story\[data-mln-ce-open="1"\][\s\S]{0,500}filter: none !important/,
     "gateBlur 的 filter 会给 #story 造 containing block，CE 打开时必须摘掉");
   assert.match(nativeCss, /#story\[data-mln-ce-open="1"\][\s\S]{0,500}transform: none !important/,
     "任何 transform 同样会把 fixed 容器锁回 #story");
-  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{\s*left: calc\(0px - 17\.6em\) !important/,
-    "CE 面板必须从视口左缘起画，才能盖住 2em 侧栏");
-  assert.match(nativeCss, /#customOverlayContainer\[data-mln-ce-host="1"\][\s\S]{0,80}z-index: 90010 !important/,
-    "CE 容器必须高于侧栏");
+  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,260}left: 8px !important/,
+    "CE 面板四边各留 8px：盖住侧栏又不越过视口");
+  assert.match(nativeCss, /#customOverlayContainer\[data-mln-ce-host="1"\]\s*\{[\s\S]{0,120}position: fixed !important/,
+    "CE 容器必须回到全视口 fixed，才能按视口铺满");
   /* 图标与链接被拆散时，还要能从图标向后接回最近链接，并持续补扫数秒。 */
   assert.match(native, /function adoptOrphanIcons\(/);
   assert.match(native, /state\.sweep/);
   /* 状态条与传送列表都可能是 grid：靠“纯箭头按钮”区分，避免把状态条压成一列。 */
-  assert.match(native, /arrowButton/);
+  assert.doesNotMatch(native, /arrowButton/,
+    "箭头按钮识别随 inline 改写一起移除，按钮几何交还原版");
   /* 选项卡片间距收紧到 3px，避免“图标卡外 + 空行”撑出的大段间隔。 */
   assert.match(nativeCss, /margin: 3px 0 !important/);
   /* color-mix 前必须有 rgba 兜底，旧 WebView 才不是一整块实色。 */
@@ -875,30 +879,31 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
   assert.match(nativeCss, /--mln-halo: rgba\(227, 178, 95, \.28\)/);
 });
 
-test("CE 页签不被内容按钮通扫覆盖，关闭按钮不被二次改尺寸", () => {
-  /* 实测回归：页签先设 11px / padding 3px 5px，随后“所有 button”循环
-     又把它改回 13px / 3px 7px，宽度从 65 撑到 81。必须加标记并跳过。 */
-  assert.match(native, /setAttribute\("data-mln-tab", "1"\)/);
-  assert.match(native, /setAttribute\("data-mln-close", "1"\)/);
-  assert.match(native, /getAttribute\("data-mln-tab"\) \|\| btn\.getAttribute\("data-mln-close"\)/);
-  /* 箭头可能是 <div>/<span> 叶子，不能只处理 button。 */
-  assert.match(native, /!el\.children\.length && \/\^\[<>‹›←→«»▲▼◀▶⏪⏩\]/);
-  /* 组前后空 <p> 会把 3px 间距重新撑大；必须双向清理且不得删掉含图标的段落。 */
+test("CE 页签与关闭按钮不再被灯台 inline 改写", () => {
+  /* 页签尺寸、两行/一行、横向滚动全部交还原版：灯台只保留关闭按钮的
+     data-mln-close 标记，供文档级关闭捕获识别。 */
+  assert.doesNotMatch(native, /setAttribute\("data-mln-tab", "1"\)/,
+    "页签不再由灯台标记并改写尺寸");
+  assert.match(native, /setAttribute\("data-mln-close", "1"\)/,
+    "关闭按钮仍需标记，供文档级关闭捕获识别");
+  assert.doesNotMatch(native, /getAttribute\("data-mln-tab"\) \|\| btn\.getAttribute/,
+    "内容按钮循环不再需要页签跳过逻辑");
+  /* 组前后空 <p> 必须双向清理且不得删掉含图标的段落（与 CE 无关，保留）。 */
   assert.match(native, /var after = wrap\.nextSibling/);
   assert.match(native, /querySelector\("img\.icon, \.icon-container, a\.link-internal, a\.macro-link"\)/);
 });
 
-test("CE 普通按钮不再被统一强制字号/内边距，交还原版排布", () => {
-  /* 用户要求按钮按 CE 原版排布：普通按钮不得再被统一强制 32px 最小高 /
-     3px 7px 内边距 / 13px 字号；只保留纯箭头按钮的 34px 固定宽。 */
+test("CE 普通按钮与箭头按钮全部交还原版", () => {
+  /* 灯台不再对 CE 内容区任何按钮写 inline 字号/内边距/最小高/固定宽，
+     全部由 CE 与原版 CSS 决定。 */
   assert.doesNotMatch(native, /imp\(btn, "min-height", "32px"\)/,
     "普通按钮不得再被统一强制 32px 最小高");
   assert.doesNotMatch(native, /imp\(btn, "padding", "3px 7px"\)/,
     "普通按钮不得再被强制 3px 7px 内边距");
   assert.doesNotMatch(native, /imp\(btn, "font-size", "13px"\)/,
     "普通按钮不得再被强制 13px 字号");
-  assert.match(native, /imp\(btn, "width", "34px"\)/,
-    "纯箭头按钮仍保留 34px 固定宽");
+  assert.doesNotMatch(native, /imp\(btn, "width", "34px"\)/,
+    "纯箭头按钮的 34px 固定宽也交还原版");
 });
 
 test("1.3.8：孩子详情沿用原版正文色，不再继承主题的青蓝", () => {
@@ -1132,13 +1137,13 @@ test("流体动效：球心原点 / 回弹令牌 / 凝光层 / 后台暂停 / �
     "拖拽期必须提升为合成层");
 });
 
-test("作弊页 numberStepper：原版 32×32 几何不得被通用按钮规则撑开", () => {
-  /* 原版核心属性行是两个 .fa-icon 叠出来的 |< … >|；通用 44px/9px 内边距会把
-     32px 按钮挤到只剩 4px 内容区，箭头就跑到格子外。JS 入口必须先跳过。 */
-  assert.match(native, /classList\.contains\("numberStepper"\)/,
-    "CE overlay 增强必须在按钮入口跳过 numberStepper");
-  assert.match(native, /numberStepperGroup/,
-    "子按钮兜底也必须认 numberStepperGroup");
+test("作弊页 numberStepper：原版 32×32 几何不得被灯台 inline 改写", () => {
+  /* CE 内容区完全交还原版：灯台不再遍历按钮/子元素写 inline 几何，
+     所以 numberStepper 也不需要入口跳过。CSS 兜底规则仍然保留。 */
+  assert.doesNotMatch(native, /classList\.contains\("numberStepper"\)/,
+    "灯台不再需要跳过 numberStepper —— 它已不写任何 inline 几何");
+  assert.doesNotMatch(native, /numberStepperGroup/,
+    "子按钮兜底同样移除");
   /* CSS 兜底：非 CE overlay 的所有 numberStepper，而不只是 .settingsGrid。 */
   assert.match(nativeCss, /#customOverlayContent[^}]{0,260}\.numberStepper,\s*[\r\n]+html\[data-ml-native="on"\][^}]{0,260}\.numberStepper:disabled/s,
     "numberStepper 几何规则必须覆盖非 settingsGrid 路径");
@@ -1226,7 +1231,7 @@ test("按压/减少动态效果：普通按钮组不依赖 :is(:has)，第三方
     "按压规则不得整条依赖 :is(:has)；旧 WebView 会连 #passages 分支一起丢弃");
   assert.match(clean, /html\[data-ml-native="on"\] #passages \.passage > :not\(#phone-wrapper\) button,\s*\nhtml\[data-ml-native="on"\] #passages \.passage > button,/,
     "普通按钮组必须平铺保留，且排除手机壳");
-  assert.match(clean, /html\[data-ml-native="on"\] #customOverlayContent:not\(:has\(/,
+  assert.match(clean, /html\[data-ml-native="on"\] #customOverlayContent:not\(\[data-mln-ce-content="1"\]\):not\(:has\(/,
     "CE 排除组必须单独成组，失效时只让 CE 分支缺席");
 });
 
@@ -1324,9 +1329,11 @@ test("A8 CE 让位只认直接子元素，任意层级出现 CE 节点不得整�
   const legacy = nativeCss.match(/:has\((?!>)[^)]*#cheat_extended_options/g) || [];
   assert.equal(legacy.length, 0,
     `后代式 :has(CE…) 会让浮层里任意一个 CE 残留节点废掉全部主题规则（${legacy.length} 条），Options 整页回退原版 --850/gold`);
-  const direct = nativeCss.match(/:not\(:has\(>#cheat_extended_options,>#CE_settingsDiv,>\.CEtab,>\.CEbuttonBar,>\.CEDISPLAY,>#mce-root\)\)/g) || [];
-  assert.ok(direct.length >= 300,
-    `直接子元素的 CE 让位规则应覆盖全部主题块，实际只有 ${direct.length} 条`);
+  const directWithCheat = nativeCss.match(/:not\(:has\(>#cheat_extended_options,/g) || [];
+  const directNoCheat = nativeCss.match(/:not\(:has\(>#CE_settingsDiv,/g) || [];
+  const direct = directWithCheat.length + directNoCheat.length;
+  assert.ok(direct >= 300,
+    `直接子元素的 CE 让位规则应覆盖全部主题块，实际只有 ${direct} 条（含 cheat ${directWithCheat.length} / 含 CE_settingsDiv ${directNoCheat.length}）`);
 });
 
 test("A9 Options 分类标题与下拉框必须被主题接管", () => {
@@ -1597,16 +1604,18 @@ test("滤镜 1.6.5：天气参数化、雪雾混合、强度滑杆与过渡都�
 
 
 
-test("CE 手机端：普通弹层的 left:0 不得压到 CE，CE 必须保留原版左移铺满视口", () => {
-  /* 1.7.5 把 CE 从全屏 fixed 容器里分流出来，CE 仍依赖原版
-     「容器右移 17.6em + 面板左移 17.6em」贴满屏幕；普通弹层的 left:0
-     不能无条件套到 CE，否则面板从侧栏右缘开始并溢出右缘。 */
+test("CE 手机端：容器全视口、面板四边 8px，普通弹层几何不得套到 CE", () => {
+  /* 原版 @media <=870px 的 .customOverlay{left:-17.6em} 是给「侧栏并排占
+     280px」写的；本包窄屏是抽屉、容器不再让出 280px，所以要反过来把容器
+     拉回全视口、面板四边各留 8px，让面板从视口左缘起画。 */
   assert.match(nativeCss, /#customOverlay:not\(\[data-mln-ce="1"\]\)[\s\S]{0,700}?left: 0 !important/,
     "普通弹层的 left:0 必须排除 CE");
-  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,180}?left: calc\(0px - 17\.6em\) !important/,
-    "CE 面板必须左移 17.6em 并贴住视口左缘，才能盖住 2em 侧栏");
-  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,220}?right: 8px !important/,
+  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,260}?left: 8px !important/,
+    "CE 面板左右各留 8px，从视口左缘起画");
+  assert.match(nativeCss, /#customOverlay\[data-mln-ce="1"\]\s*\{[\s\S]{0,260}?right: 8px !important/,
     "CE 面板右侧必须收回 8px，不能溢出视口");
+  assert.match(nativeCss, /#customOverlayContainer\[data-mln-ce-host="1"\]\s*\{[\s\S]{0,160}?position: fixed !important/,
+    "CE 容器必须全视口 fixed，面板才按视口铺满");
 });
 
 test("A15 战斗界面的「切换到…行动」必须按原版结构接管，不能只认 macro-link", () => {
@@ -1662,7 +1671,7 @@ test("A18 syncSidebar 不能在开合过渡里每拍重读几何", () => {
     "class 只是快速否定，宿主 display:none 收起仍必须能识别");
 });
 
-test("A19 原版弹层 ✖ 必须被灯台接管，hidden 必须压过灯台 flex", () => {
+test("A19 原版弹层 ✖ 必须可关闭，hidden 必须压过灯台 flex", () => {
   /* DoL 原版的关闭键是 <<widget "closeButton">> 输出的 .customOverlayClose
      （24×24，right:12px），不是 CE 的 .CE-close-btn；只认后者等于没人接这个点击。 */
   const selfn = native.slice(native.indexOf("function ceCloseButton"), native.indexOf("function isTopRightCornerTap"));
@@ -1680,8 +1689,12 @@ test("A19 原版弹层 ✖ 必须被灯台接管，hidden 必须压过灯台 fle
   assert.match(nativeCss,
     /\[data-ml-native="on"\] #customOverlay\.hidden[\s\S]{0,120}?display:\s*none !important/,
     "overlay hidden 必须钉成 display:none !important");
-  /* .customOverlayClose 是 absolute，锚点就是标题层的 position:relative；丢了会飘到容器角上。 */
+  /* 原版 ✖ 是 absolute/right:12px、包含块是 .customOverlay（标题层没有 relative）。
+     CE 面板必须整条躲开灯台的标题规则，否则 relative + overflow:hidden 会把 ✖ 拖走。 */
+  assert.doesNotMatch(nativeCss,
+    /\[data-ml-opt-overlay="1"\] #customOverlay\[data-mln-ce="1"\] #customOverlayTitle/,
+    "CE 面板的标题层不得被灯台标题规则命中");
   assert.match(nativeCss,
-    /\[data-ml-opt-overlay="1"\] #customOverlayTitle \{[^}]*position:\s*relative/,
-    "标题层必须保留 position:relative 作为原版关闭键的定位锚点");
+    /\[data-ml-opt-overlay="1"\] #customOverlay:not\(\[data-mln-ce="1"\]\) #customOverlayTitle \{[^}]*position:\s*relative/,
+    "灯台自己的弹层标题层仍保留 relative");
 });

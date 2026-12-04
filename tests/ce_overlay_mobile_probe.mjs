@@ -53,23 +53,29 @@ html,body{margin:0;padding:0;background:#080a0e;color:#e8eef6;font-family:system
 <link rel="stylesheet" href="${cssUrl}">
 </head><body>
 <div id="passages"><div id="customOverlayContainer" class="customOverlayContainer" data-mln-ce-host="1">
-<div id="customOverlay" class="customOverlay" data-mln-ce="1" style="width:calc(100vw - 8px);max-width:calc(100vw - 8px);box-sizing:border-box;overflow-x:hidden;">
+<div id="customOverlay" class="customOverlay" data-mln-ce="1">
 <div id="customOverlayTitle"><span>模组作弊</span>
-<div id="cheat_extended_options" class="CEtab" style="width:100%;max-width:100%;box-sizing:border-box;"><button>常用面板</button><button>战斗</button><button>身体</button><button>言灵集</button><button>空间节点</button><button>快捷面板</button></div>
+<div id="cheat_extended_options" class="CEtab"><button>常用面板</button><button>战斗</button><button>身体</button><button>言灵集</button><button>空间节点</button><button>快捷面板</button></div>
 </div>
-<div id="customOverlayContent" data-mln-ce-content="1" style="width:auto;max-width:100%;box-sizing:border-box;overflow-x:hidden;"><div id="CE_settingsDiv" class="no-numberify"><div class="settingsGrid">
+<div id="customOverlayContent" data-mln-ce-content="1"><div id="CE_settingsDiv" class="no-numberify"><div class="settingsGrid">
 <div><div class="numberStepperContainer"><div class="numberStepperGroup"><button class="numberStepper">‹‹</button><button class="numberStepper">‹</button><div class="titlePercentage">0</div><button class="numberStepper">›</button><button class="numberStepper">››</button></div></div></div>
 <div><div class="numberStepperContainer"><div class="numberStepperGroup"><button class="numberStepper">‹‹</button><button class="numberStepper">‹</button><div class="titlePercentage">0</div><button class="numberStepper">›</button><button class="numberStepper">››</button></div></div></div>
 </div></div></div></div></div></div>
 <script>
 window.measure = () => {
   const r = (e) => { const b = e.getBoundingClientRect(); return { l: +b.left.toFixed(1), r: +b.right.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
+  const title = document.getElementById("customOverlayTitle");
+  const tabBtn = document.querySelector("#cheat_extended_options button");
   return {
     vw: innerWidth,
     overlay: r(document.getElementById("customOverlay")),
     content: r(document.getElementById("customOverlayContent")),
     tabs: r(document.getElementById("cheat_extended_options")),
     steps: [...document.querySelectorAll(".numberStepper")].map(r),
+    titlePos: getComputedStyle(title).position,
+    titlePR: getComputedStyle(title).paddingRight,
+    tabBtnMinH: getComputedStyle(tabBtn).minHeight,
+    tabBtnRadius: getComputedStyle(tabBtn).borderRadius,
     scrollWidth: document.documentElement.scrollWidth
   };
 };
@@ -104,10 +110,14 @@ try {
     await page.close();
 
     const errors = [];
-    if (!near(m.overlay.l, 0)) errors.push(`overlay.left=${m.overlay.l} != 0`);
+    if (!near(m.overlay.l, 8)) errors.push(`overlay.left=${m.overlay.l} != 8`);
     if (!near(m.overlay.r, width - 8)) errors.push(`overlay.right=${m.overlay.r} != ${width - 8}`);
     if (m.content.w < width - 50) errors.push(`content.width=${m.content.w} 被压成窄栏`);
     if (m.scrollWidth > width) errors.push(`scrollWidth=${m.scrollWidth} > ${width}`);
+    if (m.titlePos !== "static") errors.push(`title.position=${m.titlePos} 被灯台接管`);
+    if (m.titlePR === "88px") errors.push("title.paddingRight=88px 仍为 44px 关闭键预留");
+    if (m.tabBtnMinH === "40px") errors.push("tab 按钮仍是灯台 40px 胶囊");
+    if (m.tabBtnRadius === "999px") errors.push("tab 按钮仍是灯台胶囊圆角");
     for (const s of m.steps) {
       if (!near(s.w, 32) || !near(s.h, 32)) errors.push(`numberStepper=${s.w}x${s.h} != 32x32`);
     }

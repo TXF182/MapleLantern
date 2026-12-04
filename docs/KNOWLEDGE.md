@@ -608,7 +608,7 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 ### 15.7 当前验证与测试缺口
 
 - 本机 `tools\verify.ps1`：**410/410 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE），1.7.8 环境层暂停探针四项 PASS。
-- **1.7.7 遗留缺口（1.8.0 仍未清）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
+- **1.7.7 遗留缺口（1.8.1 已清，见第 17 节）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
 - 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；1.7.5 已补 `syncCeClose` 的标题层接管、`pointerdown`、重开重绑与异常兜底断言；1.7.6 补 `markCeOpen`、文档级捕获、坐标兜底、无 `data-mln-ce` 的新按钮关闭、系统返回后残留标记清理与图层 CSS 契约。真实手机手势区仍需实机复验。
 - 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**（1.7.4）；1.7.6 重打后以新 `dist\SHA256.txt` 为准。差异来自 Windows 工作区 CRLF 被直接写入 zip。
 
@@ -661,3 +661,27 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - **不改**：版本号从 1.7.14 跳到 1.8.0，不引入新功能、不改存档与数据格式；图库包仍 1.7.0，`dependenceInfo` 仍是 `>=1.7.0`，老玩家不用重装图库。
 - **顺手修**：`core.js` 里 1.7.11 插入 `numText` 时把 `function phaseKey(state) {` 与 `if (...)` 挤到了同一行，已补回换行。
 - **仍遗留**：CE「模组作弊」① 页签栏右上角未填满、② 底部内容区错开（同 1.7.7 / 1.7.8），两者都需要真实 CE 1.20.5 DOM 几何，本机无源文件。
+
+## 17. 1.8.1：CE「模组作弊」面板整块交还原版（2026-12-04）
+
+用户反馈：✖ 依然关不掉、页签/内容重叠错位、灯台主题不该套到 CE 面板上。验收要求「直接看原版怎么处理，别让 UI 接管这个逻辑」。
+
+### 17.1 三个可见症状的根因（源码取证）
+
+- **✖ 不可见**：原版 \#customOverlayTitle\ 没有 \position:relative\，\.customOverlayClose\（\position:absolute; right:12px; width/height:24px\）的包含块是 \.customOverlay\。灯台 1.7.10 起给标题层加 \position:relative\ + \overflow:hidden\ + \white-space:nowrap\，✖ 被裁进标题栏并被页签挤出可视区；同时 44×44 / \ight:32px\ 的 inline 触控区又把标题右端 88px 让掉。
+- **面板从屏幕中段起画、右缘溢出**：窄屏 \@media <=870px\ 原版把 \.customOverlay{left:-17.6em}\ 配 \#customOverlayContainer{width:calc(100% - 17.6em)}\ 互补贴满；灯台 1.7.10 的 CE 排除写成 \:has(>CE…)\ 直接子，而 CE 节点实际在 \#customOverlayTitle\ / \#customOverlayContent\ 内层 → 匹配失败 → 普通弹层的 flex + \width:min(920px,…)\ 套到 CE 上，几何崩。
+- **页签折两行 / 胶囊化**：\#overlayTabs button\ 被灯台统一改成 \order-radius:999px\ / \min-height:40px\ / \ont-size:12px\，\#overlayTabs\ 被 \lex-wrap:wrap; gap:6px\，CE 自己的 \lex-wrap:nowrap\ 与 \.CEtab\ 布局被覆盖。
+
+### 17.2 修法（让位，不改原版逻辑）
+
+- **CSS 排除改为属性 + 直接子**：\#customOverlay:not([data-mln-ce="1"])\、\#customOverlayContent:not([data-mln-ce-content="1"])\，不再用后代 \:has()\（D3/A8 仍守）。
+- **CE 专属几何只兜视口**：\#customOverlayContainer[data-mln-ce-host="1"]{position:fixed; inset:0; width/height:100%}\；\#customOverlay[data-mln-ce="1"]{position:fixed; inset:8px; width/height:auto; display:block}\。删除 \left:-17.6em\ 补丁。
+- **标题/页签/✖/按钮/传送列表全部停写**：删掉 \syncCeClose\ 的 44×44 inline、\
+ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行；\isCePanelActive\ 放宽为「页签存在 或 弹层内任一 CE 节点」。
+- **关闭逻辑保留**：\.customOverlayClose\ 仍认，\closeCePanel\ 仍能在原 handler 抛错时 DOM 兜底。
+
+### 17.3 验证
+
+- 全量 **410/410 PASS**（20 文件）；\erify.ps1\ 四关 PASS（版本六源 1.8.1 / 宿主探针 / 防漂移 / 指纹）。
+- \	ests/ce_overlay_mobile_probe.mjs\（Edge headless，360/390/516 三档）：overlay 8..width-8、content 不窄、tabs 不超宽、numberStepper 32×32；新增断言 \	itle.position === "static"\、\	itle.paddingRight !== "88px"\、页签不再 40px/999px —— 确认灯台标题与页签规则不再命中 CE。
+- 契约测试同步改写：A19 从「必须被接管」改为「必须可关闭 + CE 标题层不得被命中」；1.1.9 / 1.1.18 / CE 页签 / 传送页 / numberStepper 全部改为「不得写 inline」。
