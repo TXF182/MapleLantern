@@ -823,13 +823,16 @@
     } catch (e2) { return false; }
   }
 
-  function findButton(root, rx, allowAnchor) {
+  function findButton(root, rx, allowAnchor, skipCe) {
     if (!root) { return null; }
     var nodes = root.querySelectorAll("button,input[type=button],a,div.div-link");
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
       /* 原生 Options 只认按钮；第三方入口可能是 <a>，由 allowAnchor 放行。 */
       if (!allowAnchor && n.tagName === "A") { continue; }
+      /* CE 面板自己也有叫「设置」的页签，找游戏 Options 时必须跳过，
+         否则会把玩家丢进 CE 设置、再因为找不到第三方入口而报“没找到”。 */
+      if (skipCe && n.closest && n.closest("#cheat_extended_options,#CE_settingsDiv,.CEtab,.CEbuttonBar,.CEDISPLAY,#mce-root")) { continue; }
       var label = n.tagName === "INPUT" ? n.value : (n.textContent || "");
       if (rx.test(label.trim()) && controlVisible(n)) { return n; }
     }
@@ -842,10 +845,10 @@
        只在浮层/侧栏/菜单三个原生根里放宽文字，不放宽到全文档。 */
     var scoped = [doc.getElementById("customOverlay"), doc.getElementById("ui-bar"), doc.getElementById("menu")];
     for (var i = 0; i < scoped.length; i++) {
-      var hit = findButton(scoped[i], /^(选项|Options|设置|Settings)$/i, true);
+      var hit = findButton(scoped[i], /^(选项|Options|设置|Settings)$/i, true, true);
       if (hit) { return hit; }
     }
-    return findButton(doc, /^(选项|Options)$/i, false);
+    return findButton(doc, /^(选项|Options)$/i, false, true);
   }
 
   function findOverlayButton(kind) {

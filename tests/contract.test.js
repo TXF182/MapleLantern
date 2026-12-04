@@ -1302,6 +1302,20 @@ test("A5 商店筛选面板与颜色按钮跟随主题底色", () => {
     "颜色选择按钮必须跟随主题，否则浅色主题下是黑底白卡");
 });
 
+test("A6 找游戏 Options 时必须跳过 CE 面板自己的设置入口", () => {
+  assert.match(index, /skipCe && n\.closest && n\.closest\("#cheat_extended_options,#CE_settingsDiv,\.CEtab,\.CEbuttonBar,\.CEDISPLAY,#mce-root"\)/,
+    "CE 面板里也有叫「设置」的页签，不跳过会把玩家丢进 CE 设置再报“没找到入口”");
+  assert.match(index, /findButton\(scoped\[i\], \/\^\(选项\|Options\|设置\|Settings\)\$\/i, true, true\)/,
+    "三个原生根的查询必须带上 skipCe 标记");
+});
+
+test("A7 颜色弹窗浮层与筛选面板输入控件也被接管", () => {
+  assert.match(nativeCss, /#customOverlayContent:has\(\.colour-options-div\)/,
+    "CE 排除规则会让含配色条的浮层整块让位，必须单独补主题底");
+  assert.match(nativeCss, /\.filters-div input:not\(\[type="range"\]\):not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/,
+    "筛选面板里的输入框也要跟随主题，否则浅色面板里会留一排深色框");
+});
+
 test("生命周期与兼容层静态契约：监听摘除、data URL、ctx 空、文件框复用", () => {
   assert.match(dossierPanel, /var onDocClick = function/, "dossier-panel 必须保存 click 监听引用");
   assert.match(dossierPanel, /var onResize = function/, "dossier-panel 必须保存 resize 监听引用");

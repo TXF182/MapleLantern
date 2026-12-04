@@ -6,7 +6,7 @@
 
 | 脚本 | 判据 | 期望 | 产物（可再生） |
 |---|---|---|---|
-| `pwsh tools\verify.ps1` | 契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵，全量一次跑 | **394/394 PASS（20 文件）**；以 `[1/4] PASS` 实际输出为准（fail 0 / cancelled 0 / skipped 0） | `dist\verify.json` |
+| `pwsh tools\verify.ps1` | 契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵，全量一次跑 | **396/396 PASS（20 文件）**；以 `[1/4] PASS` 实际输出为准（fail 0 / cancelled 0 / skipped 0） | `dist\verify.json` |
 | `node tests\ce_overlay_mobile_probe.mjs` | CE 1.20.5 手机端 overlay 真实 CSS 级联：360 / 390 / 516 三档，面板贴满视口、内容区不窄栏、numberStepper 32×32、无横向溢出 | **3/3 PASS** | `%TEMP%\ml-ce-mobile-probe\probe.html` |
 | `node tests\native.test.js` | CE 标题层关闭按钮：`#customOverlayTitle .CE-close-btn` 接管、right 32px / 44×44、`pointerdown` 关闭、重开重新绑定；类名不匹配时右上角坐标兜底 | 按实际输出 PASS | — |
 | `tests\system-compat.test.js` | 系统页第三方兼容诊断区渲染；`appendChild(text(...))` 字符串当 Node 的 1.7.1 回归 | 2 条断言 PASS | — |
