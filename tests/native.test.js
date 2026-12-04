@@ -804,6 +804,28 @@ test("纯原版作弊页（无 CE 节点）仍按原版结构，不被标成 CE 
     "纯原版作弊页不得抬 CE 图层");
 });
 
+test("原版五页签 + 移动端 Close 按钮不被当成第三方扩展", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  const content = w.document.getElementById("customOverlayContent");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  title.innerHTML =
+    '<div id="overlayTabs"><button>状态</button><button>外观</button><button>NPC</button>' +
+    '<button>传送</button><button>其它</button><button>Close</button></div>';
+  content.innerHTML = '<div id="cheatsShown"><p>原版作弊项</p></div>';
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  assert.equal(overlay.getAttribute("data-mln-ce"), null,
+    "closeButtonMobile 的 Close 按钮不是第六个页签，不能把原版页判成 CE");
+  assert.equal(content.getAttribute("data-mln-ce-content"), null);
+});
+
 test("原版作弊页追加第六个第三方页签后，即使 CE 节点暂时消失也保持 CE 面板", async () => {
   const { w } = createEnv();
   await tick(w);

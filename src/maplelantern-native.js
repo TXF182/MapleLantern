@@ -1541,15 +1541,18 @@
       var bar = overlay.querySelector("#overlayTabs");
       if (!bar) { return false; }
       var buttons = bar.querySelectorAll("button");
-      if (buttons.length > 5) { return true; }
+      var tabCount = 0;
       for (var i = 0; i < buttons.length; i++) {
         var label = (buttons[i].textContent || "").replace(/\s+/g, "").toLowerCase();
+        /* 手机端 closeButtonMobile 会在页签条里塞一个 Close 按钮，不能算页签。 */
+        if (label === "close" || label === "关闭" || label === "關閉") { continue; }
+        tabCount++;
         if (label.indexOf("模组作弊") >= 0 ||
             label.indexOf("modscheats") >= 0 ||
             label.indexOf("modcheats") >= 0) { return true; }
       }
+      return tabCount > 5;
     } catch (e) { return false; }
-    return false;
   }
 
   /* 纯 DoL titleCheats 页（data-overlay="cheats" + 只有五个原版页签）且不嵌

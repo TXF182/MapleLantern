@@ -521,8 +521,10 @@ test("1.1.18：CE 面板不写 inline 布局，关闭时标记与样式都还原
     "页签容器缺失时也要按弹层内的 CE 节点识别，属性才设得上");
   assert.match(native, /function hasExtendedCheatTabs/,
     "原版作弊页的第三方页签必须单独识别，不能只按当前内容节点判归属");
-  assert.match(native, /buttons\.length > 5/,
+  assert.match(native, /tabCount > 5/,
     "超过五个页签即第三方扩展，内容换页后仍要保持 CE 归属");
+  assert.match(native, /label === "close"/,
+    "移动端 closeButtonMobile 的 Close 按钮不能算作第六个页签");
   assert.match(native, /if \(hasExtendedCheatTabs\(overlay\)\) \{ return false; \}/,
     "有第三方页签时不得判回纯原版页，否则灯台会接管标题层和关闭键");
   assert.match(native, /if \(!active\)[\s\S]{0,140}restoreCeStyle/,
