@@ -1561,20 +1561,26 @@
     try { return !overlay.classList.contains("hidden"); } catch (e) { return !overlay.hidden; }
   }
 
-  /* 从事件目标找当前 CE 关闭按钮；如果目标被透明层挡住，就按指针坐标
-     回退到按钮矩形。Android 上“看得见 X、点不动”大多是这种情况。 */
+  /* 从事件目标找当前关闭按钮：CE 的 .CE-close-btn 与原版的 .customOverlayClose
+     都要认。原版弹层（含 CE 填内容的「模组作弊」页）关闭键是 24px 的
+     .customOverlayClose，onclick 直接调游戏 closeOverlay()；该函数第一步
+     wikifier("journalNotesTextareaSave") 在 ModLoader 作用域里会抛错，后面的
+     addClass("hidden") 永远执行不到，玩家看到的就是「点 ✖ 没反应」。 */
   function ceCloseButton(ev) {
     var target = ev && ev.target;
     var btn = null;
     if (target && target.closest) {
-      try { btn = target.closest(".CE-close-btn"); } catch (e) { btn = null; }
+      try { btn = target.closest(".CE-close-btn, .customOverlayClose"); } catch (e) { btn = null; }
     }
     if (btn) { return btn; }
     var current = null;
     try {
       current = doc.querySelector('#customOverlay[data-mln-ce="1"] .CE-close-btn') ||
                 doc.querySelector('#customOverlay .CE-close-btn') ||
-                doc.querySelector('#customOverlayContainer .CE-close-btn');
+                doc.querySelector('#customOverlayContainer .CE-close-btn') ||
+                doc.querySelector('#customOverlay[data-mln-ce="1"] .customOverlayClose') ||
+                doc.querySelector('#customOverlay .customOverlayClose') ||
+                doc.querySelector('#customOverlayContainer .customOverlayClose');
     } catch (e) { current = null; }
     if (!current) { return null; }
     var x = null;
@@ -1615,14 +1621,22 @@
   }
 
   /* 关闭顺序：CE 原 handler → 游戏 closeOverlay → DOM 兜底。任何一步
-     抛错都不能把异常抛回游戏；最后统一撤掉抬层标记与 inline 覆写。 */
+     抛错都不能把异常抛回游戏；最后统一撤掉抬层标记与 inline 覆写。
+     btn 非空说明点中的就是关闭键，此时不再看 overlay 的 hidden 类：
+     灯台的 display:flex 会把「带 hidden 类的 overlay」顶成可见，只按类判
+     会得到「看得见、判定已关、永远关不掉」的死锁。 */
   function closeCePanel(btn, ev) {
-    if (!ceOverlayOpen()) { return; }
+    if (!ceOverlayOpen() && !btn) { return; }
     var now = Date.now();
     /* 只拦 pointerdown 之后的合成 click/touchstart；新的 pointerdown 必须
-       立即响应，否则玩家关掉再重开后 600ms 内点 X 会被误吞。 */
+       立即响应，否则玩家关掉再重开后 600ms 内点 X 会被误吞。合成 click 必须
+       在这里就掐断：否则它会落到 .customOverlayClose 的
+       onclick="closeOverlay()" 上再跑一次，等于把已经修好的关闭又打回去。 */
     var isPointerDown = !!(ev && ev.type === "pointerdown");
-    if (!isPointerDown && state.ceCloseAt && now - state.ceCloseAt < 600) { return; }
+    if (!isPointerDown && state.ceCloseAt && now - state.ceCloseAt < 600) {
+      if (ev) { try { ev.stopPropagation(); } catch (e) { /* 合成事件可能不可取消 */ } }
+      return;
+    }
     state.ceCloseAt = now;
     if (ev) {
       try {
@@ -1644,8 +1658,8 @@
       } catch (e) { handled = false; }
     }
 
-    var stillVisible = false;
-    try { stillVisible = !!(overlay && !overlay.classList.contains("hidden")); } catch (e) { stillVisible = true; }
+    var stillVisible = !!btn;
+    try { stillVisible = stillVisible || !!(overlay && !overlay.classList.contains("hidden")); } catch (e) { stillVisible = true; }
     if (stillVisible) {
       try { if (overlay) { overlay.classList.add("hidden"); } } catch (e) { /* ignore */ }
       try { if (host) { host.classList.add("hidden"); } } catch (e) { /* ignore */ }
@@ -1666,19 +1680,22 @@
   }
 
   function onCeClosePointer(ev) {
-    /* CE 也可能被系统返回键/它自己的 closeOverlay 关掉，不经过 X。
-       下一次触摸先撤掉可能残留的抬层/去滤镜标记，避免整页一直压在侧栏上。 */
+    /* 明确点中关闭键（.CE-close-btn / .customOverlayClose）时不再看 overlay
+       的 hidden 类：灯台的 display:flex 会把带 hidden 类的弹层顶成可见，
+       只按类判会得到「看得见、判定已关、永远关不掉」。
+       CE 也可能被系统返回键/它自己的 closeOverlay 关掉，不经过 X；
+       下一次触摸先撤掉可能残留的抬层/去滤镜标记。 */
+    var btn = ceCloseButton(ev);
+    if (btn) { closeCePanel(btn, ev); return; }
     if (!ceOverlayOpen()) {
       if (doc.documentElement.hasAttribute("data-mln-ce-open")) { restoreCeStyle(); }
       return;
     }
-    var btn = ceCloseButton(ev);
-    if (btn) { closeCePanel(btn, ev); }
     /* CE 1.20.5 的 ✖ 选择器若与 .CE-close-btn 不一致，ceCloseButton 会拿不到
        按钮；但 ✖ 永远在面板右上角。这里按坐标兜底：右上角 110×110 区域内的
        点按/触摸直接走关闭链路（btn 为空时走 closeOverlay + DOM 兜底），保证
        即便按钮类名变化也关得掉。 */
-    else if (isTopRightCornerTap(ev)) { closeCePanel(null, ev); }
+    if (isTopRightCornerTap(ev)) { closeCePanel(null, ev); }
   }
 
   function onCeCloseKey(ev) {

@@ -1653,3 +1653,53 @@ test("1.7.0 兼容诊断：第三方签名命中、选择器与让位原因可�
   assert.equal(w.MapleLanternCore.selectorCanary(w.document).ok, true, "默认宿主必需锚点应齐全");
 });
 
+test("原版弹层关闭：closeOverlay 抛错时 .customOverlayClose 仍必须关闭", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  openOptions(w);
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  title.innerHTML =
+    '<div id="overlayTabs"><div class="tab"><button>状态</button><button>模组作弊</button></div></div>' +
+    '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
+  /* ModLoader 作用域里 closeOverlay 第一步 wikifier("journalNotesTextareaSave") 就会抛错，
+     后面的 addClass("hidden") 永远到不了；灯台必须在 capture 阶段兜底。 */
+  let called = 0;
+  w.closeOverlay = function () {
+    called++;
+    throw new Error("journalNotesTextareaSave is not defined");
+  };
+  await tick(w, 400);
+
+  const btn = title.querySelector(".customOverlayClose");
+  assert.ok(btn, "原版 24px 关闭按钮必须在标题层");
+  assert.equal(btn.getAttribute("style") || "", "", "不得把 CE 的 44px 几何套到原版按钮上");
+
+  btn.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
+  assert.equal(called, 1, "必须先尝试原 handler 一次");
+  assert.ok(overlay.classList.contains("hidden"), "原 handler 抛错后必须由 DOM 兜底隐藏");
+  assert.ok(overlay.parentNode.classList.contains("hidden"), "容器必须一起隐藏");
+
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(called, 1, "pointerdown 之后的合成 click 不得重复关闭");
+});
+
+test("原版弹层关闭：overlay 带 hidden 类仍被灯台顶着显示时，点 ✖ 仍必须关掉", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  container.classList.remove("hidden");
+  overlay.classList.add("hidden");
+  title.innerHTML = '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
+  w.closeOverlay = function () { throw new Error("boom"); };
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  const btn = title.querySelector(".customOverlayClose");
+  btn.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
+  assert.ok(overlay.classList.contains("hidden"), "overlay 必须保持 hidden");
+  assert.ok(container.classList.contains("hidden"), "容器必须被兜底隐藏，不能停在半开");
+});
+

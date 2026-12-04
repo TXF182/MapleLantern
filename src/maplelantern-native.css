@@ -2631,7 +2631,7 @@ html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):no
   backdrop-filter: none;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]):not(.hidden) {
   position: fixed !important;
   top: 48px !important;
   /* fixed 的包含块被游戏缩放祖先撑高时，top+bottom 会把面板拉出屏幕；
@@ -2661,6 +2661,17 @@ html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_
   box-shadow: 0 18px 60px rgb(0 0 0 / 42%);
   overflow: hidden;
   animation: mln-overlay-in var(--ml-fx-dur-native) ease-out both;
+}
+
+/* 灯台用 display:flex !important 接管弹层外形后，.hidden 的 display:none
+   会被更高特异性的规则顶掉：overlay 带着 hidden 类却仍然看得见，JS 侧按类
+   判成「已关闭」，✖ 就永远关不掉。这里把 hidden 钉在弹层规则之后，保证任何
+   来源的隐藏（原版 closeOverlay、灯台 DOM 兜底、CE 自己的清理）都真正生效。 */
+html[data-ml-native="on"] #customOverlayContainer.hidden,
+html[data-ml-native="on"] #customOverlay.hidden {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 html[data-ml-native="on"][data-ml-opt-overlay="1"] #customOverlayTitle {
@@ -4933,7 +4944,7 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > :not(#
   text-decoration-color: rgb(0 229 255 / 48%);
 }
 
-html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]) {
+html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]):not(.hidden) {
   border-color: rgb(0 229 255 / 44%) !important;
   background-color: rgba(5, 7, 15, .58) !important;
   background-color: color-mix(in srgb, #05070F 58%, transparent) !important;
@@ -5121,7 +5132,7 @@ html[data-ml-native="on"] #ui-bar#ui-bar {
   background-image: var(--mln-bar-texture) !important;
 }
 
-html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]) {
+html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)):not([data-overlay="modloader"]):not(.hidden) {
   background-color: rgba(11, 13, 16, .58);
   background-color: color-mix(in srgb, var(--mln-bg) 58%, transparent);
   background-image: var(--mln-overlay-texture), var(--mln-page-texture);

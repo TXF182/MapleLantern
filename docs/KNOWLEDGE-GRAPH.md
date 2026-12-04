@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-04 / 版本 **1.7.13**。
+> 生成：2026-12-04 / 版本 **1.7.14**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -269,6 +269,7 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-1711-NUM | 1.7.11 · 身心数值最多两位小数 | 根因：`readModel` 读到的心身值是浮点除法结果（stress / trauma 为 0–2000 量表），「此刻」页身心速览 `render.js` 直接 `String(v.value)`，把 `26.000000000000018` 整条浮点尾巴塞进窄格子，数字被挤成乱码；新增 `C.numText`（整数原样、非整数最多两位小数并去尾零、`null`/`NaN` 给 `—`），速览值、速览上限、「身心」页数值与上限统一改用它；`numText(26.000000000000018)="26"`、`numText(13.40625)="13.41"`、`numText(13.4)="13.4"`；399/399（新增 A10） |
 | KG-VER-1712-SHOP | 1.7.12 · 商店线稿图标 / 正文下拉框 / 超市面板 | 根因三处：① DoL 分类图标是纯白 PNG（`img/ui/clothes/categories/*.png`），原版靠深色底 + `.category-tab:hover/active` 的 `filter:invert()` 显示，灯台 1.7.9 把底换成 `--mln-surface-2` 后没配套反相，浅色主题（`paper` / `grass`）下白线全部消失→`:is(...)` 作用域内 `filter: brightness(0) opacity(.58)`，hover `.8`、active `.92`；② `<<listbox>>` 生成原生 `select`，DoL 只给 `color:var(--100)`，灯台此前仅在 `#customOverlayContent` / `#ui-dialog-body` 接管，正文里的「每页数量」「行动集」浅字压浅底→补 `#passages .passage select` 与 `option`；③ `.food_ui`（超市/厨房/集市）是 `background:var(--850)` 整块深灰，内部还有 `--800` 搜索条与数量条、`--750` 输入框，零接管导致整块黑底配深色商品名→面板底、搜索条、输入框、`.numberStepperGroup`、`.titlePercentage` 一并跟随主题。测试 A11–A14。 |
 | KG-VER-1713-COMBAT | 1.7.13 · 战斗界面切换行动 / 侧栏开合重排 | 战斗页 `replaceActionLink` 输出的是裸 `<a onclick>`（无 `link-internal` / `macro-link`），任何 `a.macro-link` 卡片规则都覆盖不到 → 只能按 `#replaceAction` / `#listContainer` 结构接管；`#listContainer` 原版 `flex-flow:row wrap` 与全宽卡片冲突 → 收 `column nowrap`。侧栏：`syncSidebar` 每拍 `getBoundingClientRect` 会在 `#story` 的 `margin-left .2s` 过渡里强制同步布局 → 加 `state.sidebarOpen` 缓存 + 样式层快速否定；≤560 抽屉的 `visibility:hidden` 用 `transition-delay .2s` 等滑入结束 |
+| KG-VER-1714-CLOSE | 1.7.14 · 原版弹层 ✖ 关闭失效 | 玩家录屏（720×1584，15s 起面板静止、X 从未关闭）取证：面板是 DoL 原版 `#customOverlay`，关闭键由 `<<widget "closeButton">>` 输出为 `.customOverlayClose`（24×24、`right:12px`，`::before/::after` 画 ✖），灯台此前只认 CE 的 `.CE-close-btn`，X 完全无人接。第二层：`function closeOverlay()` 第一句 `wikifier("journalNotesTextareaSave")` 在 ModLoader 作用域抛错，后续 `updateOptions()` / `addClass("hidden")` 全不执行。第三层：灯台 `html[data-ml-native="on"] #customOverlay:not(:has(>CE…)):not([data-overlay="modloader"])` 的 `display:flex !important` 特异性（`:has` 里带 id → 计 2 个 id）高过 `.hidden` 的 `display:none`，overlay 带着 hidden 类仍可见、JS 按类判「已关」→ 死锁。修法：`ceCloseButton` 认 `.customOverlayClose`；`closeCePanel` 首行 `!ceOverlayOpen() && !btn` 放行、`stillVisible` 加 `!!btn`；`onCeClosePointer` 先取按钮再判开合；弹层接管规则补 `:not(.hidden)`；`.hidden` 再钉一层 `display:none !important`；pointerdown 后的合成 click 在防抖分支同步 `stopPropagation`，避免二次触发原 handler。验证：`_diag_close.js` 夹具 A `hit=customOverlayClose / afterTouch.hidden=true / hostHidden=true`，夹具 B `scenB.display=none / visible=false`；410/410（新增 A19 + 2 条行为测试）；包 275,868 B / 21 条目 / `eebe8e99…6723ef` |
 
 
 

@@ -3,9 +3,16 @@
 Degrees of Lewdity `0.5.12.13`–`0.5.13.x` 的只读信息台 + 原生界面替换层。只改呈现，不碰游戏数值与存档写入。
 QQ群:630879012
 
-当前版本：**1.7.13**
+当前版本：**1.7.14**
 
-## 1.7.13 重点
+## 1.7.14 重点
+
+- **「模组作弊」面板的 ✖ 能关掉了**：这块面板是 DoL 原版的 `#customOverlay`，关闭键是原版 `closeButton` widget 输出的 `.customOverlayClose`（24×24），不是 CE 的 `.CE-close-btn` —— 灯台此前只认后者，X 完全没人接。现在两者都认。
+- **`closeOverlay()` 自己抛错也不会卡死**：它第一句 `wikifier("journalNotesTextareaSave")` 在 ModLoader 作用域里就报错，后面的 `addClass("hidden")` 永远走不到。灯台在捕获阶段接管点击，原 handler 失败后由 DOM 兜底隐藏容器与弹层。
+- **带着 `hidden` 类却仍然可见的弹层也能关掉**：灯台用 `display:flex !important` 接管弹层外形，把原版 `.hidden` 的 `display:none` 顶掉了，于是 overlay 明明看得见、JS 却按类判成「已关」，X 就永远点不动。现在 `.hidden` 被钉在最后（`display:none !important`），点中关闭键时也不再被 `hidden` 类挡回。
+- **回归**：全量 **409/409 PASS**（20 文件，新增 A19 契约与 2 条原版弹层关闭行为测试）。
+
+## 1.7.13 重点（历史）
 
 - **战斗界面点过「切换行动」不再退回原版**：那排「切换到可选 / 反抗 / 一般行动」是 DoL 手写的裸 `<a onclick>`，不带 `link-internal` / `macro-link`，灯台所有选项卡片规则一条都匹配不到。现在按原版 `#replaceAction` 结构接管，收成主题胶囊，原版 `|` 分隔符隐掉。
 - **战斗行动列表收成单列**：原版 `#listContainer` 是 `flex row wrap`，灯台卡片是全宽的，不收成单列会互相挤塌。部位说明（Your left hand is free.）当分组标题排在卡片上方。
@@ -346,7 +353,7 @@ QQ群:630879012
 ## 安装
 
 1. 打开游戏，按 `Alt+M` 呼出 ModLoader。
-2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.13.mod.zip`；已装旧包先停用再导入，同名技术身份只能启用一个版本。
+2. 「添加旁加载 Mod」选择 `MapleLantern-1.7.14.mod.zip`；已装旧包先停用再导入，同名技术身份只能启用一个版本。
 3. 再导入 `MapleLantern-ImagePack-1.7.0.mod.zip` 布景图库（1× 全彩，106 背景 + 106 前景；HD 包与 1× 二选一）；只装本体也能运行布景功能，但没有图可显示。
 4. 刷新页面。
 

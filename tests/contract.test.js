@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(:has\\(>#cheat_extended_options,>#CE_settingsDiv,>
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.7.13");
+  assert.equal(boot.version, "1.7.14");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1660,4 +1660,28 @@ test("A18 syncSidebar 不能在开合过渡里每拍重读几何", () => {
   assert.match(native,
     /bar\.classList\.contains\("stowed"\)[\s\S]{0,400}?cs\.display !== "none"/,
     "class 只是快速否定，宿主 display:none 收起仍必须能识别");
+});
+
+test("A19 原版弹层 ✖ 必须被灯台接管，hidden 必须压过灯台 flex", () => {
+  /* DoL 原版的关闭键是 <<widget "closeButton">> 输出的 .customOverlayClose
+     （24×24，right:12px），不是 CE 的 .CE-close-btn；只认后者等于没人接这个点击。 */
+  const selfn = native.slice(native.indexOf("function ceCloseButton"), native.indexOf("function isTopRightCornerTap"));
+  assert.match(selfn, /\.customOverlayClose/, "ceCloseButton 必须把 .customOverlayClose 认成关闭键");
+  /* closeOverlay() 第一句 wikifier("journalNotesTextareaSave") 在 ModLoader 作用域里就抛错，
+     原 handler 走不到 addClass("hidden")；点中关闭键时不能再被 hidden 类判回「已关」。 */
+  const closefn = native.slice(native.indexOf("function closeCePanel"), native.indexOf("function onCeClosePointer"));
+  assert.match(closefn, /!ceOverlayOpen\(\)\s*&&\s*!btn/, "点中关闭键时必须绕过 ceOverlayOpen 死锁");
+  assert.match(closefn, /stillVisible\s*=\s*!!btn/, "有关闭键参与时不得只按 hidden 类判可见");
+  /* 灯台用 display:flex !important 接管弹层外形，原版 .hidden{display:none} 特异性不够，
+     overlay 会带着 hidden 类继续可见 → JS 判「已关」、玩家看到「点 X 没反应」。 */
+  assert.match(nativeCss,
+    /\[data-ml-native="on"\] #customOverlayContainer\.hidden[\s\S]{0,160}?display:\s*none !important/,
+    "容器 hidden 必须钉成 display:none !important");
+  assert.match(nativeCss,
+    /\[data-ml-native="on"\] #customOverlay\.hidden[\s\S]{0,120}?display:\s*none !important/,
+    "overlay hidden 必须钉成 display:none !important");
+  /* .customOverlayClose 是 absolute，锚点就是标题层的 position:relative；丢了会飘到容器角上。 */
+  assert.match(nativeCss,
+    /\[data-ml-opt-overlay="1"\] #customOverlayTitle \{[^}]*position:\s*relative/,
+    "标题层必须保留 position:relative 作为原版关闭键的定位锚点");
 });
