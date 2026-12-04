@@ -778,7 +778,61 @@ test("CE 传送页：图标与链接交还原版平铺，不插入包装行", as
   assert.equal(list.getAttribute("style") || "", "", "列表容器不得被写 inline 布局");
 });
 
-test("CE 关闭按钮：尺寸交还原版，pointerdown 仍能关闭", async () => {
+test("纯原版作弊页（无 CE 节点）仍按原版结构，不被标成 CE 面板", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  const content = w.document.getElementById("customOverlayContent");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  title.innerHTML =
+    '<div id="overlayTabs"><button>状态</button><button>外观</button><button>NPC</button></div>';
+  content.innerHTML = '<div id="cheatsShown"><p>原版作弊项</p></div>';
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  assert.equal(overlay.getAttribute("data-mln-ce"), null,
+    "纯原版 titleCheats 结构不得被标成 CE 面板");
+  assert.equal(content.getAttribute("data-mln-ce-content"), null,
+    "纯原版内容区不得套 CE 让位属性");
+  assert.equal(container.getAttribute("data-mln-ce-host"), null,
+    "纯原版容器不得被 CE 全视口规则接管");
+  assert.equal(w.document.getElementById("story").hasAttribute("data-mln-ce-open"), false,
+    "纯原版作弊页不得抬 CE 图层");
+});
+
+test("原版作弊页嵌 CE 内容时仍按 CE 面板让位，外观保持 CE 原版", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  const content = w.document.getElementById("customOverlayContent");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  title.innerHTML =
+    '<div id="overlayTabs"><button>状态</button><button>外观</button><button>NPC</button></div>';
+  content.innerHTML =
+    '<div id="cheat_extended_options"><button>CE 页签</button></div>' +
+    '<div id="CE_settingsDiv"><p>CE 内容</p></div>';
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  assert.equal(overlay.getAttribute("data-mln-ce"), "1",
+    "嵌 CE 内容的 titleCheats 仍须标成 CE 面板，不能套回灯台底色/纹理/边框");
+  assert.equal(content.getAttribute("data-mln-ce-content"), "1",
+    "CE 内容区必须保持 CE 原版");
+  assert.equal(container.getAttribute("data-mln-ce-host"), "1",
+    "CE 容器仍按 CE 全视口规则");
+  assert.equal(w.document.getElementById("story").getAttribute("data-mln-ce-open"), "1",
+    "CE 面板仍须抬到侧栏之上");
+});
+
+test("CE 关闭按钮：inline onclick 保留，原生先跑且只跑一次", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -787,11 +841,11 @@ test("CE 关闭按钮：尺寸交还原版，pointerdown 仍能关闭", async ()
   const content = w.document.getElementById("customOverlayContent");
   title.innerHTML =
     '<div id="cheat_extended_options"><button>状态</button><button class="CEtabSelected">传送</button></div>' +
-    '<button class="CE-close-btn">✖</button>';
+    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
   content.innerHTML = '<div id="CE_settingsDiv"><p>模组作弊</p></div>';
 
   let closed = 0;
-  w.closeOverlay = function () {
+  w.ceCloseNative = function () {
     closed++;
     overlay.classList.add("hidden");
     overlay.parentNode.classList.add("hidden");
@@ -800,33 +854,27 @@ test("CE 关闭按钮：尺寸交还原版，pointerdown 仍能关闭", async ()
 
   const btn = title.querySelector(".CE-close-btn");
   assert.ok(btn, "CE 关闭按钮必须在标题层");
-  assert.equal(btn.getAttribute("data-mln-close"), "1", "标题层按钮仍标记为灯台识别对象");
-  assert.equal(btn.style.getPropertyValue("right"), "", "不得改写原版 right:12px");
-  assert.equal(btn.style.getPropertyValue("width"), "", "不得把 24px 放大成 44px");
+  assert.equal(btn.hasAttribute("data-mln-close"), false, "灯台不得再标记/接管 CE 关闭键");
+  assert.equal(btn.getAttribute("onclick"), "ceCloseNative()", "CE 自己的 onclick 必须原样保留");
+  assert.equal(btn.style.getPropertyValue("width"), "", "不得改写 CE 按钮尺寸");
   assert.equal(btn.style.getPropertyValue("height"), "");
-  assert.equal(btn.style.getPropertyValue("touch-action"), "");
 
-  const down = new w.Event("pointerdown", { bubbles: true, cancelable: true });
-  btn.dispatchEvent(down);
-  assert.equal(closed, 1, "pointerdown 必须直接关闭，不依赖长按后的 click");
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(closed, 1, "原生 click 必须只调用一次");
   assert.ok(overlay.classList.contains("hidden"), "关闭后 overlay 必须隐藏");
   assert.ok(overlay.parentNode.classList.contains("hidden"), "关闭后容器必须隐藏");
 
-  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
-  assert.equal(closed, 1, "pointerdown 之后的合成 click 不得重复关闭");
-
-  /* CE 重开面板会换一个新按钮；页签结构没变时也必须重新识别。 */
+  /* CE 重开面板会换一个新按钮；新节点同样不能被灯台接管。 */
   overlay.classList.remove("hidden");
   overlay.parentNode.classList.remove("hidden");
   title.innerHTML =
     '<div id="cheat_extended_options"><button>状态</button><button class="CEtabSelected">传送</button></div>' +
-    '<button class="CE-close-btn">✖</button>';
+    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
   await tick(w, 400);
   const btn2 = title.querySelector(".CE-close-btn");
-  assert.equal(btn2.getAttribute("data-mln-close"), "1", "新按钮必须重新标记");
-  assert.equal(btn2.style.getPropertyValue("right"), "", "新按钮同样不得改尺寸");
-  btn2.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
-  assert.equal(closed, 2, "新按钮的 pointerdown 必须能关闭");
+  assert.equal(btn2.hasAttribute("data-mln-close"), false, "新按钮不得被标记");
+  btn2.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(closed, 2, "新按钮的原生 click 必须能关闭");
 });
 
 test("CE 图层：面板打开时把 #story 抬到浮层与侧栏之上，关闭后还原", async () => {
@@ -839,9 +887,9 @@ test("CE 图层：面板打开时把 #story 抬到浮层与侧栏之上，关闭
   const story = w.document.getElementById("story");
   title.innerHTML =
     '<div id="cheat_extended_options"><button class="CEtabSelected">状态</button></div>' +
-    '<button class="CE-close-btn">✖</button>';
+    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
   content.innerHTML = '<div id="CE_settingsDiv"><p>模组作弊</p></div>';
-  w.closeOverlay = function () {
+  w.ceCloseNative = function () {
     overlay.classList.add("hidden");
     overlay.parentNode.classList.add("hidden");
   };
@@ -849,7 +897,7 @@ test("CE 图层：面板打开时把 #story 抬到浮层与侧栏之上，关闭
   assert.equal(story.getAttribute("data-mln-ce-open"), "1", "CE 打开时 #story 必须形成更高的层叠上下文");
   assert.equal(w.document.getElementById("customOverlayContainer").getAttribute("data-mln-ce-host"), "1");
 
-  title.querySelector(".CE-close-btn").dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
+  title.querySelector(".CE-close-btn").dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
   assert.equal(story.hasAttribute("data-mln-ce-open"), false, "CE 关闭后必须撤掉抬层标记");
   assert.equal(w.document.getElementById("customOverlayContainer").hasAttribute("data-mln-ce-host"), false);
 });
@@ -876,7 +924,7 @@ test("CE 被系统返回键直接关掉后，下一次触摸也要撤掉抬层�
   assert.equal(w.document.getElementById("customOverlayContainer").hasAttribute("data-mln-ce-host"), false);
 });
 
-test("CE 关闭：遮挡层吞掉 pointerdown 时仍能按按钮坐标兜底关闭", async () => {
+test("CE 关闭：遮挡层吞掉 pointerdown 时不再按坐标误判，真实按钮仍可关", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -885,10 +933,10 @@ test("CE 关闭：遮挡层吞掉 pointerdown 时仍能按按钮坐标兜底关�
   const content = w.document.getElementById("customOverlayContent");
   title.innerHTML =
     '<div id="cheat_extended_options"><button class="CEtabSelected">状态</button></div>' +
-    '<button class="CE-close-btn">✖</button>';
+    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
   content.innerHTML = '<div id="CE_settingsDiv"><p>模组作弊</p></div>';
   let closed = 0;
-  w.closeOverlay = function () {
+  w.ceCloseNative = function () {
     closed++;
     overlay.classList.add("hidden");
     overlay.parentNode.classList.add("hidden");
@@ -906,11 +954,22 @@ test("CE 关闭：遮挡层吞掉 pointerdown 时仍能按按钮坐标兜底关�
     clientX: 122,
     clientY: 122
   }));
-  assert.equal(closed, 1, "被遮挡时 document 捕获应按坐标命中关闭按钮");
+  blocker.dispatchEvent(new w.MouseEvent("click", {
+    bubbles: true,
+    cancelable: true,
+    clientX: 122,
+    clientY: 122
+  }));
+  await tick(w, 20);
+  assert.equal(closed, 0, "普通遮挡层点击不得被坐标兜底误判成关闭");
+  assert.ok(!overlay.classList.contains("hidden"), "面板不能被误关");
+
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(closed, 1, "真实关闭按钮仍必须能关");
   assert.ok(overlay.classList.contains("hidden"));
 });
 
-test("CE 关闭：✖ 类名与 .CE-close-btn 不一致时仍能按右上角坐标兜底关闭", async () => {
+test("CE 关闭：✖ 类名不一致时不再按右上角坐标兜底", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -930,17 +989,18 @@ test("CE 关闭：✖ 类名与 .CE-close-btn 不一致时仍能按右上角坐�
   await tick(w, 400);
 
   overlay.getBoundingClientRect = () => ({ left: 0, top: 0, right: 600, bottom: 800, width: 600, height: 800 });
-  overlay.dispatchEvent(new w.MouseEvent("pointerdown", {
+  overlay.dispatchEvent(new w.MouseEvent("click", {
     bubbles: true,
     cancelable: true,
     clientX: 580,
     clientY: 20
   }));
-  assert.equal(closed, 1, "类名不匹配时右上角坐标也必须能关闭");
-  assert.ok(overlay.classList.contains("hidden"));
+  await tick(w, 20);
+  assert.equal(closed, 0, "类名不匹配时必须交还原版，不得按右上角坐标猜测关闭");
+  assert.ok(!overlay.classList.contains("hidden"));
 });
 
-test("CE 重开：新按钮还没等到 normalize 时也能由文档捕获关闭", async () => {
+test("CE 重开：新按钮没等到 normalize 时，原生 onclick 仍能关闭", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -949,10 +1009,10 @@ test("CE 重开：新按钮还没等到 normalize 时也能由文档捕获关闭
   const content = w.document.getElementById("customOverlayContent");
   title.innerHTML =
     '<div id="cheat_extended_options"><button class="CEtabSelected">状态</button></div>' +
-    '<button class="CE-close-btn">✖</button>';
+    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
   content.innerHTML = '<div id="CE_settingsDiv"><p>模组作弊</p></div>';
   let closed = 0;
-  w.closeOverlay = function () {
+  w.ceCloseNative = function () {
     closed++;
     overlay.classList.add("hidden");
     overlay.parentNode.classList.add("hidden");
@@ -961,13 +1021,13 @@ test("CE 重开：新按钮还没等到 normalize 时也能由文档捕获关闭
 
   title.innerHTML =
     '<div id="cheat_extended_options"><button class="CEtabSelected">状态</button></div>' +
-    '<button class="CE-close-btn">✖</button>';
-  /* CE 重建 overlay 时可能把 data-mln-ce 一起丢掉，文档捕获不能因此失效。 */
+    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
+  /* CE 重建 overlay 时可能把 data-mln-ce 一起丢掉，原生 handler 不能因此失效。 */
   overlay.removeAttribute("data-mln-ce");
   const fresh = title.querySelector(".CE-close-btn");
-  assert.equal(fresh.hasAttribute("data-mln-close"), false, "新按钮在 normalize 前还没被接管");
-  fresh.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
-  assert.equal(closed, 1, "文档级捕获不能依赖按钮上是否已绑定");
+  assert.equal(fresh.hasAttribute("data-mln-close"), false, "新按钮在 normalize 前不能被灯台接管");
+  fresh.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(closed, 1, "文档级兜底不能依赖按钮上是否已绑定");
 });
 
 test("CE 传送页标记：选中态不是 .CEtabSelected 时仍能识别", async () => {
@@ -1642,7 +1702,7 @@ test("1.7.0 兼容诊断：第三方签名命中、选择器与让位原因可�
   assert.equal(w.MapleLanternCore.selectorCanary(w.document).ok, true, "默认宿主必需锚点应齐全");
 });
 
-test("原版弹层关闭：closeOverlay 抛错时 .customOverlayClose 仍必须关闭", async () => {
+test("原版关闭：inline closeOverlay 先跑，抛错后才异步兜底", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -1651,8 +1711,6 @@ test("原版弹层关闭：closeOverlay 抛错时 .customOverlayClose 仍必须�
   title.innerHTML =
     '<div id="overlayTabs"><div class="tab"><button>状态</button><button>模组作弊</button></div></div>' +
     '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
-  /* ModLoader 作用域里 closeOverlay 第一步 wikifier("journalNotesTextareaSave") 就会抛错，
-     后面的 addClass("hidden") 永远到不了；灯台必须在 capture 阶段兜底。 */
   let called = 0;
   w.closeOverlay = function () {
     called++;
@@ -1663,17 +1721,17 @@ test("原版弹层关闭：closeOverlay 抛错时 .customOverlayClose 仍必须�
   const btn = title.querySelector(".customOverlayClose");
   assert.ok(btn, "原版 24px 关闭按钮必须在标题层");
   assert.equal(btn.getAttribute("style") || "", "", "不得把 CE 的 44px 几何套到原版按钮上");
-
-  btn.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
-  assert.equal(called, 1, "必须先尝试原 handler 一次");
-  assert.ok(overlay.classList.contains("hidden"), "原 handler 抛错后必须由 DOM 兜底隐藏");
-  assert.ok(overlay.parentNode.classList.contains("hidden"), "容器必须一起隐藏");
+  assert.equal(btn.getAttribute("onclick"), "closeOverlay()", "灯台不得摘掉原版 inline 关闭");
+  assert.equal(btn.__mlnCloseBound, undefined, "灯台不得再给原版 ✖ 绑按钮级 handler");
 
   btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
-  assert.equal(called, 1, "pointerdown 之后的合成 click 不得重复关闭");
+  assert.equal(called, 1, "原生 inline 必须只调用一次");
+  await tick(w, 20);
+  assert.ok(overlay.classList.contains("hidden"), "原 handler 抛错后必须由异步兜底隐藏");
+  assert.ok(overlay.parentNode.classList.contains("hidden"), "容器必须一起隐藏");
 });
 
-test("原版作弊页的 ✖ 必须有按钮级关闭绑定：不能只靠文档 capture", async () => {
+test("原版作弊页的 ✖ 不被灯台接管：inline 保留、只调用一次", async () => {
   const { w } = createEnv();
   await tick(w);
   const container = w.document.getElementById("customOverlayContainer");
@@ -1684,21 +1742,25 @@ test("原版作弊页的 ✖ 必须有按钮级关闭绑定：不能只靠文档
   overlay.setAttribute("data-overlay", "cheats");
   title.innerHTML = '<div class="customOverlayClose" onclick="closeOverlay()"></div>';
   let called = 0;
-  w.closeOverlay = function () { called++; throw new Error("journalNotesTextareaSave is not defined"); };
+  w.closeOverlay = function () {
+    called++;
+    overlay.classList.add("hidden");
+    container.classList.add("hidden");
+  };
   w.MapleLanternNative.refresh();
   await tick(w, 400);
 
   const btn = title.querySelector(".customOverlayClose");
-  assert.equal(btn.__mlnCloseBound, true, "原版 ✖ 必须自己持有灯台关闭 handler");
-  assert.equal(btn.onclick, null, "inline closeOverlay 必须被摘掉，抛错时才有 DOM 兜底");
+  assert.equal(btn.__mlnCloseBound, undefined, "原版 ✖ 不再持有灯台 handler");
+  assert.equal(btn.getAttribute("onclick"), "closeOverlay()", "inline closeOverlay 必须保留");
 
-  btn.dispatchEvent(new w.Event("touchstart", { bubbles: true, cancelable: true }));
-  assert.equal(called, 1, "touchstart 必须触发一次 closeOverlay");
-  assert.ok(overlay.classList.contains("hidden"), "touchstart 后必须隐藏 overlay");
-  assert.ok(container.classList.contains("hidden"), "容器必须一起隐藏");
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(called, 1, "原生关闭只能跑一次，不能被灯台重复调用");
+  assert.ok(overlay.classList.contains("hidden"), "原生 closeOverlay 应正常收起 overlay");
+  assert.ok(container.classList.contains("hidden"), "容器必须一起收起");
 });
 
-test("原版弹层关闭：overlay 带 hidden 类仍被灯台顶着显示时，点 ✖ 仍必须关掉", async () => {
+test("原版弹层关闭：overlay 带 hidden 类仍被灯台顶着显示时，点 ✖ 兜底收容器", async () => {
   const { w } = createEnv();
   await tick(w);
   const container = w.document.getElementById("customOverlayContainer");
@@ -1712,9 +1774,44 @@ test("原版弹层关闭：overlay 带 hidden 类仍被灯台顶着显示时，�
   await tick(w, 400);
 
   const btn = title.querySelector(".customOverlayClose");
-  btn.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  await tick(w, 20);
   assert.ok(overlay.classList.contains("hidden"), "overlay 必须保持 hidden");
   assert.ok(container.classList.contains("hidden"), "容器必须被兜底隐藏，不能停在半开");
+});
+
+test("CE 关闭键与普通页签：原生 onclick 保留，灯台不拦截", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const container = w.document.getElementById("customOverlayContainer");
+  const overlay = w.document.getElementById("customOverlay");
+  const title = w.document.getElementById("customOverlayTitle");
+  container.classList.remove("hidden");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("data-overlay", "cheats");
+  title.innerHTML =
+    '<div id="overlayTabs"><div class="tab"><button id="ml-tab">状态</button></div></div>' +
+    '<div class="CE-close-btn" onclick="ceCloseNative()"></div>';
+  let ceCalled = 0;
+  w.ceCloseNative = function () {
+    ceCalled++;
+    overlay.classList.add("hidden");
+    container.classList.add("hidden");
+  };
+  w.MapleLanternNative.refresh();
+  await tick(w, 400);
+
+  const tab = title.querySelector("#ml-tab");
+  tab.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  await tick(w, 20);
+  assert.ok(!overlay.classList.contains("hidden"), "普通页签不得触发关闭兜底");
+
+  const btn = title.querySelector(".CE-close-btn");
+  assert.equal(btn.getAttribute("onclick"), "ceCloseNative()", "CE 自己的关闭 handler 必须保留");
+  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(ceCalled, 1, "CE 原生关闭只能跑一次");
+  assert.ok(overlay.classList.contains("hidden"), "CE 原生关闭应正常收起 overlay");
+  assert.ok(container.classList.contains("hidden"), "容器必须一起收起");
 });
 
 test("过场景时收起作弊浮层：传送/换 passage 后不再留下 T.tab 失效的页签", async () => {
@@ -1758,7 +1855,7 @@ test("T.tab 被 passage 重置后，页签被按前按当前 DOM 重建 Tab", as
   };
 
   const second = title.querySelectorAll("#overlayTabs button")[1];
-  second.dispatchEvent(new w.Event("pointerdown", { bubbles: true, cancelable: true }));
+  second.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
 
   assert.equal(built, 1, "T.tab 缺失时应重建一次 Tab");
   assert.ok(w.T.tab, "重建结果必须挂回 T.tab");

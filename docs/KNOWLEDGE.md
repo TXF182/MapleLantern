@@ -723,3 +723,22 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 5. `closeCePanel` 按事件对象去重（`state.ceCloseEvent`），同一次点按只走一条链路、只调一次 `closeOverlay`；原版 ✖ 不保留 inline handler，CE `.CE-close-btn` 仍优先走 CE 原 handler。
 
 验证：新增 1 条 `native.test.js`（原版 ✖ 按钮级绑定 + touchstart 关闭），全量 **413/413 PASS**；真游戏探针 `_probe17.cjs`：原版 `data-mln-ce="1"` 形态 `bound:true / onclick:null / attr:null`，点 ✖ 后 `hidden`、`closeCalls:1`；CE `CEcheatMenu` 点 `.CE-close-btn` 后同样 `hidden`、`closeCalls:1`，两轮 0 pageerror。
+
+### 17.7 1.8.5：关闭回归 1.7.0 + CE 原版外观守住（2026-12-04）
+
+用户复核「还是没法」，并给出回归基线：**1.7.0 正常，1.7.7 适配 CE 后出现，连续多版未修好**。取证：
+1. `git log -S'customOverlayClose' -- src/maplelantern-native.js`：1.7.14 `4890781` 首次在 JS 碰 `.customOverlayClose`；1.7.7 `cc29cd1` 首次引入 `installCeCloseGuard` / 右上角 110×110 兜底；1.7.0 完全不碰关闭键。
+2. 1.7.0 的 `.customOverlayClose` 已是 44×44（CSS），关闭完全交给原版 inline `onclick="closeOverlay()"`，用户证言该路径正常。
+3. 1.7.7 起 capture 阶段 `preventDefault` / `stopPropagation` 截断原生 click；1.7.14 起 `ceCloseButton` 直接认 `.customOverlayClose`，原生路径被替换。兜底只藏 `#customOverlay`，若面板是 CE 菜单或原生处理被截断，就表现为「点 ✖ 只变蓝、面板不动」。
+4. 外观边界：1.8.2 已把 CE 的底色/纹理/边框/按钮/页签交还原版，靠 `data-mln-ce` / `data-mln-ce-content` 与直接子 `:has()` 排除。1.8.5 不能为了「恢复原版结构」把带 CE 内容的 `titleCheats` 判成纯原版页，否则 CE 深色面板会重新染回灯台米色。
+
+修法：
+1. 删除 `ceCloseButton` / `isTopRightCornerTap` / `closeCePanel` / `onCeClosePointer` / `onCeCloseKey` / `syncCeClose`；不再 `preventDefault`、`stopPropagation`、摘 inline、绑按钮级 handler。
+2. `installCeCloseGuard` 只保留：capture 补 `T.tab`（`pointerdown`/`click`）与清系统返回键残留抬层标记；冒泡 `click` 命中 `.CE-close-btn` / `.customOverlayClose` 后**异步**检查，只有 overlay/容器/CE 菜单仍可见才 `hideCeLayers()`（同时收 `#cheat_extended_options`）。
+3. `isOriginalCheatOverlay()`：`data-overlay="cheats"` + `#overlayTabs` + **不含任何 CE 节点**才返回 true；一旦出现 `#cheat_extended_options` / `#CE_settingsDiv` / `.CEtab` / `.CEbuttonBar` / `.CEDISPLAY` / `#mce-root`，`isCePanelActive` / `overlayHasCe` 继续按 CE 面板处理，写 `data-mln-ce*`，CE 外观原样保留。
+4. 版本六源与测试字面量 `1.8.4` / `1\.8\.4` 全部升 1.8.5；`src\README.md` 打包条目同步，必须重打包。
+
+验证：
+- 全量 **416/416 PASS**（20 文件）；`native.test.js` 78 条，覆盖「原生 inline 保留」「CE onclick 保留」「普通页签不触发兜底」「纯原版页不标 CE」「嵌 CE 内容仍按 CE 面板让位」「系统返回键残留标记清理」。
+- 真游戏探针（`ml-ce-repro`，360×800 / Edge headless）：原生 `data-overlay="cheats"` + `#overlayTabs` + `#CE_settingsDiv` 形态 `data-mln-ce="1"`、44px ✖ 保留 inline、点后 `hidden`、`closeCalls=1`、0 pageerror；纯原版形态 `data-mln-ce=null`；CE `CEcheatMenu` 形态点 `.CE-close-btn` 后 `hidden`、`mlnCe` 清空。
+- 外观 A/B（1.7.0 vs 1.8.5，同一原版页）：`#customOverlay` 底色与纹理、`#customOverlayContent`、`#overlayTabs button` 的底色/文字/圆角/高度/字号逐项一致；1.8.5 只多出 1.8.2 已确认的容器壳（1px 边、8px 圆角、阴影）。

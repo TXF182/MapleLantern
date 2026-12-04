@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.4");
+  assert.equal(boot.version, "1.8.5");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -846,18 +846,18 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
   assert.match(native, /function watchOverlay\(/);
   assert.match(native, /overlayObserver/);
   assert.match(native, /CE-close-btn/);
-  assert.match(native, /#customOverlayTitle \.CE-close-btn/,
-    "CE 1.20.5 的关闭按钮在标题层，不能只在 content/tabs 里找");
+  assert.match(native, /\.CE-close-btn,\s*\.customOverlayClose/,
+    "关闭兜底必须同时识别 CE 与原版关闭键");
   assert.doesNotMatch(native, /setImp\(closeBtn, "right", "32px"\)/,
     "关闭按钮的尺寸与位置交还原版，不再写 inline");
   assert.doesNotMatch(native, /setImp\(closeBtn, "width", "44px"\)/,
     "触控区不再放大到 44px");
-  assert.match(native, /addEventListener\("pointerdown", close/,
-    "关闭必须绑 pointerdown，不能只依赖长按后的 click");
-  assert.match(native, /function installCeCloseGuard\(/,
-    "必须有文档级关闭捕获，不能只依赖每颗按钮自己去绑");
-  assert.match(native, /function ceCloseButton\(ev\)/,
-    "被透明层挡住时要能按坐标回退到关闭按钮");
+  assert.match(native, /addEventListener\("click", onCeCloseClick, false\)/,
+    "关闭兜底必须走冒泡，保证原生 onclick 先执行");
+  assert.doesNotMatch(native, /function ceCloseButton\(ev\)/,
+    "不得再按坐标接管关闭键");
+  assert.doesNotMatch(native, /function closeCePanel/,
+    "不得再用灯台关闭链路替换原生/CE handler");
   assert.doesNotMatch(nativeCss, /#customOverlayTitle \.CE-close-btn[\s\S]{0,420}right: 32px !important/,
     "CSS 兜底也不得再改关闭按钮位置，交给原版 right:12px");
   assert.match(nativeCss, /#story\[data-mln-ce-open="1"\][\s\S]{0,160}z-index: 90005 !important/,
@@ -884,12 +884,11 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
 });
 
 test("CE 页签与关闭按钮不再被灯台 inline 改写", () => {
-  /* 页签尺寸、两行/一行、横向滚动全部交还原版：灯台只保留关闭按钮的
-     data-mln-close 标记，供文档级关闭捕获识别。 */
+  /* 页签尺寸、两行/一行、横向滚动全部交还原版；关闭按钮也不再标记/接管。 */
   assert.doesNotMatch(native, /setAttribute\("data-mln-tab", "1"\)/,
     "页签不再由灯台标记并改写尺寸");
-  assert.match(native, /setAttribute\("data-mln-close", "1"\)/,
-    "关闭按钮仍需标记，供文档级关闭捕获识别");
+  assert.doesNotMatch(native, /setAttribute\("data-mln-close", "1"\)/,
+    "关闭按钮交还原版/CE 自己，不得再打灯台标记");
   assert.doesNotMatch(native, /getAttribute\("data-mln-tab"\) \|\| btn\.getAttribute/,
     "内容按钮循环不再需要页签跳过逻辑");
   /* 组前后空 <p> 必须双向清理且不得删掉含图标的段落（与 CE 无关，保留）。 */
@@ -1675,16 +1674,26 @@ test("A18 syncSidebar 不能在开合过渡里每拍重读几何", () => {
     "class 只是快速否定，宿主 display:none 收起仍必须能识别");
 });
 
-test("A19 原版弹层 ✖ 必须可关闭，hidden 必须压过灯台 flex", () => {
-  /* DoL 原版的关闭键是 <<widget "closeButton">> 输出的 .customOverlayClose
-     （24×24，right:12px），不是 CE 的 .CE-close-btn；只认后者等于没人接这个点击。 */
-  const selfn = native.slice(native.indexOf("function ceCloseButton"), native.indexOf("function isTopRightCornerTap"));
-  assert.match(selfn, /\.customOverlayClose/, "ceCloseButton 必须把 .customOverlayClose 认成关闭键");
-  /* closeOverlay() 第一句 wikifier("journalNotesTextareaSave") 在 ModLoader 作用域里就抛错，
-     原 handler 走不到 addClass("hidden")；点中关闭键时不能再被 hidden 类判回「已关」。 */
-  const closefn = native.slice(native.indexOf("function closeCePanel"), native.indexOf("function onCeClosePointer"));
-  assert.match(closefn, /!ceOverlayOpen\(\)\s*&&\s*!btn/, "点中关闭键时必须绕过 ceOverlayOpen 死锁");
-  assert.match(closefn, /stillVisible\s*=\s*!!btn/, "有关闭键参与时不得只按 hidden 类判可见");
+test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex", () => {
+  /* 1.7.0 的关闭正常：原版 .customOverlayClose 的 inline closeOverlay() 自己跑。
+     1.7.7 起灯台在 capture 阶段截断并 stopPropagation，才出现「点 ✖ 没反应」；
+     1.8.5 撤回接管，只在冒泡后异步兜底。 */
+  const closefn = native.slice(native.indexOf("function onCeCloseClick"), native.indexOf("function installCeCloseGuard"));
+  assert.match(closefn, /ceCloseTarget/);
+  assert.match(closefn, /setTimeout/, "必须等原生 handler 先跑完，再检查是否关掉");
+  assert.doesNotMatch(closefn, /ev\.preventDefault|ev\.stopPropagation/,
+    "关闭兜底不得拦截原生事件");
+  assert.match(native, /function installCeCloseGuard\(/,
+    "关闭兜底仍要安装，但只做冒泡观察");
+  assert.match(native, /function isOriginalCheatOverlay\(/,
+    "必须识别原版 titleCheats 结构，不能把整页当成 CE 面板");
+  assert.match(native, /isOriginalCheatOverlay\(overlay\)\)\s*\{\s*return false/,
+    "纯原版作弊页必须走灯台样式");
+  assert.match(native,
+    /return !overlay\.querySelector\("#cheat_extended_options, #CE_settingsDiv, \.CEtab, \.CEbuttonBar, \.CEDISPLAY, #mce-root"\)/,
+    "一旦嵌 CE 节点就不得再算原版页，CE 的底色/纹理/边框/按钮/页签必须保持原版");
+  assert.match(native, /addEventListener\("pointerdown", onCePointerCapture, true\)/,
+    "capture 只补 T.tab 与清残留标记，不碰关闭键");
   /* 灯台用 display:flex !important 接管弹层外形，原版 .hidden{display:none} 特异性不够，
      overlay 会带着 hidden 类继续可见 → JS 判「已关」、玩家看到「点 X 没反应」。 */
   assert.match(nativeCss,
