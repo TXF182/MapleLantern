@@ -607,7 +607,57 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 
 ### 15.7 当前验证与测试缺口
 
-- 本机 `tools\verify.ps1`：**391/391 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE），1.7.8 环境层暂停探针四项 PASS。
-- **1.7.7 遗留缺口（1.7.8 仍未清）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
+- 本机 `tools\verify.ps1`：**410/410 PASS**（20 个测试文件），宿主装配、源码防漂移、指纹写入均 PASS；CE 手机端几何探针 3/3 PASS，CE 关闭按钮真实 DOM 探针 PASS，1.7.6 真实 DoL 静态几何探针 PASS（filter=none、overlay 0..vw-8、左缘命中 CE），1.7.8 环境层暂停探针四项 PASS。
+- **1.7.7 遗留缺口（1.8.0 仍未清）**：CE「模组作弊」面板 ① 页签栏右上角未填满、② 底部内容区错开——两者均需真实 CE DOM 几何，本机无 CE 1.20.5 源文件；同时需补一条「普通按钮不得被统一强制几何」之外的反向断言，确认收敛后 CE 自身状态条仍可用。
 - 现有单测没有直接覆盖 1.7.4 新增的 `markRadioGroups` / `externalModInstalled` / `overlayHasCe` 三个入口；1.7.5 已补 `syncCeClose` 的标题层接管、`pointerdown`、重开重绑与异常兜底断言；1.7.6 补 `markCeOpen`、文档级捕获、坐标兜底、无 `data-mln-ce` 的新按钮关闭、系统返回后残留标记清理与图层 CSS 契约。真实手机手势区仍需实机复验。
 - 本机 `pack.ps1 -Force` 产出 **263,033 B / SHA `08053325…f9b3`**（1.7.4）；1.7.6 重打后以新 `dist\SHA256.txt` 为准。差异来自 Windows 工作区 CRLF 被直接写入 zip。
+
+## 16. 1.7.9–1.8.0：六轮补丁收口（2026-12-04）
+
+1.8.0 不引入新功能，把 1.7.8 之后六个补丁合并为一次 minor 发布。以下按时间顺序，保留原始取证与验证方式。
+
+### 16.1 1.7.9 商店筛选 / 颜色弹窗 / 启动锚点 / 联动入口
+
+- **起因**：贴吧反馈三类现象——商店筛选浮层还是原版深灰、转化分类的颜色弹窗整块变黑、面板「选项」按钮点了报「没找到」。
+- **根因（四类）**：① `.filters-div` / `.options-div` 是原版 `position:fixed` 深色浮层，灯台 7 张主题表 0 命中；② CE 排除规则让 `#customOverlayContent` / `#ui-dialog-body` 整块让位，颜色页被连带成纯黑；③ canary 表把侧栏说明写成 `#storyCaption`（游戏里 0 命中，实际是 `#storyCaptionDiv`），系统页还复用挂载期快照；④ `findButton` 只查 `button/input/a`，DoL 与 CE 的原生菜单项多为 `div.div-link`（内部 `a` 带 `pointer-events:none`）。
+- **修法**：补 `.filters-div` / `.options-div` 主题底描边与输入控件；`:has(.colour-options-div)` 单独补底并让 `.colour-button` 跟随主题；canary 改选择器并每次现算；`findButton` 追加 `div.div-link`，只在 `#customOverlay` / `#ui-bar` / `#menu` 三个原生根里放宽文字、全文档兜底仍严格匹配「选项 / Options」。
+- **测试**：A3–A7 五条；396/396。
+- **补丁**：`7d30643` 追加 `skipCe`，找游戏 Options 时跳过 CE 自己的「设置」页签，否则会把玩家丢进 CE 设置、再因为找不到第三方入口而报「没找到」。
+
+### 16.2 1.7.10 Options 浮层让位只认直接子元素
+
+- **根因**：CE 让位写成后代式 `:not(:has(CE…))`，浮层里任意深度出现一个 CE 残留节点（`#cheat_extended_options` / `#CE_settingsDiv` / `.CEtab` / `.CEbuttonBar` / `.CEDISPLAY` / `#mce-root`）就让 `#customOverlayContent` / `#ui-dialog-body` 上 304 处主题规则整块失效，Options 的「转化」分类与「图层调整」退回原版 `--850` 深底 + `gold` 标题、下拉框「默认」几乎不可见。
+- **修法**：改为 `:not(:has(>CE…))`，只认直接子元素；CE 面板仍照原样让位。
+- **验证**：真机探针（Playwright + Edge，注入 src 绕开 ModLoader）——直接子 CE 节点仍让位 `rgb(51,51,51)/rgb(255,215,0)`，嵌套 CE 残留恢复 `rgb(16,24,48)/rgb(0,229,255)`；398/398（A8 / A9）。
+
+### 16.3 1.7.11 身心数值最多两位小数
+
+- **根因**：`readModel` 的心身值是浮点除法结果（stress / trauma 为 0–2000 量表），「此刻」页直接 `String(v.value)`，把 `26.000000000000018` 整条尾巴塞进窄格子，数字被挤成乱码。
+- **修法**：新增 `C.numText`（整数原样、非整数最多两位小数并去尾零、`null` / `NaN` 给 `—`），速览值、速览上限、身心页数值与上限统一改用。
+- **验证**：`numText(26.000000000000018)="26"`、`numText(13.40625)="13.41"`、`numText(13.4)="13.4"`；399/399（A10）。
+
+### 16.4 1.7.12 商店线稿图标 / 正文下拉框 / 超市面板
+
+- **根因三处**：① DoL 分类图标是纯白 PNG，原版靠深色底 + `.category-tab:hover/active` 的 `filter:invert()` 显示，灯台 1.7.9 把底换成 `--mln-surface-2` 后没配套反相，浅色主题（`paper` / `grass`）下白线全消失；② `<<listbox>>` 生成原生 `select`，DoL 只给 `color:var(--100)`，灯台此前只在 `#customOverlayContent` / `#ui-dialog-body` 接管；③ `.food_ui`（超市/厨房/集市）是 `background:var(--850)` 整块深灰，内部还有 `--800` 搜索条与数量条、`--750` 输入框，零接管。
+- **修法**：`:is(...)` 作用域内 `filter: brightness(0) opacity(.58)`，hover `.8`、active `.92`；补 `#passages .passage select` 与 `option`；`.food_ui` 面板底、搜索条、输入框、`.numberStepperGroup`、`.titlePercentage` 一并跟随主题。
+- **测试**：A11–A14；403/403。
+
+### 16.5 1.7.13 战斗界面切换行动 / 侧栏开合重排
+
+- **根因**：战斗页 `replaceActionLink` 输出裸 `<a onclick>`（无 `link-internal` / `macro-link`），任何 `a.macro-link` 卡片规则都覆盖不到，点过切换整排退回原版蓝字；`#listContainer` 原版 `flex-flow:row wrap` 与全宽卡片冲突。侧栏：`syncSidebar` 每拍 `getBoundingClientRect`，在 `#story` 的 `margin-left .2s` 过渡里强制同步布局；≤560 抽屉在点击当帧隐藏正文，侧栏还要滑 0.2s，观感是正文先整块空白。
+- **修法**：按 `#replaceAction` / `#listContainer` 结构接管成主题胶囊与单列卡片，原版 `|` 分隔符隐掉；`state.sidebarOpen` 缓存 + 样式层快速否定（`stowed` / `display` / `visibility` / `opacity`），几何只在首次判定或收起后重新展开时才量；抽屉 `visibility:hidden` 用 `transition-delay .2s` 等滑入结束。
+- **测试**：A15–A18；407/407。
+
+### 16.6 1.7.14 原版弹层 ✖ 关闭失效
+
+- **现象**：录屏 720×1584 / 18.8s，「模组作弊」面板从 15s 起到结尾完全静止，右上角 ✖ 点了没反应。
+- **取证**：抽帧确认 X 在 44×44 圆角块内、背景为灯台 hover 态 `--mln-surface-2`，事件确实落到按钮上。全文检索 `MapleBirchCE` 开发仓库与游戏 HTML：中文文案 0 命中（来自 ModI18N 运行时翻译），但 `customOverlayTitle` 命中 20 次，确认是 DoL 原版 `#customOverlay`，CE 只往「模组作弊」页填内容。
+- **根因三层**：① 原版关闭键由 `<<widget "closeButton">>` 输出为 `.customOverlayClose`（24×24、`right:12px`、`::before/::after` 画 ✖），灯台只认 `.CE-close-btn`，X 完全无人接；② `function closeOverlay()` 第一句 `wikifier("journalNotesTextareaSave")` 在 ModLoader 作用域抛错，后续 `updateOptions()` / `addClass("hidden")` 全不执行；③ 灯台 `#customOverlay:not(:has(>CE…)):not([data-overlay="modloader"])` 的 `display:flex !important` 特异性（`:has` 里带 id → 计 2 个 id）高过 `.hidden` 的 `display:none`，overlay 带 hidden 类仍可见、JS 按类判「已关」→ 死锁。
+- **修法**：`ceCloseButton` 认 `.customOverlayClose`（`closest` + 三条坐标兜底查询）；`closeCePanel` 首行 `!ceOverlayOpen() && !btn` 放行、`stillVisible` 加 `!!btn`；`onCeClosePointer` 先取按钮再判开合；弹层接管规则补 `:not(.hidden)`；`.hidden` 再钉一层 `display:none !important`；pointerdown 后的合成 click 在防抖分支同步 `stopPropagation`，避免二次触发原 handler。
+- **验证**：Playwright + Edge headless 夹具 A（正常打开、`closeOverlay` 抛错）点中后 `hidden=true / hostHidden=true`；夹具 B（容器摘 hidden、overlay 保留 hidden）修前 `display=flex` 关不掉，修后 `display=none / visible=false`。410/410（A19 + 2 条行为测试）。
+
+### 16.7 1.8.0 收口
+
+- **不改**：版本号从 1.7.14 跳到 1.8.0，不引入新功能、不改存档与数据格式；图库包仍 1.7.0，`dependenceInfo` 仍是 `>=1.7.0`，老玩家不用重装图库。
+- **顺手修**：`core.js` 里 1.7.11 插入 `numText` 时把 `function phaseKey(state) {` 与 `if (...)` 挤到了同一行，已补回换行。
+- **仍遗留**：CE「模组作弊」① 页签栏右上角未填满、② 底部内容区错开（同 1.7.7 / 1.7.8），两者都需要真实 CE 1.20.5 DOM 几何，本机无源文件。

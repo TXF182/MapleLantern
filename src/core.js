@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "1.7.14";
+  var VERSION = "1.8.0";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -472,7 +472,8 @@
     return String(Number(v.toFixed(2)));
   }
 
-  function phaseKey(state) {    if (state === "night" || state === "dawn" || state === "day" || state === "dusk") { return state; }
+  function phaseKey(state) {
+    if (state === "night" || state === "dawn" || state === "day" || state === "dusk") { return state; }
     return "unknown";
   }
 
