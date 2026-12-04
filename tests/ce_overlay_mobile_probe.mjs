@@ -76,6 +76,9 @@ window.measure = () => {
     titlePR: getComputedStyle(title).paddingRight,
     tabBtnMinH: getComputedStyle(tabBtn).minHeight,
     tabBtnRadius: getComputedStyle(tabBtn).borderRadius,
+    overlayBgImg: getComputedStyle(document.getElementById("customOverlay")).backgroundImage,
+    contentBgImg: getComputedStyle(document.getElementById("customOverlayContent")).backgroundImage,
+    tabBarBgImg: getComputedStyle(document.getElementById("cheat_extended_options")).backgroundImage,
     scrollWidth: document.documentElement.scrollWidth
   };
 };
@@ -118,6 +121,9 @@ try {
     if (m.titlePR === "88px") errors.push("title.paddingRight=88px 仍为 44px 关闭键预留");
     if (m.tabBtnMinH === "40px") errors.push("tab 按钮仍是灯台 40px 胶囊");
     if (m.tabBtnRadius === "999px") errors.push("tab 按钮仍是灯台胶囊圆角");
+    if (m.overlayBgImg !== "none") errors.push(`overlay 仍带灯台背景纹理: ${m.overlayBgImg}`);
+    if (m.contentBgImg !== "none") errors.push(`content 仍带灯台背景纹理: ${m.contentBgImg}`);
+    if (m.tabBarBgImg !== "none") errors.push(`CE 页签条仍带灯台背景纹理: ${m.tabBarBgImg}`);
     for (const s of m.steps) {
       if (!near(s.w, 32) || !near(s.h, 32)) errors.push(`numberStepper=${s.w}x${s.h} != 32x32`);
     }
