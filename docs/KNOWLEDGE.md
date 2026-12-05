@@ -794,3 +794,18 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 全量 **452/452 PASS**（含 `toy-shop-card.test.js` 3 条：玩具店、家具/墙纸 DOM、三容器 CSS）。
 - 真游戏探针（1.8.8 + 汉化，393×820）：玩具行高 36 / 链接 30×19，money 100000→96000，toys 0→1；家具行高 36 / 链接 48×19，money 1000000→832000；墙纸行高 36 / 链接 39×19，money 1000000→986500；均 0 pageerror。
 - 同一 CSS 在 360 / 1280 复验家具与墙纸购买成功；成人用品店 `Buy and wear` 未受影响。
+
+### 17.11 1.8.9：“妙趣屋”玩具店异步网格空容器被正文卡片收尾删掉（2026-12-05）
+
+贴吧反馈的“科学老师开的妙趣屋那个玩具店”不是购物中心玩具店，而是成人用品店的玩具区 `Adult Shop Menu`：该页霓虹标题 `Sex Toys` 在汉化后显示为“妙趣屋”。
+
+源码取证：`Adult Shop Menu` 先输出空的 `#sexShopMenuContainer`，随后 `<<run window.sexShopGridInit()>>` 在 jQuery ready 后异步塞入 `.ssm_item`。正文选项卡片开启时，`tidyGroupGaps` 会清理 `.ml-option-group` 前后的空 `DIV`，把这个尚未填充的宿主连同 `#ssmDescPillContainer` 一起当空行删掉；网格初始化找不到容器，页面只剩“离开”，表现就是“无法购买玩具”。关闭正文选项卡片时不跑该收尾，12 个商品正常出现，进一步锁定因果关系。
+
+修法：`tidyGroupGaps` 与 `adoptOrphanIcons` 的 `emptyBlock` 统一保留带 `id` 的宿主容器，并显式保留 `.ssm_gridContainer` / `.ssm_gridDescContainer`；空行清理不再碰 JS 稍后填充的槽位。
+
+验证：
+- 新增 `tests/sex-shop-grid.test.js`：先红（容器被删）后绿；全量 **453/453 PASS**。
+- 真游戏探针（1.8.9 包 + 汉化，正文选项卡片开启）：393 / 360 / 1280 三档均 12 个 `.ssm_item`，点商品后“购买”可点，money 100000→95000，0 pageerror。
+- 同一页面关闭正文选项卡片对照组同样 12 个商品，购买成功；证明修复只补宿主保留，不改变商店原逻辑。
+- 当前已升版 **1.8.9** 并重打包；1.8.8 的发布资产保持原样，1.8.9 尚未发布。
+

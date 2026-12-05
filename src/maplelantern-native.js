@@ -1446,7 +1446,13 @@
         wrap.appendChild(link);
         /* 空 <p>/<div> 会把 3px 的组间距重新撑成一大段；但含图标的段落不能删。 */
         var emptyBlock = function (n) {
-          return n && n.nodeType === 1 && /^(P|DIV|SPAN)$/.test(n.tagName) &&
+          /* 空容器也可能是宿主留给 JS 的填充槽（如性玩具店的
+             #sexShopMenuContainer），不能按空行删掉。 */
+          if (!n || n.nodeType !== 1) { return false; }
+          if (n.id) { return false; }
+          if (n.classList && (n.classList.contains("ssm_gridContainer") ||
+              n.classList.contains("ssm_gridDescContainer"))) { return false; }
+          return /^(P|DIV|SPAN)$/.test(n.tagName) &&
             !(n.textContent || "").trim() &&
             !(n.querySelector && n.querySelector("img.icon, .icon-container, a.link-internal, a.macro-link"));
         };
@@ -1481,6 +1487,11 @@
         if (!n || n.nodeType !== 1) { return false; }
         /* 隐藏的宿主容器是关闭原生卡片后的还原锚点，不能当空行清掉。 */
         if (n.getAttribute && n.getAttribute("data-ml-empty-holder")) { return false; }
+        /* 带 id 的空容器多半是 JS 稍后填充的宿主（性玩具店网格/详情）。
+           删掉后宿主初始化找不到节点，整页商品直接消失。 */
+        if (n.id) { return false; }
+        if (n.classList && (n.classList.contains("ssm_gridContainer") ||
+            n.classList.contains("ssm_gridDescContainer"))) { return false; }
         return /^(P|DIV|SPAN)$/.test(n.tagName) &&
           !(n.textContent || "").trim() &&
           !(n.querySelector && n.querySelector("img.icon, .icon-container, a.link-internal, a.macro-link"));
