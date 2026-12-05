@@ -101,7 +101,7 @@ test("读写设置：坏 JSON 回落默认；写入失败返回 false", () => {
 
 test("设置键名与本包版本固定", () => {
   assert.strictEqual(Core.SETTINGS_KEY, "MapleLanternDossier.settings.v1");
-  assert.strictEqual(Core.VERSION, "1.8.0");
+  assert.strictEqual(Core.VERSION, "1.8.1");
 });
 
 /* ---------------------------------------------------------------------------
@@ -352,4 +352,5 @@ test("formatBytes 人话单位", () => {
   assert.strictEqual(Core.formatBytes(2048), "2 KB");
   assert.strictEqual(Core.formatBytes(3 * 1024 * 1024), "3.0 MB");
 });
+
 

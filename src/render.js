@@ -411,7 +411,16 @@
     root.style.setProperty("--ml-scale", String(state.settings.scale / 100));
 
     var scrim = el("div", "ml-scrim", { hidden: "" });
-    scrim.addEventListener("pointerdown", function () { closePanel("scrim"); });
+    scrim.addEventListener("pointerdown", function () {
+      closePanel("scrim");
+      /* 遮罩铺满视口，原生浮层的 ✖ 在它下面。点遮罩就是“点外面”：
+         面板与底下的原生浮层一起收掉，否则面板开着时 ✖ 永远点不到。 */
+      try {
+        if (window.MapleLanternNative && typeof window.MapleLanternNative.closeNativeOverlay === "function") {
+          window.MapleLanternNative.closeNativeOverlay();
+        }
+      } catch (e) { /* 原生层未就绪时只收面板 */ }
+    });
 
     /* 主题环境层：单容器 + 8 颗粒子；只动 transform/opacity，中央留空。
        动效关闭时整层 hidden，不进入渲染树（见 applySettings）。 */

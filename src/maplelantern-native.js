@@ -913,7 +913,60 @@
 
   /* 原版正文用连续 <br> 做空行；选项之间因此出现大段空白。只折叠连续空行，
      并去掉正文起始的空行，保留段落之间的一行间距。商店长列表不跑这一步：
-     商品行之间没有正文空行，全页 <br> 扫描只会白付成本。 */
+     商品行之间没有正文空行，全页 <br> 扫描只会白付成本。
+
+     1.8.1：删掉的 <br> 必须记下来。1.8.0 直接 removeChild，玩家一关「正文选项卡片」，
+     unpackOptions 只能把节点搬回去、补不回分隔行，整页选项糊成一段（贴吧 41 楼 ④）。
+     这里保留被删节点与“后面第一个不会被删的锚点”，关开关时原位插回。 */
+  function breakAnchorOf(br) {
+    var next = br.nextSibling;
+    while (next) {
+      if (next.nodeType === 1 && next.tagName === "BR") { next = next.nextSibling; continue; }
+      if (next.nodeType === 3 && !(next.nodeValue || "").trim()) { next = next.nextSibling; continue; }
+      return next;
+    }
+    return null;
+  }
+
+  /* anchor：插回时插在它前面；afterEl：插回时插在它后面（清理到正文末尾时用）。
+     打包流程会连带清掉组旁的空行，这些节点同样要记下来，否则关开关后间距回不来。 */
+  function noteRemovedBreak(br, anchor, afterEl) {
+    var target = anchor || null;
+    if (!target && !afterEl) { target = breakAnchorOf(br); }
+    if (!afterEl && (!target || !target.parentNode)) { return; }
+    if (!state.brRestore) { state.brRestore = []; }
+    if (state.brRestore.length > 1500) { state.brRestore.shift(); }
+    state.brRestore.push({ br: br, anchor: target, afterEl: afterEl || null });
+    state.perf.brRecorded = (state.perf.brRecorded || 0) + 1;
+  }
+
+  /* 关掉「正文选项卡片」时把删掉的分隔行插回锚点前。锚点是被搬走的原节点，
+     identity 不变；按记录顺序插入即可恢复原来的先后。 */
+  function restoreBreaks() {
+    var list = state.brRestore;
+    if (!list || !list.length) { return; }
+    var placed = 0;
+    var skipped = 0;
+    for (var i = 0; i < list.length; i++) {
+      var rec = list[i];
+      if (!rec || !rec.br) { skipped++; continue; }
+      var parent = null;
+      var before = null;
+      if (rec.afterEl) {
+        parent = rec.afterEl.parentNode;
+        before = rec.afterEl.nextSibling;
+      } else if (rec.anchor) {
+        parent = rec.anchor.parentNode;
+        before = rec.anchor;
+      }
+      if (!parent) { skipped++; continue; }
+      try { parent.insertBefore(rec.br, before); placed++; } catch (e) { skipped++; }
+    }
+    state.perf.brRestored = (state.perf.brRestored || 0) + placed;
+    state.perf.brSkipped = (state.perf.brSkipped || 0) + skipped;
+    state.brRestore = null;
+  }
+
   function collapseBreaks(root, shop) {
     if (shop) { return; }
     var passages = root.querySelectorAll("#passages .passage");
@@ -927,6 +980,7 @@
         }
         if (first.nodeType === 1 && first.tagName === "BR") {
           var next = first.nextSibling;
+          noteRemovedBreak(first);
           passage.removeChild(first);
           first = next;
           continue;
@@ -940,17 +994,19 @@
         while (prev && prev.nodeType === 3 && !(prev.nodeValue || "").trim()) {
           prev = prev.previousSibling;
         }
-        var next = br.nextSibling;
-        while (next && next.nodeType === 3 && !(next.nodeValue || "").trim()) {
-          next = next.nextSibling;
+        var nextNode = br.nextSibling;
+        while (nextNode && nextNode.nodeType === 3 && !(nextNode.nodeValue || "").trim()) {
+          nextNode = nextNode.nextSibling;
         }
         if (prev && prev.nodeType === 1 && prev.tagName === "BR") {
+          noteRemovedBreak(br);
           br.parentNode.removeChild(br);
           continue;
         }
         /* 选项前那一行空 br 会把卡片推得太远；选项自身已有 5px 间距。 */
-        if (next && next.nodeType === 1 && next.tagName === "A" &&
-            (next.classList.contains("macro-link") || next.classList.contains("link-internal"))) {
+        if (nextNode && nextNode.nodeType === 1 && nextNode.tagName === "A" &&
+            (nextNode.classList.contains("macro-link") || nextNode.classList.contains("link-internal"))) {
+          noteRemovedBreak(br);
           br.parentNode.removeChild(br);
         }
       }
@@ -1241,13 +1297,23 @@
         while (before && (blank(before) || (before.nodeType === 1 && before.tagName === "BR") || emptyBlock(before))) {
           var dead = before;
           before = before.previousSibling;
-          if (dead.parentNode) { dead.parentNode.removeChild(dead); }
+          if (dead.parentNode) {
+            if (dead.nodeType === 1 && dead.tagName === "BR") { noteRemovedBreak(dead, wrap); }
+            dead.parentNode.removeChild(dead);
+          }
         }
         var after = wrap.nextSibling;
+        var deadAfterBr = [];
         while (after && (blank(after) || (after.nodeType === 1 && after.tagName === "BR") || emptyBlock(after))) {
           var deadAfter = after;
           after = after.nextSibling;
-          if (deadAfter.parentNode) { deadAfter.parentNode.removeChild(deadAfter); }
+          if (deadAfter.parentNode) {
+            if (deadAfter.nodeType === 1 && deadAfter.tagName === "BR") { deadAfterBr.push(deadAfter); }
+            deadAfter.parentNode.removeChild(deadAfter);
+          }
+        }
+        for (var db = 0; db < deadAfterBr.length; db++) {
+          noteRemovedBreak(deadAfterBr[db], after, after ? null : wrap);
         }
       }
     }
@@ -1269,13 +1335,23 @@
         while (prev && (blank(prev) || (prev.nodeType === 1 && prev.tagName === "BR") || emptyBlock(prev))) {
           var deadPrev = prev;
           prev = prev.previousSibling;
-          if (deadPrev.parentNode) { deadPrev.parentNode.removeChild(deadPrev); }
+          if (deadPrev.parentNode) {
+            if (deadPrev.nodeType === 1 && deadPrev.tagName === "BR") { noteRemovedBreak(deadPrev, group); }
+            deadPrev.parentNode.removeChild(deadPrev);
+          }
         }
         var next = group.nextSibling;
+        var tailBr = [];
         while (next && (blank(next) || (next.nodeType === 1 && next.tagName === "BR") || emptyBlock(next))) {
           var deadNext = next;
           next = next.nextSibling;
-          if (deadNext.parentNode) { deadNext.parentNode.removeChild(deadNext); }
+          if (deadNext.parentNode) {
+            if (deadNext.nodeType === 1 && deadNext.tagName === "BR") { tailBr.push(deadNext); }
+            deadNext.parentNode.removeChild(deadNext);
+          }
+        }
+        for (var tb = 0; tb < tailBr.length; tb++) {
+          noteRemovedBreak(tailBr[tb], next, next ? null : group);
         }
       }
     }
@@ -1370,6 +1446,7 @@
           if (after.nodeType === 1 && after.tagName === "BR") {
             var brNode = after;
             after = after.nextSibling;
+            noteRemovedBreak(brNode);
             if (brNode.parentNode) { brNode.parentNode.removeChild(brNode); }
             continue;
           }
@@ -1387,6 +1464,7 @@
           if (prev.nodeType === 1 && prev.tagName === "BR") {
             var gone = prev;
             prev = prev.previousSibling;
+            noteRemovedBreak(gone);
             gone.parentNode.removeChild(gone);
             continue;
           }
@@ -1632,10 +1710,29 @@
      灯台兜底又只藏 #customOverlay，CE 菜单/移动端关闭键就永远退不出去。
      1.7.0 没有任何接管，关闭正常。这里恢复同一路径：只在冒泡阶段观察，
      原生 handler 先跑；确实没关掉时才异步兜底，且不阻止默认行为。 */
+  /* 移动端关闭键是页签条里的文字按钮（<<closeButtonMobile>> → <<button "Close">>），
+     既没有 .customOverlayClose 也没有 CE 的 class。只认原来两个选择器时，这一路
+     完全没人接：原生 closeOverlay() 首句 wikifier("journalNotesTextareaSave") 一旦抛错，
+     面板就彻底退不出去（1.8.0 反馈「属性关不掉」的第二条路径）。 */
+  var TAB_CLOSE_TEXT = /^(?:close|closer|关闭|關閉|閉じる|닫기)$/i;
+
+  function isTabCloseButton(el) {
+    if (!el || el.nodeType !== 1 || el.tagName !== "BUTTON") { return false; }
+    var tabs = null;
+    try { tabs = el.closest("#overlayTabs"); } catch (e) { tabs = null; }
+    if (!tabs) { return false; }
+    return TAB_CLOSE_TEXT.test((el.textContent || "").replace(/\s+/g, " ").trim());
+  }
+
   function ceCloseTarget(ev) {
     var target = ev && ev.target;
     if (!target || !target.closest) { return null; }
-    try { return target.closest(".CE-close-btn, .customOverlayClose"); } catch (e) { return null; }
+    try {
+      var hit = target.closest(".CE-close-btn, .customOverlayClose");
+      if (hit) { return hit; }
+      var tabBtn = target.closest("#overlayTabs button");
+      return isTabCloseButton(tabBtn) ? tabBtn : null;
+    } catch (e) { return null; }
   }
 
   function hideCeLayers() {
@@ -1676,6 +1773,24 @@
       /* 类 hidden 但计算值不是 none，说明被更硬的规则顶着，仍算开着。 */
       try { return getComputedStyle(el).display !== "none"; } catch (e) { return false; }
     }
+    return true;
+  }
+
+  /* 灯台面板的遮罩是 fixed inset:0，原生浮层开着时整块压在 ✖ 上；点遮罩等于“点外面”。
+     面板收起的同时把底下的原生浮层一并收掉，玩家点一下就能退出（1.8.0 反馈①：
+     「属性打不开/关不掉」在面板开着时的那条路径）。 */
+  function dismissNativeOverlay() {
+    var overlay = doc.getElementById("customOverlay");
+    var host = doc.getElementById("customOverlayContainer");
+    /* 收回后 hideCeLayers 只打 .hidden，不改 inline display；旧 WebView 的
+       getComputedStyle 可能仍报 flex，所以类名先判一次，避免重复触发关闭。 */
+    var isOpen = function (el) {
+      if (!el) { return false; }
+      try { if (el.classList.contains("hidden")) { return false; } } catch (e) { /* 继续按可见性判 */ }
+      return layerStillVisible(el);
+    };
+    if (!isOpen(overlay) && !isOpen(host)) { return false; }
+    hideCeLayers();
     return true;
   }
 
@@ -1751,6 +1866,8 @@
     var btn = null;
     try { btn = target.closest("#overlayTabs button"); } catch (e) { btn = null; }
     if (!btn) { return; }
+    /* 关闭键不是页签：给它补 T.tab 会让下一次点真页签切到错误的面板。 */
+    if (isTabCloseButton(btn)) { return; }
     if (!window.T || window.T.tab || typeof window.Tab !== "function") { return; }
     try {
       var tab = new window.Tab("overlayTabs", "tab-selected");
@@ -2110,6 +2227,13 @@
     var optionOn = state.settings.optOptions !== false;
     var dirty = state.packDirty && state.packDirty.length ? state.packDirty : null;
 
+    /* 换 passage 后旧记录里的锚点已经脱文档，及时丢掉，避免长局里越攒越多。 */
+    if (optionOn && state.brRestore && state.brRestore.length) {
+      state.brRestore = state.brRestore.filter(function (rec) {
+        return rec && rec.anchor && rec.anchor.isConnected;
+      });
+    }
+
     /* 稳定页：上一拍已经做完标记/分组，且没有新节点。这里不查选择器，
        直接退回；长列表页重复 apply 的固定扫描成本因此归零。 */
     if (optionOn && state.packStable && !dirty &&
@@ -2137,8 +2261,10 @@
       setAttr(link, "data-ml-option", optionOn && !shop ? "1" : null);
     }
     if (!optionOn) {
-      /* 结构型开关关闭：把已经搬进 .ml-option-group 的节点放回正文，
-         否则只停 CSS 会留下被重排过的 DOM。 */
+      /* 结构型开关关闭：先补分隔行，再把 .ml-option-group 里的节点放回正文。
+         顺序不能反：分隔行的记录锚点可能就落在这张组里（图标与链接之间的那根），
+         组先拆掉锚点就脱文档了。插进组里的 <br> 会随 unpack 一起按序搬回去。 */
+      restoreBreaks();
       unpackOptions();
       state.packStable = false;
       state.packDirty = null;
@@ -3050,6 +3176,7 @@
     refresh: schedule,
     apply: apply,
     destroy: destroy,
+    closeNativeOverlay: dismissNativeOverlay,
     compatReport: compatReport,
     adapters: COMPAT_ADAPTERS.map(function (a) { return { id: a.id, name: a.name, selectors: a.selectors.slice() }; }),
     stats: function () {
@@ -3058,6 +3185,9 @@
         applies: state.perf.applies,
         sweeps: state.perf.sweeps,
         packs: state.perf.packs,
+        brRestored: state.perf.brRestored || 0,
+        brRecorded: state.perf.brRecorded || 0,
+        brSkipped: state.perf.brSkipped || 0,
         writes: state.perf.writes,
         writesSaved: state.perf.writesSaved,
         ceNorm: state.perf.ceNorm,
@@ -3081,3 +3211,5 @@
     mount();
   }
 })();
+
+

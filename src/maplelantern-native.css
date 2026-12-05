@@ -3917,6 +3917,31 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   color: var(--mln-faint);
 }
 
+/* 存档列表的 .green / .gold 是游戏自己的语义色：绿色=最近存档、金色=自动/特殊存档。
+   上面那条 .datestamp 权重比游戏的 .green/.gold 高，会把语义色压成同一种灰
+   （贴吧 41 楼 ③「绿黄字变成一样」）。这里按语义色回归，亮底主题沿用纸灯/草甸
+   既有的换算值，避免 #38b20a 在米色底上发飘。 */
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp.green {
+  color: #38b20a;
+}
+
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp.gold,
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveName.gold {
+  color: gold;
+}
+
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp.green,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp.green {
+  color: #2F6B45;
+}
+
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp.gold,
+html[data-ml-native="on"][data-ml-theme="paper"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveName.gold,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .datestamp.gold,
+html[data-ml-native="on"][data-ml-theme="grass"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveName.gold {
+  color: #6F5210;
+}
+
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton {
   grid-column: 2;
   grid-row: 3;
