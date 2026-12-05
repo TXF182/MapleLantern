@@ -67,6 +67,15 @@
     state.perf.writes++;
   }
 
+  /* 原版把 #customOverlayContainer 渲染在 #passages > .passage 里面，所以
+     `#passages .passage …` 一类正文投影规则会整片命中作弊面板（面板链接被撑成
+     整行大按钮、图标与链接被拆开、地点名挤成一字宽）。面板一律不参与正文投影。 */
+  function inOverlayHost(node) {
+    try {
+      return !!(node && node.closest && node.closest("#customOverlayContainer, #customOverlay"));
+    } catch (e) { return false; }
+  }
+
   function readSettings() {
     var result = { value: Object.assign({}, D) };
     try {
@@ -1143,6 +1152,7 @@
       for (var g = 0; g < groups.length; g++) {
         var group = groups[g];
         if (isBlocked(group)) { continue; }
+        if (inOverlayHost(group)) { continue; }
         if (layoutShell(group, passage, memo, true)) { continue; }
         if (group.querySelector("a.link-internal, a.macro-link")) { continue; }
         var next = group.nextSibling;
@@ -1188,6 +1198,9 @@
       for (var i = 0; i < icons.length; i++) {
         var n = icons[i];
         if (isBlocked(n)) { continue; }
+        /* 作弊面板的图标属于面板自己的排版（图标 + 地点链接），收进 .ml-option-group
+           就会把「图标、链接、外层卡片」叠成三层方框。 */
+        if (inOverlayHost(n)) { continue; }
         if (n.closest && n.closest(".ml-option-group")) { continue; }
         /* 商店分类栏是 44px 图标格子，不是正文选项；打包会把分类格搬空。 */
         if (n.closest && n.closest("#shopCategories")) { continue; }
@@ -1273,6 +1286,9 @@
       for (var j = 0; j < links.length; j++) {
         var link = links[j];
         if (isBlocked(link)) { continue; }
+        /* 作弊面板里的图标+链接不许进 .ml-option-group：面板由游戏部件自己排版，
+           搬过 DOM 之后地点与选项就会一层层套进卡片，文字被挤成一字宽。 */
+        if (inOverlayHost(link)) { continue; }
         try {
         var inGroup = false;
         for (var p = link.parentNode; p && p !== passage; p = p.parentNode) {
@@ -1434,6 +1450,12 @@
      也会触发 attribute 观察，但它不改变这些数，不能算脏。 */
   function ceStructureSig() {
     var tabs = doc.getElementById("cheat_extended_options");
+    /* 原版六页签面板的页签容器是 #overlayTabs（CE 才是 #cheat_extended_options）。
+       没有它就返回空串会让签名恒等、dirty 永不置位 —— 换页签后面板不重排。 */
+    if (!tabs) {
+      var host = doc.getElementById("customOverlay");
+      tabs = host ? host.querySelector("#overlayTabs") : null;
+    }
     if (!tabs) { return ""; }
     var content = doc.getElementById("customOverlayContent");
     var selected = findCeSelectedTab(tabs);
@@ -1471,7 +1493,7 @@
 
   function findCeSelectedTab(tabs) {
     if (!tabs) { return null; }
-    var sel = tabs.querySelector(".CEtabSelected, .CEtabActive, .CEtabSel, .CEtabOn, [aria-selected=\"true\"], [data-selected=\"true\"]");
+    var sel = tabs.querySelector(".CEtabSelected, .CEtabActive, .CEtabSel, .CEtabOn, .tab-selected, [aria-selected=\"true\"], [data-selected=\"true\"]");
     if (sel) { return sel; }
     /* 选中态 class 可能挂在页签外层容器而不是按钮上；从 overlay 再找一次，
        但必须仍是 button，避免把内容区标题误当页签。 */
@@ -1557,7 +1579,7 @@
 
   /* 纯 DoL titleCheats 页（data-overlay="cheats" + 只有五个原版页签）且不嵌
      任何 CE 节点时，才按原版页走灯台样式。只要这一页多出第三方页签，或嵌了
-     CE 菜单/设置网格，仍是 CE 面板：1.8.2 起 CE 的底色、纹理、边框、按钮、
+     CE 菜单/设置网格，仍是 CE 面板：1.8.0 起 CE 的底色、纹理、边框、按钮、
      页签排布全部交还原版，不能因为内容换页就把整页重新染回灯台。 */
   function isOriginalCheatOverlay(overlay) {
     if (!overlay || typeof overlay.getAttribute !== "function") { return false; }
@@ -1604,7 +1626,7 @@
     setAttr(doc.documentElement, "data-mln-ce-open", on ? "1" : null);
   }
 
-  /* 1.8.5：关闭键交还原版 / CE 自己处理。
+  /* 1.8.0：关闭键交还原版 / CE 自己处理。
      1.7.7 起灯台在 capture 阶段接管 .CE-close-btn / .customOverlayClose，
      并 stopPropagation，等于把原生 closeOverlay 截断；原生清理一旦被跳过，
      灯台兜底又只藏 #customOverlay，CE 菜单/移动端关闭键就永远退不出去。
@@ -1623,7 +1645,7 @@
     try { if (overlay) { overlay.classList.add("hidden"); } } catch (e) { /* 旧 WebView 忽略 */ }
     try { if (host) { host.classList.add("hidden"); } } catch (e) { /* ignore */ }
     /* CE 的菜单可能独立于 #customOverlay；只藏 overlay 会留下一个退不出去的
-       面板，这正是 1.7.7–1.8.4 在部分设备上的表现。 */
+       面板，这正是 1.7.7 及更早在部分设备上的表现。 */
     try {
       if (menu) {
         menu.classList.add("hidden");
@@ -1772,16 +1794,247 @@
     }
   }
 
+  /* ---------- 作弊面板内容区：成组选项与地点列表收成两列 ----------
+     面板内容由游戏部件生成（0.5.13 实测）：
+       成组选项 = <span><a>男性化</a></span>|<span><a>女性化</a></span>|…，竖线是裸文本；
+       传送页   = 同一张卡里「图标 + 链接 + <br>」重复十几次的纵向流水。
+     这两种结构纯 CSS 排不出来（裸文本藏不掉、图标与链接是兄弟节点），
+     所以只在这里做最小搬动，并把标记写在面板节点上，不写 inline 样式；重复调用幂等。 */
+  function cheatSepWrap(node) {
+    var parent = node.parentNode;
+    if (!parent) { return; }
+    var span = doc.createElement("span");
+    span.className = "mln-ce-sep";
+    span.setAttribute("aria-hidden", "true");
+    parent.insertBefore(span, node);
+    span.appendChild(node);
+  }
+
+  function cheatIsPipe(text) {
+    return !!text && /^[\s|·]+$/.test(text) && /[|·]/.test(text);
+  }
+
+  /* 成组选项：直接子节点只由「≥2 个 span>链接」和竖线组成时铺两列。 */
+  function packCheatOptions(root) {
+    var nodes = root.querySelectorAll("span, div");
+    var count = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.getAttribute("data-mln-opt-grid") === "1") { count++; continue; }
+      var cells = 0;
+      var seps = 0;
+      var ok = true;
+      for (var c = 0; c < node.childNodes.length; c++) {
+        var child = node.childNodes[c];
+        if (child.nodeType === 3) {
+          var value = child.nodeValue || "";
+          if (!value.trim()) { continue; }
+          if (cheatIsPipe(value)) { seps++; continue; }
+          ok = false; break;
+        }
+        if (child.nodeType !== 1 || child.tagName !== "SPAN") { ok = false; break; }
+        if (!child.querySelector("a.link-internal, a.macro-link")) { ok = false; break; }
+        /* span 里还套着 span 的是分组容器，不是单个选项（`span a` 会连自己匹配，不能用） */
+        if (child.querySelector("span")) { ok = false; break; }
+        cells++;
+      }
+      if (!ok || cells < 2 || !seps) { continue; }
+      for (var s = node.childNodes.length - 1; s >= 0; s--) {
+        var sep = node.childNodes[s];
+        if (sep.nodeType === 3 && cheatIsPipe(sep.nodeValue || "") &&
+            !(sep.parentNode && sep.parentNode.className === "mln-ce-sep")) {
+          cheatSepWrap(sep);
+        }
+      }
+      setAttr(node, "data-mln-opt-grid", "1");
+      count++;
+    }
+    return count;
+  }
+
+  function cheatIconBefore(link) {
+    var prev = link.previousSibling;
+    while (prev && prev.nodeType === 3 && !(prev.nodeValue || "").trim()) { prev = prev.previousSibling; }
+    if (!prev || prev.nodeType !== 1) { return null; }
+    if (prev.tagName === "IMG" && prev.classList.contains("icon")) { return prev; }
+    if (prev.classList.contains("icon-container")) { return prev; }
+    if (prev.classList.contains("icon")) { return prev; }
+    return null;
+  }
+
+  /* 传送页：同一张卡里「图标 + 链接」重复多次时，收成两列地点卡（图标进卡内）。 */
+  function packCheatLocations(root) {
+    var items = root.querySelectorAll(".settingsToggleItem, .settingsToggleItemWide");
+    var built = 0;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (item.querySelector(".mln-ce-locs")) { built++; continue; }
+      var links = [];
+      var anchors = item.querySelectorAll("a.link-internal, a.macro-link");
+      for (var a = 0; a < anchors.length; a++) {
+        if (anchors[a].parentElement === item) { links.push(anchors[a]); }
+      }
+      if (links.length < 2) { continue; }
+      /* 图标必须先在原位找好：箱子插到第一条链接前面之后，它的前一个兄弟
+         就变成箱子本身，第一张卡会丢图标、图标留在箱子外。 */
+      var icons = [];
+      for (var k = 0; k < links.length; k++) { icons.push(cheatIconBefore(links[k])); }
+      var box = doc.createElement("div");
+      box.className = "mln-ce-locs";
+      item.insertBefore(box, links[0]);
+      for (var l = 0; l < links.length; l++) {
+        var link = links[l];
+        var cell = doc.createElement("div");
+        cell.className = "mln-ce-loc";
+        box.appendChild(cell);
+        if (icons[l]) { cell.appendChild(icons[l]); }
+        cell.appendChild(link);
+      }
+      setAttr(item, "data-mln-locs-item", "1");
+      built++;
+    }
+    return built;
+  }
+
+  /* 剩下的竖线：原版把选项组放在 .settingsToggleItem 里，前后还有标题文本，
+     结构不规整，packCheatOptions 不会认成网格。这里兜底 —— 只藏「同一父节点里
+     至少两个链接」的纯竖线文本，正文里的竖线不受影响。 */
+  function packCheatSeparators(root) {
+    var walker = null;
+    try { walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, null); } catch (e) { return 0; }
+    var list = [];
+    while (walker.nextNode()) { list.push(walker.currentNode); }
+    var count = 0;
+    for (var i = 0; i < list.length; i++) {
+      var text = list[i];
+      if (!cheatIsPipe(text.nodeValue || "")) { continue; }
+      var parent = text.parentNode;
+      if (!parent || (parent.className && String(parent.className).indexOf("mln-ce-sep") >= 0)) { continue; }
+      var links = 0;
+      try { links = parent.querySelectorAll("a.link-internal, a.macro-link").length; } catch (e) { links = 0; }
+      if (links < 2) { continue; }
+      cheatSepWrap(text);
+      count++;
+    }
+    return count;
+  }
+
+  function layoutCheatContent(content, teleport) {
+    if (!content) { return; }
+    state.perf.ceOpts = packCheatOptions(content);
+    packCheatSeparators(content);
+    /* 地点卡只在传送页收：别的页里 .settingsToggleItem 也会带多个链接，
+       误收会把「更换体型」这类行拆成假的传送卡。 */
+    state.perf.ceLocs = teleport ? packCheatLocations(content) : 0;
+  }
+
+  /* 面板归属只看 overlay 自己：原版 titleCheats 用 data-overlay="cheats" 标记。
+     不能再数页签或找「模组作弊」字样 —— 第三方把第六个页签做成纯图标按钮时
+     textContent 为空，判定会漏，面板就退回「无标记」状态，灯台的正文投影
+     规则随即把选项撑成整行大卡片。 */
+  function isCheatPanelOverlay(overlay) {
+    if (!overlay || typeof overlay.getAttribute !== "function") { return false; }
+    try {
+      var key = overlay.getAttribute("data-overlay");
+      /* 游戏 openOverlay 每次都写 data-overlay，这是唯一权威依据。
+         #overlayTabs 只在标题栏里，overlayReplace 换内容时不会换标题，
+         切到 OPTIONS 后页签条还在 —— 拿它当判据会把普通浮层当成作弊面板。 */
+      if (key) { return key === "cheats"; }
+      return !!overlay.querySelector("#overlayTabs");
+    } catch (e) { return false; }
+  }
+
+  function clearCheatPanelLayout() {
+    /* 不能只按三个 id 撤：SugarCube 重开会重建 #customOverlay，
+       旧节点仍可能带着标记；游戏页里也可能残留另一个同名容器。
+       凡带 data-mln-cheat 的一律撤掉，成本远低于一次排版扫描。 */
+    var marked = [];
+    try { marked = doc.querySelectorAll("[data-mln-cheat]"); } catch (e) { marked = []; }
+    for (var i = 0; i < marked.length; i++) {
+      try { marked[i].removeAttribute("data-mln-cheat"); } catch (e) { /* 只读时忽略 */ }
+    }
+    var ids = ["customOverlayContainer", "customOverlay", "customOverlayContent"];
+    for (var j = 0; j < ids.length; j++) {
+      var el = doc.getElementById(ids[j]);
+      if (el) { try { el.removeAttribute("data-mln-cheat"); } catch (e) { /* 只读时忽略 */ } }
+    }
+    state.cheatPanelSig = "";
+  }
+
+  /* 原版外观 + 两列：只加标记与结构性收拢，不写 inline 样式。 */
+  function applyCheatPanelLayout(overlay) {
+    if (!overlay) { return; }
+    /* 从传进来的 overlay 往下找内容区与宿主，不再二次 getElementById：
+       页面里可能有两个同名节点，按 id 取会把手标打到另一个浮层上。 */
+    var content = null;
+    try { content = overlay.querySelector("#customOverlayContent"); } catch (e) { content = null; }
+    if (!content) { content = doc.getElementById("customOverlayContent"); }
+    if (!content) { return; }
+    var host = overlay.parentNode;
+    if (!host || !host.classList || !host.classList.contains("customOverlayContainer")) {
+      host = doc.getElementById("customOverlayContainer");
+    }
+    if (host) { host.setAttribute("data-mln-cheat", "1"); }
+    overlay.setAttribute("data-mln-cheat", "1");
+    content.setAttribute("data-mln-cheat", "1");
+    var sig = content.childNodes.length + "|" + content.querySelectorAll("a").length +
+      "|" + content.querySelectorAll("[data-mln-opt-grid]").length +
+      "|" + content.querySelectorAll(".mln-ce-loc").length +
+      "|" + (overlay.getAttribute("data-mln-ce-page") || "");
+    if (state.cheatPanelSig === sig) { return; }
+    layoutCheatContent(content, overlay.getAttribute("data-mln-ce-page") === "teleport");
+    state.cheatPanelSig = content.childNodes.length + "|" + content.querySelectorAll("a").length +
+      "|" + content.querySelectorAll("[data-mln-opt-grid]").length +
+      "|" + content.querySelectorAll(".mln-ce-loc").length +
+      "|" + (overlay.getAttribute("data-mln-ce-page") || "");
+  }
+
   function normalizeCheatLayout() {
     var tabs = doc.getElementById("cheat_extended_options");
     var overlay = null;
     try { overlay = tabs ? tabs.closest("#customOverlay") : null; } catch (e) { overlay = null; }
     if (!overlay) { overlay = doc.getElementById("customOverlay"); }
+    /* 同名节点不止一个时，优先挑真正标着 cheats 的那个。 */
+    if (!isCheatPanelOverlay(overlay)) {
+      var cheatEl = null;
+      try { cheatEl = doc.querySelector('#customOverlay[data-overlay="cheats"]'); } catch (e) { cheatEl = null; }
+      if (cheatEl) { overlay = cheatEl; }
+    }
+    if (!isCheatPanelOverlay(overlay)) {
+      clearCheatPanelLayout();
+    }
     if (!isCePanelActive(tabs, overlay)) {
       restoreCeStyle();
       state.ceReady = false;
+      /* 没装 CE（或 CE 层被换掉）时也要给原版六页签排版：灯台的正文投影
+         规则已经把选项撑成整行卡片，两列只在面板自带标记下生效。 */
+      if (isCheatPanelOverlay(overlay)) {
+        var plainOverlay = overlay;
+        var plain = null;
+        try { plain = plainOverlay.querySelector("#customOverlayContent"); } catch (e) { plain = null; }
+        if (!plain) { plain = doc.getElementById("customOverlayContent"); }
+        if (plainOverlay && plainOverlay.classList && plainOverlay.classList.contains("hidden")) {
+          clearCheatPanelLayout();
+          return;
+        }
+        if (!plainOverlay || plainOverlay.hidden) { return; }
+        /* 传送页判定与 CE 分支一致，靠 #overlayTabs 的选中态。 */
+        var bar = null;
+        try { bar = plainOverlay.querySelector("#overlayTabs"); } catch (e) { bar = null; }
+        var sel = findCeSelectedTab(bar);
+        var label = sel ? (sel.textContent || "").trim() : "";
+        if (label.indexOf("传送") >= 0 || /teleport/i.test(label)) {
+          plainOverlay.setAttribute("data-mln-ce-page", "teleport");
+        } else if (plainOverlay.getAttribute("data-mln-ce-page") === "teleport") {
+          plainOverlay.removeAttribute("data-mln-ce-page");
+        }
+        applyCheatPanelLayout(plainOverlay);
+      }
       return;
     }
+    /* CE 面板可能挂在 options 浮层里（CE 自己接管那一页），
+       所以这里不能再要求 data-overlay="cheats"；是否该清标记由上面的
+       isCheatPanelOverlay 分支负责。 */
     rememberCeStyle();
     var content = doc.getElementById("customOverlayContent");
     /* 用属性而不是只靠 :has()：部分 Android WebView 会把整条 :has() 选择器
@@ -1794,11 +2047,18 @@
     overlay.setAttribute("data-mln-ce", "1");
     if (content) { content.setAttribute("data-mln-ce-content", "1"); }
     markCeOpen(true);
+    /* 两列排版与 CE 让位是两件事：前者只要认得出是作弊面板就做。 */
+    applyCheatPanelLayout(overlay);
     /* CE 只在面板结构真的变了才重排：换页签/开关/尺寸变化由 dirty 标记驱动，
        正文换页的十几次 apply 不再重复扫 300 个元素。 */
     if (state.ceReady && !state.ceDirty) { return; }
     state.perf.ceNorm++;
-    var selectedTab = findCeSelectedTab(tabs);
+    /* 选中页签：CE 在自己的容器里，原版六页签在 #overlayTabs 里（tab-selected）。 */
+    var panelTabs = tabs;
+    if (!panelTabs && overlay) {
+      try { panelTabs = overlay.querySelector("#overlayTabs"); } catch (e) { panelTabs = null; }
+    }
+    var selectedTab = findCeSelectedTab(panelTabs);
     var selectedLabel = selectedTab ? (selectedTab.textContent || "").trim() : "";
     var isTeleport = selectedLabel.indexOf("传送") >= 0;
     if (overlay) {
@@ -1808,6 +2068,8 @@
         overlay.removeAttribute("data-mln-ce-page");
       }
     }
+    /* 面板内容重排：成组选项两列、传送页地点两列。只在面板结构变化时跑一次。 */
+    layoutCheatContent(content, isTeleport);
     state.ceReady = true;
     state.ceDirty = false;
     state.ceSig = ceStructureSig();
@@ -1868,6 +2130,9 @@
       : passages.querySelectorAll(LINK_MARK_SEL);
     for (var i = 0; i < links.length; i++) {
       var link = links[i];
+      /* 面板里的链接不写正文标记：属性一旦写进面板，正文选项的整行卡片样式
+         就会连带命中，六页签内容会变成一列大按钮。 */
+      if (inOverlayHost(link)) { continue; }
       var shop = link.closest && link.closest("#clothingShop-div, .ml-shop-cat");
       setAttr(link, "data-ml-option", optionOn && !shop ? "1" : null);
     }
@@ -2659,9 +2924,26 @@
         return;
       }
       var tabs = doc.getElementById("cheat_extended_options");
-      var active = isCePanelActive(tabs, doc.getElementById("customOverlay"));
+      var overlayNow = doc.getElementById("customOverlay");
+      var active = isCePanelActive(tabs, overlayNow);
       if (!active) {
         if (state.ceStyleHome || state.ceReady) { restoreCeStyle(); }
+        /* 原版六页签也要重排：CE 让位与两列排版是两件事。
+           以前这里直接 return，没装 CE 的面板打开后永远拿不到标记，
+           灯台的正文投影规则就把选项撑成整行大卡片。 */
+        /* 面板切走（cheats → options/journal 等）时 data-overlay 已被游戏改写，
+           isCheatPanelOverlay 立刻转假；这时也必须跑一次，把 data-mln-cheat 撤掉，
+           否则下游浮层会继承作弊面板的深色底与两列规则。 */
+        var stale = !!state.cheatPanelSig;
+        if (!stale) {
+          try { stale = !!overlayNow.querySelector("[data-mln-cheat]"); } catch (e) { stale = false; }
+        }
+        if (stale || isCheatPanelOverlay(overlayNow)) {
+          if (state.packTimer) { clearTimeout(state.packTimer); }
+          state.packTimer = setTimeout(function () {
+            try { normalizeCheatLayout(); } catch (e) { /* 面板结构异常时不拖垮主流程 */ }
+          }, 120);
+        }
         return;
       }
       var sig = ceStructureSig();
@@ -2673,7 +2955,7 @@
         try { normalizeCheatLayout(); } catch (e) { /* 面板结构异常时不拖垮主流程 */ }
       }, 120);
     });
-    state.overlayObserver.observe(overlay, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+    state.overlayObserver.observe(overlay, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "data-overlay"] });
   }
 
   /* zoom() 只改 body.style.zoom，不派发 resize；实测 100→85 后若不等下一 passage，
@@ -2779,6 +3061,8 @@
         writes: state.perf.writes,
         writesSaved: state.perf.writesSaved,
         ceNorm: state.perf.ceNorm,
+        ceOpts: state.perf.ceOpts || 0,
+        ceLocs: state.perf.ceLocs || 0,
         ceReady: state.ceReady,
         ceDirty: state.ceDirty,
         ceSig: state.ceSig,
