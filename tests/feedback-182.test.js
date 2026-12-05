@@ -131,6 +131,6 @@ test("④ 保温图标尺寸与内边距：图标不压数值", () => {
     "保温图标前的留白必须大于图标本身");
   assert.match(CSS, /\.cold-resist-icon\s*\{[^}]*background-size:\s*1em 1em\s*!important/,
     "图标按 1em 渲染，不能跟着行高放大");
-  assert.match(CSS, /\.ml-ward-icon\s*\{[^}]*width:\s*38px\s*!important/, "衣柜图标格 38px");
+  assert.match(CSS, /\.ml-ward-icon\s*\{[^}]*width:\s*30px\s*!important/, "衣柜图标格 30px");
   assert.match(CSS, /\.ml-option-icon > \.icon-container/, "选项卡内的叠层容器要有对应规则");
 });

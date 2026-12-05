@@ -1868,38 +1868,66 @@ html[data-ml-native="on"] #passages .passage .wardrobe-action > a {
   font-size: 13px !important;
 }
 
-/* 衣柜衣物行：图标要在卡内，整行一张卡。
-   原版 .wardrobeItem 自己带边框、.wardrobe-action 又给 50% 宽度——衣物行和
-   动作按钮共用后者，结果每张卡只占半屏、右边永远空一半，裸 img.icon 还被
-   原版的负 margin / 绝对定位带到卡外上方。这里只接管带图标的衣物行
-   （native.js 打的 data-ml-ward-item），无图标动作按钮保持两列胶囊。 */
-html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] {
+/* 排序项：Order by / Inverse Order by 各包一层两列容器。原生 JS 只包连续段，
+   这里固定两列、压回 28px 行高；首项不再贴着标签、也不会左右跳。 */
+html[data-ml-native="on"] #passages .passage .ml-ward-sort {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 4px 10px !important;
+  width: 100% !important;
+  margin: 2px 0 6px !important;
+  clear: both;
+}
+
+html[data-ml-native="on"] #passages .passage .ml-ward-sort > .wardrobe-action {
+  display: block !important;
+  width: auto !important;
+  margin: 0 !important;
+  vertical-align: top;
+}
+
+html[data-ml-native="on"] #passages .passage .ml-ward-sort > .wardrobe-action > a {
   display: flex !important;
   align-items: center;
-  gap: 10px;
   width: 100% !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  font-size: 13px !important;
+  box-sizing: border-box;
+}
+
+/* 衣柜衣物行：恢复原版 47% 宽、两件一排。必须是 inline-flex；块级 flex
+   即使写 47% 也会独占一行。图标 30px、内边距 2px，行高回到 34px 量级。 */
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] {
+  display: inline-flex !important;
+  align-items: center;
+  vertical-align: top;
+  gap: 6px;
+  width: 47% !important;
   min-width: 0 !important;
-  margin: 0 0 6px !important;
-  padding: 8px 10px !important;
+  min-height: 34px;
+  margin: 0 3px 6px 0 !important;
+  padding: 2px 4px !important;
   border: 1px solid var(--mln-border) !important;
-  border-radius: 12px !important;
+  border-radius: 8px !important;
   background: var(--mln-surface) !important;
   box-shadow: none !important;
   box-sizing: border-box;
 }
 
-/* 主图标与配件叠画共用 38px 定位格；配件留在正文流里会变成 0×0 的
+/* 主图标与配件叠画共用 30px 定位格；配件留在正文流里会变成 0×0 的
    绝对定位壳，玩家看到的就是「附件图标不显示」。 */
 html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon {
   position: relative !important;
   display: block !important;
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  min-height: 38px !important;
-  max-width: 38px !important;
-  max-height: 38px !important;
-  flex: 0 0 38px;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  flex: 0 0 30px;
   margin: 0 !important;
   padding: 0 !important;
   line-height: 0;
@@ -1956,21 +1984,28 @@ html[data-ml-native="on"] #passages .passage .cold-resist-icon {
 
 html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 6px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 4px;
   flex: 1 1 0;
   min-width: 0;
+  line-height: 1.3;
 }
 
-html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body > a.link-internal.macro-link,
-html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body > a.macro-link {
-  display: inline-flex !important;
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body > span {
+  flex: 0 0 auto;
+}
+
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body > a.link-internal.macro-link:not(#phone-wrapper),
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body > a.macro-link:not(#phone-wrapper) {
+  display: flex !important;
   align-items: center;
-  width: auto !important;
-  min-height: 0 !important;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 28px !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 2px !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -1983,21 +2018,22 @@ html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"
 }
 
 /* 兜底（1.5.14）：若 JS 标记没打上（旧包缓存、或选项卡片已经先分组），用 :has 认出
-   「带图标的衣物行」，把 .ml-option-group 摊平成内容、整行拉满宽，图标回卡内。
+   「带图标的衣物行」，把 .ml-option-group 摊平成内容、图标回卡内。
    :has() 不被支持时整段失效，不影响上面的主规则与动作按钮。 */
 html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon),
 html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .icon-container),
 html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) {
-  display: flex !important;
+  display: inline-flex !important;
   align-items: center;
+  vertical-align: top;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  width: 100% !important;
+  gap: 4px 6px;
+  width: 47% !important;
   min-width: 0 !important;
-  margin: 0 0 6px !important;
-  padding: 8px 10px !important;
+  margin: 0 3px 6px 0 !important;
+  padding: 2px 4px !important;
   border: 1px solid var(--mln-border) !important;
-  border-radius: 12px !important;
+  border-radius: 8px !important;
   background: var(--mln-surface) !important;
   box-shadow: none !important;
   box-sizing: border-box;
@@ -2014,13 +2050,13 @@ html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-ite
   float: none !important;
   margin: 0 !important;
   padding: 0 !important;
-  width: 38px !important;
-  height: 38px !important;
-  max-width: 38px !important;
-  max-height: 38px !important;
-  min-width: 38px !important;
-  min-height: 38px !important;
-  flex: 0 0 38px;
+  width: 30px !important;
+  height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  flex: 0 0 30px;
   object-fit: contain;
   image-rendering: pixelated;
   transform: none !important;
@@ -2030,16 +2066,19 @@ html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-ite
   display: contents !important;
 }
 
-html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) > .ml-option-group > a.link-internal.macro-link,
-html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) > .ml-option-group > a.macro-link,
-html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon) > a.link-internal.macro-link,
-html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon) > a.macro-link {
-  display: inline-flex !important;
+html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) > .ml-option-group > a.link-internal.macro-link:not(#phone-wrapper),
+html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) > .ml-option-group > a.macro-link:not(#phone-wrapper),
+html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon) > a.link-internal.macro-link:not(#phone-wrapper),
+html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon) > a.macro-link:not(#phone-wrapper) {
+  display: flex !important;
   align-items: center;
+  flex: 1 1 auto;
+  align-self: stretch;
   width: auto !important;
-  min-height: 0 !important;
+  min-width: 0;
+  min-height: 28px !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 2px !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -2049,6 +2088,18 @@ html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-ite
   font-size: 14px !important;
   font-weight: 600 !important;
   text-align: left !important;
+}
+
+/* 原版在 600px 以下把衣物行改回整宽一件一行；灯台的高优先级 47% 规则
+   必须在这里显式让位，否则手机上会挤成两列看不清。 */
+@media only screen and (max-width: 600px) {
+  html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"],
+  html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon),
+  html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .icon-container),
+  html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) {
+    width: 100% !important;
+    margin: 0 0 6px !important;
+  }
 }
 
 html[data-ml-native="on"] #passages .passage #listoutfits > label.no-numberify {

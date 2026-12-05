@@ -618,6 +618,58 @@
     }
   }
 
+  /* 排序项是连在一起的 .wardrobe-action（Order by 五个、Inverse 五个）。
+     原版靠 inline-block 全挤在一行；灯台给 .wardrobe-action 的 50% 宽度又会
+     让它们逐行纵向排。把每一段连续排序项包进 .ml-ward-sort，CSS 固定两列；
+     包一层容器而不是依赖文本空白，首项才不会贴着 "Order by:" 左右跳。 */
+  function packWardrobeSort(root) {
+    var list = root.querySelector("#wardrobeList");
+    if (!list) { return; }
+    var all = list.querySelectorAll(".wardrobe-action");
+    var actions = [];
+    for (var i = 0; i < all.length; i++) {
+      var action = all[i];
+      if (action.closest && action.closest(".ml-ward-sort")) { continue; }
+      if (!action.querySelector || !action.querySelector('a[onclick*="wardrobeListReorder"]')) { continue; }
+      actions.push(action);
+    }
+    if (actions.length < 2) { return; }
+    var groups = [];
+    var current = [actions[0]];
+    for (var a = 1; a < actions.length; a++) {
+      var prev = current[current.length - 1];
+      var node = prev.nextSibling;
+      var contiguous = true;
+      while (node && node !== actions[a]) {
+        if (node.nodeType === 3 && /^[\s|]*$/.test(node.nodeValue || "")) { node = node.nextSibling; continue; }
+        if (node.nodeType === 1 && node.tagName === "BR") { node = node.nextSibling; continue; }
+        contiguous = false;
+        break;
+      }
+      if (contiguous) { current.push(actions[a]); }
+      else { groups.push(current); current = [actions[a]]; }
+    }
+    groups.push(current);
+    for (var g = 0; g < groups.length; g++) {
+      if (groups[g].length < 2) { continue; }
+      var wrap = doc.createElement("div");
+      wrap.className = "ml-ward-sort";
+      wrap.setAttribute("data-ml-ward-sort", "1");
+      groups[g][0].parentNode.insertBefore(wrap, groups[g][0]);
+      for (var m = 0; m < groups[g].length; m++) { wrap.appendChild(groups[g][m]); }
+    }
+  }
+
+  function unpackWardrobeSort(root) {
+    var scope = root || doc;
+    var wraps = scope.querySelectorAll('.ml-ward-sort[data-ml-ward-sort="1"]');
+    for (var i = 0; i < wraps.length; i++) {
+      var wrap = wraps[i];
+      while (wrap.firstChild) { wrap.parentNode.insertBefore(wrap.firstChild, wrap); }
+      wrap.parentNode.removeChild(wrap);
+    }
+  }
+
   /* 关闭「正文选项卡片」或整层原生样式时，把衣柜行还原成游戏原始顺序：
      图标 → 配件壳 → 名称/属性。否则 .ml-ward-body 里的绝对定位配件壳
      会失去参照，表现为「关闭美化后附件图标错位」。 */
@@ -715,6 +767,13 @@
     for (var i = 0; i < labels.length; i++) {
       var label = labels[i];
       if (label.closest && label.closest("#customOverlayContainer, #customOverlay")) {
+        label.removeAttribute("data-ml-radio-row");
+        continue;
+      }
+      /* 衣柜里的 Wear / Discard / Repair / Separate 是动作按钮，不是设置页的
+         单选卡。它们和排序项、衣物列表同处 #wardrobeList；按设置页逻辑标记会
+         让整个列表被当成单选组铺 grid，排序项和衣物行都被拉成整行。 */
+      if (label.closest && label.closest("#wardrobeList, #clothes-list, .wardrobeItem")) {
         label.removeAttribute("data-ml-radio-row");
         continue;
       }
@@ -872,6 +931,8 @@
     var named = {};
     var byItem = [];
     for (var i = 0; i < labels.length; i++) {
+      /* 双保险：即便旧标记残留，也不能把衣柜动作/衣物行当设置单选组。 */
+      if (labels[i].closest && labels[i].closest("#wardrobeList, #clothes-list, .wardrobeItem")) { continue; }
       var key = radioNameOf(labels[i]);
       if (key) {
         if (!named[key]) { named[key] = []; }
@@ -2359,6 +2420,7 @@
       restoreBreaks();
       unpackOptions();
       unpackWardrobeRows(passages);
+      packWardrobeSort(passages);
       state.packStable = false;
       state.packDirty = null;
       if (shopPage) {
@@ -2385,6 +2447,7 @@
       if (wardrobeBits) {
         tidySeparators(passages);
         packWardrobeRows(passages);
+        packWardrobeSort(passages);
       }
       /* 只在真有「容器外的选项链接」时才进 pack：纯商品列表页（200+ 链接
          全在 #clothes-list 内）保持零成本。 */
@@ -2409,6 +2472,7 @@
       tidySeparators(passages);
       markEmptyDetails(passages, wardrobeBits);
       packWardrobeRows(passages);
+      packWardrobeSort(passages);
     }
     collapseBreaks(passages, null);
     var before = passages.querySelectorAll(".ml-option-group").length;
@@ -2765,6 +2829,7 @@
     restoreFeatsIntro();
     unpackOptions();
     unpackWardrobeRows(doc);
+    unpackWardrobeSort(doc);
     setModuleAttrs(null);
     doc.documentElement.style.removeProperty("--ml-caption-top");
     var marked = doc.querySelectorAll("[data-ml-chip], [data-ml-stat-card], [data-ml-option], [data-ml-statmeters], [data-ml-dialog], [data-ml-overlay], [data-ml-save-empty], [data-ml-thirdparty], [data-ml-money-base]");
