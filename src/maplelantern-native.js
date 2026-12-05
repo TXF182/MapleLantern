@@ -1249,10 +1249,13 @@
       var out = [];
       var node = outer && outer.previousSibling;
       while (node) {
-        if (blank(node) || (node.nodeType === 1 && node.tagName === "BR")) {
+        if (blank(node)) {
           node = node.previousSibling;
           continue;
         }
+        /* <br> 是段落/选项的硬边界：跨过它继续回溯会把上方独立的装饰图标
+           误当成当前选项的叠层搬进选项卡。 */
+        if (node.nodeType === 1 && node.tagName === "BR") { break; }
         if (iconLayerNode(node)) {
           out.unshift(node);
           node = node.previousSibling;
@@ -1408,6 +1411,9 @@
         if (n.closest && n.closest("#shopCategories")) { continue; }
         /* 衣柜衣物行同理：图标要留在 .wardrobeItem 行卡里，不能被单独收走。 */
         if (n.closest && n.closest(".wardrobeItem")) { continue; }
+        /* 玩具店商品行是 label[图标 + 名称 | 价格链接]，价格是行内购买键；
+           收进选项卡会把 44px 的行撑成 88px，并把购买键挤到第二行。 */
+        if (n.closest && n.closest("#toyContainer, .shopBlock, .buy-button-inner")) { continue; }
         if (n.parentNode && n.parentNode.closest && n.parentNode.closest(".icon-container")) { continue; }
         list.push(n);
       }
@@ -1528,6 +1534,8 @@
         /* 衣柜衣物行由 packWardrobeRows 统一成一张行卡；再包选项卡会拆成
            「图标+名字卡」与「属性散字」两截，图标也会逃出卡外。 */
         if (link.closest && link.closest(".wardrobeItem")) { continue; }
+        /* 玩具店商品行与购买键：价格链接必须留在行内，不能被搬进选项卡。 */
+        if (link.closest && link.closest("#toyContainer, .shopBlock, .buy-button-inner")) { continue; }
 
         var holder = link.parentNode;
         var icon = iconBefore(link);
@@ -2383,7 +2391,10 @@
     /* 换 passage 后旧记录里的锚点已经脱文档，及时丢掉，避免长局里越攒越多。 */
     if (optionOn && state.brRestore && state.brRestore.length) {
       state.brRestore = state.brRestore.filter(function (rec) {
-        return rec && rec.anchor && rec.anchor.isConnected;
+        return rec && rec.br && (
+          (rec.anchor && rec.anchor.isConnected) ||
+          (rec.afterEl && rec.afterEl.isConnected)
+        );
       });
     }
 
@@ -2410,7 +2421,7 @@
       /* 面板里的链接不写正文标记：属性一旦写进面板，正文选项的整行卡片样式
          就会连带命中，六页签内容会变成一列大按钮。 */
       if (inOverlayHost(link)) { continue; }
-      var shop = link.closest && link.closest("#clothingShop-div, .ml-shop-cat");
+      var shop = link.closest && link.closest("#clothingShop-div, .ml-shop-cat, #toyContainer, .shopBlock, .buy-button-inner");
       setAttr(link, "data-ml-option", optionOn && !shop ? "1" : null);
     }
     if (!optionOn) {
@@ -2507,14 +2518,30 @@
     return "unknown";
   }
 
+  function ceNodeVisible(el) {
+    if (!el) { return false; }
+    try { if (el.classList && el.classList.contains("hidden")) { return false; } } catch (e) { /* 继续按计算样式判 */ }
+    try {
+      var cs = window.getComputedStyle(el);
+      if (cs && (cs.display === "none" || cs.visibility === "hidden")) { return false; }
+    } catch (e) { /* 无样式环境时按存在判 */ }
+    return true;
+  }
+
   /* CE 的 overlay 不是普通原生弹层：它有自己的全屏容器、页签横滚和内容滚区。
      只要面板里出现这些结构，本包就不再搬 #customOverlayContainer，也不套
-     全屏 fixed 规则，避免把 CE 的一级菜单滚区裁掉。 */
+     全屏 fixed 规则，避免把 CE 的一级菜单滚区裁掉。
+     关闭 CE 后旧节点可能以 hidden 形式留在 #customOverlay 里；只看存在会把
+     后续存档/属性/社交也误判成 CE，把宿主留在 passage 的层叠上下文里。 */
   function overlayHasCe(overlay) {
     if (!overlay || typeof overlay.querySelector !== "function") { return false; }
     if (isOriginalCheatOverlay(overlay)) { return false; }
     if (hasExtendedCheatTabs(overlay)) { return true; }
-    return !!overlay.querySelector("#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root");
+    var nodes = overlay.querySelectorAll("#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root");
+    for (var i = 0; i < nodes.length; i++) {
+      if (ceNodeVisible(nodes[i])) { return true; }
+    }
+    return false;
   }
 
   function openPanel() {
@@ -2743,6 +2770,13 @@
        指针事件。标记跟着当前叠层走，切页即更新，不依赖 :has()。 */
     var host = doc.getElementById("customOverlayContainer");
     if (host) { setAttr(host, "data-ml-overlay-host", key); }
+    /* 旧包/CE 残留会让宿主暂时留在 passage 里，此时 fixed 弹层被侧栏的层叠
+       上下文压住，手机上左侧 Close 会被侧栏截走。正常路径已把宿主抬到 body；
+       这里只对「确实还在 passage 且弹层可见」的情况关掉侧栏指针事件，保证
+       关闭键还能点到，不改动 MEE 随身衣物页。 */
+    var covered = !overlay.classList.contains("hidden") && host &&
+      host.parentElement !== doc.body && key !== "carriedclothes";
+    setAttr(doc.documentElement, "data-ml-overlay-covered", covered ? "1" : null);
     /* 1.4.13 实测：本版游戏的 overlayReplace 把 T.currentOverlay 写成 T.key，
        实际是 undefined，MEE 的 clothingCaptionButtonClick 会走「脱衣」而不是
        「放进随身衣物」。这里按已识别的结构把临时状态补回正确值；关闭仍由
@@ -2827,6 +2861,9 @@
 
   function clearMarks() {
     restoreFeatsIntro();
+    /* 整层原生样式关闭/实例销毁也要走和「正文选项卡片」关闭相同的还原顺序：
+       先把分隔行插回锚点，再拆组搬节点。 */
+    restoreBreaks();
     unpackOptions();
     unpackWardrobeRows(doc);
     unpackWardrobeSort(doc);
@@ -2915,7 +2952,10 @@
       markEntry();
       return;
     }
-    if (state.settings.optOverlay === false) { restoreOverlay(); } else { liftOverlay(); }
+    /* 关闭「原生弹层/属性卡」只撤销这套换皮，不把宿主退回 passage：
+       passage 上的边饰 z-index:1 会形成层叠上下文，把 fixed 弹层锁在
+       侧栏 z-index:30 之下。CE 场景由 liftOverlay 内部单独让位。 */
+    liftOverlay();
     markCaptionAnchor();
     markStats();
     markStatmeters();

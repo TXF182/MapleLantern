@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.3");
+  assert.equal(boot.version, "1.8.8");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1246,7 +1246,7 @@ test("按压/减少动态效果：普通按钮组不依赖 :is(:has)，第三方
     "CE 排除组必须单独成组，失效时只让 CE 分支缺席");
 });
 
-test("D3 选择器列表不得平铺成员与 :has 成员混排（旧引擎会整条丢弃）", () => {
+test("D3 选择器列表不得平铺成员与 :has 成员混排（含 @media / @supports 内部）", () => {
   const clean = strip(nativeCss);
   const splitTop = (s) => {
     const parts = []; let depth = 0, start = 0;
@@ -1260,37 +1260,45 @@ test("D3 选择器列表不得平铺成员与 :has 成员混排（旧引擎会�
     return parts;
   };
   const mixed = [];
-  let i = 0;
-  while (i < clean.length) {
-    while (i < clean.length && /\s/.test(clean[i])) i++;
-    if (i >= clean.length) break;
-    if (clean.startsWith("/*", i)) { const e = clean.indexOf("*/", i + 2); i = e < 0 ? clean.length : e + 2; continue; }
-    let j = i, paren = 0;
-    while (j < clean.length) {
-      const c = clean[j];
-      if (c === "(") paren++;
-      else if (c === ")") paren = Math.max(0, paren - 1);
-      else if (paren === 0 && (c === "{" || c === ";" || c === "}")) break;
-      j++;
+  /* 旧实现遇到 @media 直接 continue，整个 600px 降级块成了盲区。
+     这里递归进入所有 at-rule 的块体，逐层检查选择器列表。 */
+  const inspect = (s) => {
+    let i = 0;
+    while (i < s.length) {
+      while (i < s.length && /\s/.test(s[i])) i++;
+      if (i >= s.length) break;
+      if (s.startsWith("/*", i)) { const e = s.indexOf("*/", i + 2); i = e < 0 ? s.length : e + 2; continue; }
+      let j = i, paren = 0;
+      while (j < s.length) {
+        const c = s[j];
+        if (c === "(") paren++;
+        else if (c === ")") paren = Math.max(0, paren - 1);
+        else if (paren === 0 && (c === "{" || c === ";" || c === "}")) break;
+        j++;
+      }
+      if (j >= s.length) break;
+      if (s[j] === ";") { i = j + 1; continue; }
+      if (s[j] === "}") { i = j + 1; continue; }
+      const sel = s.slice(i, j).trim();
+      let k = j + 1, depth = 1, q = null;
+      while (k < s.length && depth > 0) {
+        const c = s[k];
+        if (q) { if (c === "\\") k++; else if (c === q) q = null; }
+        else { if (c === "\"" || c === "'") q = c; else if (c === "{") depth++; else if (c === "}") depth--; }
+        k++;
+      }
+      i = k;
+      if (sel.startsWith("@")) {
+        inspect(s.slice(j + 1, Math.max(j + 1, k - 1)));
+        continue;
+      }
+      const parts = splitTop(sel);
+      const has = parts.filter((p) => p.includes(":has("));
+      const plain = parts.filter((p) => !p.includes(":has("));
+      if (has.length && plain.length) mixed.push(sel.slice(0, 160));
     }
-    if (j >= clean.length) break;
-    if (clean[j] === ";") { i = j + 1; continue; }
-    if (clean[j] === "}") { i = j + 1; continue; }
-    const sel = clean.slice(i, j).trim();
-    let k = j + 1, depth = 1, q = null;
-    while (k < clean.length && depth > 0) {
-      const c = clean[k];
-      if (q) { if (c === "\\") k++; else if (c === q) q = null; }
-      else { if (c === "\"" || c === "'") q = c; else if (c === "{") depth++; else if (c === "}") depth--; }
-      k++;
-    }
-    i = k;
-    if (sel.startsWith("@")) continue;
-    const parts = splitTop(sel);
-    const has = parts.filter((p) => p.includes(":has("));
-    const plain = parts.filter((p) => !p.includes(":has("));
-    if (has.length && plain.length) mixed.push(sel.slice(0, 160));
-  }
+  };
+  inspect(clean);
   assert.equal(mixed.length, 0, "混排列表必须拆净，否则旧 WebView 把平铺按压/表格规则整条丢弃: " + mixed.slice(0, 3).join(" ||| "));
 });
 
@@ -1685,7 +1693,7 @@ test("A18 syncSidebar 不能在开合过渡里每拍重读几何", () => {
 test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex", () => {
   /* 1.7.0 的关闭正常：原版 .customOverlayClose 的 inline closeOverlay() 自己跑。
      1.7.7 起灯台在 capture 阶段截断并 stopPropagation，才出现「点 ✖ 没反应」；
-     1.8.5 撤回接管，只在冒泡后异步兜底。 */
+     1.8.4 撤回接管，只在冒泡后异步兜底。 */
   const closefn = native.slice(native.indexOf("function onCeCloseClick"), native.indexOf("function installCeCloseGuard"));
   assert.match(closefn, /ceCloseTarget/);
   assert.match(closefn, /scheduleCeCloseSettle/, "必须等原生 handler 先跑完，再检查是否关掉");

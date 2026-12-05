@@ -781,3 +781,16 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 全量 **420/420 PASS**（20 文件）；`native.test.js` 83 条，新增「六页签 + CE 节点被换掉后仍保持 CE 面板」和「五页签 + Close 按钮不算第六页签」。
 - 真游戏探针 `_probe23.cjs`（360×800）：装 1.8.7，打开原版六页签作弊页，初始 `mlnCe=1`；点「模组作弊」换页后仍 `mlnCe=1`，关闭键 24×24 / top 41 / right 12，点后 `hidden`、`closeOverlay` 1 次、0 pageerror。
 - `_probe24.cjs`：手工移除内容区全部 CE 节点模拟最坏时序，`mlnCe` 仍为 1，关闭键保持 24×24 可点，点后 `hidden`、`closeOverlay` 1 次。
+
+### 17.10 1.8.8：家具店 / 墙纸店同根因补漏（2026-12-05）
+
+用户追问玩具店之外还有没有同样的问题。源码取证：游戏全文 `.shopBlock` 只有 4 处，分别落在 `#paperContainer`（2 处）、`#furnitureContainer`（1 处）、`#toyContainer`（1 处）；三处都是「图标 名称 | 价格 / 拿取链接」的同一行结构，1.8.5 只还原了 `#toyContainer`。
+
+真页面复现（1.8.5 + 汉化，393×820）：家具店价格键被撑成 295×44 的深色卡片，商品行高 88px；墙纸店同样 295×44 / 88px。点击仍能扣款，说明购买逻辑没坏，坏的是行内键的几何。
+
+修法：CSS 商店行规则从单一 `#toyContainer .shopBlock` 扩到 `#toyContainer` / `#furnitureContainer` / `#paperContainer`，统一把 `.shopBlock a.macro-link` 还原为 `display:inline`、`width:auto`、`min-height:0`，去掉边框、背景、阴影与位移，并覆盖 `:hover` / `:active`。JS 侧原有 `.shopBlock` 排除不变。
+
+验证：
+- 全量 **452/452 PASS**（含 `toy-shop-card.test.js` 3 条：玩具店、家具/墙纸 DOM、三容器 CSS）。
+- 真游戏探针（1.8.8 + 汉化，393×820）：玩具行高 36 / 链接 30×19，money 100000→96000，toys 0→1；家具行高 36 / 链接 48×19，money 1000000→832000；墙纸行高 36 / 链接 39×19，money 1000000→986500；均 0 pageerror。
+- 同一 CSS 在 360 / 1280 复验家具与墙纸购买成功；成人用品店 `Buy and wear` 未受影响。

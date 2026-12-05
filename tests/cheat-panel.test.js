@@ -16,6 +16,29 @@ function tick(w, ms) {
   return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
 }
 
+/* refresh 是异步 schedule；固定 200ms 在满载并行跑测试时可能截到中间态。
+   等到 apply 次数与内容 HTML 连续三拍都不变，再取快照。 */
+async function settle(w, ms) {
+  const content = () => w.document.getElementById("customOverlayContent").innerHTML;
+  const deadline = Date.now() + (ms || 4000);
+  let lastHtml = null;
+  let lastApplies = -1;
+  let stable = 0;
+  while (Date.now() < deadline) {
+    await tick(w, 60);
+    const html = content();
+    const applies = w.MapleLanternNative.stats().applies;
+    if (html === lastHtml && applies === lastApplies) {
+      if (++stable >= 3) { return html; }
+    } else {
+      stable = 0;
+      lastHtml = html;
+      lastApplies = applies;
+    }
+  }
+  return content();
+}
+
 /* 面板骨架：与游戏内建 <<cheats-*>> 部件一致（图标 + 链接 + <br>，选项用裸 | 分隔）。 */
 const TELEPORT = `
 <div class="settingsGrid">
@@ -154,11 +177,10 @@ test("作弊面板：重复排版幂等，不会叠加卡片或分隔符", async
   }
   w.MapleLanternNative.refresh();
   await tick(w, 200);
-  const before = w.document.getElementById("customOverlayContent").innerHTML;
+  const before = await settle(w);
   w.MapleLanternNative.refresh();
-  await tick(w, 200);
+  const after = await settle(w);
   /* 第二次 refresh 只允许 ceStructureSig 变化（面板节点数没变），内容结构必须稳定。 */
-  const after = w.document.getElementById("customOverlayContent").innerHTML;
   assert.equal(after, before, "重复排版不得再包一层 seps 或再插一个 .mln-ce-locs");
   assert.equal(w.document.querySelectorAll(".mln-ce-locs").length, 1);
 });

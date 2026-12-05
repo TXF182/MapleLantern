@@ -623,6 +623,12 @@ html[data-ml-native="on"] #ui-bar#ui-bar {
   transition: background-color .34s ease, color .34s ease, border-color .34s ease;
 }
 
+/* 宿主因旧包/CE 残留暂时留在 passage 时，侧栏的层叠上下文会盖住左侧 Close。
+   不搬宿主也不能让关闭键被截走：弹层可见期间侧栏只做背景，不接收指针。 */
+html[data-ml-native="on"][data-ml-overlay-covered="1"] #ui-bar#ui-bar {
+  pointer-events: none !important;
+}
+
 /* 三套主题的侧栏环境光：低 alpha 斜向光带。
    1.7.8：删掉 animation: mln-bar-drift。该动画改 background-position，但基础块
    #ui-bar#ui-bar 的 background 简写带 !important，background-position 被锁成
@@ -2091,9 +2097,17 @@ html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-ite
 }
 
 /* 原版在 600px 以下把衣物行改回整宽一件一行；灯台的高优先级 47% 规则
-   必须在这里显式让位，否则手机上会挤成两列看不清。 */
+   必须在这里显式让位，否则手机上会挤成两列看不清。
+   平铺选择器与 :has 选择器不能放在同一组：旧 WebView 遇到 :has 会丢弃
+   整条列表，连带让平铺的衣物行降级也一起失效。 */
 @media only screen and (max-width: 600px) {
-  html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"],
+  html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] {
+    width: 100% !important;
+    margin: 0 0 6px !important;
+  }
+}
+
+@media only screen and (max-width: 600px) {
   html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> img.icon),
   html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .icon-container),
   html[data-ml-native="on"] #passages .passage .wardrobeItem:not([data-ml-ward-item="1"]):has(> .ml-option-group > img.icon) {
@@ -2317,6 +2331,43 @@ html[data-ml-native="on"] #passages .passage #clothingShop-div > img.icon + a.ma
   border-radius: 999px !important;
   font-size: 12.5px !important;
   vertical-align: middle;
+}
+
+/* 商店商品行：#toyContainer / #furnitureContainer / #paperContainer 的
+   .shopBlock 都是 [图标 名称 | 价格/偷窃] 的一行，链接是行内购买或拿取键，
+   不是正文选项。通用正文卡片规则会把它撑成整行 44px 卡，行高翻倍、
+   操作键被挤到第二行；这里按行内链接还原。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #toyContainer .shopBlock a.macro-link,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #furnitureContainer .shopBlock a.macro-link,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #paperContainer .shopBlock a.macro-link {
+  display: inline !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--mln-accent) !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-decoration: none !important;
+}
+
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #toyContainer .shopBlock a.macro-link:hover,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #toyContainer .shopBlock a.macro-link:active,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #furnitureContainer .shopBlock a.macro-link:hover,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #furnitureContainer .shopBlock a.macro-link:active,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #paperContainer .shopBlock a.macro-link:hover,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #paperContainer .shopBlock a.macro-link:active {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
 }
 
 /* 商店线稿图标：原版用纯白 PNG（img/ui/clothes/categories/*.png），
