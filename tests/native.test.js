@@ -346,8 +346,12 @@ test("正文选项：场景图标包在装饰层里时也能进同一张卡", as
     assert.equal(group.querySelector("a.macro-link") !== null, true);
     assert.equal(group.children.length, 2, "卡片内只应保留一个图标与一个链接");
   }
-  assert.equal(p.querySelectorAll("span.water-outdoor-night").length, 0, "搬走图标后的空装饰层应被移除");
-  assert.equal(p.querySelectorAll(".icon-container").length, 0, "空图标容器不应继续占位");
+  assert.equal(p.querySelectorAll("span.water-outdoor-night").length, 2, "两个场景选项的叠层都应保留在卡内");
+  assert.equal(p.querySelectorAll(".icon-container").length, 2, "两个纹样容器都应保留在卡内");
+  assert.ok(p.querySelector(".ml-option-group span.water-outdoor-night"), "场景叠层必须在卡内");
+  assert.ok(p.querySelector(".ml-option-group .icon-container"), "纹样容器必须在卡内");
+  const outside = [...p.querySelectorAll(".icon-container")].filter((el) => !el.closest(".ml-option-group"));
+  assert.equal(outside.length, 0, "卡外不能留下图标容器");
   assert.equal(p.querySelector('.ml-option-group a[data-passage="A"]') !== null, true);
   assert.equal(p.querySelector('.ml-option-group a[data-passage="C"]') !== null, true);
 });
@@ -366,7 +370,9 @@ test("正文选项：同一装饰层里叠两个图标时，优先把可见场�
   await tick(w);
   const group = p.querySelector(".ml-option-group");
   assert.equal(group !== null, true);
-  assert.equal(group.querySelector('img.icon').getAttribute("src"), "scene.png", "不应选中 icon-container 里的隐藏图标");
+  const srcs = [...group.querySelectorAll("img.icon")].map((img) => img.getAttribute("src"));
+  assert.ok(srcs.includes("scene.png"), "可见场景图必须在卡内");
+  assert.ok(srcs.includes("hidden.png"), "叠在场景图前的纹样层也要一起进卡，不能丢");
   assert.equal(group.querySelector('a[data-passage="A"]') !== null, true);
 });
 
@@ -1733,7 +1739,10 @@ test("衣柜衣物行：图标收进行卡，动作按钮仍是无图标的动�
   assert.equal(row.getAttribute("data-ml-ward-item"), "1", "衣物行应标记为行卡");
   assert.equal(row.querySelectorAll(".ml-option-group").length, 0, "衣物行不应再被选项卡片包成独立卡");
   const icon = row.querySelector("img.icon");
-  assert.equal(icon.parentElement, row, "图标必须是行卡的直接子节点（在卡内）");
+  const cell = row.querySelector(":scope > .ml-ward-icon");
+  assert.ok(cell, "图标必须先进入定位格");
+  assert.equal(icon.parentElement, cell, "图标必须在图标的定位格里");
+  assert.equal(cell.parentElement, row, "定位格必须在行卡内");
   const body = row.querySelector(".ml-ward-body");
   assert.ok(body, "缺少正文包裹层");
   assert.equal(body.querySelector("a").textContent, "鞋罩短靴");

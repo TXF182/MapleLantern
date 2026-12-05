@@ -583,9 +583,30 @@
         if (c.classList.contains("icon-container") || c.classList.contains("spanIcon")) { icon = c; break; }
       }
       if (!icon) { continue; }
+      /* 衣物图标后面紧跟 1–2 个 <span.spanIcon><img.accIcon>（配件叠画）。
+         它们原版靠绝对定位贴在主图标上，必须和主图标进同一个定位格；
+         留在正文流里会变成 0×0 壳，表现为「附件图标不显示」。 */
+      var accents = [];
+      var sib = icon.nextSibling;
+      while (sib) {
+        if (sib.nodeType === 3 && !(sib.nodeValue || "").trim()) { sib = sib.nextSibling; continue; }
+        if (sib.nodeType === 1 && sib.tagName === "BR") { break; }
+        if (sib.nodeType === 1 && sib.classList.contains("spanIcon") && !(sib.textContent || "").trim()) {
+          accents.push(sib);
+          sib = sib.nextSibling;
+          continue;
+        }
+        break;
+      }
+      var cell = doc.createElement("span");
+      cell.className = "ml-ward-icon";
+      cell.setAttribute("data-ml-ward-icon", "1");
+      row.insertBefore(cell, icon);
+      cell.appendChild(icon);
+      for (var ac = 0; ac < accents.length; ac++) { cell.appendChild(accents[ac]); }
       var body = doc.createElement("div");
       body.className = "ml-ward-body";
-      row.insertBefore(body, icon.nextSibling);
+      row.insertBefore(body, cell.nextSibling);
       var node = body.nextSibling;
       while (node) {
         var next = node.nextSibling;
@@ -594,6 +615,35 @@
       }
       row.setAttribute("data-ml-ward-item", "1");
       ui(row, "row", "filled");
+    }
+  }
+
+  /* 关闭「正文选项卡片」或整层原生样式时，把衣柜行还原成游戏原始顺序：
+     图标 → 配件壳 → 名称/属性。否则 .ml-ward-body 里的绝对定位配件壳
+     会失去参照，表现为「关闭美化后附件图标错位」。 */
+  function unpackWardrobeRows(root) {
+    var scope = root || doc;
+    var rows = scope.querySelectorAll('.wardrobeItem[data-ml-ward-item="1"]');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var cell = null;
+      var body = null;
+      for (var c = row.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.classList.contains("ml-ward-icon")) { cell = c; }
+        else if (c.classList.contains("ml-ward-body")) { body = c; }
+      }
+      if (cell) {
+        while (cell.firstChild) {
+          if (body) { row.insertBefore(cell.firstChild, body); }
+          else { row.insertBefore(cell.firstChild, cell); }
+        }
+        row.removeChild(cell);
+      }
+      if (body) {
+        while (body.firstChild) { row.insertBefore(body.firstChild, body); }
+        row.removeChild(body);
+      }
+      row.removeAttribute("data-ml-ward-item");
     }
   }
 
@@ -1119,13 +1169,48 @@
       while (node.parentNode && node.parentNode !== stop) { node = node.parentNode; }
       return node;
     }
-    /* 主图标 + 配件叠加壳合成一个图标格；没有叠加壳时保持原来的裸图标形态，
-       以免给绝大多数普通选项多套一层容器。 */
-    function iconCell(icon, accents) {
-      if (!accents || !accents.length) { return icon; }
+    /* 马匹/场景图标常是两层叠画：外层 .icon-container（斑点/纹样）＋内层
+       颜色壳（.clothes-* 或 .water-*）。只搬最后一张 img 会把外层留在卡外，
+       只搬 img 又会丢掉颜色壳的滤镜。这里把「同一图标的连续壳层」整组收进
+       图标格，顺序按原文档顺序保留（.infront 的 z-index 也跟着生效）。 */
+    function iconLayerNode(node) {
+      if (!node || node.nodeType !== 1) { return false; }
+      if (node.tagName === "A") { return false; }
+      if ((node.textContent || "").trim()) { return false; }
+      if (node.tagName === "IMG") { return node.classList.contains("icon") && node.classList.contains("infront"); }
+      if (!node.querySelector || !node.querySelector("img.icon, .icon")) { return false; }
+      if (node.classList.contains("icon-container")) { return true; }
+      /* 颜色/场景壳：clothes-* / water-* / icon-*，或显式叠在前面的 .infront。 */
+      var cls = (node.className || "").toString();
+      return /(^|\s)(clothes-|water-|icon-)/.test(cls) || /(^|\s)infront(\s|$)/.test(cls);
+    }
+    function underlayIcons(outer) {
+      var out = [];
+      var node = outer && outer.previousSibling;
+      while (node) {
+        if (blank(node) || (node.nodeType === 1 && node.tagName === "BR")) {
+          node = node.previousSibling;
+          continue;
+        }
+        if (iconLayerNode(node)) {
+          out.unshift(node);
+          node = node.previousSibling;
+          continue;
+        }
+        break;
+      }
+      return out;
+    }
+    /* 主图标壳 + 前置叠层 + 配件叠加壳合成一个图标格；只有单个裸 <img>
+       且没有配件时保持原样，避免给绝大多数普通选项多套一层容器。 */
+    function iconCell(icon, accents, underlays) {
+      var layered = !!(underlays && underlays.length);
+      var wrapped = !!(icon && icon.nodeType === 1 && icon.tagName !== "IMG");
+      if (!layered && !wrapped && (!accents || !accents.length)) { return icon; }
       var cell = doc.createElement("span");
       cell.className = "ml-option-icon";
       cell.setAttribute("data-ml-option-icon", "1");
+      for (var u = 0; underlays && u < underlays.length; u++) { cell.appendChild(underlays[u]); }
       cell.appendChild(icon);
       for (var k = 0; k < accents.length; k++) { cell.appendChild(accents[k]); }
       return cell;
@@ -1281,11 +1366,16 @@
         if (!link) { continue; }
         if (link.closest && link.closest(".ml-option-group")) { continue; }
         var lateAccents = accessoryShells(link, icon);
+        var advOuter = icon;
+        var ap = icon.parentNode;
+        if (ap && ap.nodeType === 1 && ap !== passage && iconLayerNode(ap) && !ap.querySelector("a")) {
+          advOuter = ap;
+        }
         var wrap = doc.createElement("div");
         wrap.className = "ml-option-group";
         wrap.setAttribute("data-ml-option-group", "1");
-        icon.parentNode.insertBefore(wrap, icon);
-        wrap.appendChild(iconCell(icon, lateAccents));
+        advOuter.parentNode.insertBefore(wrap, advOuter);
+        wrap.appendChild(iconCell(advOuter, lateAccents, underlayIcons(advOuter)));
         wrap.appendChild(link);
         /* 空 <p>/<div> 会把 3px 的组间距重新撑成一大段；但含图标的段落不能删。 */
         var emptyBlock = function (n) {
@@ -1403,26 +1493,28 @@
 
         var outer = iconOuter || icon;
         if (!outer.parentNode) { continue; }
+        var under = underlayIcons(outer);
         var wrap = doc.createElement("div");
         wrap.className = "ml-option-group";
         wrap.setAttribute("data-ml-option-group", "1");
         outer.parentNode.insertBefore(wrap, outer);
-        wrap.appendChild(iconCell(icon, accents));
+        wrap.appendChild(iconCell(outer, accents, under));
         wrap.appendChild(link);
         /* 真实 Lake Shore 会在同一个选项前叠两层：icon-container（选项图标）
-           与 water-outdoor-night（场景底图）。已把可见的场景图标搬进卡后，
-           紧邻的空 icon-container 只会在原位留一个 0×0 绝对定位壳，摘掉。 */
+           与 water-outdoor-night（场景底图）。两层都属于这个选项，已在上面
+           一起收进卡；只有真正空的容器壳才摘掉，含图的叠层绝不能删。 */
         var prior = wrap.previousSibling;
         while (prior && (blank(prior) || (prior.nodeType === 1 && prior.tagName === "BR"))) {
           prior = prior.previousSibling;
         }
         if (prior && prior.nodeType === 1 && prior.classList.contains("icon-container") &&
-            !(prior.textContent || "").trim() && prior.parentNode) {
+            !(prior.textContent || "").trim() && !prior.querySelector("img, .icon") && prior.parentNode) {
           prior.parentNode.removeChild(prior);
         }
-        /* 图标原来包在装饰层里时，搬走 img 后只剩空壳（可能还嵌着空 span），
-           一并摘掉，避免绝对定位的空容器继续占位或留下虚线框。 */
-        if (outer !== icon && outer.parentNode && decorativeShell(outer)) {
+        /* 图标壳现在是整组搬进卡里的（里面还带着 img），不能再按“空壳”删；
+           只有真正不含图文的容器才需要摘掉。 */
+        if (outer !== icon && outer.parentNode && !outer.querySelector("img, .icon") &&
+            decorativeShell(outer)) {
           outer.parentNode.removeChild(outer);
         }
         /* 同容器结构：图标和链接移走后，容器只剩 <br>/空白。把卡片提到
@@ -2266,6 +2358,7 @@
          组先拆掉锚点就脱文档了。插进组里的 <br> 会随 unpack 一起按序搬回去。 */
       restoreBreaks();
       unpackOptions();
+      unpackWardrobeRows(passages);
       state.packStable = false;
       state.packDirty = null;
       if (shopPage) {
@@ -2277,7 +2370,6 @@
       if (wardrobeBits) {
         tidySeparators(passages);
         markEmptyDetails(passages, wardrobeBits);
-        packWardrobeRows(passages);
       }
       return;
     }
@@ -2672,6 +2764,7 @@
   function clearMarks() {
     restoreFeatsIntro();
     unpackOptions();
+    unpackWardrobeRows(doc);
     setModuleAttrs(null);
     doc.documentElement.style.removeProperty("--ml-caption-top");
     var marked = doc.querySelectorAll("[data-ml-chip], [data-ml-stat-card], [data-ml-option], [data-ml-statmeters], [data-ml-dialog], [data-ml-overlay], [data-ml-save-empty], [data-ml-thirdparty], [data-ml-money-base]");

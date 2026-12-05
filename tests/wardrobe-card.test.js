@@ -31,11 +31,16 @@ test("衣柜衣物行：整宽行卡 + 图标回到普通流 + 正文包裹层",
   assert.match(card[0], /width:\s*100%/, "衣物行必须整宽，不能沿用动作按钮的 50%");
   assert.match(card[0], /border-radius:\s*12px/, "衣物行要圆角卡");
 
-  const icon = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > img.icon');
+  const iconCell = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon');
+  assert.ok(iconCell.length >= 1, "缺少衣物图标定位格规则");
+  assert.match(iconCell[0], /position:\s*relative/, "定位格必须给附件图标提供参照");
+  assert.match(iconCell[0], /width:\s*38px/, "定位格固定 38px 列宽");
+
+  const icon = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon > img.icon');
   assert.ok(icon.length >= 1, "缺少衣物图标 reset 规则");
-  assert.match(icon[0], /position:\s*static/, "裸 img.icon 必须回到普通流，否则会停在卡外上方");
+  assert.match(icon[0], /position:\s*absolute/, "裸 img.icon 必须在定位格内铺满，不能沿用原版绝对定位跑到卡外");
   assert.match(icon[0], /margin:\s*0/, "原版负 margin 必须清零");
-  assert.match(icon[0], /width:\s*38px/, "图标固定 38px 列宽");
+  assert.match(icon[0], /width:\s*100%/, "图标铺满 38px 定位格");
 
   const body = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body');
   assert.ok(body.length >= 1, "缺少 .ml-ward-body 规则");

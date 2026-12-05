@@ -1610,6 +1610,36 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
   z-index: 1;
 }
 
+/* 马匹/场景是「外层纹样壳 + 内层颜色壳」两层叠画（.icon-container + .clothes-*），
+   进卡后两层都要铺满同一个 28px 图标格；只搬内层会丢纹样，只搬外层会丢颜色。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon > .icon-container,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon > span,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon .icon-container > span {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon img.icon,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon .icon-container img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-icon .accIcon {
   position: absolute !important;
   inset: 0 !important;
@@ -1858,26 +1888,70 @@ html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"
   box-sizing: border-box;
 }
 
-html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > img.icon,
-html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .icon-container {
-  position: static !important;
-  top: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-  float: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
+/* 主图标与配件叠画共用 38px 定位格；配件留在正文流里会变成 0×0 的
+   绝对定位壳，玩家看到的就是「附件图标不显示」。 */
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon {
+  position: relative !important;
+  display: block !important;
   width: 38px !important;
   height: 38px !important;
-  max-width: 38px !important;
-  max-height: 38px !important;
   min-width: 38px !important;
   min-height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
   flex: 0 0 38px;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 0;
+}
+
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon > img.icon,
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon > .icon-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
   object-fit: contain;
   image-rendering: pixelated;
-  transform: none !important;
+}
+
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon > .spanIcon {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon .accIcon,
+html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon .icon-container img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* 保温图标（雪花盾）是 padding-left + background-image；原版行高较小时图标
+   只占 padding 区，卡片行高变大后 contain 会把图标撑到数字上。把图标固定
+   为 1em、留 1.3em 的 padding，数字永远不会被盖住。 */
+html[data-ml-native="on"] #passages .passage .cold-resist-icon {
+  padding-left: 1.3em !important;
+  background-size: 1em 1em !important;
+  background-position: left 50% !important;
+  background-repeat: no-repeat !important;
 }
 
 html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body {
