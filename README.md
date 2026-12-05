@@ -406,7 +406,7 @@ pwsh -NoProfile -File tools\host-probe.ps1
 
 打包产物在 `dist\`，并写入 `dist\SHA256.txt`。
 
-1.8.0 产物（已发布，<https://github.com/TXF182/MapleLantern/releases/tag/v1.8.0>）：`dist\MapleLantern-1.8.0.mod.zip`（本体，不含图，277,186 B / 21 条目 / SHA256 `efd630096566981d8be36ebd0d319fae4f56c48ede195f303e6c01034163bd01`）与 `dist\MapleLantern-ImagePack-1.7.0.mod.zip`（图库内容未改动，沿用 1.7.0：14,179,098 B / 214 条目 / 212 图 / SHA256 `9c40c3095b86575c5d5905905ef36da659cc57231dc296fee33247e8ab40f6ad`），两个包挂在同一 Release。
+1.8.0 产物（已发布，<https://github.com/TXF182/MapleLantern/releases/tag/v1.8.0>）：`dist\MapleLantern-1.8.0.mod.zip`（本体，不含图，277,186 B / 21 条目 / SHA256 `efd630096566981d8be36ebd0d319fae4f56c48ede195f303e6c01034163bd01`）与图库包（内容未改动，沿用 1.7.0，两个规格二选一）：`dist\MapleLantern-ImagePack-1.7.0.mod.zip`（1× 常规，14,179,098 B / 214 条目 / 212 图 / SHA256 `9c40c3095b86575c5d5905905ef36da659cc57231dc296fee33247e8ab40f6ad`）、`dist\MapleLantern-ImagePack-1.7.0-hd.mod.zip`（2× HD，17,762,365 B / 214 条目 / 212 图 / SHA256 `8557cedf1b51b3e1d728f3820eb05e983aa1b0e92cee6abdf161f2c27a85ef78`），三个包挂在同一 Release。
 
 1.6.0 产物（已发布，<https://github.com/TXF182/MapleLantern/releases/tag/v1.6.0>）：`dist\MapleLantern-1.6.0.mod.zip`（本体，不含图，240,431 B / 21 条目 / SHA256 `cc8e469cd9b6e1c6087c498d111342467195f5455a1ce2c800c567cc8cff665c`）与 `dist\MapleLantern-ImagePack-1.6.0.mod.zip`（14,352,462 B / 214 条目 / 212 图 / SHA256 `5885c117fc87daa8d60bdbac69e2e8aaa6f35af141de5eac04fe602e1e20e75a`）。
 
