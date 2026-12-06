@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.9");
+  assert.equal(boot.version, "1.8.12");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -727,8 +727,13 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.7.8：删掉从未生效的侧栏漂移动画声明（被 background !important 压死）。
        此时 253KB 只剩 1B 余量，任何注释都会破，故上调到 256KB 留出可读的注释空间。
        1.7.9：商店 .filters-div/.options-div 与颜色弹窗此前完全没被接管，补主题底、
-       控件底与配色按钮，CSS 增至约 255.4KB；256KB 只剩 593B，故上调到 288KB。 */
-    assert.ok(size < 288 * 1024, f + " 过大: " + size);
+       控件底与配色按钮，CSS 增至约 255.4KB；256KB 只剩 593B，故上调到 288KB。
+       1.8.11：新增战斗动作两列与超市头部排除，LF 约 283KB、Windows CRLF 约
+       289KB，已越过 288KB；上调到 292KB，CRLF 口径仍留 3KB 余量。
+       1.8.12：超市顶栏单行重建（媒体查询）+ 卡片规则改认 data-ml-option，
+       LF 约 286.0KB、Windows CRLF 约 292.4KB —— 292KB 门禁被 CRLF 口径顶破，
+       上调到 296KB，CRLF 仍留 3.6KB 余量。 */
+    assert.ok(size < 296 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
@@ -1323,8 +1328,8 @@ test("A4 系统页每次重算锚点，不复用挂载期快照", () => {
 test("A5 商店筛选面板与颜色按钮跟随主题底色", () => {
   assert.match(nativeCss, /\.filters-div,\s*\nhtml\[data-ml-native="on"\] \.options-div \{[^}]*background:\s*var\(--mln-surface\) !important/s,
     "原版 .filters-div / .options-div 是固定 --850 深底，必须被主题接管");
-  assert.match(nativeCss, /\.colour-button \{[^}]*background-color:\s*var\(--mln-surface-2\) !important/s,
-    "颜色选择按钮必须跟随主题，否则浅色主题下是黑底白卡");
+  assert.match(nativeCss, /\.colour-button \{[^}]*background-color:\s*transparent !important/s,
+    "颜色按钮必须透出父级色块，不能主题底色盖成黑块");
 });
 
 test("A6 找游戏 Options 时必须跳过 CE 面板自己的设置入口", () => {
@@ -1434,9 +1439,13 @@ test("A14 超市 / 厨房 / 集市面板必须换掉原版深灰底", () => {
   assert.match(panel[0], /background-color:\s*var\(--mln-surface-2\)/, "面板底必须换成主题面");
   assert.match(panel[0], /color:\s*var\(--mln-text\)/, "面板文字必须换成主题前景色，否则商品名消失");
 
-  const bar = nativeCss.match(/[^{]*\.food_ui #search[^{]*\{[^}]*\}/s);
+  /* 1.8.12 起 #search 有两块规则（主题配色 + 顶栏单行布局），这里只认带底板
+     配色的那一块，别被后面的布局块抢先匹配。 */
+  const bar = [...nativeCss.matchAll(/[^{}]*\.food_ui #search[^{}]*\{[^}]*\}/g)]
+    .map((m) => m[0])
+    .filter((b) => /background-color:\s*var\(--mln-surface-3\)/.test(b))[0];
   assert.ok(bar, "搜索条必须单独接管，原版带 !important 的 --800");
-  assert.match(bar[0], /background-color:\s*var\(--mln-surface-3\)/, "搜索条底要盖过原版 !important");
+  assert.match(bar, /background-color:\s*var\(--mln-surface-3\)/, "搜索条底要盖过原版 !important");
 
   const stepper = nativeCss.match(/[^{]*\.food_ui \.numberStepperGroup[^{]*\{[^}]*\}/s);
   assert.ok(stepper, "数量条 .numberStepperGroup 是 --800，必须一并接管");

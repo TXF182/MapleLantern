@@ -335,8 +335,11 @@
   }
 
   function computeSheet() {
-    var w = window.innerWidth || 1024;
-    var h = window.innerHeight || 768;
+    /* 断点必须用本地视口：body.zoom 会把固定层和 56/65px 一起放大，
+       视觉宽 561 + 150% 缩放实际只有 374 本地 px，不能误判成桌面浮层。 */
+    var vp = viewport();
+    var w = vp.width;
+    var h = vp.height;
     var hostMobile = !!(state.host && state.host.layout === "mobile");
     return w <= 560 || h <= 520 || (hostMobile && w <= 600);
   }
@@ -1463,6 +1466,9 @@
 
   function openPanel() {
     if (!els.panel || state.open) { return; }
+    /* 打开前先按当前视口重算：缩放/窗口宽度可能在面板关闭期间变过，
+       否则会沿用旧的 --ml-vw 和 data-sheet，非抽屉面板会横向拉出屏幕。 */
+    applyLayout();
     state.open = true;
     state.lastFocus = doc.activeElement;
     clearTimeout(state.closeTimer);
@@ -1777,6 +1783,9 @@
         passage: getPassage(), lang: state.lang
       }).clock;
       updateOrb(clock);
+      /* 行动模式切换/战斗重绘走 passageend，不保证触发 resize；
+         这里补一次落位，避免旧宽视口留下的 left 把球卡在屏外。 */
+      placeOrb();
       if (els.miniClock && clock) { els.miniClock.textContent = C.formatClock(clock.hour, clock.minute); }
       if (state.open && state.tab !== "settings") { renderActive(false); }
       else { renderFooterStatus(); }

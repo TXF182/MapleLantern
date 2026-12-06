@@ -891,8 +891,15 @@
     for (var t = 0; t < labels.length; t++) {
       if (visibleRadioText(labels[t]).length > 32) { longText = true; break; }
     }
-    stripRadioChrome(container, true, !info.mixed && labels.length >= 2 && !longText);
-    if (labels.length < 2 || longText) { return; }
+    /* 战斗动作：所有动作共享同一个 radio name，但 DOM 是按部位分装的
+       （#listContainer > #leftaction / #rightaction / …）。整体聚合会让
+       容器变成 #listContainer 本身而退回单列，所以这里按部位分桶。 */
+    var combatList = !!(container.closest && container.closest("#listContainer"));
+    stripRadioChrome(container, true, combatList || (!info.mixed && labels.length >= 2 && !longText));
+    if (combatList && labels.length === 1 && container === labels[0].parentElement) {
+      /* 兜底：部位容器里只有一条动作时不必铺 grid。 */
+      return;
+    }
     var cells = [];
     for (var i = 0; i < labels.length; i++) {
       var label = labels[i];
@@ -909,6 +916,13 @@
           cell = parent;
         }
       }
+      /* 战斗区动作名长度差很大（「休息」两字 vs「神圣治愈 (50/10) (?)」），
+         长名字硬塞两列会被挤成一条窄缝，单独占整行。 */
+      if (combatList && visibleRadioText(label).length > 12) {
+        setAttr(cell, "data-ml-radio-wide", "1");
+      } else {
+        setAttr(cell, "data-ml-radio-wide", null);
+      }
       if (cells.indexOf(cell) < 0) { cells.push(cell); }
     }
     for (var c = 0; c < cells.length; c++) {
@@ -921,10 +935,11 @@
   }
 
   function markRadioGroups(root) {
-    var stale = root.querySelectorAll("[data-ml-radio-cell], [data-ml-radio-grid]");
+    var stale = root.querySelectorAll("[data-ml-radio-cell], [data-ml-radio-grid], [data-ml-radio-wide]");
     for (var s = 0; s < stale.length; s++) {
       stale[s].removeAttribute("data-ml-radio-cell");
       stale[s].removeAttribute("data-ml-radio-col");
+      stale[s].removeAttribute("data-ml-radio-wide");
       stale[s].removeAttribute("data-ml-radio-grid");
     }
     var labels = root.querySelectorAll('.passage label[data-ml-radio-row="1"]');
@@ -947,6 +962,13 @@
     for (var k in named) {
       if (!Object.prototype.hasOwnProperty.call(named, k)) { continue; }
       var group = named[k];
+      var buckets = combatBuckets(group);
+      if (buckets) {
+        for (var b = 0; b < buckets.length; b++) {
+          markRadioGroup(buckets[b].labels, { node: buckets[b].node, mixed: false });
+        }
+        continue;
+      }
       markRadioGroup(group, radioGroupContainer(group, root));
     }
     /* name 缺失的扩展组：仍按 .settingsToggleItem 聚合。 */
@@ -954,6 +976,26 @@
       var itemLabels = radioLabelsInItem(byItem[j]);
       markRadioGroup(itemLabels, { node: byItem[j], mixed: false });
     }
+  }
+
+  /* 战斗动作按「部位」分桶：#listContainer 的每个直接子级是一个部位
+     （#leftaction / #rightaction / #feetaction …），里面各有一批同 name 的
+     radio。返回 null 表示这不是战斗动作区，交给常规分组逻辑。 */
+  function combatBuckets(labels) {
+    if (!labels || !labels.length) { return null; }
+    var buckets = [];
+    var nodes = [];
+    for (var i = 0; i < labels.length; i++) {
+      if (!(labels[i].closest && labels[i].closest("#listContainer"))) { return null; }
+      var node = labels[i].closest("#listContainer > *");
+      /* 动作 label 直接挂在 #listContainer 上时没有部位容器，退回父级。 */
+      if (!node || node === labels[i]) { node = labels[i].parentElement; }
+      if (!node) { return null; }
+      var idx = nodes.indexOf(node);
+      if (idx < 0) { nodes.push(node); buckets.push({ node: node, labels: [] }); idx = nodes.length - 1; }
+      buckets[idx].labels.push(labels[i]);
+    }
+    return buckets.length ? buckets : null;
   }
 
   /* 角色创建顶部的模式按钮：窄屏固定两列，避免不同宽度下自动排成三列。 */
@@ -1152,6 +1194,22 @@
       if (node.tagName === "IMG") { return false; }
       if ((node.textContent || "").trim()) { return false; }
       if (node.querySelector && node.querySelector("img.icon, .icon")) { return false; }
+      return true;
+    }
+    /* 宿主容器是否已经“搬空”：除卡片本身和换行外不再剩选项/图文。
+       只认这种容器才把卡片提到外层并打隐藏标记；容器里还有别的选项时
+       提出去会把它们留在被隐藏的壳里（并排两条选项就是这种形态）。 */
+    function spentHolder(holder, wrap) {
+      if (!holder || !holder.childNodes) { return false; }
+      for (var i = 0; i < holder.childNodes.length; i++) {
+        var n = holder.childNodes[i];
+        if (n === wrap) { continue; }
+        if (n.nodeType === 3) { if ((n.nodeValue || "").trim()) { return false; } continue; }
+        if (n.nodeType !== 1) { continue; }
+        if (n.tagName === "BR") { continue; }
+        if (n.querySelector && n.querySelector("img, .icon, .icon-container, a, button, input, select, textarea")) { return false; }
+        if ((n.textContent || "").trim()) { return false; }
+      }
       return true;
     }
     function iconImage(node) {
@@ -1397,6 +1455,26 @@
     /* 汉化/宿主把图标与链接拆到同一层、但中间多了空壳包裹时，向前回溯会失败。
        这里从图标向后找最近的一个选项链接，把它接进同一张卡；已被别的卡收走
        的链接跳过，避免同一个选项出现两张卡。 */
+    /* 学科/状态奖励星标是「上一行的句尾」，不是下一选项的图标。只按
+       star/subject 类名或图片路径识别，避免把衣柜/地点图标误判。 */
+    function isRewardStar(icon) {
+      if (!icon) { return false; }
+      var cls = (icon.className || "").toString();
+      var src = icon.getAttribute ? (icon.getAttribute("src") || "") : "";
+      return /(^|[\s_-])(star|subject|grade)([\s_-]|$)/i.test(cls) || /(star|subject)/i.test(src);
+    }
+    function afterRewardLine(icon) {
+      var n = icon && icon.previousSibling;
+      while (n && (blank(n) || (n.nodeType === 1 && n.tagName === "BR"))) { n = n.previousSibling; }
+      if (!n || n.nodeType !== 1) { return false; }
+      return /gained?/i.test((n.className || "").toString());
+    }
+    function parentOnlyText(icon, stop) {
+      var p = icon && icon.parentNode;
+      if (!p || p === stop) { return false; }
+      if (p.querySelector && p.querySelector("a.link-internal, a.macro-link")) { return false; }
+      return !!(p.textContent || "").trim();
+    }
     function adoptOrphanIcons(passage, memo) {
       var icons = passage.querySelectorAll("img.icon, .icon-container");
       var list = [];
@@ -1414,6 +1492,18 @@
         /* 玩具店商品行是 label[图标 + 名称 | 价格链接]，价格是行内购买键；
            收进选项卡会把 44px 的行撑成 88px，并把购买键挤到第二行。 */
         if (n.closest && n.closest("#toyContainer, .shopBlock, .buy-button-inner")) { continue; }
+        /* 超市 .food_ui 的购物车、分类格、数量按钮都由原版自己排版；
+           收进正文卡片会把分类撑成整宽空卡、顶栏购物车挤出可视区。
+           #itemList 是厨房/农产品/集市共用的原版列表容器，同样不该被投影。 */
+        if (n.closest && n.closest(".food_ui, #itemList")) { continue; }
+        /* 战斗动作区 #listContainer 的图标/链接同样由原版排；搬进正文卡片
+           会把单列动作撑宽，顶部预览也会跟着错位。 */
+        if (n.closest && n.closest("#listContainer")) { continue; }
+        /* 学科奖励行里的图标属于上一行文字，不是下一条选项的图标。
+           只拦「父容器是纯文字块」或「紧跟在 .gained 行后面」的图标；
+           选项容器里同时有多个链接/奖励行时不能整块跳过。 */
+        if (isRewardStar(n) && afterRewardLine(n)) { continue; }
+        if (parentOnlyText(n, passage)) { continue; }
         if (n.parentNode && n.parentNode.closest && n.parentNode.closest(".icon-container")) { continue; }
         list.push(n);
       }
@@ -1421,17 +1511,41 @@
         var icon = list[k];
         if (icon.closest && icon.closest(".ml-option-group")) { continue; }
         if (!icon.parentNode) { continue; }
-        if (layoutShell(icon, passage, memo, true)) { continue; }
-        var next = icon.nextSibling;
+        var shellOnly = layoutShell(icon, passage, memo, true);
         var link = null;
-        for (var s = 0; next && s < 6; s++) {
-          if (next.nodeType === 1 && next.tagName === "A" && linkNode(next)) { link = next; break; }
-          if (next.nodeType === 3 && next.nodeValue && next.nodeValue.trim()) { break; }
-          if (next.nodeType === 1 && next.tagName !== "BR" && !emptyShell(next)) { break; }
-          next = next.nextSibling;
+        /* 图标常被单独包一层定位壳（如 <<schoolicon "building">> 的
+           <span style="position:relative;bottom:5px">），链接在壳外。
+           只在本层向后找会永远找不到，图标就留在卡外上方；找不到时
+           沿「纯图标壳」向上爬一层继续找。 */
+        var cursor = icon;
+        var climbs = 0;
+        while (cursor && !link && climbs < 4) {
+          var next = cursor.nextSibling;
+          for (var s = 0; next && s < 6; s++) {
+            if (next.nodeType === 1 && next.tagName === "A" && linkNode(next)) { link = next; break; }
+            if (next.nodeType === 3 && next.nodeValue && next.nodeValue.trim()) { break; }
+            if (next.nodeType === 1 && next.tagName !== "BR" && !emptyShell(next)) { break; }
+            next = next.nextSibling;
+          }
+          if (link) { break; }
+          var wrapUp = cursor.parentNode;
+          if (!wrapUp || wrapUp === passage || wrapUp.nodeType !== 1) { break; }
+          if ((wrapUp.textContent || "").trim()) { break; }
+          if (wrapUp.querySelector && wrapUp.querySelector("a.link-internal, a.macro-link")) { break; }
+          cursor = wrapUp;
+          climbs++;
         }
         if (!link) { continue; }
         if (link.closest && link.closest(".ml-option-group")) { continue; }
+        /* grid/table 壳通常要整页保留；但如果这个壳里只有一对图标+链接，
+           继续跳过只会让图标永久留在卡外上方（学校地点图标即此形态）。 */
+        if (shellOnly) {
+          /* 只有图标直接挂在 grid/table 壳上（<div display:grid><img><a>）才恢复；
+             图标在网格单元格里（O1 的 .cell）必须整页不动，否则会拆散网格。 */
+          var shellParent = icon.parentNode;
+          if (!(shellParent && shellElement(shellParent) &&
+                shellParent === link.parentNode && onlyLink(shellParent, link, icon))) { continue; }
+        }
         var lateAccents = accessoryShells(link, icon);
         var advOuter = icon;
         var ap = icon.parentNode;
@@ -1478,6 +1592,30 @@
         for (var db = 0; db < deadAfterBr.length; db++) {
           noteRemovedBreak(deadAfterBr[db], after, after ? null : wrap);
         }
+      }
+    }
+    /* 兜底：卡片已经建好、图标却还停在卡外正上方（第三方剧情/汉化把图标
+       另起一层包裹、或图标先于链接被别的分支处理）。这里把「紧贴卡片的
+       孤立图标」补进该卡的图标格，保证“图标不在选项卡内”不再复现。 */
+    function attachStrayIcons(passage, memo) {
+      var groups = passage.querySelectorAll(".ml-option-group");
+      for (var i = 0; i < groups.length; i++) {
+        var group = groups[i];
+        if (!group.parentNode) { continue; }
+        if (isBlocked(group)) { continue; }
+        if (inOverlayHost(group)) { continue; }
+        if (group.querySelector("img.icon, img.icon-container, .icon-container, .ml-option-icon")) { continue; }
+        var prev = group.previousSibling;
+        while (prev && (blank(prev) || (prev.nodeType === 1 && prev.tagName === "BR"))) {
+          prev = prev.previousSibling;
+        }
+        if (!prev || prev.nodeType !== 1) { continue; }
+        if (prev.closest && prev.closest(".ml-option-group")) { continue; }
+        if (prev.getAttribute && prev.getAttribute("data-ml-empty-holder")) { continue; }
+        var icon = iconImage(prev);
+        if (!icon) { continue; }
+        if (layoutShell(prev, passage, memo)) { continue; }
+        group.insertBefore(iconCell(prev, [], []), group.firstChild);
       }
     }
     /* 正常分组路径不会经过 adoptOrphanIcons，组旁的空 <p>/<br> 仍会把 3px
@@ -1547,9 +1685,20 @@
         if (link.closest && link.closest(".wardrobeItem")) { continue; }
         /* 玩具店商品行与购买键：价格链接必须留在行内，不能被搬进选项卡。 */
         if (link.closest && link.closest("#toyContainer, .shopBlock, .buy-button-inner")) { continue; }
+        /* 超市原版 UI 不参与正文选项卡；否则分类格被搬成整宽空卡。
+           #itemList 覆盖厨房/农产品/集市三套原版列表。 */
+        if (link.closest && link.closest(".food_ui, #itemList")) { continue; }
+        /* 战斗动作区同样保持原版单列；把动作链接/图标收进正文卡片会把
+           #listContainer 撑宽，切行动模式时才恢复。 */
+        if (link.closest && link.closest("#listContainer")) { continue; }
 
         var holder = link.parentNode;
         var icon = iconBefore(link);
+        /* 图标是「紧贴本链接」找到的：即使段落里并排放着多个选项，
+           也只把这一个图标 + 本链接搬进卡片，别的内容原地不动。 */
+        var adjacentIcon = !!icon;
+        /* 截图里的学科星标夹在奖励行与下一条选项之间，不能当选项图标。 */
+        if (icon && isRewardStar(icon) && afterRewardLine(icon)) { continue; }
         var accents = icon ? accessoryShells(link, icon) : [];
         var iconOuter = null;
         var iconInHolder = false;
@@ -1561,6 +1710,7 @@
             onlyLink(holder, link, null)) {
           icon = iconBefore(holder);
           if (icon) {
+            adjacentIcon = false;
             var boundary = holder.parentNode || passage;
             iconOuter = outerIcon(icon, boundary);
           }
@@ -1568,7 +1718,11 @@
         if (!icon) { continue; }
         /* 先确认真的存在图标，再付祖先链 shell 判定；纯文本链接直接跳过。 */
         if (layoutShell(link, passage, memo, true)) { continue; }
-        if (holder !== passage &&
+        /* DoL 常把一整段地点/动作写进同一个 <p>（「可访问地点」下面的学校、
+           博物馆、公交车……）。此时 holder 里必然不止这一个链接，按“容器里
+           只有这一个链接”否决，会让整段选项都留不住图标（学校图标浮在卡外
+           就是这个原因）。只有「图标来自容器外」时才需要这条否决。 */
+        if (holder !== passage && !adjacentIcon &&
             !onlyLink(holder, link, iconInHolder ? iconOuter : null)) { continue; }
 
         var outer = iconOuter || icon;
@@ -1599,8 +1753,10 @@
         }
         /* 同容器结构：图标和链接移走后，容器只剩 <br>/空白。把卡片提到
            容器原来的位置；宿主容器不删除，只打隐藏标记——关闭原生卡片后
-           unpackOptions 才能把图标和链接放回原位。 */
-        if (holder !== passage && holder.parentNode) {
+           unpackOptions 才能把图标和链接放回原位。
+           容器里还有别的选项时绝不能提：提出去会把剩下的选项留在被隐藏的
+           宿主里，还原顺序也会乱（#acc-row 里并排两条「向她展示」即此形态）。 */
+        if (holder !== passage && holder.parentNode && spentHolder(holder, wrap)) {
           var holderParent = holder.parentNode;
           holderParent.insertBefore(wrap, holder);
           holder.setAttribute("data-ml-empty-holder", "1");
@@ -1646,6 +1802,7 @@
       }
       repairGroups(passage, memo);
       adoptOrphanIcons(passage, memo);
+      attachStrayIcons(passage, memo);
       tidyGroupGaps(passage);
     }
   }
@@ -1823,7 +1980,12 @@
             label.indexOf("modscheats") >= 0 ||
             label.indexOf("modcheats") >= 0) { return true; }
       }
-      return tabCount > 5;
+      /* 页签数量只能用于「作弊页」：普通 OPTIONS 本身就有属性/社交/特质/
+         日志/统计/成就/选项/存档/重开 9 个页签，按 >5 判会把每个普通浮层
+         都当成 CE，宿主被退回 passage，手机左侧 Close 随即被侧栏截走。 */
+      var key = (overlay.getAttribute("data-overlay") || "").toLowerCase();
+      var cheatPage = key === "cheats" || key.indexOf("cheat") >= 0;
+      return cheatPage && tabCount > 5;
     } catch (e) { return false; }
   }
 
@@ -1896,6 +2058,47 @@
     return TAB_CLOSE_TEXT.test((el.textContent || "").replace(/\s+/g, " ").trim());
   }
 
+  function eventPoint(ev) {
+    if (!ev) { return null; }
+    var x = ev.clientX;
+    var y = ev.clientY;
+    if ((!x && !y) && ev.changedTouches && ev.changedTouches.length) {
+      x = ev.changedTouches[0].clientX;
+      y = ev.changedTouches[0].clientY;
+    }
+    if (typeof x !== "number" || typeof y !== "number") { return null; }
+    return { x: x, y: y };
+  }
+
+  function pointInside(el, x, y) {
+    if (!el || typeof el.getBoundingClientRect !== "function") { return false; }
+    try {
+      var r = el.getBoundingClientRect();
+      return !!(r && r.width > 0 && r.height > 0 &&
+        x >= r.left - 2 && x <= r.right + 2 &&
+        y >= r.top - 2 && y <= r.bottom + 2);
+    } catch (e) { return false; }
+  }
+
+  /* 侧栏 z-index:30 会整体压住 passage 里的 fixed 弹层：手指明明点在可见的
+     Close / ✖ 上，事件目标却是 #ui-bar，原生 onclick 和灯台的直接命中都收不到。
+     只在「目标确实落在侧栏」时，按当前弹层关闭键的真实矩形补一次命中；不改
+     pointer-events，也不接管普通正文点击。MEE 随身衣物页要保留左侧图标，排除。 */
+  function closeControlAtPoint(x, y) {
+    var overlay = doc.getElementById("customOverlay");
+    if (!overlay || overlay.classList.contains("hidden")) { return null; }
+    try {
+      if (getComputedStyle(overlay).display === "none") { return null; }
+    } catch (e) { /* 无样式环境继续按 DOM 判 */ }
+    var close = overlay.querySelector(".customOverlayClose");
+    if (pointInside(close, x, y)) { return close; }
+    var tabs = overlay.querySelectorAll("#overlayTabs button");
+    for (var i = 0; i < tabs.length; i++) {
+      if (isTabCloseButton(tabs[i]) && pointInside(tabs[i], x, y)) { return tabs[i]; }
+    }
+    return null;
+  }
+
   function ceCloseTarget(ev) {
     var target = ev && ev.target;
     if (!target || !target.closest) { return null; }
@@ -1903,7 +2106,14 @@
       var hit = target.closest(".CE-close-btn, .customOverlayClose");
       if (hit) { return hit; }
       var tabBtn = target.closest("#overlayTabs button");
-      return isTabCloseButton(tabBtn) ? tabBtn : null;
+      if (isTabCloseButton(tabBtn)) { return tabBtn; }
+      /* 关闭键被侧栏盖住时，target 是 #ui-bar 的后代；仅在这一种目标下按
+         关闭键矩形兜底，避免把正文/页签的点击误判成关闭。 */
+      if (!target.closest("#ui-bar")) { return null; }
+      var overlay = doc.getElementById("customOverlay");
+      if (!overlay || overlayKey(overlay) === "carriedclothes") { return null; }
+      var p = eventPoint(ev);
+      return p ? closeControlAtPoint(p.x, p.y) : null;
     } catch (e) { return null; }
   }
 
@@ -2432,8 +2642,8 @@
       /* 面板里的链接不写正文标记：属性一旦写进面板，正文选项的整行卡片样式
          就会连带命中，六页签内容会变成一列大按钮。 */
       if (inOverlayHost(link)) { continue; }
-      var shop = link.closest && link.closest("#clothingShop-div, .ml-shop-cat, #toyContainer, .shopBlock, .buy-button-inner");
-      setAttr(link, "data-ml-option", optionOn && !shop ? "1" : null);
+      var inline = link.closest && link.closest("#clothingShop-div, .ml-shop-cat, #toyContainer, .shopBlock, .buy-button-inner, .food_ui, #itemList, #listContainer");
+      setAttr(link, "data-ml-option", optionOn && !inline ? "1" : null);
     }
     if (!optionOn) {
       /* 结构型开关关闭：先补分隔行，再把 .ml-option-group 里的节点放回正文。
@@ -3025,10 +3235,10 @@
     var relevant = function (node) {
       if (!node || node.nodeType !== 1) { return false; }
       try {
-        if (node.matches && node.matches("a.link-internal, a.macro-link, img.icon, .icon, .icon-container, br")) { return true; }
+        if (node.matches && node.matches("a.link-internal, a.macro-link, img.icon, .icon, .icon-container, br, label, input, .Control")) { return true; }
         /* 纯文本包裹没有后代元素，不必为它跑一次 querySelector。 */
         if (!node.firstElementChild) { return false; }
-        if (node.querySelector && node.querySelector("a.link-internal, a.macro-link, img.icon, .icon, .icon-container, br")) { return true; }
+        if (node.querySelector && node.querySelector("a.link-internal, a.macro-link, img.icon, .icon, .icon-container, br, label, input, .Control")) { return true; }
       } catch (e) { /* 选择器不支持时按无关处理 */ }
       return false;
     };

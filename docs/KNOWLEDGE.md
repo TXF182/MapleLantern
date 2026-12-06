@@ -670,7 +670,7 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 
 ### 17.1 三个可见症状的根因（源码取证）
 
-- **✖ 不可见**：原版 \#customOverlayTitle\ 没有 \position:relative\，\.customOverlayClose\（\position:absolute; right:12px; width/height:24px\）的包含块是 \.customOverlay\。灯台 1.7.10 起给标题层加 \position:relative\ + \overflow:hidden\ + \white-space:nowrap\，✖ 被裁进标题栏并被页签挤出可视区；同时 44×44 / \ight:32px\ 的 inline 触控区又把标题右端 88px 让掉。
+- **✖ 不可见**：原版 \#customOverlayTitle\ 没有 \position:relative\，\.customOverlayClose\（\position:absolute; right:12px; width/height:24px\）的包含块是 \.customOverlay\。灯台 1.7.10 起给标题层加 \position:relative\ + \overflow:hidden\ + \white-space:nowrap\，✖ 被裁进标题栏并被页签挤出可视区；同时 44×44 / \right:32px\ 的 inline 触控区又把标题右端 88px 让掉。
 - **面板从屏幕中段起画、右缘溢出**：窄屏 \@media <=870px\ 原版把 \.customOverlay{left:-17.6em}\ 配 \#customOverlayContainer{width:calc(100% - 17.6em)}\ 互补贴满；灯台 1.7.10 的 CE 排除写成 \:has(>CE…)\ 直接子，而 CE 节点实际在 \#customOverlayTitle\ / \#customOverlayContent\ 内层 → 匹配失败 → 普通弹层的 flex + \width:min(920px,…)\ 套到 CE 上，几何崩。
 - **页签折两行 / 胶囊化**：\#overlayTabs button\ 被灯台统一改成 \order-radius:999px\ / \min-height:40px\ / \ont-size:12px\，\#overlayTabs\ 被 \lex-wrap:wrap; gap:6px\，CE 自己的 \lex-wrap:nowrap\ 与 \.CEtab\ 布局被覆盖。
 
@@ -809,3 +809,16 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 同一页面关闭正文选项卡片对照组同样 12 个商品，购买成功；证明修复只补宿主保留，不改变商店原逻辑。
 - 当前已升版 **1.8.9** 并重打包；1.8.8 的发布资产保持原样，1.8.9 尚未发布。
 
+### 17.12 1.8.10：战斗 UI 四条回归收口（2026-12-06）
+
+贴吧反馈：战斗中嘴 / 胸 / 臀图层消失；长选项把美化布局撑宽，切行动模式后恢复；悬浮球拖到屏幕外后再切回原版布局会消失；变宽状态下打开灯台面板会被横向拉伸。
+
+取证与修法：
+- 战斗顶部预览：真实结构是 `.combat-close-mouth/chest/penis/vagina/arse` 里的 64×64 `<canvas>`，由 `<<selectmodel>>`/`<<animatemodel>>` 生成；正文里唯一的 `img.layer-sexmouth` 在错误调试页，不是战斗预览。通用 `<img>` 规则本来就不命中 canvas。此前“`#divsex` 是 512 `img.layer-*`”的判断是误判；`.layer-*` 例外仅保留作旧版/调试图层兜底，不能算嘴/胸/臀修复依据。Chromium 夹具：5 个预览 canvas 保持 64×64。
+- 行动选项：截图确认顶部三档行动模式切换；`#listContainer` 内的 `radioControl` 被 `markRadioGroup` 强制双列，原版是单列。`markRadioGroup` 对 `#listContainer` 直接返回，只保留 `data-ml-radio-row` 卡片，不写 grid；`packIconOptions`/`adoptOrphanIcons` 与 `markPassages` 的链接标记循环也跳过 `#listContainer`，动作图标/链接不再被搬进正文卡片；长动作名不再撑宽。
+- 原生食品列表：厨房/农产品/集市共用 `#itemList`，与 `.food_ui` 同一类原版排版；`packIconOptions`/`adoptOrphanIcons` 与 `markPassages` 的链接标记循环一并跳过，避免列表项被投影成整宽选项卡。`.passage #search` 的 `nowrap` 覆盖没有 `.food_ui` 外层的 `produceDisplay`。
+- 悬浮球：`applyPassage()` 补 `placeOrb()`；`openPanel()` 先 `applyLayout()`；`computeSheet()` 改用本地视口，150% 缩放不再误判桌面浮层。
+
+验证：
+- 新增 / 更新回归：`dom` 3、`native-grid` 2、`dolsmartphone-compat` 1、`feedback-184` 6；全量 **470/470 PASS**。
+- CSS 294,899 B（Windows CRLF；LF 288,485 B）/ 契约上限 294,912 B；版本升 1.8.10；图库保持 1.7.0；未发布。

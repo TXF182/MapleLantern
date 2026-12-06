@@ -83,7 +83,8 @@ test("作弊面板：正文投影不接管面板链接，图标+链接不搬进 
   w.MapleLanternNative.refresh();
   await tick(w, 200);
 
-  const overlay = w.document.getElementById("customOverlay");
+  /* 页面里可能同时存在游戏自带同名容器；断言必须锁定刚插入的宿主。 */
+  const overlay = host.querySelector("#customOverlay");
   assert.equal(overlay.getAttribute("data-mln-ce"), "1", "六页签面板必须被识别为 CE 面板");
 
   const links = host.querySelectorAll("#customOverlayContent a");
@@ -101,14 +102,14 @@ test("作弊面板：传送页地点收成两列卡片，图标进卡，不留�
   const { w } = createEnv();
   await tick(w);
   const host = openPanel(w, TELEPORT);
-  const overlay = w.document.getElementById("customOverlay");
+  const overlay = host.querySelector("#customOverlay");
   /* 灯台靠页签选中态判断传送页（原版 #overlayTabs 用 tab-selected）。 */
   const tabs = w.document.querySelectorAll("#overlayTabs button");
   for (const b of tabs) { b.classList.toggle("tab-selected", b.textContent.trim() === "传送"); }
   w.MapleLanternNative.refresh();
   await tick(w, 200);
 
-  const content = w.document.getElementById("customOverlayContent");
+  const content = overlay.querySelector("#customOverlayContent");
   const box = content.querySelector(".mln-ce-locs");
   assert.ok(box, "传送页地点必须被收进 .mln-ce-locs");
   const cards = box.querySelectorAll(".mln-ce-loc");
@@ -149,13 +150,14 @@ test("作弊面板：面板切走后撤回标记，OPTIONS 不继承面板样式
   await tick(w, 200);
 
   const doc = w.document;
-  const overlay = doc.getElementById("customOverlay");
-  const content = doc.getElementById("customOverlayContent");
+  /* 同名容器不止一个时，必须按本次插入的宿主取节点。 */
+  const overlay = host.querySelector("#customOverlay");
+  const content = overlay.querySelector("#customOverlayContent");
   assert.equal(host.getAttribute("data-mln-cheat"), "1", "先要在作弊面板上打好标记");
 
   /* 游戏内 overlayReplace 会改写 data-overlay 并整块换内容；OPTIONS 页没有 #overlayTabs。 */
   overlay.setAttribute("data-overlay", "options");
-  const bar = doc.getElementById("overlayTabs");
+  const bar = overlay.querySelector("#overlayTabs");
   if (bar) { bar.remove(); }
   content.innerHTML = '<div class="settingsGrid"><div class="settingsToggleItem"><a class="link-internal macro-link">选项</a></div></div>';
   w.MapleLanternNative.refresh();

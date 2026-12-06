@@ -198,7 +198,7 @@ test("body zoom 变化会触发一次重算，不必等下一次 passage", async
   const before = w.MapleLanternNative.stats().applies;
 
   img.getBoundingClientRect = () => ({ top: 0, bottom: 163.2, height: 163.2, width: 183.6 });
-  body.style.zoom = "0.85";
+  body.setAttribute("style", "zoom: 0.85");
   await tick(w, 90);
 
   assert.ok(w.MapleLanternNative.stats().applies > before, "body[style] 的 zoom 变化没有触发 apply");

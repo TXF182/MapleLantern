@@ -62,6 +62,30 @@ test("单选组双列：同一容器内两组不同名 radio 视为 mixed，不�
     "mixed 场景仍要逐 label 写 cell，让 50% 宽度自然换行");
 });
 
+test("战斗动作按部位铺两列：1.8.11 起 #listContainer 每个部位各自成网格", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const p = w.document.querySelector("#passages .passage");
+  p.innerHTML =
+    '<div id="listContainer">' +
+    '<div id="leftaction" class="radioControl Control">' +
+    '<label id="act-rest"><input type="radio" name="leftaction" checked>休息</label>' +
+    '<label id="act-pray"><input type="radio" name="leftaction">祈祷</label>' +
+    "</div></div>";
+  w.MapleLanternNative.refresh();
+  await tick(w);
+
+  const group = w.document.getElementById("leftaction");
+  assert.equal(group.getAttribute("data-ml-radio-grid"), "1",
+    "1.8.11：战斗动作改成按部位两列，左侧动作区要铺网格");
+  assert.equal(w.document.getElementById("listContainer").hasAttribute("data-ml-radio-grid"), false,
+    "整个 #listContainer 不能铺网格，否则所有部位会被并成一张大表");
+  assert.equal(w.document.getElementById("act-rest").getAttribute("data-ml-radio-row"), "1",
+    "卡片投影仍要保留");
+  assert.equal(w.document.getElementById("act-pray").getAttribute("data-ml-radio-cell"), "1",
+    "两列时每条动作都要写 cell 标记");
+});
+
 test("角色创建菜单：containerStart 命中关键词即标 data-ml-charcreate-menu", async () => {
   const { w } = createEnv();
   await tick(w);
@@ -78,4 +102,52 @@ test("角色创建菜单：containerStart 命中关键词即标 data-ml-charcrea
     "英文界面 Character Creation 也要命中");
   assert.equal(w.document.getElementById("other").hasAttribute("data-ml-charcreate-menu"), false,
     "不相关的 containerStart 不得误标");
+});
+test("战斗区不参与正文选项卡投影，顶部预览 canvas 原样保留", async () => {
+  const icon = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+  const { w } = createEnv({
+    html: "<!doctype html><html><head><meta charset='utf-8'></head><body>" +
+      "<div id='ui-bar'></div><div id='story'><div id='passages'><div class='passage'>" +
+      "<div class='combat-grid d-grid'><div class='combat-centre'>" +
+      "<div class='combat-close d-flex flex-row justify-content-center'>" +
+      "<div class='combat-close-mouth'><canvas id='preview-mouth' width='64' height='64'></canvas></div>" +
+      "<div class='combat-close-chest'><canvas id='preview-chest' width='64' height='64'></canvas></div>" +
+      "<div class='combat-close-arse'><canvas id='preview-arse' width='64' height='64'></canvas></div>" +
+      "</div></div></div>" +
+      "<div id='listContainer'><div id='leftaction' class='radioControl Control'>" +
+      "<label id='act-rest'><input type='radio' name='leftaction' checked>休息</label>" +
+      "</div>" +
+      "<div id='rightaction' class='radioControl Control'>" +
+      "<label id='act-pray'><input type='radio' name='leftaction'>祈祷</label>" +
+      "</div>" +
+      "<div id='combat-option'><img class='icon' id='combat-icon' src='" + icon + "'>" +
+      "<a class='link-internal macro-link' id='combat-link' data-passage='Action'>行动</a></div>" +
+      "</div>" +
+      "</div></div></div></body></html>",
+    seed: { v: 1, lang: "zh", motion: false, optOptions: true }
+  });
+  await tick(w);
+  w.MapleLanternNative.refresh();
+  await tick(w, 350);
+
+  const doc = w.document;
+  ["preview-mouth", "preview-chest", "preview-arse"].forEach(function (id) {
+    const c = doc.getElementById(id);
+    assert.ok(c, "战斗预览 canvas 不能被删：" + id);
+    assert.equal(c.width, 64, "预览 canvas 宽必须是原版 64：" + id);
+    assert.equal(c.height, 64, "预览 canvas 高必须是原版 64：" + id);
+    assert.equal(c.closest(".ml-option-group"), null, "预览 canvas 不能被卷进正文卡片：" + id);
+  });
+  assert.equal(doc.querySelector("#listContainer .ml-option-group"), null,
+    "战斗动作区的图标/链接不能被正文选项卡搬走");
+  assert.equal(doc.getElementById("combat-icon").closest(".ml-option-group"), null,
+    "战斗动作图标必须留在 #listContainer 原结构里");
+  assert.equal(doc.getElementById("combat-link").getAttribute("data-ml-option"), null,
+    "战斗动作链接不能写正文整行选项标记");
+  assert.equal(doc.getElementById("listContainer").getAttribute("data-ml-radio-grid"), null,
+    "战斗动作组不能被铺成正文双列网格");
+  assert.equal(doc.getElementById("act-rest").getAttribute("data-ml-radio-cell"), null,
+    "战斗动作标签不能被写成双列单元格");
+  assert.equal(doc.getElementById("act-pray").getAttribute("data-ml-radio-cell"), null,
+    "战斗动作标签不能被写成双列单元格");
 });

@@ -57,6 +57,46 @@ test("游戏缩放 120%：悬浮球按本地视口落位，不越出屏幕（动
   assert.ok(parseFloat(orb.style.left) + 56 <= 325, "球右缘必须在本地视口内");
 });
 
+test("视口变窄后 passageend 把悬浮球收回当前屏内", async () => {
+  const { w } = createEnv({ width: 390, height: 844, seed: { v: 1, lang: "zh", motion: false } });
+  const orb = w.document.getElementById("ml-orb");
+  assert.equal(orb.style.left, "322px", "390 宽初始落点");
+  Object.defineProperty(w, "innerWidth", { configurable: true, get: () => 260 });
+  w.document.dispatchEvent(new w.Event("passageend"));
+  await new Promise((r) => w.setTimeout(r, 40));
+  assert.equal(orb.style.left, "192px", "260 - 56 - 12");
+  assert.ok(parseFloat(orb.style.left) + 56 <= 260, "球右缘必须在当前视口内");
+});
+
+test("打开面板前按当前视口重算抽屉宽度", () => {
+  const { w } = createEnv({ width: 390, height: 844, seed: { v: 1, lang: "zh", motion: false } });
+  const root = w.document.getElementById("ml-root");
+  const html = w.document.documentElement;
+  const orb = w.document.getElementById("ml-orb");
+  html.style.setProperty("--ml-vw", "390px");
+  Object.defineProperty(w, "innerWidth", { configurable: true, get: () => 260 });
+  w.MapleLantern.open();
+  assert.equal(html.style.getPropertyValue("--ml-vw"), "260px", "打开面板必须刷新本地视口");
+  assert.equal(root.getAttribute("data-sheet"), "1", "260 宽应走抽屉");
+  assert.equal(orb.style.left, "192px", "球也要按新视口回收");
+});
+
+test("缩放 150% 时 561px 视觉宽按本地 374px 走抽屉", async () => {
+  const { w } = createEnv({ width: 561, height: 844, seed: { v: 1, lang: "zh", motion: false } });
+  const img = w.document.createElement("div");
+  img.id = "img";
+  Object.defineProperty(img, "offsetHeight", { configurable: true, value: 844 });
+  img.getBoundingClientRect = () => ({ top: 0, bottom: 1266, height: 1266, width: 768 });
+  w.document.body.appendChild(img);
+  w.document.body.style.zoom = "1.5";
+  w.dispatchEvent(new w.Event("resize"));
+  await new Promise((r) => w.setTimeout(r, 180));
+  assert.equal(w.document.documentElement.style.getPropertyValue("--ml-vw"), "374px");
+  assert.equal(w.document.documentElement.style.getPropertyValue("--ml-vh"), "563px");
+  assert.equal(w.document.getElementById("ml-root").getAttribute("data-sheet"), "1",
+    "断点必须按本地视口 374px 判断，不能按视觉 561px");
+});
+
 test("游戏缩放 85%：拖拽位移按本地坐标换算，跟手不缩水", async () => {
   const { w } = createEnv({ width: 390, height: 844, seed: { v: 1, lang: "zh", motion: false } });
   const img = w.document.createElement("div");

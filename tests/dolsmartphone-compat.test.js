@@ -57,7 +57,7 @@ test("兼容覆盖不越界到灯台自己的遮罩关闭键", () => {
 });
 
 test("通用 passage img 规则不得写死 height，避免压过 DolSmartPhone 图片类高度", () => {
-  const selector = 'html[data-ml-native="on"] #passages .passage img {';
+  const selector = 'html[data-ml-native="on"] #passages .passage img:not([class*="layer-"]) {';
   const start = css.indexOf(selector);
   assert.ok(start >= 0, "缺少通用 passage img 规则");
   const end = css.indexOf("}", start);
@@ -65,6 +65,16 @@ test("通用 passage img 规则不得写死 height，避免压过 DolSmartPhone 
   assert.ok(block.includes("max-width: 100%;"), "通用规则仍应保留 max-width: 100%");
   assert.equal(block.includes("height"), false,
     "不得声明 height；height:auto 会以高特异性压过 .yenote-title 等手机模组自带的类高度");
+});
+
+test("旧版 layer-* 图层保留通用图片缩放的例外（不是当前战斗预览）", () => {
+  /* 当前 0.5.13 的战斗顶部预览是 <<animatemodel>> 生成的 64×64 canvas，
+     不是 <img class="layer-*">；正文里唯一的 layer-sexmouth 在错误调试页。
+     这里只锁住旧版/调试图层的防御性例外，不能再把它当成嘴/胸/臀修复。 */
+  assert.equal(css.includes('html[data-ml-native="on"] #passages .passage img {'), false,
+    "通用 img 规则不得命中旧版 layer-* 图层");
+  assert.match(css, /#passages \.passage img:not\(\[class\*="layer-"\]\)/,
+    "旧版 layer-* 图层的例外选择器必须保留");
 });
 
 test("手机壳内的按钮不再被灯台 44px 通用规则接管", () => {
