@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.8.14");
+  assert.equal(boot.version, "1.9.0");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -733,7 +733,7 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.8.12：超市顶栏单行重建（媒体查询）+ 卡片规则改认 data-ml-option，
        LF 约 286.0KB、Windows CRLF 约 292.4KB —— 292KB 门禁被 CRLF 口径顶破，
        上调到 296KB，CRLF 仍留 3.6KB 余量。
-       1.8.14：作弊面板接主题（底色/标题条/按钮/页签），CRLF 增至 303.3KB，
+       1.9.0：作弊面板接主题（底色/标题条/按钮/页签），CRLF 增至 303.3KB，
        越过 296KB；上调到 300KB，仍远低于 1MB，且给后续注释留 3.9KB。 */
     assert.ok(size < 300 * 1024, f + " 过大: " + size);
   }
