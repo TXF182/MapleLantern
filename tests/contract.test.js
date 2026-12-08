@@ -34,14 +34,14 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.1");
+  assert.equal(boot.version, "1.9.2");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   /* deco-core 与图库包也是版本源；只改 boot 会让布景诊断/图库依赖停在旧值 */
   assert.equal(decoCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   const mlDep = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
-  assert.equal(mlDep.version, ">=1.7.0", "图库包自 1.7.0 起兼容，不随本体补丁升版");
+  assert.equal(mlDep.version, ">=1.8.0", "图库包 1.8.0 为当前图库版本");
   assert.match(boot.nickName, /灯台/);
   for (const key of ["scriptFileList", "styleFileList", "tweeFileList", "imgFileList"]) {
     assert.ok(Array.isArray(boot[key]), key + " 必须是数组");
@@ -77,7 +77,7 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
      两个包分开安装、分开更新，本体不再替图库兜底。 */
   assert.deepEqual(boot.imgFileList, [], "灯台本体不应打包布景图");
   assert.equal(packBoot.name, "MapleLantern-ImagePack");
-  assert.equal(packBoot.version, "1.7.0", "图库包保持 1.7.0，不随本体补丁升版");
+  assert.equal(packBoot.version, "1.8.0", "图库包随新场景升到 1.8.0");
   const addon = (packBoot.addonPlugin || []).find((a) => a.modName === "ModLoader DoL ImageLoaderHook" && a.addonName === "ImageLoaderAddon");
   assert.ok(addon, "图库包缺少 ImageLoaderAddon 声明");
   assert.equal(addon.modVersion, "^2.3.0");
@@ -86,9 +86,9 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
   assert.ok(ilh, "图库包缺少 ImageLoaderHook 依赖声明");
   assert.equal(ilh.version, "^2.3.0");
   const imgRels = packBoot.imgFileList;
-  assert.equal(imgRels.length, 212, "图库包应包含 106 张背景 + 106 张前景（2026-11-25 补 hotel）");
-  assert.equal(imgRels.filter((r) => r.startsWith("img/decorations/ml/background1/")).length, 106, "背景应 106 张");
-  assert.equal(imgRels.filter((r) => r.startsWith("img/decorations/ml/foreground1/")).length, 106, "前景应 106 张");
+  assert.equal(imgRels.length, 238, "图库包应包含 119 张背景 + 119 张前景");
+  assert.equal(imgRels.filter((r) => r.startsWith("img/decorations/ml/background1/")).length, 119, "背景应 119 张");
+  assert.equal(imgRels.filter((r) => r.startsWith("img/decorations/ml/foreground1/")).length, 119, "前景应 119 张");
   for (const rel of imgRels) {
     assert.ok(fs.existsSync(path.join(PACK, rel)), rel + " 不在图库包内");
   }

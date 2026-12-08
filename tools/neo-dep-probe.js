@@ -15,8 +15,8 @@ const ROOT = path.join(__dirname, "..");
 const PROJECT = path.join(ROOT, "..");
 const GAME = path.join(PROJECT, "game", "Degrees of Lewdity.html");
 const IMPORT = path.join(PROJECT, "game", "mce-mod-import.html");
-const MAIN_ZIP = process.argv[2] || path.join(ROOT, "dist", "MapleLantern-1.7.0.mod.zip");
-const IMAGE_ZIP = process.argv[3] || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.7.0.mod.zip");
+const MAIN_ZIP = process.argv[2] || path.join(ROOT, "dist", "MapleLantern-1.9.2.mod.zip");
+const IMAGE_ZIP = process.argv[3] || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.8.0.mod.zip");
 const PROFILE = path.join(os.tmpdir(), "lantern-neo-dep-" + Date.now());
 const EDGES = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",

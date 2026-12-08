@@ -52,7 +52,12 @@
     "barb", "cliff", "connudatus", "danube", "domus", "elk", "farmroad1",
     "harvest", "high", "mer", "nightingale", "oxford", "starfish", "wolf",
     "bus_station", "soup_kitchen", "police_back_office",
-    "hotel"
+    "hotel",
+    /* 0.5.13.8 新场景：矿洞重写、神殿缮写室、图书馆禁书室、公园南瓜赛、
+       凯拉尔录像带、艾弗里直升机、博物馆 Bleeding Ward、公交内景。 */
+    "mine_gate", "mine_tunnel", "mine_quarters", "mine_pit", "mine_maze", "mine_holding",
+    "scriptorium", "library_forbidden", "park_pumpkin", "kylar_tape_room",
+    "helicopter", "museum_breeding", "bus_ride"
   ];
 
   /* 室内借用页的 passage 名 → 图库键；键名已是 normalizeName 后的形态
@@ -67,8 +72,61 @@
        是地下舞蹈场（$location="underground"，同地点其他室内页很多），图库有
        underground_dance 专属图，按 passage 名精确命中。 */
     "underground dance": "underground_dance",
-    "underground dance intro": "underground_dance"
+    "underground dance intro": "underground_dance",
+    /* 0.5.13.8：裸 passage 名没有空格，单独精确命中；其余同名系列走下方前缀表。 */
+    "bus": "bus_ride",
+    "mine": "mine_tunnel"
   };
+
+  /* 0.5.13.8 的矿洞/缮写室/禁书室/南瓜赛/录像带/直升机/博物馆/公交都是
+     同前缀的多页系列，逐页写 PASSAGE_MAP 会有 300 多条；按最长前缀命中，
+     具体场景必须排在同前缀的泛化项前面。`bus station` 先于 `bus `，
+     `bush` 不带空格，不会被 `bus ` 误伤。 */
+  var PASSAGE_PREFIX_MAP = [
+    ["mine job cleaning", "mine_quarters"],
+    ["mine birth", "mine_quarters"],
+    ["mine night", "mine_holding"],
+    ["mine rest", "mine_holding"],
+    ["mine sleep", "mine_holding"],
+    ["mine passout", "mine_holding"],
+    ["mine punishment", "mine_pit"],
+    ["mine escape maze", "mine_maze"],
+    ["mine escape victory", "mine_maze"],
+    ["mine intro", "mine_gate"],
+    ["mine return", "mine_gate"],
+    ["mine revolt gate", "mine_gate"],
+    ["mine ", "mine_tunnel"],
+    ["temple scriptorium", "scriptorium"],
+    ["temple scribe", "scriptorium"],
+    ["temple calligraphy", "scriptorium"],
+    ["library altar forbidden", "library_forbidden"],
+    ["park pumpkin", "park_pumpkin"],
+    ["manor tape", "kylar_tape_room"],
+    ["avery helicopter", "helicopter"],
+    ["museum breeding ward", "museum_breeding"],
+    ["bus station", "bus_station"],
+    ["bus stop", "town"],
+    ["bus chikan", "bus_ride"],
+    ["bus seat", "bus_ride"],
+    ["bus move", "bus_ride"],
+    ["bus school strip", "bus_ride"],
+    ["bus orgasm", "bus_ride"],
+    ["bus endure", "bus_ride"],
+    ["bus pregnancy", "bus_ride"],
+    ["bus engine breakdown", "bus_ride"],
+    ["bus thug", "bus_ride"],
+    ["bus ", "bus_ride"]
+  ];
+
+  function passageMap(name) {
+    if (!name || name === "none") return "";
+    if (PASSAGE_MAP[name]) return PASSAGE_MAP[name];
+    for (var i = 0; i < PASSAGE_PREFIX_MAP.length; i++) {
+      var prefix = PASSAGE_PREFIX_MAP[i][0];
+      if (name.indexOf(prefix) === 0) return PASSAGE_PREFIX_MAP[i][1];
+    }
+    return "";
+  }
 
   /* $bus 的街区档位在 DoL 里叫 commercial / industrial / residential，图库键却是
      com_alley / ind_alley / res_alley；其余 $bus 值与图库键同名（domus / danube /
@@ -82,7 +140,7 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "1.9.1";
+  var VERSION = "1.9.2";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };
@@ -248,7 +306,7 @@
        同地点的室内 passage 相同，只能按 passage 名精确命中；映射键插到链最前，
        缺图时继续回退各自共用图（town/temple/police_station）。 */
     var passageKey = normalizeName(passage);
-    var mapped = passageKey !== "none" && PASSAGE_MAP[passageKey] ? PASSAGE_MAP[passageKey] : "";
+    var mapped = passageMap(passageKey);
     if (mapped && mapped !== normalizeName(base)) add(mapped);
     /* 原版 setup.Locations.get() 对未映射地点回退返回 home。若仍按视觉地点优先，
        landfill / cliff-dock 这类具体地点会被 home 抢在图链第一位。此时先走基础地点

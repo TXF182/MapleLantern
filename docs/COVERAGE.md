@@ -7,13 +7,13 @@
 ## 总览
 
 - 原版地点（`setup.addlocation`）：**107** 个
-- 图库：背景 **106** 键 / 前景 **106** 键
+- 图库：背景 **119** 键 / 前景 **119** 键
 - 同名直接命中：**67** 个；visual 派生命中：**7** 个；父链继承命中：**32** 个
 - **可达但无图**（自身、visual、父链都无图，且 passage 里确有赋值）：**0** 个
 - **未使用地点**（原版 `setup.addlocation` 注册，但没有任何 passage 赋值，补图无意义）：**1** 个
 - 有赋值记录的地点：**70** 个（`$location` 字面量 70 个取值 + `<<location>>` 宏 42 个取值，去重合并）
 - `$bus` 取值：**168** 个（街区档位 3 个 + 街道名/钓鱼点等；街道图靠它命中）
-- PASSAGE_MAP：**6** 条 → `bus_station` / `soup_kitchen` / `police_back_office` / `underground_dance`
+- PASSAGE_MAP：**2** 条精确 + **33** 条前缀 → 车站/施粥所/警察局办公室、地下舞蹈场，以及 0.5.13.8 的矿洞/缮写室/禁书室/南瓜赛/录像带/直升机/博物馆/公交系列
 - BUS_ALIAS：**3** 条 → `commercial→com_alley`、`industrial→ind_alley`、`residential→res_alley`
 
 ## 可达但无图的地点（连父链都没有可用图）
@@ -30,7 +30,7 @@
 
 共 **0** 个。每个键都标注了接线方式；“未接线”表示图库先备着、当前链上取不到。
 
-无。**106 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。
+无。**119 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。
 
 ## visual 派生表（原版 `setup.Locations` 的 visual 函数）
 

@@ -237,8 +237,8 @@ test("街道档位：commercial/industrial/residential 映射到 com_alley/ind_a
   assert.notEqual(indoor.chain[0], "com_alley", "室内不得插街区图");
 });
 
-test("CATALOG 106 项：含 14 个街道总线键、3 个室内借用页键与 hotel", () => {
-  assert.equal(D.CATALOG.length, 106, "106 项（原 105 + hotel，Avery Hotel 专属页）");
+test("CATALOG 119 项：含 14 个街道总线键、3 个室内借用页键、hotel 与 0.5.13.8 新场景", () => {
+  assert.equal(D.CATALOG.length, 119, "119 项（原 106 + 0.5.13.8 的 13 个新场景）");
   const streets = ["barb", "cliff", "connudatus", "danube", "domus", "elk", "farmroad1",
     "harvest", "high", "mer", "nightingale", "oxford", "starfish", "wolf"];
   for (const key of streets) {
@@ -246,6 +246,11 @@ test("CATALOG 106 项：含 14 个街道总线键、3 个室内借用页键与 h
   }
   for (const key of ["bus_station", "soup_kitchen", "police_back_office"]) {
     assert.ok(D.CATALOG.indexOf(key) >= 0, "缺少室内借用页图键 " + key);
+  }
+  for (const key of ["mine_gate", "mine_tunnel", "mine_quarters", "mine_pit", "mine_maze",
+    "mine_holding", "scriptorium", "library_forbidden", "park_pumpkin", "kylar_tape_room",
+    "helicopter", "museum_breeding", "bus_ride"]) {
+    assert.ok(D.CATALOG.indexOf(key) >= 0, "缺少 0.5.13.8 新场景图键 " + key);
   }
 });
 
@@ -291,6 +296,58 @@ test("室内借用页自动匹配：passage 键优先，白名单没有时回退
   assert.equal(D.pickAutoLocation(info, D.CATALOG, ["town", "bus_station"], []), "bus_station");
   assert.equal(D.pickAutoLocation(info, D.CATALOG, ["town"], []), "town");
   assert.equal(D.pickAutoLocation(info, D.CATALOG, [], []), "none");
+});
+
+test("0.5.13.8 新场景：passage 前缀命中，且不误伤同前缀的旧场景", () => {
+  const setup = {
+    Locations: { get: () => "town" },
+    locations: {
+      world: { parent: undefined, outside: 1 },
+      town: { parent: "world", outside: 0 },
+      mines: { parent: "world", outside: 0 },
+      temple: { parent: "town", outside: 0 },
+      school: { parent: "town", outside: 0 },
+      park: { parent: "town", outside: 1 },
+      kylar_manor: { parent: "town", outside: 0 },
+      museum: { parent: "town", outside: 0 }
+    }
+  };
+  const cases = [
+    ["Mine Intro", "mines", "mine_gate"],
+    ["Mine Return", "mines", "mine_gate"],
+    ["Mine Revolt Gate", "mines", "mine_gate"],
+    ["Mine", "mines", "mine_tunnel"],
+    ["Mine Job Mining", "mines", "mine_tunnel"],
+    ["Mine Explore", "mines", "mine_tunnel"],
+    ["Mine Job Cleaning", "mines", "mine_quarters"],
+    ["Mine Birth 2", "mines", "mine_quarters"],
+    ["Mine Night", "mines", "mine_holding"],
+    ["Mine Rest", "mines", "mine_holding"],
+    ["Mine Punishment Pit Slimes", "mines", "mine_pit"],
+    ["Mine Escape Maze", "mines", "mine_maze"],
+    ["Mine Escape Victory", "mines", "mine_maze"],
+    ["Temple Scriptorium Altar 3", "temple", "scriptorium"],
+    ["Temple Calligraphy Threaten", "temple", "scriptorium"],
+    ["Library Altar Forbidden 2", "school", "library_forbidden"],
+    ["Park Pumpkin Competition Kylar", "park", "park_pumpkin"],
+    ["Manor Tape 4", "kylar_manor", "kylar_tape_room"],
+    ["Avery Helicopter Gossip", "town", "helicopter"],
+    ["Museum Breeding Ward Joke", "museum", "museum_breeding"],
+    ["Bus Chikan Start", "town", "bus_ride"],
+    ["Bus Seat Rape", "town", "bus_ride"],
+    ["Bus", "town", "bus_ride"]
+  ];
+  for (const [passage, location, key] of cases) {
+    const info = D.locationInfo(vars({ location, outside: 0 }), setup, passage);
+    assert.equal(info.chain[0], key, passage + " 应命中 " + key);
+  }
+
+  const station = D.locationInfo(vars({ location: "town", outside: 0 }), setup, "Bus Station Livestock");
+  assert.equal(station.chain[0], "bus_station", "Bus Station* 不能被 Bus 前缀抢到 bus_ride");
+  const stop = D.locationInfo(vars({ location: "town", outside: 1 }), setup, "Bus Stop Alley Molest");
+  assert.equal(stop.chain[0], "town", "公交站外的小巷仍走城镇街图");
+  const bush = D.locationInfo(vars({ location: "town", outside: 1 }), setup, "Bush Strip");
+  assert.notEqual(bush.chain[0], "bus_ride", "Bush 不能被 bus 前缀误伤");
 });
 
 test("街道自动匹配：bus 图优先，白名单没有时回退 town", () => {

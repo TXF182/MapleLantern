@@ -219,7 +219,7 @@ if (process.argv.includes("--write")) {
   lines.push(`共 **${extra.length}** 个。每个键都标注了接线方式；“未接线”表示图库先备着、当前链上取不到。`);
   lines.push("");
   if (!extra.length) {
-    lines.push("无。**106 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。");
+    lines.push("无。**119 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。");
   } else {
     lines.push("| # | 图库键 | 接线方式 |");
     lines.push("|---|---|---|");

@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-05 / 版本 **1.9.1**。
+> 生成：2026-12-05 / 版本 **1.9.2**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -62,7 +62,7 @@
 | KG-FUNC-DECO | 布景九层（4 背景 + 5 前景） | FN-deco-layers, FN-deco-location, FN-deco-auto, FN-deco-presets, FN-deco-export, FN-deco-overlay, FN-deco-register |
 | KG-FUNC-DECOPANEL | 布景页交互 | FN-deco-page, FN-deco-layersui, FN-deco-picker, FN-deco-pack, FN-deco-autoUI, FN-deco-presetUI, FN-deco-exchange |
 | KG-FUNC-CATALOG | 图库键与覆盖链 | FN-deco-catalog, FN-deco-passage, FN-deco-bus, KG-MOD-DECO |
-| KG-FUNC-FOREGROUND | 前景规格与安全区 | KG-CST-DECOSAFE；106/106；见 docs/FOREGROUND-STYLE.md |
+| KG-FUNC-FOREGROUND | 前景规格与安全区 | KG-CST-DECOSAFE；119/119；见 docs/FOREGROUND-STYLE.md |
 | KG-FUNC-MEE | MEE 假阳性修复 | FN-compat-mee |
 
 ### 1.3 约束（CST）
@@ -84,7 +84,7 @@
 | KG-CST-VERSION | 版本三源一致 | boot.json:3 / core.js:16 / dossier-core.js:17 必须同步 |
 | KG-CST-OLDVIEW | 旧 WebView 验证口径 | 无旧设备实测；用「静态剥离模拟 + D3 契约 + 真实 mouse.down 测量」替代 |
 | KG-CST-DECODIR | 布景目录分离 | 背景 `img/decorations/ml/background1`、前景 `img/decorations/ml/foreground1`，不得混放；背景/前景均为 512×256 |
-| KG-CST-DECOSAFE | 前景中央安全区 | 前景中央 `x=86–237` 必须透明；106/106 PASS（严格静态 102/106，4 张动画帧白名单）；见 docs/FOREGROUND-STYLE.md |
+| KG-CST-DECOSAFE | 前景中央安全区 | 前景中央 `x=86–237` 必须透明；119/119 PASS（严格静态 115/119，4 张动画帧白名单）；见 docs/FOREGROUND-STYLE.md |
 | KG-CST-DECOJSON | 布景 JSON 往返 | `exportDeco`/`importDeco` 只覆盖布景键；Z 夹紧 ±50、路径拒绝 `..`、预设 1–99、坏数据整段拒收 |
 | KG-CST-DECOREG | 原模组优先 | 原「前景背景模组」已注册图层时只读兼容、让出渲染权；原模组缺失时才由灯台注册九层，异常不向游戏抛 |
 
@@ -176,7 +176,7 @@ KG-FUNC-DECO -> KG-CST-DECOJSON     九层 JSON 往返
 KG-FUNC-DECO -> KG-CST-DECOREG      原模组优先、缺失才接管
 KG-FUNC-DECO -> KG-PIT-BUS          `$bus` 三档别名
 KG-FUNC-DECO -> KG-PIT-PASSAGE      室内借用页 passage 命中
-KG-FUNC-DECO -> KG-FUNC-CATALOG     106 键图库
+KG-FUNC-DECO -> KG-FUNC-CATALOG     119 键图库
 KG-FUNC-DECO -> KG-FUNC-DECOPANEL   布景页读写九层
 KG-FUNC-CATALOG -> KG-FUNC-FOREGROUND 图库与前景规格同源
 KG-FUNC-FOREGROUND -> KG-CST-DECOSAFE 安全区校验

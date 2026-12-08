@@ -1,9 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-05 / 版本 **1.9.1**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-05 / 版本 **1.9.2**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.8.0 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **420 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 420/420 + host PASS。1.7.1–1.8.0 增量见 1.9。
+> **1.8.0 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **420 断言**；图库 1.8.0 独立版本（0.5.13.8 新场景）；`verify.ps1` 420/420 + host PASS。1.7.1–1.8.0 增量见 1.9。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -124,7 +124,7 @@
 | ID | 功能 | 位置 | 要点 | 测试 |
 |---|---|---|---|---|
 | FN-deco-layers | LAYERS 九层定义 | deco-core.js:19-29 | 4 背景 `baseZ -30/-25/-20/-15` + 5 前景 `300/305/310/315/320`；`varKey/showKey/zKey` 与原「前景背景模组」兼容 | deco |
-| FN-deco-catalog | CATALOG 图库键 | deco-core.js:40-58 | **106 项**：88 地点 + Core4 + 14 街道总线 + 3 室内借用页 + `hotel`；目录只决定选择器展示 | deco |
+| FN-deco-catalog | CATALOG 图库键 | deco-core.js:40-58 | **119 项**：原 106 + 0.5.13.8 的 13 个新场景；目录只决定选择器展示 | deco |
 | FN-deco-passage | PASSAGE_MAP | deco-core.js:61-75 | 6 条：`bus station` / `soup kitchen` / `soup kitchen closed` / `police back office` / `underground dance` / `underground dance intro` | deco |
 | FN-deco-bus | BUS_ALIAS | deco-core.js:77-81 | `commercial→com_alley` / `industrial→ind_alley` / `residential→res_alley`，修正 `$bus` 街区档位与图库键不同名 | deco |
 | FN-deco-path | safeImagePath / imagePath | deco-core.js:140/158 | 背景目录 `img/decorations/ml/background1`、前景 `foreground1`；绝对/`..`/非 png 路径拒绝，legacy 路径归一 | deco |
@@ -366,7 +366,7 @@
 | custom.test.js / custom-card.test.js | custom.js 外观应用与浮窗卡片 |
 | dossier-lifecycle.test.js | dossier 四件套生命周期（含 1.5.0 修复回归） |
 | compat-preload.test.js | MEE 代理（假阳性修复回归） |
-| deco.test.js | 九层定义、路径/Z/地点链、`$bus` 三档、PASSAGE_MAP 六条、自动背景/前景、预设、JSON 往返、滤镜、CATALOG 106 |
+| deco.test.js | 九层定义、路径/Z/地点链、`$bus` 三档、PASSAGE_MAP / 前缀映射、自动背景/前景、预设、JSON 往返、滤镜、CATALOG 119 |
 | deco-panel.test.js | 布景页生命周期、九层卡、图库选择器、图库包三态、自动地点、预设、交换、销毁 |
 | theme-matrix.test.js | 主题元数据唯一性/顺序、zh/en 文案、4.5:1 对比度、预览、面板块/原生块/边饰 |
 | hover-guard.test.js | 触屏 hover 粘连回归（`@media (hover:hover)` 10 条规则） |
@@ -384,7 +384,7 @@
 | 动效库分区 | KNOWLEDGE.md §4「动效库分区」 |
 | 自定义外观四道判据 + CSP | KNOWLEDGE.md §7.2/7.3 |
 | 布景九层 / 地点链 / `$bus` 三档 / PASSAGE_MAP | KNOWLEDGE.md 顶部 1.5.11–1.5.14 记录；`docs/COVERAGE.md` |
-| 布景图库 106+106 / 前景安全区 `x=86–237` | `docs/FOREGROUND-STYLE.md` |
+| 布景图库 119+119 / 前景安全区 `x=86–237` | `docs/FOREGROUND-STYLE.md` |
 | 图库包三态（ready/partial/missing）与重试门控 | `src/deco-panel.js:659/733`；`tools/deco-pack-probe.js` |
 | 原生层开关 + CE 共存 | KNOWLEDGE.md §8 / ERR-20261115-002/003 |
 | 错误台账全集 | KNOWLEDGE.md §6 |

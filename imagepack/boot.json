@@ -1,6 +1,6 @@
 {
   "name": "MapleLantern-ImagePack",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "nickName": "灯台 · 布景图库（全彩 1×）",
   "scriptFileList_inject_early": [],
   "scriptFileList": [],
@@ -113,6 +113,19 @@
     "img/decorations/ml/background1/soup_kitchen.png",
     "img/decorations/ml/background1/police_back_office.png",
     "img/decorations/ml/background1/hotel.png",
+    "img/decorations/ml/background1/mine_gate.png",
+    "img/decorations/ml/background1/mine_tunnel.png",
+    "img/decorations/ml/background1/mine_quarters.png",
+    "img/decorations/ml/background1/mine_pit.png",
+    "img/decorations/ml/background1/mine_maze.png",
+    "img/decorations/ml/background1/mine_holding.png",
+    "img/decorations/ml/background1/scriptorium.png",
+    "img/decorations/ml/background1/library_forbidden.png",
+    "img/decorations/ml/background1/park_pumpkin.png",
+    "img/decorations/ml/background1/kylar_tape_room.png",
+    "img/decorations/ml/background1/helicopter.png",
+    "img/decorations/ml/background1/museum_breeding.png",
+    "img/decorations/ml/background1/bus_ride.png",
     "img/decorations/ml/foreground1/adult_shop.png",
     "img/decorations/ml/foreground1/alex_cottage.png",
     "img/decorations/ml/foreground1/alex_farm.png",
@@ -218,7 +231,20 @@
     "img/decorations/ml/foreground1/bus_station.png",
     "img/decorations/ml/foreground1/soup_kitchen.png",
     "img/decorations/ml/foreground1/police_back_office.png",
-    "img/decorations/ml/foreground1/hotel.png"
+    "img/decorations/ml/foreground1/hotel.png",
+    "img/decorations/ml/foreground1/mine_gate.png",
+    "img/decorations/ml/foreground1/mine_tunnel.png",
+    "img/decorations/ml/foreground1/mine_quarters.png",
+    "img/decorations/ml/foreground1/mine_pit.png",
+    "img/decorations/ml/foreground1/mine_maze.png",
+    "img/decorations/ml/foreground1/mine_holding.png",
+    "img/decorations/ml/foreground1/scriptorium.png",
+    "img/decorations/ml/foreground1/library_forbidden.png",
+    "img/decorations/ml/foreground1/park_pumpkin.png",
+    "img/decorations/ml/foreground1/kylar_tape_room.png",
+    "img/decorations/ml/foreground1/helicopter.png",
+    "img/decorations/ml/foreground1/museum_breeding.png",
+    "img/decorations/ml/foreground1/bus_ride.png"
   ],
   "additionFile": [
     "README.md"
@@ -242,7 +268,7 @@
     },
     {
       "modName": "MapleLantern",
-      "version": ">=1.7.0"
+      "version": ">=1.8.0"
     },
     {
       "modName": "ModLoader DoL ImageLoaderHook",
