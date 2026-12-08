@@ -7,13 +7,13 @@
 ## 总览
 
 - 原版地点（`setup.addlocation`）：**107** 个
-- 图库：背景 **119** 键 / 前景 **119** 键
+- 图库：背景 **121** 键 / 前景 **121** 键
 - 同名直接命中：**67** 个；visual 派生命中：**7** 个；父链继承命中：**32** 个
 - **可达但无图**（自身、visual、父链都无图，且 passage 里确有赋值）：**0** 个
 - **未使用地点**（原版 `setup.addlocation` 注册，但没有任何 passage 赋值，补图无意义）：**1** 个
 - 有赋值记录的地点：**70** 个（`$location` 字面量 71 个取值 + `<<location>>` 宏 42 个取值，去重合并）
 - `$bus` 取值：**168** 个（街区档位 3 个 + 街道名/钓鱼点等；街道图靠它命中）
-- PASSAGE_MAP：**8** 条精确 + **33** 条前缀 → `bus_station` / `soup_kitchen` / `police_back_office` / `underground_dance` / `bus_ride` / `mine_tunnel` / `mine_quarters` / `mine_holding` / `mine_pit` / `mine_maze` / `mine_gate` / `scriptorium` / `library_forbidden` / `park_pumpkin` / `kylar_tape_room` / `helicopter` / `museum_breeding` / `town`
+- PASSAGE_MAP：**9** 条精确 + **47** 条前缀 → `bus_station` / `soup_kitchen` / `police_back_office` / `underground_dance` / `bus_ride` / `mine_tunnel` / `orphanage` / `mine_quarters` / `mine_holding` / `mine_pit` / `mine_maze` / `mine_gate` / `thug_van` / `thug_street` / `scriptorium` / `library_forbidden` / `park_pumpkin` / `kylar_tape_room` / `helicopter` / `museum_breeding` / `town`
 - BUS_ALIAS：**3** 条 → `commercial→com_alley`、`industrial→ind_alley`、`residential→res_alley`
 
 ## 可达但无图的地点（连父链都没有可用图）
@@ -30,39 +30,40 @@
 
 共 **0** 个。每个键都标注了接线方式；“未接线”表示图库先备着、当前链上取不到。
 
-无。**119 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。
+无。**121 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。
 
 ## 0.5.13.8 新增 passage 覆盖
 
 - 新增 passage：**424** 个（0.5.12.13 16087 → 0.5.13.8 16455，按 passage 名精确比对）
-- 命中新场景键：**279** 个（65.8%）
-- 未命中专属新图：**145** 个（34.2%）；这些页仍沿原地点图链显示，不等于完全无图。
+- 命中新场景键：**354** 个（83.5%）
+- 未命中专属新图：**70** 个（16.5%）；这些页仍沿原地点图链显示，不等于完全无图。
 
 | 新场景键 | 新增 passage 数 | 代表页 |
 |---|---:|---|
 | `mine_tunnel` | 68 | `Mine` / `Mine Antique` / `Mine Bomb Work` |
+| `thug_street` | 52 | `Thug Confrontation Fight` / `Thug Confrontation Fight Finish` / `Thug Exhibition Alley` |
 | `park_pumpkin` | 42 | `Park Pumpkin` / `Park Pumpkin Ask` / `Park Pumpkin Athletics` |
 | `scriptorium` | 35 | `Temple Calligraphy` / `Temple Calligraphy 2` / `Temple Calligraphy Agree` |
 | `bus_ride` | 30 | `Bus Thug Extreme 2` / `Bus Thug Extreme 3` / `Bus Thug Extreme Comply` |
-| `mine_pit` | 24 | `Mine Punishment` / `Mine Punishment Creature Feature` / `Mine Punishment Creature Feature Finish` |
+| `mine_pit` | 29 | `Mine Punishment` / `Mine Punishment Creature Feature` / `Mine Punishment Creature Feature Finish` |
 | `mine_quarters` | 21 | `Mine Birth` / `Mine Birth 2` / `Mine Birth 3` |
 | `kylar_tape_room` | 17 | `Manor Tape` / `Manor Tape 2` / `Manor Tape 2 Comfort` |
+| `thug_van` | 17 | `Thug Ambush Comply` / `Thug Ambush Fight` / `Thug Ambush Fight Finish` |
 | `mine_holding` | 13 | `Mine Night` / `Mine Night Distraction` / `Mine Night Distraction Set` |
 | `helicopter` | 11 | `Avery Helicopter 3` / `Avery Helicopter Destination` / `Avery Helicopter Gossip` |
 | `library_forbidden` | 6 | `Library Altar Forbidden` / `Library Altar Forbidden 2` / `Library Altar Forbidden Ask` |
 | `mine_gate` | 5 | `Mine Intro` / `Mine Intro 2` / `Mine Return` |
 | `mine_maze` | 4 | `Mine Escape Maze` / `Mine Escape Maze Fight` / `Mine Escape Maze Fight Finish` |
 | `museum_breeding` | 3 | `Museum Breeding Ward` / `Museum Breeding Ward Commit` / `Museum Breeding Ward Joke` |
+| `orphanage` | 1 | `Thug Rent` |
 
 ### 未命中专属新图的分组
 
 | 前缀 | 数量 | 代表页 | 处理 |
 |---|---:|---|---|
-| `Thug` | 70 | `Thug Ambush Comply` / `Thug Ambush Fight` | 走原地点图 |
 | `Widgets` | 17 | `Widgets Events Arcade Play` / `Widgets Events Bus Sit` | UI / 回放，不参与自动布景 |
 | `Street` | 7 | `Street Dog Alley TF React` / `Street Dog TF React` | 走原地点图 |
 | `Sewers` | 6 | `Sewers Nursing Handjob` / `Sewers Nursing Handjob End` | 走原地点图 |
-| `Nightmare` | 5 | `Nightmare Mine` / `Nightmare Mine 2` | 走原地点图 |
 | `SV` | 5 | `SV Avery Pub Winter` / `SV Avery Spa` | UI / 回放，不参与自动布景 |
 | `Library` | 4 | `Library Altar Counter` / `Library Altar Refuse` | 走原地点图 |
 | `Museum` | 4 | `Museum Lantern` / `Museum Purple Diamond` | 走原地点图 |
@@ -84,7 +85,7 @@
 | `Sky` | 1 | `Sky Testing` | 走原地点图 |
 | `Starfish` | 1 | `Starfish Musician` | 走原地点图 |
 
-> `Thug*` 70 页是 0.5.13.8 最大的未专属图增量；当前事件在城镇/孤儿院发生，沿 `town` / `orphanage` 图链显示。若需要专属恶棍街景/面包车图，应新增图库键并补前缀映射。
+> `Thug*` 70 页已全部接上专属图：`thug_street` 52 页、`thug_van` 17 页、`orphanage` 1 页（`Thug Rent`）。剩余 70 页是 Widgets / SV 等 UI 回放与已有地点图页面，不再包含 Thug。
 
 ## visual 派生表（原版 `setup.Locations` 的 visual 函数）
 

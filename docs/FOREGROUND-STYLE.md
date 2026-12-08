@@ -14,8 +14,8 @@
 | 背景层统一走 `img/decorations/ml/background1`，前景层统一走 `img/decorations/ml/foreground1` | `src/deco-core.js` 的 `LIBRARY_DIR` / `FOREGROUND_DIR` / `folderDir` |
 | `safeImagePath` 只接受同类型目录；旧 `foregroundN` 路径按类型重写，背景图不会写进前景槽，前景图也不会写进背景槽 | `src/deco-core.js` 的 `safeImagePath` |
 | 布景页选图源按图层类型分流；背景层只列 `background1`，前景层只列 `foreground1` | `src/deco-panel.js` 的 `openPicker` / `renderPickerGrid` |
-| 图包打包器分别校验 119 张背景、119 张前景、文件名一一对应、总 238 条 | `pack-image.ps1` |
-| 上传的 119 张前景实际为 `512×256 RGBA`，中央 `x=86–237` 全透明（含 2026-11-24 街道总线 14 张 + 室内借用页 3 张 + 2026-11-25 hotel 1 张；其中 hotel / bus_station / soup_kitchen / police_back_office 4 张为两帧呼吸微差，走 `--animated-allow`） | `docs/foreground-style/validate_foreground.py` 实测 `106/106 PASS`（严格静态口径 102/106） |
+| 图包打包器分别校验 121 张背景、121 张前景、文件名一一对应、总 242 条 | `pack-image.ps1` |
+| 现图库 121 张前景实际为 `512×256 RGBA`，中央 `x=86–237` 全透明（含 2026-12-09 新增 thug_street / thug_van；其中 hotel / bus_station / soup_kitchen / police_back_office 4 张为两帧呼吸微差，走 `--animated-allow`） | `docs/foreground-style/validate_foreground.py` 实测 `121/121 PASS`（严格静态口径 117/121） |
 
 **结论：上传包已可直接作为 `foreground1` 图库使用；只要把图库包和 1.5.11 本体一起装，背景层与前景层就会各读各的目录。**
 
@@ -203,9 +203,9 @@ python -m unittest -v test_validate_foreground.py
 - 校验脚本单测 **10/10 OK**（含动画帧放行 / 中央差异拒收 / alpha 变化拒收 / 通道差上限 4 条）；
 - 上传的 88 张前景 **88/88 PASS**；三张样图 + `home_cohesion` 联动样图 **4/4 PASS**；完整命令输出与哈希见 `VERIFY.txt`；
 - 安全区左帧 `x=86-237`、右帧 `x=342-493` alpha 最大值均为 **0**；
-- 图库 119 张：`--animated-allow` 口径 **119/119 PASS**；严格静态口径 **115/119 PASS**（4 张动画帧按设计拒收）；
+- 图库 121 张：`--animated-allow` 口径 **121/121 PASS**；严格静态口径 **117/121 PASS**（4 张动画帧按设计拒收）；
 - 4 张动画帧实测（frame1 左右带 RGB ×1.06，alpha 不变，中央两帧逐像素一致）：hotel diff 16,924 px / bus_station 10,777 / soup_kitchen 7,425 / police_back_office 15,440，最大通道差均为 **14**；
-- 上传包静态帧逐像素一致；不透明占比 **1.39%-12.52%**，均低于 30%；
+- 上传包静态帧逐像素一致；不透明占比 **1.39%-18.62%**，均低于 30%；
 - 既有样图不透明占比：室内 `18.6%`、森林 `16.6%`、城镇 `25.1%`、home 联动 `14.8%`，均 ≤30%。
 
 校验脚本会拦：尺寸/模式不对、安全区有像素、两帧不一致（未放行时）、动画帧中央差异 / alpha 变化 / 通道差 >24、alpha 全不透明、`alpha=0` 带白底、不透明占比超 30%。

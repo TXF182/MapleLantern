@@ -57,7 +57,9 @@
        凯拉尔录像带、艾弗里直升机、博物馆 Bleeding Ward、公交内景。 */
     "mine_gate", "mine_tunnel", "mine_quarters", "mine_pit", "mine_maze", "mine_holding",
     "scriptorium", "library_forbidden", "park_pumpkin", "kylar_tape_room",
-    "helicopter", "museum_breeding", "bus_ride"
+    "helicopter", "museum_breeding", "bus_ride",
+    /* 0.5.13.8 Thug 追债线：街景 + 面包车两组。 */
+    "thug_street", "thug_van"
   ];
 
   /* 室内借用页的 passage 名 → 图库键；键名已是 normalizeName 后的形态
@@ -75,7 +77,8 @@
     "underground dance intro": "underground_dance",
     /* 0.5.13.8：裸 passage 名没有空格，单独精确命中；其余同名系列走下方前缀表。 */
     "bus": "bus_ride",
-    "mine": "mine_tunnel"
+    "mine": "mine_tunnel",
+    "thug rent": "orphanage"
   };
 
   /* 0.5.13.8 的矿洞/缮写室/禁书室/南瓜赛/录像带/直升机/博物馆/公交都是
@@ -96,6 +99,20 @@
     ["mine return", "mine_gate"],
     ["mine revolt gate", "mine_gate"],
     ["mine ", "mine_tunnel"],
+    ["nightmare mine", "mine_pit"],
+    ["thug rent intro 3", "thug_van"],
+    ["thug rent intro", "thug_street"],
+    ["thug ambush", "thug_van"],
+    ["thug trap car", "thug_van"],
+    ["thug hound transfer", "thug_van"],
+    ["thug hound", "thug_street"],
+    ["thug exhibition", "thug_street"],
+    ["thug patrol", "thug_street"],
+    ["thug stalk", "thug_street"],
+    ["thug persistent", "thug_street"],
+    ["thug wander", "thug_street"],
+    ["thug confrontation", "thug_street"],
+    ["thug ", "thug_street"],
     ["temple scriptorium", "scriptorium"],
     ["temple scribe", "scriptorium"],
     ["temple calligraphy", "scriptorium"],
@@ -135,12 +152,12 @@
   var BUS_ALIAS = { commercial: "com_alley", industrial: "ind_alley", residential: "res_alley" };
 
   var MODE = { external: "external", native: "native", unavailable: "unavailable" };
-  /* 灯台自带 106 张背景 + 106 张前景，分别放在独立目录，避免与原「地點圖包」
+  /* 灯台图库现为 121 张背景 + 121 张前景，分别放在独立目录，避免与原「地點圖包」
      的 img/decorations/background1/<name>.png 同名；图片钩子按路径精确查表，
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "1.9.2";
+  var VERSION = "1.9.3";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };

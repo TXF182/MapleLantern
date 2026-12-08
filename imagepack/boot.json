@@ -1,6 +1,6 @@
 {
   "name": "MapleLantern-ImagePack",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "nickName": "灯台 · 布景图库（全彩 1×）",
   "scriptFileList_inject_early": [],
   "scriptFileList": [],
@@ -126,6 +126,8 @@
     "img/decorations/ml/background1/helicopter.png",
     "img/decorations/ml/background1/museum_breeding.png",
     "img/decorations/ml/background1/bus_ride.png",
+    "img/decorations/ml/background1/thug_street.png",
+    "img/decorations/ml/background1/thug_van.png",
     "img/decorations/ml/foreground1/adult_shop.png",
     "img/decorations/ml/foreground1/alex_cottage.png",
     "img/decorations/ml/foreground1/alex_farm.png",
@@ -244,7 +246,9 @@
     "img/decorations/ml/foreground1/kylar_tape_room.png",
     "img/decorations/ml/foreground1/helicopter.png",
     "img/decorations/ml/foreground1/museum_breeding.png",
-    "img/decorations/ml/foreground1/bus_ride.png"
+    "img/decorations/ml/foreground1/bus_ride.png",
+    "img/decorations/ml/foreground1/thug_street.png",
+    "img/decorations/ml/foreground1/thug_van.png"
   ],
   "additionFile": [
     "README.md"
@@ -268,7 +272,7 @@
     },
     {
       "modName": "MapleLantern",
-      "version": ">=1.8.0"
+      "version": ">=1.9.0"
     },
     {
       "modName": "ModLoader DoL ImageLoaderHook",

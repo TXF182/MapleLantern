@@ -1,7 +1,7 @@
 /* 灯台 MapleLantern — 布景页真实 file:// 双包探针
  *
  * 用法：
- *   node tools\deco-pack-probe.js             # 主包 + 图库包：发现 119 张图、状态“图库已接入”
+ *   node tools\deco-pack-probe.js             # 主包 + 图库包：发现 121 张图、状态“图库已接入”
  *   ML_MODE=missing node tools\deco-pack-probe.js  # 只装主包：状态“未加载”、缩略图提示缺图
  *
  * 产物：%TEMP%\ml_deco_<mode>_*.png + stdout JSON 摘要；失败 exit 1。
@@ -19,8 +19,8 @@ const PROJECT = path.join(ROOT, "..");
 const GAME = path.join(PROJECT, "game", "Degrees of Lewdity.html");
 const IMPORT = path.join(PROJECT, "game", "mce-mod-import.html");
 const MODE = process.env.ML_MODE === "missing" ? "missing" : "both";
-const MAIN_ZIP = process.env.ML_ZIP || path.join(ROOT, "dist", "MapleLantern-1.9.2.mod.zip");
-const IMAGE_ZIP = process.env.ML_IMAGE_ZIP || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.8.0.mod.zip");
+const MAIN_ZIP = process.env.ML_ZIP || path.join(ROOT, "dist", "MapleLantern-1.9.3.mod.zip");
+const IMAGE_ZIP = process.env.ML_IMAGE_ZIP || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.9.0.mod.zip");
 const PACKS = MODE === "missing" ? [MAIN_ZIP] : [MAIN_ZIP, IMAGE_ZIP];
 const PROFILE = path.join(os.tmpdir(), "lantern-deco-" + MODE + "-" + Date.now());
 const TAG = "ml_deco_" + MODE;
@@ -207,14 +207,14 @@ async function openLantern(page) {
     });
     const ready = MODE === "both";
     check("图库状态与期望一致", ready ? state.statusClass.indexOf("is-ready") >= 0 : state.statusClass.indexOf("is-missing") >= 0, state.statusClass);
-    check("图库状态文案", ready ? /图库已接入|Image pack ready/i.test(state.statusText) && /119/.test(state.statusText) : /未加载|not loaded|missing/i.test(state.statusText), state.statusText);
+    check("图库状态文案", ready ? /图库已接入|Image pack ready/i.test(state.statusText) && /121/.test(state.statusText) : /未加载|not loaded|missing/i.test(state.statusText), state.statusText);
     check("图库重新检测入口", ready ? state.retryHidden === true : state.retryHidden === false, state.retryHidden);
     check("缺包时自动背景开关禁用", ready ? state.autoDisabled === false : state.autoDisabled === true, state.autoDisabled);
     check("缺包时自动前景开关禁用", ready ? state.fgAutoDisabled === false : state.fgAutoDisabled === true, state.fgAutoDisabled);
     check("九层全部渲染", state.layers === 9, state.layers);
     check("背景/前景两个折叠组", state.groups.length === 2 && state.groups[0].open === true && state.groups[1].open === false, state.groups);
     check("缺包提示可见性符合期望", ready ? state.hints.every((h) => h.hidden === true) : state.hints.some((h) => h.hidden === false), state.hints);
-    check("图库目录 119 项", state.catalog === 119, state.catalog);
+    check("图库目录 121 项", state.catalog === 121, state.catalog);
     check("真实 getImage 可读", ready ? (state.image && state.image.kind.indexOf("data:image") === 0 && state.image.length > 10000) : (!state.image || state.image === "null"), state.image);
     check("真实前景 getImage 可读", ready ? (state.fgImage && state.fgImage.kind.indexOf("data:image") === 0 && state.fgImage.length > 10000) : (!state.fgImage || state.fgImage === "null"), state.fgImage);
     check("首/中/末三张图都可读（或缺包时都不可读）", ready ? state.samples.every((s) => s.kind.indexOf("data:image") === 0 && s.length > 10000) : state.samples.every((s) => !s.kind), state.samples);
@@ -245,7 +245,7 @@ async function openLantern(page) {
       };
     });
     check("图库选择器可打开", picker.opened === true, picker);
-    check("图库缩略图 120 项（119 图 + 无）", pickerState && pickerState.count === 120, pickerState && pickerState.count);
+    check("图库缩略图 122 项（121 图 + 无）", pickerState && pickerState.count === 122, pickerState && pickerState.count);
     check("缺包时可见缩略图全部缺图", ready || (pickerState && pickerState.missing > 0 && pickerState.loaded === 0), pickerState && { missing: pickerState.missing, loaded: pickerState.loaded });
     check("装包后首屏缩略图真实加载", !ready || (pickerState && pickerState.loaded > 0 && pickerState.firstImage && pickerState.firstImage.indexOf("data:image") === 0), pickerState);
     check("装包后图库项不再误报缺图", !ready || (pickerState && pickerState.labelsWithMissing === 0 && !/图片缺失|Image missing/i.test(pickerState.firstLabel || "")), pickerState);
@@ -285,7 +285,7 @@ async function openLantern(page) {
       };
     });
     check("前景图库选择器可打开", fgPicker.opened === true, fgPicker);
-    check("前景图库缩略图 120 项（119 图 + 无）", fgPickerState && fgPickerState.count === 120, fgPickerState && fgPickerState.count);
+    check("前景图库缩略图 122 项（121 图 + 无）", fgPickerState && fgPickerState.count === 122, fgPickerState && fgPickerState.count);
     check("前景选择器只列 foreground1", fgPickerState && fgPickerState.folders.length === 1 && fgPickerState.folders[0] === "foreground1", fgPickerState && fgPickerState.folders);
     check("前景选择器头部标明来源", fgPickerState && /foreground1/.test(fgPickerState.sourceText || ""), fgPickerState && fgPickerState.sourceText);
     check("前景缩略图真实加载", !ready || (fgPickerState && fgPickerState.loaded > 0 && fgPickerState.firstImage && fgPickerState.firstImage.indexOf("data:image") === 0), fgPickerState);
@@ -460,7 +460,7 @@ async function openLantern(page) {
     check("街道总线：wolf 链首命中且室内不插 bus", streetBus && streetBus.wolfChain[0] === "wolf" && streetBus.wolfPicked === "wolf" && streetBus.indoorChain.indexOf("bus") < 0 && streetBus.indoorPicked === "town" && streetBus.noBusChain[0] === "town", streetBus);
     check("街道档位：alley/industrial 命中三张街区暗巷图", streetBus && streetBus.alleyCom === "com_alley" && streetBus.alleyInd === "ind_alley" && streetBus.alleyRes === "res_alley" && streetBus.alleyPicked === "com_alley" && streetBus.industrialChain0 === "ind_alley", streetBus);
     check("Avery Hotel：链首命中 hotel 且自动选中", streetBus && streetBus.hotelChain[0] === "hotel" && streetBus.hotelPicked === "hotel", streetBus && { chain: streetBus.hotelChain, picked: streetBus.hotelPicked });
-    check("街道总线：CATALOG 已含 119 项", streetBus && streetBus.catalogCount === 119, streetBus && streetBus.catalogCount);
+    check("街道总线：CATALOG 已含 121 项", streetBus && streetBus.catalogCount === 121, streetBus && streetBus.catalogCount);
 
     /* 1.7.0 逐层透明度：滑杆必须同时改存档与 main/pet/cache 的当前图层。 */
     await page.evaluate(() => {

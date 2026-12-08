@@ -237,8 +237,8 @@ test("街道档位：commercial/industrial/residential 映射到 com_alley/ind_a
   assert.notEqual(indoor.chain[0], "com_alley", "室内不得插街区图");
 });
 
-test("CATALOG 119 项：含 14 个街道总线键、3 个室内借用页键、hotel 与 0.5.13.8 新场景", () => {
-  assert.equal(D.CATALOG.length, 119, "119 项（原 106 + 0.5.13.8 的 13 个新场景）");
+test("CATALOG 121 项：含街道总线、室内借用页、hotel、0.5.13.8 新场景与 Thug 两组", () => {
+  assert.equal(D.CATALOG.length, 121, "121 项（原 106 + 0.5.13.8 的 13 个新场景 + Thug 2 组）");
   const streets = ["barb", "cliff", "connudatus", "danube", "domus", "elk", "farmroad1",
     "harvest", "high", "mer", "nightingale", "oxford", "starfish", "wolf"];
   for (const key of streets) {
@@ -249,7 +249,7 @@ test("CATALOG 119 项：含 14 个街道总线键、3 个室内借用页键、ho
   }
   for (const key of ["mine_gate", "mine_tunnel", "mine_quarters", "mine_pit", "mine_maze",
     "mine_holding", "scriptorium", "library_forbidden", "park_pumpkin", "kylar_tape_room",
-    "helicopter", "museum_breeding", "bus_ride"]) {
+    "helicopter", "museum_breeding", "bus_ride", "thug_street", "thug_van"]) {
     assert.ok(D.CATALOG.indexOf(key) >= 0, "缺少 0.5.13.8 新场景图键 " + key);
   }
 });
@@ -348,6 +348,35 @@ test("0.5.13.8 新场景：passage 前缀命中，且不误伤同前缀的旧场
   assert.equal(stop.chain[0], "town", "公交站外的小巷仍走城镇街图");
   const bush = D.locationInfo(vars({ location: "town", outside: 1 }), setup, "Bush Strip");
   assert.notEqual(bush.chain[0], "bus_ride", "Bush 不能被 bus 前缀误伤");
+});
+
+test("0.5.13.8 Thug：街景 / 面包车 / 孤儿院三路映射", () => {
+  const setup = {
+    Locations: { get: () => "town" },
+    locations: {
+      world: { parent: undefined, outside: 1 },
+      town: { parent: "world", outside: 1 },
+      orphanage: { parent: "town", outside: 0 },
+      mines: { parent: "world", outside: 0 }
+    }
+  };
+  const cases = [
+    ["Thug Ambush Comply", "thug_van"],
+    ["Thug Trap Car Run", "thug_van"],
+    ["Thug Hound Transfer", "thug_van"],
+    ["Thug Rent Intro 3", "thug_van"],
+    ["Thug Patrol Walk", "thug_street"],
+    ["Thug Exhibition Alley", "thug_street"],
+    ["Thug Stalk Home", "thug_street"],
+    ["Thug Rent Intro 2", "thug_street"],
+    ["Thug Rent", "orphanage"],
+    ["Nightmare Mine", "mine_pit"],
+    ["Bus Thug", "bus_ride"]
+  ];
+  for (const [passage, key] of cases) {
+    const info = D.locationInfo(vars({ location: "town", outside: 1 }), setup, passage);
+    assert.equal(info.chain[0], key, passage + " 应命中 " + key);
+  }
 });
 
 test("街道自动匹配：bus 图优先，白名单没有时回退 town", () => {

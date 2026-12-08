@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """图库背景调色板量化（256 色，RGBA 调色板，保留逐像素 alpha）。
 
-只处理 background1：这组图 119 张全部是二值 alpha（全透明或全不透明），
+只处理 background1：这组图当前 121 张全部是二值 alpha（全透明或全不透明），
 P 模式调色板能逐像素保留 alpha，不会像前景那样出现软边光晕。
 foreground1 有 90–256 级 alpha，默认不处理；需要压前景时另做 alpha 感知方案。
 
