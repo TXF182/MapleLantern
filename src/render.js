@@ -370,10 +370,26 @@
     var vh = window.innerHeight || 0;
     var space = 0;
     if (r) {
-      var panelBottom = state.sheet ? vh : (16 + Math.min(620, vh * 0.7));
-      var panelRight = vw - 16 - safeInset("r");
-      var panelLeft = panelRight - Math.min(380, vw - 32);
-      var overlapX = state.sheet || !(panelRight <= r.left || r.right <= panelLeft);
+      var panelBottom;
+      var panelLeft;
+      var panelRight;
+      if (state.sheet) {
+        /* 抽屉不一定铺满：横屏时面板居中、悬浮球在右侧外面。
+           先按视口算，面板可见后改用它的真实左右边界，避免白留一条安全带。 */
+        panelBottom = vh;
+        panelLeft = 0;
+        panelRight = vw;
+        if (els.panel && !els.panel.hidden) {
+          var pr = null;
+          try { pr = els.panel.getBoundingClientRect(); } catch (e) { pr = null; }
+          if (pr && pr.width > 0) { panelLeft = pr.left; panelRight = pr.right; }
+        }
+      } else {
+        panelBottom = 16 + Math.min(620, vh * 0.7);
+        panelRight = vw - 16 - safeInset("r");
+        panelLeft = panelRight - Math.min(380, vw - 32);
+      }
+      var overlapX = !(panelRight <= r.left || r.right <= panelLeft);
       if (overlapX && r.top < panelBottom) {
         space = Math.min(96, Math.max(0, Math.round(panelBottom - r.top + 8)));
       }
@@ -1523,6 +1539,8 @@
     els.panel.hidden = false;
     els.panel.setAttribute("data-open", "0");
     els.root.setAttribute("data-open", "1");
+    /* 面板刚可见，补一次几何测量：横屏居中面板与右侧悬浮球错开时撤销安全带。 */
+    reserveForeignOrb();
     els.orb.setAttribute("aria-expanded", "true");
     if (state.sheet) {
       els.scrim.hidden = false;

@@ -83,3 +83,17 @@ test("桌面右侧卡片与右下悬浮球错开时不误留白", async () => {
   assert.equal(root.hasAttribute("data-ml-foreign-orb"), false, "桌面卡片不应为悬浮球留白");
   assert.equal(root.style.getPropertyValue("--ml-foreign-orb"), "0px");
 });
+
+test("横屏抽屉与悬浮球横向错开时不误留白", async () => {
+  const { w } = createEnv({ width: 844, height: 390 });
+  addOrb(w, { x: 786, y: 322, top: 322, left: 786, right: 830, bottom: 366, width: 44, height: 44 });
+  w.MapleLantern.open();
+  await new Promise((r) => w.setTimeout(r, 80));
+  const root = w.document.getElementById("ml-root");
+  const panel = root.querySelector(".ml-panel");
+  panel.getBoundingClientRect = () => ({ left: 142, top: 31, right: 702, bottom: 390, width: 560, height: 359 });
+  w.dispatchEvent(new w.Event("resize"));
+  await new Promise((r) => w.setTimeout(r, 260));
+  assert.equal(root.hasAttribute("data-ml-foreign-orb"), false, "横屏面板没碰到球，不应留白");
+  assert.equal(root.style.getPropertyValue("--ml-foreign-orb"), "0px");
+});

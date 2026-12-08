@@ -210,7 +210,7 @@
 
 | ID | 功能 | 位置 | 要点 | 测试 |
 |---|---|---|---|---|
-| FN-1732 | 加载器悬浮球让位 | render.js `foreignOrbRect` / `reserveForeignOrb` / `placeOrb`；style.css 抽屉 `padding-bottom: var(--ml-foreign-orb)` | 只读 `#neo-manager-orb` 真实位置：手机抽屉预留球高 + 8px，桌面仅在横向相交且球顶低于面板底边时占位；不接管、不改写 `#MyConfig` / `.neo-*`；自家悬浮球撞上时上移 | loader-neo-107 / loader-neo-smoke |
+| FN-1732 | 加载器悬浮球让位 | render.js `foreignOrbRect` / `reserveForeignOrb` / `placeOrb`；style.css 抽屉 `padding-bottom: var(--ml-foreign-orb)` | 只读 `#neo-manager-orb` 真实位置：手机抽屉预留球高 + 8px（横屏面板与球横向错开时撤销），桌面仅在横向相交且球顶低于面板底边时占位；不接管、不改写 `#MyConfig` / `.neo-*`；自家悬浮球撞上时上移 | loader-neo-107 / loader-neo-smoke |
 ## 2. CSS 分区矩阵
 
 ### 2.1 maplelantern-native.css（`html[data-ml-native="on"]` 前导；行号 = 分区起点）
