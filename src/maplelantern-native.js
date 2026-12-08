@@ -143,6 +143,11 @@
       id: "smartphone", name: "DolSmartPhone",
       selectors: ["#phone-wrapper", "#phone-popup-container"],
       action: "手机子树不套正文标题/按钮规则，只保留弹窗关闭键回退"
+    },
+    {
+      id: "modloader-neo", name: "ModLoader Neo",
+      selectors: ["#neo-manager-orb", "#MyConfig", ".neo-shell"],
+      action: "让位：管理器和悬浮球不接管、不改写；抽屉按悬浮球位置预留安全带"
     }
   ];
 

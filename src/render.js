@@ -344,12 +344,52 @@
     return w <= 560 || h <= 520 || (hostMobile && w <= 600);
   }
 
+  /* 第三方悬浮球：ModLoader Neo v1.0.7 的 #neo-manager-orb 固定在右下角、
+     z-index 2147482600，永远压在我们的抽屉之上。这里只读它的位置：
+     不改它的 DOM、不写它的样式，避免两个模组互相抢宿主。 */
+  var FOREIGN_ORB_ID = "neo-manager-orb";
+
+  function foreignOrbRect() {
+    var node = doc.getElementById(FOREIGN_ORB_ID);
+    if (!node) { return null; }
+    var cs = null;
+    try { cs = window.getComputedStyle(node); } catch (e) { cs = null; }
+    if (cs && (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0)) { return null; }
+    var r = null;
+    try { r = node.getBoundingClientRect(); } catch (e2) { return null; }
+    if (!r || !(r.width > 0 && r.height > 0)) { return null; }
+    return r;
+  }
+
+  /* 抽屉/面板会不会被第三方球压住：只按几何判断，留出球高 + 8px 的呼吸位。
+     桌面卡片只在与球横向相交且球顶低于面板底边时才占位，避免无端留白。 */
+  function reserveForeignOrb() {
+    if (!els.root) { return; }
+    var r = foreignOrbRect();
+    var vw = window.innerWidth || 0;
+    var vh = window.innerHeight || 0;
+    var space = 0;
+    if (r) {
+      var panelBottom = state.sheet ? vh : (16 + Math.min(620, vh * 0.7));
+      var panelRight = vw - 16 - safeInset("r");
+      var panelLeft = panelRight - Math.min(380, vw - 32);
+      var overlapX = state.sheet || !(panelRight <= r.left || r.right <= panelLeft);
+      if (overlapX && r.top < panelBottom) {
+        space = Math.min(96, Math.max(0, Math.round(panelBottom - r.top + 8)));
+      }
+    }
+    els.root.style.setProperty("--ml-foreign-orb", space + "px");
+    if (space > 0) { els.root.setAttribute("data-ml-foreign-orb", "neo"); }
+    else { els.root.removeAttribute("data-ml-foreign-orb"); }
+  }
+
   function applyLayout() {
     if (!els.root) { return; }
     state.sheet = computeSheet();
     els.root.setAttribute("data-sheet", state.sheet ? "1" : "0");
     els.root.setAttribute("data-orb-zone", state.settings.y < 0.5 ? "top" : "bottom");
     placeOrb();
+    reserveForeignOrb();
   }
 
   function safeInset(side) {
@@ -390,6 +430,14 @@
     var top = Math.round(y * h - size / 2);
     top = Math.max(64, Math.min(h - size - 20, top));
     var left = state.settings.side === "left" ? leftSafe() : (w - size - margin);
+    /* 和第三方悬浮球撞上时向上让位，绝不叠在它上面抢点击。 */
+    var foreign = foreignOrbRect();
+    if (foreign) {
+      var gap = 8;
+      var hit = !(left + size + gap <= foreign.left || foreign.right + gap <= left ||
+                  top + size + gap <= foreign.top || foreign.bottom + gap <= top);
+      if (hit) { top = Math.max(64, Math.round(foreign.top - size - gap)); }
+    }
     els.root.style.setProperty("--ml-left-safe", leftSafe() + "px");
     els.orb.style.left = left + "px";
     els.orb.style.top = top + "px";

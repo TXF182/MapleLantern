@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-05 / 版本 **1.9.0**。
+> 生成：2026-12-05 / 版本 **1.9.1**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -271,7 +271,4 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-1713-COMBAT | 1.7.13 · 战斗界面切换行动 / 侧栏开合重排 | 战斗页 `replaceActionLink` 输出的是裸 `<a onclick>`（无 `link-internal` / `macro-link`），任何 `a.macro-link` 卡片规则都覆盖不到 → 只能按 `#replaceAction` / `#listContainer` 结构接管；`#listContainer` 原版 `flex-flow:row wrap` 与全宽卡片冲突 → 收 `column nowrap`。侧栏：`syncSidebar` 每拍 `getBoundingClientRect` 会在 `#story` 的 `margin-left .2s` 过渡里强制同步布局 → 加 `state.sidebarOpen` 缓存 + 样式层快速否定；≤560 抽屉的 `visibility:hidden` 用 `transition-delay .2s` 等滑入结束 |
 | KG-VER-1714-CLOSE | 1.7.14 · 原版弹层 ✖ 关闭失效 | 玩家录屏（720×1584，15s 起面板静止、X 从未关闭）取证：面板是 DoL 原版 `#customOverlay`，关闭键由 `<<widget "closeButton">>` 输出为 `.customOverlayClose`（24×24、`right:12px`，`::before/::after` 画 ✖），灯台此前只认 CE 的 `.CE-close-btn`，X 完全无人接。第二层：`function closeOverlay()` 第一句 `wikifier("journalNotesTextareaSave")` 在 ModLoader 作用域抛错，后续 `updateOptions()` / `addClass("hidden")` 全不执行。第三层：灯台 `html[data-ml-native="on"] #customOverlay:not(:has(>CE…)):not([data-overlay="modloader"])` 的 `display:flex !important` 特异性（`:has` 里带 id → 计 2 个 id）高过 `.hidden` 的 `display:none`，overlay 带着 hidden 类仍可见、JS 按类判「已关」→ 死锁。修法：`ceCloseButton` 认 `.customOverlayClose`；`closeCePanel` 首行 `!ceOverlayOpen() && !btn` 放行、`stillVisible` 加 `!!btn`；`onCeClosePointer` 先取按钮再判开合；弹层接管规则补 `:not(.hidden)`；`.hidden` 再钉一层 `display:none !important`；pointerdown 后的合成 click 在防抖分支同步 `stopPropagation`，避免二次触发原 handler。验证：`_diag_close.js` 夹具 A `hit=customOverlayClose / afterTouch.hidden=true / hostHidden=true`，夹具 B `scenB.display=none / visible=false`；410/410（新增 A19 + 2 条行为测试）；包 275,868 B / 21 条目 / `eebe8e99…6723ef` |
 | KG-VER-180-COLLECT | 1.8.0 · 1.7.9–1.7.14 六轮补丁收口 | 不引入新功能、不改存档与数据格式；图库包仍 1.7.0，`dependenceInfo` 仍是 `>=1.7.0`，老玩家不用重装图库。六个补丁的根因、取证与验证见 KNOWLEDGE.md 第 16 节与 KG-VER-179 ~ KG-VER-1714。收口时顺手修 `core.js` 里 1.7.11 插入 `numText` 时把 `function phaseKey(state) {` 与 `if (...)` 挤到同一行的格式问题。410/410（20 文件）；verify 版本六源 1.8.0 / 宿主探针 PASS |
-
-
-
-
+| KG-VER-191-NEO | 1.9.1 · DoL 0.5.13.8 / ModLoader Neo v1.0.7 共存 | 加载器管理器 `#MyConfig` 与 44px 悬浮球（z 2147482600）自成一套；手机 390×844 下抽屉右下与球相交。灯台只读球位置，抽屉预留球高 + 8px，自家球撞上时上移；管理器与 `.neo-*` 零改写。真机 Chromium 146 装 1.9.1 包验证 76px 安全带、底栏不重叠、桌面不留白；`loader-neo-107` 4/4 |

@@ -1576,7 +1576,9 @@
   border-radius: 18px 18px 0 0;
   border-bottom: 0;
   transform: translateY(100%);
-  padding-bottom: 0;
+  /* 加载器（ModLoader Neo v1.0.7）的悬浮球固定在右下、层级高于抽屉；
+     这里按它的真实位置预留安全带，抽屉底部按钮不会被它压住。 */
+  padding-bottom: var(--ml-foreign-orb, 0px);
   background-image: linear-gradient(180deg, rgba(38, 31, 20, .35) 0%, rgba(11, 13, 16, 0) 22%);
 }
 #ml-root[data-sheet="1"] .ml-panel[data-open="1"] { transform: translateY(var(--ml-sheet-drag, 0px)); }

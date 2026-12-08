@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-05 / 版本 **1.9.0**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
+> 生成：2026-12-05 / 版本 **1.9.1**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
 > **1.8.0 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 20 个 `*.test.js` / **420 断言**；图库 1.7.0 独立版本、未改不升版；`verify.ps1` 420/420 + host PASS。1.7.1–1.8.0 增量见 1.9。
@@ -173,7 +173,7 @@
 | FN-1702 | 逐层混合模式 | deco-core.js `COMPOSITES`；deco-panel.js | `source-over/multiply/screen/overlay` 四值；非法值回落 `source-over` | deco / deco-panel |
 | FN-1703 | 场景预设按地点接管 | deco-core.js:385/477/487 | 预设保存 `locations`；`applySceneOnPassage` 按地点链命中后套用九层，优先于单层自动；手动套用关闭自动场景 | deco / deco-panel |
 | FN-1704 | 自定义布景图导入 | dossier-assets.js:248；deco-panel.js:652/1083 | PNG/WebP/JPEG 固定转 `512×256` PNG，`contain` 居中保 alpha；写 IndexedDB `decoLayer/<id>`，运行时只用 data URL（CSP 禁 blob） | deco / dossier / pack-probe |
-| FN-1705 | 第三方兼容诊断 | maplelantern-native.js:108/147；render.js:973 | 适配器表覆盖 DoLGameUI / MapleBirchCE / MEE / BasicNeeds / DolSmartPhone，输出选择器、命中数、让位原因 | native / deco-panel |
+| FN-1705 | 第三方兼容诊断 | maplelantern-native.js:108/147；render.js:973 | 适配器表覆盖 DoLGameUI / MapleBirchCE / MEE / BasicNeeds / DolSmartPhone / ModLoader Neo，输出选择器、命中数、让位原因 | native / deco-panel |
 | FN-1706 | 启动锚点 canary | core.js:736/757 | 必需 `#passages`、`#ui-bar`；可选 `.passage`、`#customOverlay`、`#mobileStats`、`#storyCaption`、`#cheat_extended_options` | core / pack-probe |
 | FN-1707 | 320px + 140% 页签 | style.css:735 | `max-width:380px` 三列换行，隐藏 glint；探针断言不横向溢出、全部在视口、行数 >1 | deco-panel / pack-probe |
 | FN-1708 | 发布链门禁 | pack.ps1 / pack-image.ps1 / tools/verify.ps1 / tools/version-check.js | `-Release` 要求干净树 + HEAD tag + verify stamp `gitTag`；本体版本源 + 图库依赖（图库未改不升版）+ 文档一致性 | pack / version-check |
@@ -205,6 +205,12 @@
 | FN-1729 | 侧栏开合隐藏延迟与几何读取缓存（1.7.13） | native.css ≤560 抽屉 `visibility 0s linear .2s`（展开）/ `0s`（收起）；native.js `syncSidebar` 先读样式（`stowed` / `display` / `visibility` / `opacity`）再按需 `getBoundingClientRect`，`state.sidebarOpen` 命中缓存 | A17 / A18 | 每拍读几何会在 `#story` 的 `margin-left .2s` 过渡里强制同步布局；同值 `setAttribute` 也会触发样式失效 |
 | FN-1730 | 原版弹层 ✖ 关闭失效修复（1.7.14） | native.js `ceCloseButton` 追加 `.customOverlayClose`；`closeCePanel` 在有关闭键时绕过 `ceOverlayOpen`；`onCeClosePointer` 先取按钮再判开合；native.css 弹层接管规则补 `:not(.hidden)`，并把 `.hidden` 钉成 `display:none !important` | native 2 条行为测试 + contract A19 | DoL 原版关闭键由 `closeButton` widget 输出为 `.customOverlayClose`（24×24、`right:12px`），灯台此前只认 CE 的 `.CE-close-btn`，X 无人接；`closeOverlay()` 第一句 `wikifier("journalNotesTextareaSave")` 在 ModLoader 作用域抛错，后续 `addClass("hidden")` 不执行；灯台 `display:flex !important` 又顶掉 `.hidden` 的 `display:none`，overlay 看得见但 JS 按类判「已关」→ 永远关不掉 |
 | FN-1731 | 模组作弊页归属判定（1.8.0） | native.js `hasExtendedCheatTabs` / `isOriginalCheatOverlay` / `isCePanelActive` / `overlayHasCe` | `#overlayTabs` 超过原版五个页签（移动端 Close 按钮不计），或出现「模组作弊」标签，即判第三方扩展；内容换页把 CE 节点整块换掉也不翻回灯台，`data-mln-ce*` 保持，面板尺寸/页签排布/右上 ✖ 按 CE 原版 | native 83 条 / contract / `_probe23` / `_probe24` |
+
+### 1.10 1.9.1 增量（ModLoader Neo 共存）
+
+| ID | 功能 | 位置 | 要点 | 测试 |
+|---|---|---|---|---|
+| FN-1732 | 加载器悬浮球让位 | render.js `foreignOrbRect` / `reserveForeignOrb` / `placeOrb`；style.css 抽屉 `padding-bottom: var(--ml-foreign-orb)` | 只读 `#neo-manager-orb` 真实位置：手机抽屉预留球高 + 8px，桌面仅在横向相交且球顶低于面板底边时占位；不接管、不改写 `#MyConfig` / `.neo-*`；自家悬浮球撞上时上移 | loader-neo-107 / loader-neo-smoke |
 ## 2. CSS 分区矩阵
 
 ### 2.1 maplelantern-native.css（`html[data-ml-native="on"]` 前导；行号 = 分区起点）
