@@ -39,3 +39,13 @@
 - 背景/前景各取 `mine_gate` 缩略图，均从图库包解码为 `512×256` 的 `data:image/png`，`data-thumb-state="ready"`。
 - 自动布景实测：`Mine Intro → mine_gate`、`Mine → mine_tunnel`、`Mine Job Cleaning → mine_quarters`、`Mine Night → mine_holding`、`Mine Punishment Pit Slimes → mine_pit`、`Mine Escape Maze → mine_maze`、`Temple Scriptorium Altar 3 → scriptorium`、`Library Altar Forbidden 2 → library_forbidden`、`Park Pumpkin Competition 3 → park_pumpkin`、`Manor Tape 4 → kylar_tape_room`、`Avery Helicopter Gossip → helicopter`、`Museum Breeding Ward Joke → museum_breeding`、`Bus Chikan Start → bus_ride`；背景与前景同时命中。
 - 首次安装并重载后 `pageerror` 2 条；再次重载后 1 条，与只装本体的基线相同（均为 `Uncaught (in promise) Event`）。
+
+## 覆盖复核（2026-12-09）
+
+以 `0.5.12.13` 与 `0.5.13.8` 的 passage 名精确比对，新增 **424** 页；其中 **279** 页（65.8%）命中 13 个新场景键，**145** 页（34.2%）没有专属新图，仍沿原地点图链显示：
+
+- `Thug*` **70** 页：城镇/孤儿院事件，现走 `town` / `orphanage`；这是最大的一组。
+- `Widgets*` 17 页、`SV*` 5 页：UI 组件/场景回放，不参与自动布景。
+- `Street*` 7、`Sewers*` 6、`Nightmare*` 5，以及 Library / Museum / Temple / Whitney / Forest / Home 等零散页：都落在已有地点图上。
+
+完整逐页统计见 `docs/COVERAGE.md` 的「0.5.13.8 新增 passage 覆盖」。

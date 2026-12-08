@@ -1,6 +1,6 @@
 # 灯台 · 地图（布景地点）覆盖清单
 
-> 自动生成：`node tools\location-coverage.js --write`
+> 自动生成：`ML_GAME=0.5.13.8.html ML_OLD_GAME=0.5.12.13.html node tools\location-coverage.js --write`
 > 数据源（一手）：`game\Degrees of Lewdity.html` 中 ① `setup.addlocation("x")` 全表（权威地点清单，含 parent / location 别名 / bus / inside / outside）② `<<location "x">>` 宏与 `$location to "x"` 字面量（只用于统计出现频次）③ `$bus to "x"` 全部取值 ④ 图库文件名 ⑤ `src\deco-core.js` 的 PASSAGE_MAP / BUS_ALIAS / CATALOG。
 > 口径：地点清单以 `setup.addlocation` 为权威；`<<location>>` 宏里除地点外还有衣物/身体分区，凡不在 addlocation 表的一律按噪声剔除。是否有图按灯台真实图链判定：visual 派生 → 同名 → location 别名 → 父链继承。
 
@@ -11,9 +11,9 @@
 - 同名直接命中：**67** 个；visual 派生命中：**7** 个；父链继承命中：**32** 个
 - **可达但无图**（自身、visual、父链都无图，且 passage 里确有赋值）：**0** 个
 - **未使用地点**（原版 `setup.addlocation` 注册，但没有任何 passage 赋值，补图无意义）：**1** 个
-- 有赋值记录的地点：**70** 个（`$location` 字面量 70 个取值 + `<<location>>` 宏 42 个取值，去重合并）
+- 有赋值记录的地点：**70** 个（`$location` 字面量 71 个取值 + `<<location>>` 宏 42 个取值，去重合并）
 - `$bus` 取值：**168** 个（街区档位 3 个 + 街道名/钓鱼点等；街道图靠它命中）
-- PASSAGE_MAP：**2** 条精确 + **33** 条前缀 → 车站/施粥所/警察局办公室、地下舞蹈场，以及 0.5.13.8 的矿洞/缮写室/禁书室/南瓜赛/录像带/直升机/博物馆/公交系列
+- PASSAGE_MAP：**8** 条精确 + **33** 条前缀 → `bus_station` / `soup_kitchen` / `police_back_office` / `underground_dance` / `bus_ride` / `mine_tunnel` / `mine_quarters` / `mine_holding` / `mine_pit` / `mine_maze` / `mine_gate` / `scriptorium` / `library_forbidden` / `park_pumpkin` / `kylar_tape_room` / `helicopter` / `museum_breeding` / `town`
 - BUS_ALIAS：**3** 条 → `commercial→com_alley`、`industrial→ind_alley`、`residential→res_alley`
 
 ## 可达但无图的地点（连父链都没有可用图）
@@ -32,6 +32,60 @@
 
 无。**119 张图全部能指到来源**：地点同名 / visual 派生 / `$bus` 取值 / passage 借用 / 街区别名 / 灯台专属（hotel）。
 
+## 0.5.13.8 新增 passage 覆盖
+
+- 新增 passage：**424** 个（0.5.12.13 16087 → 0.5.13.8 16455，按 passage 名精确比对）
+- 命中新场景键：**279** 个（65.8%）
+- 未命中专属新图：**145** 个（34.2%）；这些页仍沿原地点图链显示，不等于完全无图。
+
+| 新场景键 | 新增 passage 数 | 代表页 |
+|---|---:|---|
+| `mine_tunnel` | 68 | `Mine` / `Mine Antique` / `Mine Bomb Work` |
+| `park_pumpkin` | 42 | `Park Pumpkin` / `Park Pumpkin Ask` / `Park Pumpkin Athletics` |
+| `scriptorium` | 35 | `Temple Calligraphy` / `Temple Calligraphy 2` / `Temple Calligraphy Agree` |
+| `bus_ride` | 30 | `Bus Thug Extreme 2` / `Bus Thug Extreme 3` / `Bus Thug Extreme Comply` |
+| `mine_pit` | 24 | `Mine Punishment` / `Mine Punishment Creature Feature` / `Mine Punishment Creature Feature Finish` |
+| `mine_quarters` | 21 | `Mine Birth` / `Mine Birth 2` / `Mine Birth 3` |
+| `kylar_tape_room` | 17 | `Manor Tape` / `Manor Tape 2` / `Manor Tape 2 Comfort` |
+| `mine_holding` | 13 | `Mine Night` / `Mine Night Distraction` / `Mine Night Distraction Set` |
+| `helicopter` | 11 | `Avery Helicopter 3` / `Avery Helicopter Destination` / `Avery Helicopter Gossip` |
+| `library_forbidden` | 6 | `Library Altar Forbidden` / `Library Altar Forbidden 2` / `Library Altar Forbidden Ask` |
+| `mine_gate` | 5 | `Mine Intro` / `Mine Intro 2` / `Mine Return` |
+| `mine_maze` | 4 | `Mine Escape Maze` / `Mine Escape Maze Fight` / `Mine Escape Maze Fight Finish` |
+| `museum_breeding` | 3 | `Museum Breeding Ward` / `Museum Breeding Ward Commit` / `Museum Breeding Ward Joke` |
+
+### 未命中专属新图的分组
+
+| 前缀 | 数量 | 代表页 | 处理 |
+|---|---:|---|---|
+| `Thug` | 70 | `Thug Ambush Comply` / `Thug Ambush Fight` | 走原地点图 |
+| `Widgets` | 17 | `Widgets Events Arcade Play` / `Widgets Events Bus Sit` | UI / 回放，不参与自动布景 |
+| `Street` | 7 | `Street Dog Alley TF React` / `Street Dog TF React` | 走原地点图 |
+| `Sewers` | 6 | `Sewers Nursing Handjob` / `Sewers Nursing Handjob End` | 走原地点图 |
+| `Nightmare` | 5 | `Nightmare Mine` / `Nightmare Mine 2` | 走原地点图 |
+| `SV` | 5 | `SV Avery Pub Winter` / `SV Avery Spa` | UI / 回放，不参与自动布景 |
+| `Library` | 4 | `Library Altar Counter` / `Library Altar Refuse` | 走原地点图 |
+| `Museum` | 4 | `Museum Lantern` / `Museum Purple Diamond` | 走原地点图 |
+| `Temple` | 3 | `Temple Altar Research Ask` / `Temple Altar Research Jordan` | 走原地点图 |
+| `Whitney` | 3 | `Whitney Milk Catch` / `Whitney Milk Dodge` | 走原地点图 |
+| `Forest` | 2 | `Forest Cabin Dinner` / `Forest Trail Encounter` | 走原地点图 |
+| `Home` | 2 | `Home Bailey Shove Dodge` / `Home Bailey Shove Stand` | 走原地点图 |
+| `Kylar` | 2 | `Kylar Bedroom Letter` / `Kylar Bedroom Letter 2` | 走原地点图 |
+| `Rent` | 2 | `Rent Pregnant` / `Rent Pregnant Return` | 走原地点图 |
+| `Soup` | 2 | `Soup Kitchen Learn Recipe` / `Soup Kitchen Prepare Recipe` | 走原地点图 |
+| `Sydney` | 2 | `Sydney Locket` / `Sydney Locket Empty` | 走原地点图 |
+| `Bedroom` | 1 | `Bedroom Kylar Locket` | 走原地点图 |
+| `Domus` | 1 | `Domus Pumpkins` | 走原地点图 |
+| `Flats` | 1 | `Flats Sneak Mine` | 走原地点图 |
+| `Gwylan` | 1 | `Gwylan Talk Clothes Mine` | 走原地点图 |
+| `Moor` | 1 | `Moor Pumpkin` | 走原地点图 |
+| `Orphanage` | 1 | `Orphanage Sneaky Halloween` | 走原地点图 |
+| `Sextoys` | 1 | `Sextoys Inventory Gold Chastity Belt` | 走原地点图 |
+| `Sky` | 1 | `Sky Testing` | 走原地点图 |
+| `Starfish` | 1 | `Starfish Musician` | 走原地点图 |
+
+> `Thug*` 70 页是 0.5.13.8 最大的未专属图增量；当前事件在城镇/孤儿院发生，沿 `town` / `orphanage` 图链显示。若需要专属恶棍街景/面包车图，应新增图库键并补前缀映射。
+
 ## visual 派生表（原版 `setup.Locations` 的 visual 函数）
 
 | 地点 | 派生到 | 依据 |
@@ -49,16 +103,16 @@
 
 | # | location | 次数 | 是否有图 | 命中键 |
 |---|---|---|---|---|
-| 1 | `town` | 551 | 有 | `town` |
+| 1 | `town` | 554 | 有 | `town` |
 | 2 | `school` | 445 | 有 | `school` |
-| 3 | `home` | 200 | 有 | `home` |
-| 4 | `forest` | 178 | 有 | `forest` |
-| 5 | `temple` | 158 | 有 | `temple` |
-| 6 | `cabin` | 121 | 有 | `cabin` |
+| 3 | `home` | 203 | 有 | `home` |
+| 4 | `forest` | 180 | 有 | `forest` |
+| 5 | `temple` | 161 | 有 | `temple` |
+| 6 | `cabin` | 122 | 有 | `cabin` |
 | 7 | `beach` | 111 | 有 | `beach` |
 | 8 | `asylum` | 108 | 有 | `asylum` |
 | 9 | `cafe` | 106 | 有 | `cafe_renovated` |
-| 10 | `sewers` | 93 | 有 | `sewers` |
+| 10 | `sewers` | 99 | 有 | `sewers` |
 | 11 | `adult_shop` | 60 | 有 | `adult_shop` |
 | 12 | `hospital` | 59 | 有 | `hospital` |
 | 13 | `park` | 58 | 有 | `park` |
@@ -78,11 +132,11 @@
 | 27 | `alley` | 25 | 有 | `com_alley` |
 | 28 | `compound` | 25 | 有 | `compound` |
 | 29 | `tentworld` | 23 | 有 | `tentworld` |
-| 30 | `shopping_centre` | 22 | 有 | `shopping_centre` |
-| 31 | `avery_mansion` | 22 | 有 | `avery_mansion` |
-| 32 | `tower` | 21 | 有 | `tower` |
-| 33 | `flats` | 21 | 有 | `flats` |
-| 34 | `avery_skyscraper` | 20 | 有 | `avery_skyscraper` |
+| 30 | `avery_mansion` | 23 | 有 | `avery_mansion` |
+| 31 | `avery_skyscraper` | 22 | 有 | `avery_skyscraper` |
+| 32 | `shopping_centre` | 22 | 有 | `shopping_centre` |
+| 33 | `tower` | 21 | 有 | `tower` |
+| 34 | `flats` | 21 | 有 | `flats` |
 | 35 | `forest_shop_garden` | 16 | 有 | `forest_shop_garden` |
 | 36 | `old_temple` | 14 | 有 | `old_temple` |
 | 37 | `prison` | 14 | 有 | `prison` |

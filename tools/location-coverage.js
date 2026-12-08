@@ -1,5 +1,5 @@
 /* 灯台 · 地图（布景地点）覆盖清单
- * 用法：node tools\location-coverage.js [--write]
+ * 用法：ML_GAME=0.5.13.8.html ML_OLD_GAME=0.5.12.13.html node tools\location-coverage.js [--write]
  * 数据来源（全部一手材料，不经过二手转述）：
  *   1) game\Degrees of Lewdity.html 的 `setup.addlocation("x")` 全表（权威地点清单，
  *      含 parent / location 别名 / bus / inside / outside 标记）；
@@ -17,23 +17,50 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const PROJECT = path.join(ROOT, "..");
-const GAME = path.join(PROJECT, "game", "Degrees of Lewdity.html");
+const GAME = process.env.ML_GAME || path.join(PROJECT, "game", "Degrees of Lewdity.html");
+const OLD_GAME = process.env.ML_OLD_GAME || "";
 const BG = path.join(ROOT, "imagepack", "img", "decorations", "ml", "background1");
 const FG = path.join(ROOT, "imagepack", "img", "decorations", "ml", "foreground1");
 const CORE = path.join(ROOT, "src", "deco-core.js");
 const OUT = path.join(ROOT, "docs", "COVERAGE.md");
 
 const norm = (v) => String(v).trim().toLowerCase().replace(/\s+/g, "_").replace(/-/g, "_");
+const pnorm = (v) => String(v).trim().toLowerCase().replace(/-/g, "_");
+const unescapeHtml = (v) => String(v)
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const pngKeys = (dir) => new Set(fs.readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => f.replace(/\.png$/, "")));
 
-const game = fs.readFileSync(GAME, "utf8");
+if (!fs.existsSync(GAME)) {
+  console.error("缺少 0.5.13.8 单文件 HTML，可设 ML_GAME=/path/Degrees of Lewdity.html");
+  process.exit(2);
+}
+const gameRaw = fs.readFileSync(GAME, "utf8");
+const game = unescapeHtml(gameRaw);
+const locationSource = OLD_GAME && fs.existsSync(OLD_GAME)
+  ? unescapeHtml(fs.readFileSync(OLD_GAME, "utf8"))
+  : game;
+function passageNames(file) {
+  if (!file || !fs.existsSync(file)) return [];
+  const html = unescapeHtml(fs.readFileSync(file, "utf8"));
+  const out = [];
+  for (const m of html.matchAll(/<tw-passagedata\b[^>]*\bname="([^"]*)"/g)) {
+    out.push(m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+  }
+  return out;
+}
+const oldPassages = new Set(passageNames(OLD_GAME));
+const newPassages = new Set(passageNames(GAME));
+const addedPassages = oldPassages.size
+  ? [...newPassages].filter((n) => !oldPassages.has(n)).sort()
+  : [];
 const bgKeys = pngKeys(BG);
 const fgKeys = pngKeys(FG);
 const core = fs.readFileSync(CORE, "utf8");
 
 /* 1) 权威地点表：setup.addlocation("x").parent("y").location("z").bus()/inside()/outside() */
 const places = [];
-for (const m of game.matchAll(/setup\.addlocation\(\s*["']([^"']+)["']\s*\)([^;]{0,260});/g)) {
+for (const m of locationSource.matchAll(/setup\.addlocation\(\s*["']([^"']+)["']\s*\)([^;]{0,260});/g)) {
   const name = norm(m[1]);
   const chain = m[2];
   const alias = chain.match(/\.location\(\s*["']([^"']+)["']\s*\)/);
@@ -60,7 +87,7 @@ const count = (re) => {
   return map;
 };
 const setTimes = count(/\$location\s+to\s+["']([^"']+)["']/g);
-const macroTimes = count(/&lt;&lt;location\s+["']([^"']+)["']\s*&gt;&gt;/g);
+const macroTimes = count(/<<location\s+["']([^"']+)["']\s*>>/g);
 const busVals = new Set([...count(/\$bus\s+to\s+["']([^"']+)["']/g).keys()]);
 
 /* 3) PASSAGE_MAP / BUS_ALIAS（滑动窗口截取，避免跨段误读） */
@@ -72,8 +99,25 @@ function objEntries(marker) {
   return [...body.matchAll(/(?:"([^"]+)"|(\w+))\s*:\s*"([^"]+)"/g)].map((m) => [m[1] || m[2], m[3]]);
 }
 const passageMap = objEntries("var PASSAGE_MAP = {");
+const passagePrefix = (() => {
+  const start = core.indexOf("var PASSAGE_PREFIX_MAP = [");
+  if (start < 0) return [];
+  const end = core.indexOf("];", start);
+  const body = core.slice(start, end);
+  return [...body.matchAll(/\[\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\]/g)].map((m) => [m[1], m[2]]);
+})();
 const busAlias = objEntries("var BUS_ALIAS = {");
 const aliasValues = new Set(busAlias.map((x) => x[1]));
+
+function mapPassage(name) {
+  const n = pnorm(name);
+  const exact = passageMap.find((x) => x[0] === pnorm(x[0]) && pnorm(x[0]) === n);
+  if (exact) return exact[1];
+  const matches = passagePrefix.filter((x) => n.indexOf(pnorm(x[0])) === 0);
+  if (!matches.length) return "";
+  matches.sort((a, b) => b[0].length - a[0].length);
+  return matches[0][1];
+}
 
 /* 4) visual 派生表（原版 setup.Locations 的 visual 函数，逐条核读） */
 const VISUAL = {
@@ -129,12 +173,14 @@ setTimes.forEach((_, k) => referenced.add(k));
 macroTimes.forEach((_, k) => referenced.add(k));
 busVals.forEach((k) => referenced.add(k));
 passageMap.forEach((x) => referenced.add(x[1]));
+passagePrefix.forEach((x) => referenced.add(x[1]));
 aliasValues.forEach((k) => referenced.add(k));
 Object.keys(VISUAL).forEach((k) => VISUAL[k].keys.forEach((v) => referenced.add(v)));
 const extra = [...bgKeys].filter((k) => !referenced.has(k)).sort();
 
 function howExtra(k) {
   if (passageMap.some((x) => x[1] === k)) return "passage 借用（PASSAGE_MAP）";
+  if (passagePrefix.some((x) => x[1] === k)) return "passage 前缀借用（PASSAGE_PREFIX_MAP）";
   if (aliasValues.has(k)) return "$bus 街区别名（BUS_ALIAS）";
   const owner = Object.keys(VISUAL).find((n) => VISUAL[n].keys.indexOf(k) >= 0);
   if (owner) return "visual 派生（" + owner + "）";
@@ -142,6 +188,26 @@ function howExtra(k) {
   if (bgKeys.has(k) && byName.has(k)) return "addlocation 同名";
   return "未接线（灯台专属或预留）";
 }
+
+const newByKey = new Map();
+const newUnmapped = [];
+for (const n of addedPassages) {
+  const k = mapPassage(n);
+  if (k) {
+    if (!newByKey.has(k)) newByKey.set(k, []);
+    newByKey.get(k).push(n);
+  } else {
+    newUnmapped.push(n);
+  }
+}
+const newMappedTotal = [...newByKey.values()].reduce((n, list) => n + list.length, 0);
+const newUnmappedGroups = new Map();
+for (const n of newUnmapped) {
+  const key = n.split(/\s+/)[0] || "(other)";
+  if (!newUnmappedGroups.has(key)) newUnmappedGroups.set(key, []);
+  newUnmappedGroups.get(key).push(n);
+}
+const newUnmappedSorted = [...newUnmappedGroups.entries()].sort((a, b) => b[1].length - a[1].length);
 
 const noiseMacro = [...macroTimes.entries()].filter(([k]) => !byName.has(k) && !bgKeys.has(k));
 const sceneCovered = rows.filter((r) => bgKeys.has(r.name)).length;
@@ -158,6 +224,10 @@ console.log(JSON.stringify({
   noImageUnused: unreachable.length,
   galleryOnlyKeys: extra.length,
   passageMap: passageMap.length,
+  passagePrefix: passagePrefix.length,
+  addedPassages: addedPassages.length,
+  addedMapped: newMappedTotal,
+  addedUnmapped: newUnmapped.length,
   busAlias: busAlias.length,
   busValues: busVals.size,
   macroValues: macroTimes.size,
@@ -173,7 +243,7 @@ if (process.argv.includes("--write")) {
   const lines = [];
   lines.push("# 灯台 · 地图（布景地点）覆盖清单");
   lines.push("");
-  lines.push("> 自动生成：`node tools\\location-coverage.js --write`");
+  lines.push("> 自动生成：`ML_GAME=0.5.13.8.html ML_OLD_GAME=0.5.12.13.html node tools\\location-coverage.js --write`");
   lines.push("> 数据源（一手）：`game\\Degrees of Lewdity.html` 中 ① `setup.addlocation(\"x\")` 全表（权威地点清单，含 parent / location 别名 / bus / inside / outside）② `<<location \"x\">>` 宏与 `$location to \"x\"` 字面量（只用于统计出现频次）③ `$bus to \"x\"` 全部取值 ④ 图库文件名 ⑤ `src\\deco-core.js` 的 PASSAGE_MAP / BUS_ALIAS / CATALOG。");
   lines.push("> 口径：地点清单以 `setup.addlocation` 为权威；`<<location>>` 宏里除地点外还有衣物/身体分区，凡不在 addlocation 表的一律按噪声剔除。是否有图按灯台真实图链判定：visual 派生 → 同名 → location 别名 → 父链继承。");
   lines.push("");
@@ -186,7 +256,7 @@ if (process.argv.includes("--write")) {
   lines.push(`- **未使用地点**（原版 \`setup.addlocation\` 注册，但没有任何 passage 赋值，补图无意义）：**${unreachable.length}** 个`);
   lines.push(`- 有赋值记录的地点：**${withTimes}** 个（\`$location\` 字面量 ${setTimes.size} 个取值 + \`<<location>>\` 宏 ${macroTimes.size} 个取值，去重合并）`);
   lines.push(`- \`$bus\` 取值：**${busVals.size}** 个（街区档位 3 个 + 街道名/钓鱼点等；街道图靠它命中）`);
-  lines.push(`- PASSAGE_MAP：**${passageMap.length}** 条 → ${[...new Set(passageMap.map((x) => `\`${x[1]}\``))].join(" / ")}`);
+  lines.push(`- PASSAGE_MAP：**${passageMap.length}** 条精确 + **${passagePrefix.length}** 条前缀 → ${[...new Set([...passageMap, ...passagePrefix].map((x) => `\`${x[1]}\``))].join(" / ")}`);
   lines.push(`- BUS_ALIAS：**${busAlias.length}** 条 → ${busAlias.map((x) => `\`${x[0]}→${x[1]}\``).join("、")}`);
   lines.push("");
   lines.push("## 可达但无图的地点（连父链都没有可用图）");
@@ -226,6 +296,33 @@ if (process.argv.includes("--write")) {
     extra.forEach((k, i) => lines.push(`| ${i + 1} | \`${k}\` | ${howExtra(k)} |`));
   }
   lines.push("");
+  if (addedPassages.length) {
+    lines.push("## 0.5.13.8 新增 passage 覆盖");
+    lines.push("");
+    lines.push(`- 新增 passage：**${addedPassages.length}** 个（0.5.12.13 ${oldPassages.size} → 0.5.13.8 ${newPassages.size}，按 passage 名精确比对）`);
+    lines.push(`- 命中新场景键：**${newMappedTotal}** 个（${(newMappedTotal * 100 / addedPassages.length).toFixed(1)}%）`);
+    lines.push(`- 未命中专属新图：**${newUnmapped.length}** 个（${(newUnmapped.length * 100 / addedPassages.length).toFixed(1)}%）；这些页仍沿原地点图链显示，不等于完全无图。`);
+    lines.push("");
+    lines.push("| 新场景键 | 新增 passage 数 | 代表页 |");
+    lines.push("|---|---:|---|");
+    [...newByKey.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([k, list]) => {
+      lines.push(`| \`${k}\` | ${list.length} | ${list.slice(0, 3).map((n) => `\`${n}\``).join(" / ")} |`);
+    });
+    lines.push("");
+    lines.push("### 未命中专属新图的分组");
+    lines.push("");
+    lines.push("| 前缀 | 数量 | 代表页 | 处理 |");
+    lines.push("|---|---:|---|---|");
+    newUnmappedSorted.forEach(([k, list]) => {
+      const kind = /^(Thug|Street|Whitney|Home|Kylar|Bedroom|Orphanage|Rent|Soup|Domus|Flats|Forest|Moor|Starfish)$/.test(k)
+        ? "走原地点图"
+        : /^(Widgets|SV)$/.test(k) ? "UI / 回放，不参与自动布景" : "走原地点图";
+      lines.push(`| \`${k}\` | ${list.length} | ${list.slice(0, 2).map((n) => `\`${n}\``).join(" / ")} | ${kind} |`);
+    });
+    lines.push("");
+    lines.push("> `Thug*` 70 页是 0.5.13.8 最大的未专属图增量；当前事件在城镇/孤儿院发生，沿 `town` / `orphanage` 图链显示。若需要专属恶棍街景/面包车图，应新增图库键并补前缀映射。");
+    lines.push("");
+  }
   lines.push("## visual 派生表（原版 `setup.Locations` 的 visual 函数）");
   lines.push("");
   lines.push("| 地点 | 派生到 | 依据 |");
