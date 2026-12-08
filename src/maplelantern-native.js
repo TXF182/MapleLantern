@@ -1939,6 +1939,7 @@
     var overlay = doc.getElementById("customOverlay");
     if (overlay) {
       overlay.removeAttribute("data-mln-ce");
+      overlay.removeAttribute("data-mln-ce-content");
       var content = doc.getElementById("customOverlayContent");
       if (content) { content.removeAttribute("data-mln-ce-content"); }
     }
@@ -2090,7 +2091,7 @@
     try {
       if (getComputedStyle(overlay).display === "none") { return null; }
     } catch (e) { /* 无样式环境继续按 DOM 判 */ }
-    var close = overlay.querySelector(".customOverlayClose");
+    var close = overlay.querySelector(".customOverlayClose, .CE-close-btn");
     if (pointInside(close, x, y)) { return close; }
     var tabs = overlay.querySelectorAll("#overlayTabs button");
     for (var i = 0; i < tabs.length; i++) {
@@ -2107,11 +2108,12 @@
       if (hit) { return hit; }
       var tabBtn = target.closest("#overlayTabs button");
       if (isTabCloseButton(tabBtn)) { return tabBtn; }
-      /* 关闭键被侧栏盖住时，target 是 #ui-bar 的后代；仅在这一种目标下按
-         关闭键矩形兜底，避免把正文/页签的点击误判成关闭。 */
-      if (!target.closest("#ui-bar")) { return null; }
+      /* 关闭键被任何一层截走时，target 都不在关闭键上：侧栏、遮罩、悬浮入口、
+         或 CE 抬层残留的容器都算。只要落点仍压在当前可见关闭键的矩形里，
+         就按矩形兜底；点正文/内容区不会命中这块矩形，正常点击原样放过。 */
       var overlay = doc.getElementById("customOverlay");
       if (!overlay || overlayKey(overlay) === "carriedclothes") { return null; }
+      if (target.closest("#customOverlay")) { return null; }
       var p = eventPoint(ev);
       return p ? closeControlAtPoint(p.x, p.y) : null;
     } catch (e) { return null; }
@@ -2544,6 +2546,8 @@
       state.ceHost = ceHost;
     }
     overlay.setAttribute("data-mln-ce", "1");
+    /* 同一真值镜像到外壳：关闭键的兜底规则只认属性，不做后代 :has 扫描。 */
+    overlay.setAttribute("data-mln-ce-content", "1");
     if (content) { content.setAttribute("data-mln-ce-content", "1"); }
     markCeOpen(true);
     /* 两列排版与 CE 让位是两件事：前者只要认得出是作弊面板就做。 */
@@ -2986,6 +2990,13 @@
     if (!overlay) { return; }
     var key = overlayKey(overlay);
     setAttr(overlay, "data-ml-overlay", key);
+    /* CE 标记只对真正的 CE 面板有效。模组作弊页被原版属性/社交页接管后，
+       若 data-mln-ce 还留着，:not([data-mln-ce="1"]) 那批外壳与关闭键规则会
+       整段失效：✕ 塌成 0 高被内容盖住，弹层就退不出去（1.8.12 真机反馈）。
+       这里每拍按真实内容清一次，不依赖 CE 归一化那条路径有没有跑到。 */
+    if (overlay.getAttribute("data-mln-ce") === "1" && !overlayHasCe(overlay)) {
+      restoreCeStyle();
+    }
     /* 灯台把 #customOverlayContainer 撑成全屏；MEE 随身衣物页需要左侧
        #ui-bar 的衣物图标继续可点，由 CSS 按宿主容器标记只在这一页放行
        指针事件。标记跟着当前叠层走，切页即更新，不依赖 :has()。 */
@@ -3025,6 +3036,9 @@
   function liftOverlay() {
     var container = doc.getElementById("customOverlayContainer");
     if (!container) { return; }
+    /* 关掉「原生弹层/属性卡」就回到 1.7.0 的宿主位置：容器留在原版
+       PassageFooter 的子树里，外壳和关闭键都不再由本包接管。 */
+    if (state.settings.optOverlay === false) { restoreOverlay(); return; }
     /* CE 依赖它原本所在的 #passages 子树定位；搬去 body 再取消本包容器样式
        会把一级菜单裁成不可滚动。CE 打开时先还原，关闭后下一拍再搬。 */
     if (overlayHasCe(doc.getElementById("customOverlay"))) { restoreOverlay(); return; }

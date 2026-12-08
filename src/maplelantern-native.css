@@ -666,7 +666,8 @@ html[data-ml-native="on"] #ui-bar-tray {
   background: var(--mln-surface);
 }
 
-html[data-ml-native="on"] #ui-bar-toggle,
+/* 侧栏开合箭头保持原版：这枚按钮一旦被放大成 44px 卡片，就会压到正文图上，
+   和原版位置对不上。触控尺寸只给历史按钮，toggle 完全交还原版几何。 */
 html[data-ml-native="on"] #ui-bar-history button {
   min-width: 44px;
   min-height: 44px;
@@ -676,7 +677,6 @@ html[data-ml-native="on"] #ui-bar-history button {
   color: var(--mln-text);
 }
 
-html[data-ml-native="on"] #ui-bar-toggle:hover,
 html[data-ml-native="on"] #ui-bar-history button:hover {
   background: var(--mln-surface-2);
   border-color: var(--mln-border);
@@ -3161,7 +3161,8 @@ html[data-ml-native="on"] #customOverlay:has(#titleCarriedclothes) {
    数值口径在 native.js 的 STAT_MAX 里按宿主固定的 1000 补齐，这里不再另加布局规则，
    避免与通用行/窄屏行抢 grid 列宽。 */
 
-html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose {
+html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"]:not([data-mln-ce-content="1"]) .customOverlayClose {
   width: 44px;
   height: 44px;
   right: 6px;
@@ -3174,13 +3175,16 @@ html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayCl
   pointer-events: auto;
 }
 
-html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose:hover {
+html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose:hover,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"]:not([data-mln-ce-content="1"]) .customOverlayClose:hover {
   background: var(--mln-surface-2);
   opacity: 1;
 }
 
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose::before,
-html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose::after {
+html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose::after,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"]:not([data-mln-ce-content="1"]) .customOverlayClose::before,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"]:not([data-mln-ce-content="1"]) .customOverlayClose::after {
   left: 20px;
   height: 20px;
   width: 2px;
@@ -5560,7 +5564,6 @@ html[data-ml-native="on"] #passages > :not(.passage) button,
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"] #overlayButtons button,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"] #menu button,
-html[data-ml-native="on"] #ui-bar-toggle,
 html[data-ml-native="on"] #ui-bar-history button,
 html[data-ml-native="on"] .ml-native-entry {
   transition: transform .1s ease, filter .12s ease, box-shadow .12s ease;
@@ -5577,7 +5580,6 @@ html[data-ml-native="on"] #passages > :not(.passage) button:active,
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button:active,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"] #overlayButtons button:active,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"] #menu button:active,
-html[data-ml-native="on"] #ui-bar-toggle:active,
 html[data-ml-native="on"] #ui-bar-history button:active {
   transform: scale(.972);
   filter: brightness(1.12);
@@ -5643,7 +5645,6 @@ html[data-ml-native="on"] #passages > :not(.passage) button:active,
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button:active,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"] #overlayButtons button:active,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"] #menu button:active,
-html[data-ml-native="on"] #ui-bar-toggle:active,
 html[data-ml-native="on"] #ui-bar-history button:active,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group:active,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group.mln-is-pressed,
@@ -6518,4 +6519,62 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
    颜色与内容区同一个主题变量。 */
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayTitle {
   background-color: var(--mln-bg, #0B0D10) !important;
+}
+
+
+/* ============================================================================
+   模组作弊（CheatExtended）面板：主题只接「底色 + 按钮」
+   ----------------------------------------------------------------------------
+   口径：作弊面板跟主题走，但只覆盖背景与按钮；关闭键与关闭流程原样保留，
+   也不加覆盖层（本段不写 position / inset / z-index / 伪元素），确保面板内容
+   与 ✕ 始终可见可点。面板几何仍归 CE，这里只写 background / color / border-color。
+   ========================================================================== */
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] {
+  background: var(--mln-bg) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #customOverlayTitle,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #cheat_extended_options {
+  background: var(--mln-bg) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #customOverlayContent {
+  background: var(--mln-surface) !important;
+  color: var(--mln-text) !important;
+}
+
+/* CE 自带的分区底板让给面板底，避免一层套一层深色块（只清底色，不加框）。 */
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #CE_settingsDiv,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .CEDISPLAY,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .CEbuttonBar {
+  background: transparent !important;
+}
+
+/* 按钮与页签：只换底色 / 描边 / 字色；关闭键（原生与 CE 自带）一律不选。 */
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] button:not(.CE-close-btn):not(.customOverlayClose),
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .CEtab:not(.CE-close-btn):not(.customOverlayClose) {
+  background: var(--mln-surface-2) !important;
+  border-color: var(--mln-border-strong) !important;
+  color: var(--mln-text) !important;
+}
+
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] button:not(.CE-close-btn):not(.customOverlayClose):hover,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .CEtab:not(.CE-close-btn):not(.customOverlayClose):hover {
+  background: var(--mln-surface-3) !important;
+  color: var(--mln-accent) !important;
+}
+
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] button:not(.CE-close-btn):not(.customOverlayClose):active,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .CEtab:not(.CE-close-btn):not(.customOverlayClose):active {
+  border-color: var(--mln-accent) !important;
+}
+
+/* 选中页签：CE 用 .CEtabSelected；只描边与字色跟随强调色。 */
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #cheat_extended_options .CEtabSelected,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #cheat_extended_options .CEtabSelected:hover {
+  background: var(--mln-surface-3) !important;
+  border-color: var(--mln-accent) !important;
+  color: var(--mln-accent) !important;
 }

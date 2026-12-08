@@ -11,7 +11,7 @@ const css = fs.readFileSync(cssPath, "utf8");
 const SCOPE = 'html[data-ml-native="on"] #phone-popup-container .phone-popup > .customOverlayClose';
 
 test("DolSmartPhone 弹窗关闭键命中 24px 作用域覆盖，且排在 44px 通用规则之后", () => {
-  const generic = css.indexOf('html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose {');
+  const generic = css.indexOf('html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose');
   const scoped = css.indexOf(SCOPE + " {");
   assert.ok(generic >= 0, "缺少灯台通用 .customOverlayClose 规则");
   assert.ok(scoped >= 0, "缺少 DolSmartPhone 弹窗作用域覆盖");

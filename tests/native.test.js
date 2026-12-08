@@ -989,7 +989,7 @@ test("CE 被系统返回键直接关掉后，下一次触摸也要撤掉抬层�
   assert.equal(w.document.getElementById("customOverlayContainer").hasAttribute("data-mln-ce-host"), false);
 });
 
-test("CE 关闭：遮挡层吞掉 pointerdown 时不再按坐标误判，真实按钮仍可关", async () => {
+test("CE 关闭：关闭键被遮挡层吞掉时按落点兜底收层，落点在外不误关", async () => {
   const { w } = createEnv();
   await tick(w);
   openOptions(w);
@@ -998,14 +998,8 @@ test("CE 关闭：遮挡层吞掉 pointerdown 时不再按坐标误判，真实�
   const content = w.document.getElementById("customOverlayContent");
   title.innerHTML =
     '<div id="cheat_extended_options"><button class="CEtabSelected">状态</button></div>' +
-    '<button class="CE-close-btn" onclick="ceCloseNative()">✖</button>';
+    '<button class="CE-close-btn">✖</button>';
   content.innerHTML = '<div id="CE_settingsDiv"><p>模组作弊</p></div>';
-  let closed = 0;
-  w.ceCloseNative = function () {
-    closed++;
-    overlay.classList.add("hidden");
-    overlay.parentNode.classList.add("hidden");
-  };
   await tick(w, 400);
 
   const btn = title.querySelector(".CE-close-btn");
@@ -1013,6 +1007,8 @@ test("CE 关闭：遮挡层吞掉 pointerdown 时不再按坐标误判，真实�
   const blocker = w.document.createElement("div");
   blocker.id = "ce-blocker";
   overlay.parentNode.appendChild(blocker);
+
+  /* 遮罩吞掉 pointerdown：落点仍压在可见 ✕ 上，必须按矩形兜底收层。 */
   blocker.dispatchEvent(new w.MouseEvent("pointerdown", {
     bubbles: true,
     cancelable: true,
@@ -1025,13 +1021,26 @@ test("CE 关闭：遮挡层吞掉 pointerdown 时不再按坐标误判，真实�
     clientX: 122,
     clientY: 122
   }));
-  await tick(w, 20);
-  assert.equal(closed, 0, "普通遮挡层点击不得被坐标兜底误判成关闭");
-  assert.ok(!overlay.classList.contains("hidden"), "面板不能被误关");
+  await tick(w, 260);
+  assert.ok(overlay.classList.contains("hidden"), "落点在关闭键上时，事件被截走也要能关");
 
-  btn.dispatchEvent(new w.Event("click", { bubbles: true, cancelable: true }));
-  assert.equal(closed, 1, "真实关闭按钮仍必须能关");
-  assert.ok(overlay.classList.contains("hidden"));
+  /* 同一条遮罩，落点离开 ✕ 矩形就不得误关。 */
+  overlay.classList.remove("hidden");
+  overlay.parentNode.classList.remove("hidden");
+  blocker.dispatchEvent(new w.MouseEvent("pointerdown", {
+    bubbles: true,
+    cancelable: true,
+    clientX: 320,
+    clientY: 600
+  }));
+  blocker.dispatchEvent(new w.MouseEvent("click", {
+    bubbles: true,
+    cancelable: true,
+    clientX: 320,
+    clientY: 600
+  }));
+  await tick(w, 260);
+  assert.ok(!overlay.classList.contains("hidden"), "落点不在关闭键上时不得被坐标兜底误关");
 });
 
 test("CE 关闭：✖ 类名不一致时不再按右上角坐标兜底", async () => {
