@@ -6080,6 +6080,12 @@ html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[
   background: transparent;
 }
 
+/* 选项名独立成列：长说明卡片里 flex 会把名称压成竖排，先锁住名称宽度。 */
+html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] > span:first-child {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[type="radio"]:checked {
   border-color: var(--mln-accent);
   background: radial-gradient(circle at 50% 50%, var(--mln-accent) 0 3px, transparent 3.4px);

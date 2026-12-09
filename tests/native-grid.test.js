@@ -44,6 +44,32 @@ test("单选组双列：同名 radio 在共同容器内铺 grid，写 cell/col �
   assert.equal(w.document.getElementById("h-long").getAttribute("data-ml-radio-col"), "1");
 });
 
+test("长文本单选组保持整行：中文背景说明不铺 grid、不写 cell", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const p = w.document.querySelector("#passages .passage");
+  p.innerHTML =
+    '<div id="bg" class="settingsToggleItemWide">' +
+    '<span class="gold">角色背景：</span><br>' +
+    '<label id="bg-del"><span class="teal">坏学生</span> <input type="radio" name="radiobutton-background" checked> - 你的行为深受其他学生欢迎，但老师们对你有点意见。</label><br>' +
+    '<label id="bg-nerd"><span class="teal">书呆子</span> <input type="radio" name="radiobutton-background"> - 成绩优秀，但经常被欺负。<span class="red">（选择此特质将无法获得“不合群的飞蛾”成就）</span></label><br>' +
+    "</div>";
+  w.MapleLanternNative.refresh();
+  await tick(w);
+
+  const bg = w.document.getElementById("bg");
+  assert.equal(bg.hasAttribute("data-ml-radio-grid"), false,
+    "长文本组铺两列会把说明挤成窄条，必须保持整行");
+  assert.equal(bg.querySelectorAll("[data-ml-radio-cell='1']").length, 0,
+    "整行布局不需要 cell 标记；否则 50% 宽度会把卡片重新挤到一列");
+  assert.equal(bg.querySelectorAll("[data-ml-radio-col]").length, 0,
+    "整行布局不写列标记");
+  const rootBreaks = Array.from(bg.childNodes).filter((node) => node.nodeType === 1 && node.tagName === "BR");
+  assert.equal(rootBreaks.length, 0, "组级 <br> 要移除，避免整行卡片之间多出空行");
+  assert.equal(w.document.getElementById("bg-del").getAttribute("data-ml-radio-row"), "1",
+    "选项仍然保留单选行标记");
+});
+
 test("单选组双列：同一容器内两组不同名 radio 视为 mixed，不铺 grid", async () => {
   const { w } = createEnv();
   await tick(w);

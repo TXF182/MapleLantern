@@ -3,7 +3,7 @@
 > 生成：2026-12-09 / 版本 **1.9.3**（行号锚点以 1.6.0 源码为准；1.5.1–1.5.13 的细分行号保留作历史，大改后按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
-> **1.9.3 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 21 个 `*.test.js`；图库 1.9.0 独立版本（121+121）；全量测试以当轮输出为准。1.8.0 的历史扫描口径保留在发布记录。
+> **1.9.3 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 21 个 `*.test.js`；图库 1.9.1 独立版本（121+121）；全量测试以当轮输出为准。1.8.0 的历史扫描口径保留在发布记录。
 
 ## 0. 模块总览（加载顺序 = boot.json `scriptFileList`）
 
@@ -385,6 +385,7 @@
 | 自定义外观四道判据 + CSP | KNOWLEDGE.md §7.2/7.3 |
 | 布景九层 / 地点链 / `$bus` 三档 / PASSAGE_MAP | KNOWLEDGE.md 顶部 1.5.11–1.5.14 记录；`docs/COVERAGE.md` |
 | 布景图库 121+121 / 前景安全区 `x=86–237` | `docs/FOREGROUND-STYLE.md` |
+| 背景规格校验 / 写实图程序像素化 | `docs/background-style/validate_background.py`；`tools/pixelize-backgrounds.py`（默认 216×194/64 色）；规范 `docs/background-style/BACKGROUND-STYLE.md` |
 | 图库包三态（ready/partial/missing）与重试门控 | `src/deco-panel.js:659/733`；`tools/deco-pack-probe.js` |
 | 原生层开关 + CE 共存 | KNOWLEDGE.md §8 / ERR-20261115-002/003 |
 | 错误台账全集 | KNOWLEDGE.md §6 |

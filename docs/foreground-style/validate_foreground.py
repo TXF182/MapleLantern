@@ -52,6 +52,9 @@ class Result:
         self.ok = False
         self.errors.append(msg)
 
+    def warn(self, msg: str) -> None:
+        self.warnings.append(msg)
+
 
 def _check_frame(a: np.ndarray, offset: int, r: Result, label: str) -> None:
     frame_alpha = a[:, offset : offset + FRAME_W, 3]
@@ -70,6 +73,16 @@ def _check_frame(a: np.ndarray, offset: int, r: Result, label: str) -> None:
     r.meta[f"{label}_opaque_ratio"] = round(opaque_ratio, 4)
     if opaque_ratio > MAX_OPAQUE_RATIO:
         r.fail(f"{label}: opaque ratio {opaque_ratio:.1%} > {MAX_OPAQUE_RATIO:.0%}")
+
+    # Slot semantics: left main band 0..85, right optional side band 238..255.
+    left = frame_alpha[:, :SAFE_X0]
+    right = frame_alpha[:, SAFE_X1:]
+    left_px = int((left == 255).sum())
+    right_px = int((right == 255).sum())
+    r.meta[f"{label}_left_ratio"] = round(float((left == 255).mean()), 4)
+    r.meta[f"{label}_right_ratio"] = round(float((right == 255).mean()), 4)
+    if left_px == 0:
+        r.warn(f"{label}: left main band empty (most foregrounds anchor on the left)")
 
 
 def _check_frame_diff(f0: np.ndarray, f1: np.ndarray, r: Result, allow_animated: bool) -> None:
@@ -172,8 +185,10 @@ def main(argv: List[str] | None = None) -> int:
         print("no input files", file=sys.stderr)
         return 2
 
-    allow = {os.path.basename(x.strip()) for x in args.animated_allow.split(",") if x.strip()}
-    results = [validate(p, allow_animated=os.path.basename(p) in allow) for p in files]
+    allow = {os.path.splitext(os.path.basename(x.strip()))[0]
+             for x in args.animated_allow.split(",") if x.strip()}
+    results = [validate(p, allow_animated=os.path.splitext(os.path.basename(p))[0] in allow)
+               for p in files]
     if args.json:
         print(json.dumps([r.__dict__ for r in results], ensure_ascii=False, indent=2))
     else:
