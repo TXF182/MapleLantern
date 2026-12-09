@@ -7,7 +7,7 @@
 
 | 上游版本 | 本机材料 | 验证方式 | 结论 |
 |---|---|---|---|
-| 0.5.12.13 | `DoL-Project\game\Degrees of Lewdity.html`，64,576,232 B，SHA256 `9ecc02d91e481054bed564a4fe1975dd5c2e38edc051e9fac350ae5bebe282a5` | 真实 `file://` + ModLoader Neo 安装主包+图库包；`deco-pack-probe`；`check_ui_mod.py` | PASS：双包可装、7 页签、9 层、图库 106+106、透明度/本地图/320+140 页签探针通过 |
+| 0.5.12.13 | `DoL-Project\game\Degrees of Lewdity.html`，64,576,232 B，SHA256 `9ecc02d91e481054bed564a4fe1975dd5c2e38edc051e9fac350ae5bebe282a5` | 真实 `file://` + ModLoader Neo 安装 1.9.4 主包 + 1.9.0 图库包；`deco-pack-probe`；`check_ui_mod.py` | PASS：双包可装、7 页签、9 层、图库 121+121、透明度/本地图/320+140 页签探针通过；1.9.4 实跑全项 PASS、pageErrors 0 |
 | 0.5.13.7 | `DoL-Project\DoL-5137-text-extract\output\passages.json`，16,455 passage 文本；无完整可运行 HTML | `tests\ui-compat-0513.test.js` 契约（滚动条/农业 details/单选组/肤色滑杆选择器）+ 六源版本/依赖断言 | CONTRACT ONLY：选择器与样式契约通过；未在 0.5.13.7 完整页面跑真实 DOM |
 | 0.5.13.8 | `DoL-ModLoader-Neo-0.5.13.8-v1.0.7.html`，66,808,443 B，SHA256 `5793c52633e264081c6af0e82f6458e6c965923e5e04019844af1ed64b42be1d` | 真实 `file://` + ModLoader Neo v1.0.7（Chromium 146）安装 1.9.3 主包 + 1.9.0 图库包；`tests/loader-neo-107.test.js`；390×844 / 1280×900 布局量测 | PASS：双包可装、7 页签、图库 `Background 121 / Foreground 121`、Thug 映射与缩略图 512×256；管理器 / 悬浮球零改写；手机抽屉预留 76px 安全带，底栏与悬浮球不重叠；桌面 1280×900 不留白 |
 | 0.5.14.x | 无本机完整包 | `GameVersion >=0.5.12.13 && <0.5.14.0` 明确拒绝 | 不声称支持 |
@@ -19,7 +19,7 @@
 - 复现：432 CSS px 视口下，修复前单选组为两列 `177px 177px`，所有选项落在右列 `x=220`；修复后容器恢复整行，选项 `x=35`、宽 362。
 - 回归：中文背景组写入 `tests/native-grid.test.js`；`tests/ui-compat-0513.test.js` 增加选项名单行契约；全量测试以当轮输出为准。
 - 边界：1.9.4 未重跑 0.5.13.8 整包实机；场景映射与图库未改，0.5.13.8 的整包 PASS 记录仍对应 1.9.3。
-- 兼容记录：0.5.12.13 的 121+121 图库尚未实机回归；矩阵中该行的 106+106 是旧基线。
+- 兼容记录：0.5.12.13 已用 1.9.4 主包 + 1.9.0 图库包实跑双包探针，121+121 通过；旧 106+106 记录已由本轮替换。
 
 ## 2. 启动锚点（canary）
 
