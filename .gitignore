@@ -10,3 +10,6 @@ tests/fmt/
 tests/fixtures/
 .ml-verify/
 
+
+__pycache__/
+*.pyc
