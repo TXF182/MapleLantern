@@ -106,6 +106,7 @@
 | KG-PIT-PASSAGE | 室内借用页同 location | 车站/施粥所/警局办公室与几百个室内页共用 `$location`，只能按 passage 名命中；`underground dance` 同理 |
 | KG-PIT-PACKSTATE | 图库包三态 | ready/partial/missing；missing 时缩略图不阻塞面板、重试入口只在非 ready 显示；`deco-panel.js:654/728` |
 | KG-PIT-FGSAFE | 前景中央压人物 | 前景中央 `x=86–237` alpha 必须为 0；新增前景先跑 `validate_foreground.py`，动画帧走 `--animated-allow` 白名单 |
+| KG-PIT-BGSTYLE | 背景规格与像素化 | 背景 512×256 双帧、二值 alpha、内容矩形 `x=32–247/y=0–193`；校验 `docs/background-style/validate_background.py`；写实图走 `tools/pixelize-backgrounds.py`（默认 216×194/64 色；128×115/32 颗粒过粗、192×172/48 有压缩感、80 色偏写实，均已弃用）；昼夜/天气变体由滤镜层承担，不另出背景图 |
 
 ### 1.5 验证（VLD）
 

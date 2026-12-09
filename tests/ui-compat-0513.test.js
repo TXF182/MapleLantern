@@ -39,13 +39,13 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.9.4，图库 1.9.0，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
+test("0.5.13 适配版本：六源同步 1.9.4，图库 1.9.1，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
   assert.equal(boot.version, "1.9.4");
   assert.match(core, /var VERSION = "1\.9\.4"/);
   assert.match(dossier, /var VERSION = "1\.9\.4"/);
   assert.match(deco, /var VERSION = "1\.9\.4"/);
-  assert.equal(packBoot.version, "1.9.0", "图库包随新场景升到 1.9.0");
-  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.0/);
+  assert.equal(packBoot.version, "1.9.1", "图库包随新场景升到 1.9.1");
+  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.1/);
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.ok(gv, "缺少 GameVersion 依赖");
@@ -54,7 +54,7 @@ test("0.5.13 适配版本：六源同步 1.9.4，图库 1.9.0，GameVersion 覆�
   const packGv = packBoot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.equal(packGv.version, GAME_RANGE, "图库包同样要放行 0.5.13.x");
   const ml = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
-  assert.equal(ml.version, ">=1.9.0", "图库包对本体的最低版本必须同步");
+  assert.equal(ml.version, ">=1.9.1", "图库包对本体的最低版本必须同步");
 
   assert.ok(satisfiesGameRange("0.5.12.13"), "旧版 0.5.12.13 仍需放行，避免升级后旧端掉包");
   assert.ok(satisfiesGameRange("0.5.13.7"), "0.5.13.7 本地官方包必须放行");
