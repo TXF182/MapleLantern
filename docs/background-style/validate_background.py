@@ -85,14 +85,19 @@ def _check_frame(a: np.ndarray, offset: int, r: Result, label: str) -> None:
     fa = frame[:, :, 3]
     opaque = fa == 255
 
-    outside = np.zeros((FRAME_H, FRAME_W), dtype=bool)
-    outside[CONTENT_Y0:CONTENT_Y1, :CONTENT_X0] = True
-    outside[CONTENT_Y0:CONTENT_Y1, CONTENT_X1:FRAME_W] = True
-    outside[CONTENT_Y1:, :] = True
-    if (fa[outside] > 0).any():
-        bad = int((fa[outside] > 0).sum())
-        r.fail(f"{label}: {bad} px outside content rect "
-               f"x={CONTENT_X0}..{CONTENT_X1 - 1}, y={CONTENT_Y0}..{CONTENT_Y1 - 1}")
+    # 两种合法口径：留边 framed（内容矩形）与满幅 full（整帧不透明）。
+    # 满幅是 1.7.0 起的 23 张历史满幅场景；游戏 #img 视口 216x192 自己裁边。 
+    full_bleed = bool((fa == 255).all())
+    r.meta[f"{label}_layout"] = "full" if full_bleed else "framed"
+    if not full_bleed:
+        outside = np.zeros((FRAME_H, FRAME_W), dtype=bool)
+        outside[CONTENT_Y0:CONTENT_Y1, :CONTENT_X0] = True
+        outside[CONTENT_Y0:CONTENT_Y1, CONTENT_X1:FRAME_W] = True
+        outside[CONTENT_Y1:, :] = True
+        if (fa[outside] > 0).any():
+            bad = int((fa[outside] > 0).sum())
+            r.fail(f"{label}: {bad} px outside content rect "
+                   f"x={CONTENT_X0}..{CONTENT_X1 - 1}, y={CONTENT_Y0}..{CONTENT_Y1 - 1}")
 
     # Palette budget.
     rgb = frame[:, :, :3][opaque]
@@ -141,7 +146,8 @@ def validate(path: str, strict_palette: bool = False) -> Result:
     alpha = a[:, :, 3]
     r.meta["alpha_min"] = int(alpha.min())
     r.meta["alpha_max"] = int(alpha.max())
-    if int(alpha.min()) != 0:
+    # 满幅口径整帧不透明，允许没有 alpha=0 的像素；留边口径必须有透明区。
+    if int(alpha.min()) != 0 and not bool((alpha == 255).all()):
         r.fail("alpha minimum is not 0 (image may be fully opaque)")
     if int(alpha.max()) != 255:
         r.fail("alpha maximum is not 255 (no fully opaque pixels)")
