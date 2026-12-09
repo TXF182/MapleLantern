@@ -1,5 +1,7 @@
 # DoL 0.5.13.8 新场景图库取证
 
+> 1.9.4 仅修角色创建长说明选项布局，场景映射与图库未变；本文 1.9.3 的实机记录仍是场景基线。
+
 > 对照材料：`DoL_0.5.12.13_vs_0.5.13.8_差异报告`（整合包为 `0.5.13.8 + 中文汉化 + goose-f + mysterious`，版本页显示 SNEAKY BUILD，无法严格区分官方与 goose/mysterious 改动）与 `DoL-ModLoader-Neo-0.5.13.8-v1.0.7.html`（66,808,443 B，SHA256 `5793c52633e264081c6af0e82f6458e6c965923e5e04019844af1ed64b42be1d`）。从 HTML 提取全部 `<tw-passagedata>` 得 16,456 条 passage、32,885,988 字符；`$location` 共 72 个取值，没有新增 `mine` / `scriptorium` / `library` / `helicopter` 独立 location，因此新场景大多要靠 passage 名接线。
 
 ## 新增图库键

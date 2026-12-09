@@ -39,11 +39,11 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.9.3，图库 1.9.0，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
-  assert.equal(boot.version, "1.9.3");
-  assert.match(core, /var VERSION = "1\.9\.3"/);
-  assert.match(dossier, /var VERSION = "1\.9\.3"/);
-  assert.match(deco, /var VERSION = "1\.9\.3"/);
+test("0.5.13 适配版本：六源同步 1.9.4，图库 1.9.0，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
+  assert.equal(boot.version, "1.9.4");
+  assert.match(core, /var VERSION = "1\.9\.4"/);
+  assert.match(dossier, /var VERSION = "1\.9\.4"/);
+  assert.match(deco, /var VERSION = "1\.9\.4"/);
   assert.equal(packBoot.version, "1.9.0", "图库包随新场景升到 1.9.0");
   assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.0/);
 
@@ -82,6 +82,8 @@ test("0.5.13 农业下拉 / 单选组 / 肤色滑杆：控件命中且保持 44p
   assert.match(nativeCss, /label\[data-ml-radio-row="1"\]/, "缺少单选组 label 命中标记");
   assert.match(nativeCss, /label\[data-ml-radio-row="1"\][^}]*min-height:\s*44px/s,
     "单选行必须保留 44px 触控区");
+  assert.match(nativeCss, /label\[data-ml-radio-row="1"\] > span:first-child\s*\{[^}]*white-space:\s*nowrap/s,
+    "长说明卡片里的选项名不得被 flex 挤成竖排");
   assert.match(nativeCss, /\.skinToneRange[^}]*border-color:\s*var\(--mln-border-strong\)/s,
     "肤色滑杆未接主题边框");
   assert.match(nativeCss, /\.skinToneRange input\[type="range"\]::-webkit-slider-thumb/, "缺少肤色滑杆滑块主题");

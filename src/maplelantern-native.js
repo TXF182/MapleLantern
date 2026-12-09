@@ -900,7 +900,13 @@
        （#listContainer > #leftaction / #rightaction / …）。整体聚合会让
        容器变成 #listContainer 本身而退回单列，所以这里按部位分桶。 */
     var combatList = !!(container.closest && container.closest("#listContainer"));
-    stripRadioChrome(container, true, combatList || (!info.mixed && labels.length >= 2 && !longText));
+    /* 长文本组不铺两列：背景说明这类卡片需要整行可读宽度。这里必须连
+       cell/col 标记一起跳过；只去掉 grid 的话，cell 的 50% 宽度仍会把
+       卡片挤到同一侧（0.5.13.8 角色创建背景页的实际表现）。 */
+    var fullWidth = longText && !combatList;
+    stripRadioChrome(container, true, combatList || fullWidth ||
+      (!info.mixed && labels.length >= 2 && !longText));
+    if (fullWidth) { return; }
     if (combatList && labels.length === 1 && container === labels[0].parentElement) {
       /* 兜底：部位容器里只有一条动作时不必铺 grid。 */
       return;

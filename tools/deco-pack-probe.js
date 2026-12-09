@@ -19,7 +19,7 @@ const PROJECT = path.join(ROOT, "..");
 const GAME = path.join(PROJECT, "game", "Degrees of Lewdity.html");
 const IMPORT = path.join(PROJECT, "game", "mce-mod-import.html");
 const MODE = process.env.ML_MODE === "missing" ? "missing" : "both";
-const MAIN_ZIP = process.env.ML_ZIP || path.join(ROOT, "dist", "MapleLantern-1.9.3.mod.zip");
+const MAIN_ZIP = process.env.ML_ZIP || path.join(ROOT, "dist", "MapleLantern-1.9.4.mod.zip");
 const IMAGE_ZIP = process.env.ML_IMAGE_ZIP || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.9.0.mod.zip");
 const PACKS = MODE === "missing" ? [MAIN_ZIP] : [MAIN_ZIP, IMAGE_ZIP];
 const PROFILE = path.join(os.tmpdir(), "lantern-deco-" + MODE + "-" + Date.now());

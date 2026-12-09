@@ -1,4 +1,4 @@
-# 上游兼容矩阵（MapleLantern 1.9.3）
+# 上游兼容矩阵（MapleLantern 1.9.4）
 
 > 目的：把“支持 0.5.12.13–0.5.13.x”拆成可复查的证据，而不是一句版本区间。
 > 更新：2026-12-09。结论只认本机实际文件、实际测试与探针输出；没有页面/设备的一律标 NOT TESTED。
@@ -12,6 +12,14 @@
 | 0.5.13.8 | `DoL-ModLoader-Neo-0.5.13.8-v1.0.7.html`，66,808,443 B，SHA256 `5793c52633e264081c6af0e82f6458e6c965923e5e04019844af1ed64b42be1d` | 真实 `file://` + ModLoader Neo v1.0.7（Chromium 146）安装 1.9.3 主包 + 1.9.0 图库包；`tests/loader-neo-107.test.js`；390×844 / 1280×900 布局量测 | PASS：双包可装、7 页签、图库 `Background 121 / Foreground 121`、Thug 映射与缩略图 512×256；管理器 / 悬浮球零改写；手机抽屉预留 76px 安全带，底栏与悬浮球不重叠；桌面 1280×900 不留白 |
 | 0.5.14.x | 无本机完整包 | `GameVersion >=0.5.12.13 && <0.5.14.0` 明确拒绝 | 不声称支持 |
 | Android / iOS 真机 | 无设备 | Edge/Playwright 视口模拟（320/390/1280） | SIMULATOR ONLY：不能当真实 WebView 结论 |
+
+## 1.1 1.9.4 UI 修复的验证边界
+
+- 材料：用户上传的 0.5.13.8 角色创建截图（864×1920）；当前 Windows 工作机未找到 0.5.13.8 完整 HTML，结构按 0.5.12.13 与 0.5.13.7 的同一角色背景段落复核。
+- 复现：432 CSS px 视口下，修复前单选组为两列 `177px 177px`，所有选项落在右列 `x=220`；修复后容器恢复整行，选项 `x=35`、宽 362。
+- 回归：中文背景组写入 `tests/native-grid.test.js`；`tests/ui-compat-0513.test.js` 增加选项名单行契约；全量测试以当轮输出为准。
+- 边界：1.9.4 未重跑 0.5.13.8 整包实机；场景映射与图库未改，0.5.13.8 的整包 PASS 记录仍对应 1.9.3。
+- 兼容记录：0.5.12.13 的 121+121 图库尚未实机回归；矩阵中该行的 106+106 是旧基线。
 
 ## 2. 启动锚点（canary）
 
@@ -48,8 +56,8 @@ cd C:\Users\27352\Doubao\chats\2026-10-19\new-chat\DoL-Project\MapleLantern
 node --test tests\*.test.js
 node tools\version-check.js
 node tools\deco-pack-probe.js
-set ML_GAME=<0.5.13.8 单文件 HTML> && set ML_ZIP=dist\MapleLantern-1.9.3.mod.zip && node tools\loader-neo-smoke.js
-python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\MapleLantern-1.9.3.mod.zip
+set ML_GAME=<0.5.13.8 单文件 HTML> && set ML_ZIP=dist\MapleLantern-1.9.4.mod.zip && node tools\loader-neo-smoke.js
+python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\MapleLantern-1.9.4.mod.zip
 pwsh .\pack.ps1 -Force
 ```
 
