@@ -44,8 +44,8 @@ test("0.5.13 适配版本：六源同步 1.9.10，图库 1.9.7，GameVersion 覆
   assert.match(core, /var VERSION = "1\.9\.10"/);
   assert.match(dossier, /var VERSION = "1\.9\.10"/);
   assert.match(deco, /var VERSION = "1\.9\.10"/);
-  assert.equal(packBoot.version, "1.9.7", "图库包 23 张前景重画升到 1.9.7");
-  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.7/);
+  assert.equal(packBoot.version, "1.9.8", "图库包内容区口径 1.9.8");
+  assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.8/);
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");
   assert.ok(gv, "缺少 GameVersion 依赖");
