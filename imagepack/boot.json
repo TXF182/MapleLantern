@@ -1,6 +1,6 @@
 {
   "name": "MapleLantern-ImagePack",
-  "version": "1.9.5",
+  "version": "1.9.6",
   "nickName": "灯台 · 布景图库（全彩 1×）",
   "scriptFileList_inject_early": [],
   "scriptFileList": [],
@@ -272,7 +272,7 @@
     },
     {
       "modName": "MapleLantern",
-      "version": ">=1.9.5"
+      "version": ">=1.9.6"
     },
     {
       "modName": "ModLoader DoL ImageLoaderHook",
