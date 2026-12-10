@@ -157,7 +157,7 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "1.9.3";
+  var VERSION = "1.9.4";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };
@@ -873,14 +873,15 @@
     return { color: "#ffffff", alpha: 1, blend: "multiply" };
   }
 
-  /* 雾：原版 FogGeneration 的 0–1 浓度，只在高浓度时给一层极淡灰白，
-     低浓度（默认晴天也有 0.1 左右）不参与，免得画面整体发灰。 */
+  /* 雾：只在真正的大雾（fog > 0.4）给一层很淡的灰，
+     上限 0.12、底色压到 70% 中性灰——旧版 0.15 阈值 + 80% 亮灰 + 0.3 上限
+     在 screen 下会把中间调抬白，新图本身更亮，泛白就更明显。 */
   function filterVeil(w) {
-    var alpha = Math.max(0, w.fog - 0.15) * 0.4;
-    if (w.precipitation === "snow") alpha += 0.05;
-    alpha = Math.min(0.3, alpha);
+    var alpha = Math.max(0, w.fog - 0.4) * 0.2;
+    if (w.precipitation === "snow") alpha += 0.04;
+    alpha = Math.min(0.12, alpha);
     if (alpha < 0.01) return null;
-    return { color: "hsl(210, 12%, 80%)", alpha: alpha, blend: "screen" };
+    return { color: "hsl(210, 10%, 70%)", alpha: alpha, blend: "screen" };
   }
 
   function filterStrength(vars) {

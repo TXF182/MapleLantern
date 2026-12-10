@@ -638,20 +638,31 @@ test("滤镜：雪天改用 screen 冷白，雾天叠低浓度灰白 veil", () =
   assert.ok(s.alpha > 0.2 && s.alpha < 0.3, "冷白染色应在 0.2–0.3");
   assert.equal(s.brightness, -0.1, "雪天亮度最多 -0.1");
   assert.ok(s.veil && s.veil.blend === "screen", "雪天要带 veil");
-  assert.ok(s.veil.alpha > 0.05 && s.veil.alpha <= 0.3);
+  assert.ok(s.veil.alpha >= 0.03 && s.veil.alpha <= 0.12, "雪天 veil 也要压到 0.12 上限内");
 
   const foggy = D.computeOverlay(Object.assign({}, base, {
     Weather: { skyState: "day", name: "lightClouds", fog: 0.8, current: () => ({ name: "lightClouds", darkenFactor: { sky: 0 } }) }
   }));
   const f = foggy.decoration_background1;
   assert.ok(f.veil, "雾浓度 0.8 必须产生 veil");
-  assert.equal(f.veil.alpha, 0.26, "(0.8-0.15)*0.4 = 0.26");
+  assert.equal(f.veil.alpha, 0.08, "(0.8-0.4)*0.2 = 0.08");
   assert.equal(f.veil.blend, "screen");
+  assert.equal(f.veil.color, "hsl(210, 10%, 70%)", "veil 底色必须是 70% 中性灰，不能再是高亮灰白");
 
   const clear = D.computeOverlay(Object.assign({}, base, {
     Weather: { skyState: "day", name: "lightClouds", fog: 0.1, current: () => ({ name: "lightClouds", darkenFactor: { sky: 0 } }) }
   }));
   assert.equal(clear.decoration_background1.veil, null, "默认低雾不应给 veil");
+
+  const threshold = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "lightClouds", fog: 0.4, current: () => ({ name: "lightClouds", darkenFactor: { sky: 0 } }) }
+  }));
+  assert.equal(threshold.decoration_background1.veil, null, "0.4 及以下属于普通阴天，不得泛白");
+
+  const dense = D.computeOverlay(Object.assign({}, base, {
+    Weather: { skyState: "day", name: "lightClouds", fog: 1, current: () => ({ name: "lightClouds", darkenFactor: { sky: 0 } }) }
+  }));
+  assert.equal(dense.decoration_background1.veil.alpha, 0.12, "浓雾也得封在 0.12 上限");
 });
 
 test("滤镜：强度百分比同时缩放染色、亮度与 veil", () => {
@@ -665,7 +676,7 @@ test("滤镜：强度百分比同时缩放染色、亮度与 veil", () => {
   const o = D.computeOverlay(env).decoration_background1;
   assert.equal(o.alpha, 0.3);
   assert.equal(o.brightness, -0.35);
-  assert.equal(o.veil.alpha, 0.13);
+  assert.equal(o.veil.alpha, 0.04, "(0.8-0.4)*0.2*50% = 0.04");
 });
 
 test("滤镜过渡：mixOverlay 只插值 α/亮度，颜色切换靠淡入", () => {

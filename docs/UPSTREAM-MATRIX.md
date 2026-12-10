@@ -1,4 +1,4 @@
-# 上游兼容矩阵（MapleLantern 1.9.3）
+# 上游兼容矩阵（MapleLantern 1.9.4）
 
 > 目的：把“支持 0.5.12.13–0.5.13.x”拆成可复查的证据，而不是一句版本区间。
 > 更新：2026-12-09。结论只认本机实际文件、实际测试与探针输出；没有页面/设备的一律标 NOT TESTED。
@@ -48,8 +48,8 @@ cd C:\Users\27352\Doubao\chats\2026-10-19\new-chat\DoL-Project\MapleLantern
 node --test tests\*.test.js
 node tools\version-check.js
 node tools\deco-pack-probe.js
-set ML_GAME=<0.5.13.8 单文件 HTML> && set ML_ZIP=dist\MapleLantern-1.9.3.mod.zip && node tools\loader-neo-smoke.js
-python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\MapleLantern-1.9.3.mod.zip
+set ML_GAME=<0.5.13.8 单文件 HTML> && set ML_ZIP=dist\MapleLantern-1.9.4.mod.zip && node tools\loader-neo-smoke.js
+python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\MapleLantern-1.9.4.mod.zip
 pwsh .\pack.ps1 -Force
 ```
 

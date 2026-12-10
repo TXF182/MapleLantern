@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.3");
+  assert.equal(boot.version, "1.9.4");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1613,7 +1613,7 @@ test("滤镜 1.6.5：天气参数化、雪雾混合、强度滑杆与过渡都�
   assert.match(decoCore, /current\.darkenFactor\.sky/, "未知天气要读原版 darkenFactor.sky 推算亮度");
   assert.match(decoCore, /w\.precipitation === "snow"[\s\S]{0,120}?blend: "screen"/,
     "雪天必须用 screen 冷白，不能 multiply 压黑");
-  assert.match(decoCore, /function filterVeil\(w\)[\s\S]{0,260}?Math\.max\(0, w\.fog - 0\.15\)/,
+  assert.match(decoCore, /function filterVeil\(w\)[\s\S]{0,400}?Math\.max\(0, w\.fog - 0\.4\)[\s\S]{0,160}?Math\.min\(0\.12, alpha\)/,
     "雾必须按浓度阈值出 veil，默认低雾不参与");
   assert.match(decoCore, /function filterStrength\(vars\)[\s\S]{0,200}?decoFilterStrength/,
     "强度必须从存档变量读并归一到 0–1");
