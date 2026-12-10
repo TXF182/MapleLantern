@@ -6528,6 +6528,32 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
 }
 
 
+/* 模组作弊 / CE 面板滚动兜底（1.9.8，QQ 群反馈「划不下去」）：
+   CE 打开时按当时视口算死面板高度，灯台把字号与行高调大后内容更高，
+   面板底边落到屏幕外；弹层打开时正文不滚，整页又是 overflow:hidden，
+   于是下半截永远划不到。这里只钉「面板不高过视口 + 内容区自己滚」，
+   不动 CE 自己的分栏与页签布局，也不接管它的配色。 */
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"],
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] {
+  max-height: calc(var(--ml-vh, 100vh) - 20px) !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"] #customOverlayContent,
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"] #cheat_extended_options,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayContent,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #cheat_extended_options,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] .CEDISPLAY {
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
 /* ============================================================================
    模组作弊（CheatExtended）面板：主题只接「底色 + 按钮」
    ----------------------------------------------------------------------------

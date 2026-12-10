@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.7");
+  assert.equal(boot.version, "1.9.8");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1747,4 +1747,14 @@ test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex",
   assert.match(nativeCss,
     /\[data-ml-opt-overlay="1"\] #customOverlay:not\(\[data-mln-ce="1"\]\) #customOverlayTitle \{[^}]*position:\s*relative/,
     "灯台自己的弹层标题层仍保留 relative");
+});
+
+test("1.9.8：模组作弊 / CE 面板钉在视口内且内容区自己滚", () => {
+  const nativeCss = fs.readFileSync(path.join(SRC, "maplelantern-native.css"), "utf8");
+  assert.match(nativeCss, /#customOverlay\[data-mln-cheat="1"\],\s*\nhtml\[data-ml-native="on"\] #customOverlay\[data-mln-ce="1"\] \{/);
+  assert.match(nativeCss, /max-height: calc\(var\(--ml-vh, 100vh\) - 20px\) !important/);
+  for (const sel of ["#customOverlayContent", "#cheat_extended_options", ".CEDISPLAY"]) {
+    assert.ok(nativeCss.includes(sel), "滚动白名单缺 " + sel);
+  }
+  assert.match(nativeCss, /overflow-y: auto !important;\s*\n\s*overflow-x: hidden !important;\s*\n\s*-webkit-overflow-scrolling: touch !important;\s*\n\s*overscroll-behavior: contain;/);
 });
