@@ -2136,6 +2136,14 @@
     var menu = doc.getElementById("cheat_extended_options");
     try { if (overlay) { overlay.classList.add("hidden"); } } catch (e) { /* 旧 WebView 忽略 */ }
     try { if (host) { host.classList.add("hidden"); } } catch (e) { /* ignore */ }
+    /* 1.9.9：只加 .hidden 时，灯台自己那条 display:flex !important 可能把它顶回来，
+       同时容器的 .hidden 也会被后续开层逻辑忽略 —— 表现就是「作弊退出后，属性/社交
+       打得开、✖ 点不动」。这里给两件套补一条带标记的内联 display:none !important，
+       重开时由 clearHardHidden 按标记撤掉，不影响原生自己的隐藏。 */
+    try {
+      if (overlay) { overlay.style.setProperty("display", "none", "important"); overlay.setAttribute("data-mln-hard-hidden", "1"); }
+      if (host) { host.style.setProperty("display", "none", "important"); host.setAttribute("data-mln-hard-hidden", "1"); }
+    } catch (e) { /* 只读样式时忽略 */ }
     /* CE 的菜单可能独立于 #customOverlay；只藏 overlay 会留下一个退不出去的
        面板，这正是 1.7.7 及更早在部分设备上的表现。 */
     try {
@@ -2996,7 +3004,20 @@
     }
   }
 
+  /* 只撤灯台自己打的硬隐藏标记；原生写的内联 display 一律不动。 */
+  function clearHardHidden() {
+    var nodes = [doc.getElementById("customOverlay"), doc.getElementById("customOverlayContainer")];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.getAttribute("data-mln-hard-hidden") !== "1") { continue; }
+      if (el.classList && el.classList.contains("hidden")) { continue; }
+      try { el.style.removeProperty("display"); } catch (e) { /* ignore */ }
+      el.removeAttribute("data-mln-hard-hidden");
+    }
+  }
+
   function markOverlay() {
+    clearHardHidden();
     var overlay = doc.getElementById("customOverlay");
     if (!overlay) { return; }
     var key = overlayKey(overlay);

@@ -1,4 +1,4 @@
-# 灯台 · Lantern（MapleLantern 1.9.8）
+# 灯台 · Lantern（MapleLantern 1.9.9）
 
 - **1.9.4 · 滤镜雾幕收敛**：雾幕阈值 0.15 → 0.4、上限 0.3 → 0.12、底色改 70% 中性灰；解决新图库开滤镜泛白。晴天与普通阴天不再叠 veil。
 - **1.9.3 · 恶棍街景与面包车**：图库扩到 121 对，新增 `thug_street` / `thug_van`，覆盖 0.5.13.8 新增 70 页 `Thug*` 追债/绑架线；`Thug Rent` 仍走 `orphanage`，伏击/上车/转移走车厢，其余走街景；`Nightmare Mine*` 5 页接回 `mine_pit`。图库包升 **1.9.0**。
