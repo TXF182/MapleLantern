@@ -25,13 +25,22 @@ expect("src/core.js", matchVersion("src/core.js", /var VERSION = "([^"]+)"/) ===
 expect("src/dossier-core.js", matchVersion("src/dossier-core.js", /var VERSION = "([^"]+)"/) === v, "VERSION 必须=" + v);
 expect("src/deco-core.js", matchVersion("src/deco-core.js", /var VERSION = "([^"]+)"/) === v, "VERSION 必须=" + v);
 
-/* 图库包独立版本：未改图库时保持当前版本，不随本体升版；本体的依赖下限
-   必须等于图库自己的版本，不能拿本体版本去要求图库。 */
+/* 图库包独立版本：未改图库时保持当前版本，不随本体升版。
+   依赖下限写「图库真正需要的最低本体版本」，不能拿图库自己的版本去要求本体——
+   图库 1.9.11 只需要带 pixelated 补丁的 1.9.10，硬写成 >=1.9.11 会让只装了
+   1.9.10 本体的玩家装不上图库。因此这里校验：下限必须 <= 本体版本。 */
 const pack = JSON.parse(read("imagepack/boot.json"));
 const packVersion = String(pack.version);
 expect("imagepack/boot.json", /^\d+\.\d+\.\d+$/.test(packVersion), "version 必须是 x.y.z，实际=" + packVersion);
 const dep = (pack.dependenceInfo || []).find((d) => d.modName === "MapleLantern");
-expect("imagepack/boot.json", dep && dep.version === ">=" + packVersion, "MapleLantern 依赖必须=>=" + packVersion);
+const depMin = dep && /^>=(\d+\.\d+\.\d+)$/.exec(dep.version);
+const cmpNum = (a, b) => {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
+};
+expect("imagepack/boot.json", !!depMin, "MapleLantern 依赖必须写成 >=x.y.z");
+expect("imagepack/boot.json", depMin && cmpNum(depMin[1], v) <= 0, "MapleLantern 依赖下限 " + (depMin && depMin[1]) + " 不能高于本体版本 " + v);
 expect("imagepack/README.md", read("imagepack/README.md").includes("MapleLantern-ImagePack " + packVersion), "标题必须含 MapleLantern-ImagePack " + packVersion);
 
 expect("README.md", read("README.md").includes("当前版本：**" + v + "**"), "当前版本必须=" + v);
