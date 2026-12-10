@@ -41,10 +41,10 @@ FRAME_W = 256
 FRAME_H = 256
 
 # Per-frame content rectangle (exclusive right/bottom).
-CONTENT_X0 = 0
-CONTENT_X1 = 216
+CONTENT_X0 = 32
+CONTENT_X1 = 248
 CONTENT_Y0 = 0
-CONTENT_Y1 = 192
+CONTENT_Y1 = 194
 
 # Character band inside the content area: keep detail/contrast low here.
 SAFE_X0 = 86
