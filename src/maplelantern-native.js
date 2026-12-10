@@ -2135,20 +2135,46 @@
     } catch (e) { return null; }
   }
 
-  function hideCeLayers() {
-    var overlay = doc.getElementById("customOverlay");
-    var host = doc.getElementById("customOverlayContainer");
-    var menu = doc.getElementById("cheat_extended_options");
-    try { if (overlay) { overlay.classList.add("hidden"); } } catch (e) { /* 旧 WebView 忽略 */ }
-    try { if (host) { host.classList.add("hidden"); } } catch (e) { /* ignore */ }
-    /* 1.9.9：只加 .hidden 时，灯台自己那条 display:flex !important 可能把它顶回来，
-       同时容器的 .hidden 也会被后续开层逻辑忽略 —— 表现就是「作弊退出后，属性/社交
-       打得开、✖ 点不动」。这里给两件套补一条带标记的内联 display:none !important，
-       重开时由 clearHardHidden 按标记撤掉，不影响原生自己的隐藏。 */
+  /* 同一 id 理论上只该有一个节点，但 ModLoader / 重复 overlayReplace 都可能留下
+     第二份。原生 closeOverlay 用 $("#customOverlay") 只命中第一份，用户看到的
+     那份如果正好是后一份，就会「点了没反应、也不报错」。这里一次收全部。 */
+  function overlayNodes() {
+    var out = [];
     try {
-      if (overlay) { overlay.style.setProperty("display", "none", "important"); overlay.setAttribute("data-mln-hard-hidden", "1"); }
-      if (host) { host.style.setProperty("display", "none", "important"); host.setAttribute("data-mln-hard-hidden", "1"); }
-    } catch (e) { /* 只读样式时忽略 */ }
+      var list = doc.querySelectorAll("#customOverlay, #customOverlayContainer");
+      for (var i = 0; i < list.length; i++) { if (out.indexOf(list[i]) === -1) { out.push(list[i]); } }
+    } catch (e) { /* 旧内核退回 id 取第一份 */ }
+    if (!out.length) {
+      var o = doc.getElementById("customOverlay"); if (o) { out.push(o); }
+      var h = doc.getElementById("customOverlayContainer"); if (h) { out.push(h); }
+    }
+    return out;
+  }
+
+  function overlayPanels() {
+    var out = [];
+    try {
+      var list = doc.querySelectorAll("#customOverlay");
+      for (var i = 0; i < list.length; i++) { out.push(list[i]); }
+    } catch (e) { /* ignore */ }
+    if (!out.length) { var o = doc.getElementById("customOverlay"); if (o) { out.push(o); } }
+    return out;
+  }
+
+  function hideCeLayers() {
+    var nodes = overlayNodes();
+    var menu = doc.getElementById("cheat_extended_options");
+    for (var i = 0; i < nodes.length; i++) {
+      try { nodes[i].classList.add("hidden"); } catch (e) { /* 旧 WebView 忽略 */ }
+      /* 1.9.9：只加 .hidden 时，灯台自己那条 display:flex !important 可能把它顶回来，
+         同时容器的 .hidden 也会被后续开层逻辑忽略 —— 表现就是「作弊退出后，属性/社交
+         打得开、✖ 点不动」。这里给两件套补一条带标记的内联 display:none !important，
+         重开时由 clearHardHidden 按标记撤掉，不影响原生自己的隐藏。 */
+      try {
+        nodes[i].style.setProperty("display", "none", "important");
+        nodes[i].setAttribute("data-mln-hard-hidden", "1");
+      } catch (e) { /* 只读样式时忽略 */ }
+    }
     /* CE 的菜单可能独立于 #customOverlay；只藏 overlay 会留下一个退不出去的
        面板，这正是 1.7.7 及更早在部分设备上的表现。 */
     try {
@@ -2203,13 +2229,18 @@
   }
 
   function settleCeClose() {
-    var overlay = doc.getElementById("customOverlay");
+    var panels = overlayPanels();
     var host = doc.getElementById("customOverlayContainer");
     var menu = doc.getElementById("cheat_extended_options");
-    if (layerStillVisible(overlay) || layerStillVisible(host) || layerStillVisible(menu)) {
+    var stuck = layerStillVisible(menu) || layerStillVisible(host);
+    for (var i = 0; i < panels.length; i++) {
+      if (layerStillVisible(panels[i])) { stuck = true; }
+    }
+    if (stuck) {
       hideCeLayers();
     } else {
       /* 原生已经收干净，只把灯台加的抬层/让位标记撤回。 */
+      state.closeError = null;
       restoreCeStyle();
     }
   }
@@ -2222,18 +2253,115 @@
     }, 0);
   }
 
+  /* 1.9.11：原版 closeOverlay() 在 `T.buttons.reset()` 这一步没有任何防御，
+     而 T 是每次 passage 渲染都会重建的临时变量。换 passage 后弹层若被别的模组
+     重新摆出来（或它自己在关闭前先清 T），这一步就抛 TypeError，后面的
+     addClass("hidden") 永远不执行 —— 于是「✕ 点不动、点背景也关不掉」。
+     这里只补一层薄垫：T 在、buttons 没了/形态不对就按当前 DOM 补一个空 Tab。 */
+  function ensureOverlayButtons() {
+    try {
+      if (!window.T || typeof window.Tab !== "function") { return; }
+      var cur = window.T.buttons;
+      if (cur && typeof cur.reset === "function") { return; }
+      var tab = new window.Tab("overlayButtons", "macro-button-selected");
+      try { if (window.jQuery) { tab.tabs = window.jQuery("#overlayTabs").find("button"); } } catch (e) { /* reset 内部会判空 */ }
+      window.T.buttons = tab;
+    } catch (e) { /* 构造失败就不要把关闭链一起拖死 */ }
+  }
+
+  /* 原生抛错/静默失败时的兜底收层，不改原生调用顺序：先让原版跑，跑不动才由这里接管。 */
+  function forceCloseOverlay(reason, err) {
+    state.closeError = ((err && err.message) || reason || "closeOverlay failed").slice(0, 160);
+    try { doc.documentElement.setAttribute("data-mln-close-error", state.closeError); } catch (e) { /* ignore */ }
+    hideCeLayers();
+  }
+
+  function overlayOpenNow() {
+    var panels = overlayPanels();
+    for (var i = 0; i < panels.length; i++) {
+      try {
+        if (!panels[i].classList.contains("hidden") && layerStillVisible(panels[i])) { return true; }
+      } catch (e) { return true; }
+    }
+    return false;
+  }
+
+  /* 包装全局 closeOverlay：内联 onclick 与页签 Close 都走这里。
+     只在“包了一层还是我们”时重包，避免多次 refresh 叠出多层。 */
+  function installCloseOverlayGuard() {
+    var cur = window.closeOverlay;
+    if (typeof cur !== "function") { return; }
+    if (state.closeGuard && cur === state.closeGuard) { return; }
+    var orig = cur;
+    state.origCloseOverlay = orig;
+    var guard = function () {
+      var wasOpen = overlayOpenNow();
+      ensureOverlayButtons();
+      try {
+        var ret = orig.apply(this, arguments);
+        if (wasOpen && overlayOpenNow()) {
+          /* 原生跑完却没关层（被替换成空函数、或提前 return）也要收口。 */
+          state.closeError = state.closeError || "closeOverlay no-op";
+          scheduleCeCloseSettle();
+        }
+        return ret;
+      } catch (e) {
+        forceCloseOverlay("throw", e);
+        return undefined;
+      }
+    };
+    state.closeGuard = guard;
+    try { window.closeOverlay = guard; } catch (e) { /* 只读全局时放弃包装，事件兜底仍在 */ }
+  }
+
+  /* 背景点击：`#customOverlayContainer onclick="closeOverlay()"` 是最短的原生路径，
+     中间没有灯台任何代码。以前灯台只认「关闭键或其矩形」，背景完全没人接，
+     所以原生一抛错就整层锁死（用户实测「点面板外也关不掉」）。 */
+  function isBackdropCloseTarget(ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) { return false; }
+    var panels = overlayPanels();
+    var openPanel = null;
+    for (var i = 0; i < panels.length; i++) {
+      try {
+        if (panels[i].classList.contains("hidden")) { continue; }
+        if (!openPanel) { openPanel = panels[i]; }
+        if (t === panels[i] || panels[i].contains(t)) { return false; }
+      } catch (e) { /* ignore */ }
+    }
+    if (!openPanel) { return false; }
+    try {
+      if (openPanel.getAttribute("data-overlay") === "carriedclothes") { return false; }
+    } catch (e) { return false; }
+    try { if (t.closest("#customOverlay")) { return false; } } catch (e) { return false; }
+    var hosts = [];
+    try {
+      var list = doc.querySelectorAll("#customOverlayContainer");
+      for (var j = 0; j < list.length; j++) { hosts.push(list[j]); }
+    } catch (e) { /* ignore */ }
+    if (!hosts.length) { var h = doc.getElementById("customOverlayContainer"); if (h) { hosts.push(h); } }
+    for (var k = 0; k < hosts.length; k++) {
+      if (hosts[k] === t || hosts[k].contains(t)) { return true; }
+    }
+    return false;
+  }
+
+  function isCloseIntent(ev) {
+    return !!ceCloseTarget(ev) || isBackdropCloseTarget(ev);
+  }
+
   /* window 捕获阶段只记录意图：即使 CE / 宿主在 document 捕获阶段
      stopImmediatePropagation，原生 ✖ 根本收不到这一下，灯台仍能在
      下一拍按 DOM 实际状态兜底。这里绝不 preventDefault / stopPropagation。 */
   function onCeCloseSignal(ev) {
-    if (!ceCloseTarget(ev)) { return; }
+    if (!isCloseIntent(ev)) { return; }
     scheduleCeCloseSettle();
   }
 
   /* 有些 WebView 在 pointerdown/touchstart 被第三方 preventDefault 后不再派发
-     click；松手仍落在关闭键上时，给 click 留 120ms，再按 DOM 状态兜底。 */
+     click；松手仍落在关闭键（或面板外暗区）上时，给 click 留 120ms，再按 DOM 状态兜底。 */
   function onCeCloseRelease(ev) {
-    if (!ceCloseTarget(ev) || state.ceCloseTimer) { return; }
+    if (!isCloseIntent(ev) || state.ceCloseTimer) { return; }
     state.ceCloseTimer = setTimeout(function () {
       state.ceCloseTimer = null;
       settleCeClose();
@@ -2241,7 +2369,7 @@
   }
 
   function onCeCloseClick(ev) {
-    if (!ceCloseTarget(ev)) { return; }
+    if (!isCloseIntent(ev)) { return; }
     /* 冒泡阶段原生 handler 已经先执行；这里同步撤掉抬层/让位标记，
        让正常关闭路径的观感与 1.7.0 一致。层没关掉时再由下一拍兜底。 */
     markCeOpen(false);
@@ -3011,11 +3139,14 @@
 
   /* 只撤灯台自己打的硬隐藏标记；原生写的内联 display 一律不动。 */
   function clearHardHidden() {
-    var nodes = [doc.getElementById("customOverlay"), doc.getElementById("customOverlayContainer")];
+    /* 1.9.11：不再跳过还带 .hidden 的节点。带 .hidden 时撤掉内联 display 也仍然
+       隐藏（CSS 里有 #customOverlay.hidden/:container.hidden 的 !important），
+       而跳过会让「兜底关层后重开」停在 display:none 上，正好是「打不开」。
+       同时按 id 取全部节点，重复 id 的残留也能一起恢复。 */
+    var nodes = overlayNodes();
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (!el || el.getAttribute("data-mln-hard-hidden") !== "1") { continue; }
-      if (el.classList && el.classList.contains("hidden")) { continue; }
       try { el.style.removeProperty("display"); } catch (e) { /* ignore */ }
       el.removeAttribute("data-mln-hard-hidden");
     }
@@ -3025,6 +3156,8 @@
     clearHardHidden();
     var overlay = doc.getElementById("customOverlay");
     if (!overlay) { return; }
+    /* 弹层重新开着就代表这一次关闭已经结束，旧的失败原因不该留到下一轮。 */
+    if (!overlay.classList.contains("hidden")) { state.closeError = null; }
     var key = overlayKey(overlay);
     setAttr(overlay, "data-ml-overlay", key);
     /* CE 标记只对真正的 CE 面板有效。模组作弊页被原版属性/社交页接管后，
@@ -3243,6 +3376,8 @@
 
   function schedule() {
     if (state.disposed || state.pending) { return; }
+    /* closeOverlay 由游戏脚本定义，可能晚于本模组 bind；每拍做一次幂等检查即可接管。 */
+    installCloseOverlayGuard();
     state.pending = true;
     var run = function () {
       state.pending = false;
@@ -3574,6 +3709,7 @@
 
   function bind() {
     installCeCloseGuard();
+    installCloseOverlayGuard();
     doc.addEventListener("passageend", onPassage);
     doc.addEventListener("passagestart", closeCheatOverlayOnPassage);
     try {
@@ -3595,6 +3731,14 @@
 
   function unbind() {
     uninstallCeCloseGuard();
+    /* 只在包装还挂着时还原，避免把玩家/其他模组后来换上的 closeOverlay 顶掉。 */
+    try {
+      if (state.closeGuard && window.closeOverlay === state.closeGuard && state.origCloseOverlay) {
+        window.closeOverlay = state.origCloseOverlay;
+      }
+    } catch (e) { /* 只读全局时忽略 */ }
+    state.closeGuard = null;
+    state.origCloseOverlay = null;
     doc.removeEventListener("passageend", onPassage);
     doc.removeEventListener("passagestart", closeCheatOverlayOnPassage);
     try {
@@ -3645,6 +3789,7 @@
     version: C.VERSION,
     refresh: schedule,
     apply: apply,
+    lastCloseError: function () { return state.closeError || null; },
     destroy: destroy,
     closeNativeOverlay: dismissNativeOverlay,
     compatReport: compatReport,

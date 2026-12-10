@@ -868,3 +868,24 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 验证：背景 121/121 PASS、口径 216×194 不变；图库包 1.9.11 为 244 条目 / 242 图 / 14,627,027 B，sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`。
 
 经验：素材本身是"软像素"（3 万级中间色）时，任何后处理都是在"糊"和"块"之间做取舍；要根本解决只能提高画布像素密度（2×/3× 素材 + CSS 锁显示尺寸），代价是包体 14.6 MB → 约 35/70 MB，目前未采纳。
+
+### 17.16 本体 1.9.12：弹层关闭链改成自愈（2026-12-10）
+
+现象：原版作弊页关掉后，再开属性/社交，✕ 与面板外暗区都关不掉，也不报错。
+
+取证（真实 0.5.13.8 + 灯台 src 注入 chromium）：
+1. 原版 `closeOverlay()` 只有一条直线：`wikifier → updateOptions → T.buttons.reset() → $("#customOverlay").addClass("hidden").parent().addClass("hidden") → trigger(:oncloseoverlay) → delete T.currentOverlay/V.tempDisable`。任何一步抛错或空转，面板就停在原地，之后再点只会重复同一条路。
+2. `T.buttons` 是 passage 渲染时新建的 `Tab`；换 passage 后若被清掉，`T.buttons.reset()` 是唯一可能 undefined 的一步。
+3. 灯台原有兜底只认「关闭键或它的矩形」（`ceCloseTarget`），背景点击走的是 `#customOverlayContainer onclick="closeOverlay()"`，一条都不覆盖 —— 这就是「点暗区也关不掉」的代码解释。
+4. 另有一类静默失败：`$("#customOverlay")` 只命中第一份；同 id 出现第二份残留时，原生关的是不可见的那份，用户看到的面板纹丝不动。
+
+本版改法（都不改原生调用顺序，先让原版跑，跑不动才接管）：
+- `ensureOverlayButtons()`：`T` 在、`buttons` 缺失或没有 `.reset` 时补一个空 Tab；
+- 包装全局 `closeOverlay`：抛错收口、跑完没关层也收口；
+- 关闭意图扩到「关闭键 + 面板外暗区」（`isCloseIntent`）；
+- `hideCeLayers/clearHardHidden/settleCeClose` 按 `querySelectorAll` 处理同 id 多节点；
+- 失败原因记到 `MapleLanternNative.lastCloseError()`，正常开层即清空。
+
+验证：新增 `tests/feedback-close-backdrop.test.js` 7 项（抛错/缺 T.buttons/空函数/正常关闭/异常后重开/同 id 第二份/关着时刷新）；全量 508 项 PASS；真实页面走「作弊开关 → 属性开关 → 社交开关」「手机页签条 Close」「同 id 第二份」三条路径均正常收层，且重开可见。
+
+经验：这类"点了没反应"优先怀疑「原生那条链没跑完」，而不是灯台自己的控件；兜底要按"用户可感知结果"（层是否还看得见）判定，不能只看类名或只认某个按钮的矩形。

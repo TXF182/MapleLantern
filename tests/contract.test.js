@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.10");
+  assert.equal(boot.version, "1.9.12");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1706,7 +1706,13 @@ test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex",
      1.7.7 起灯台在 capture 阶段截断并 stopPropagation，才出现「点 ✖ 没反应」；
      1.8.4 撤回接管，只在冒泡后异步兜底。 */
   const closefn = native.slice(native.indexOf("function onCeCloseClick"), native.indexOf("function installCeCloseGuard"));
-  assert.match(closefn, /ceCloseTarget/);
+  /* 1.9.11：关闭意图从「只认关闭键」扩到「关闭键 + 面板外暗区」，
+     两者统一由 isCloseIntent 判定，仍不拦事件、仍只做下一拍确认。 */
+  assert.match(closefn, /isCloseIntent/);
+  assert.match(native, /function isBackdropCloseTarget\(ev\)/,
+    "面板外暗区（#customOverlayContainer 的 onclick=closeOverlay）必须算关闭意图");
+  assert.match(native, /function isCloseIntent\(ev\)[\s\S]{0,120}?ceCloseTarget/,
+    "关闭键判定仍要走 ceCloseTarget，不得绕过");
   assert.match(closefn, /scheduleCeCloseSettle/, "必须等原生 handler 先跑完，再检查是否关掉");
   assert.doesNotMatch(closefn, /ev\.preventDefault|ev\.stopPropagation/,
     "关闭兜底不得拦截原生事件");
