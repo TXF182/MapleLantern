@@ -2117,14 +2117,19 @@
     try {
       var hit = target.closest(".CE-close-btn, .customOverlayClose");
       if (hit) { return hit; }
-      var tabBtn = target.closest("#overlayTabs button");
-      if (isTabCloseButton(tabBtn)) { return tabBtn; }
+      /* 0.5.13.8 原版两套关闭键：桌面 <<closeButton>> 输出 .customOverlayClose，
+         手机 <<closeButtonMobile>> 输出 #overlayTabs 里的 <button>Close</button>。
+         后者不是 .customOverlayClose，只认前者时手机整条 ✕ 都进不了兜底。 */
+      var tabBtn = target.closest("#overlayTabs button, #customOverlayTitle button");
+      if (tabBtn && isTabCloseButton(tabBtn)) { return tabBtn; }
       /* 关闭键被任何一层截走时，target 都不在关闭键上：侧栏、遮罩、悬浮入口、
          或 CE 抬层残留的容器都算。只要落点仍压在当前可见关闭键的矩形里，
          就按矩形兜底；点正文/内容区不会命中这块矩形，正常点击原样放过。 */
       var overlay = doc.getElementById("customOverlay");
       if (!overlay || overlayKey(overlay) === "carriedclothes") { return null; }
-      if (target.closest("#customOverlay")) { return null; }
+      /* 只放过内容区。标题栏/页签条上的 ✕（桌面 div 与手机 button 两种）必须继续走
+         坐标兜底，否则「点了没反应」就再也没有第二道网。 */
+      if (target.closest("#customOverlayContent")) { return null; }
       var p = eventPoint(ev);
       return p ? closeControlAtPoint(p.x, p.y) : null;
     } catch (e) { return null; }
