@@ -98,6 +98,11 @@
       filterHint: "滤镜独立于自动背景；只作用于背景 1–4。",
       filterStrength: "滤镜强度",
       filterStrengthHint: "100% 为默认；调低会同时减弱染色与压暗。",
+      filterMode: "滤镜风格",
+      modeWeather: "天气",
+      modeCinema: "电影感",
+      modeBoth: "天气 + 电影感",
+      filterModeHint: "三档共用下面这根强度滑杆；电影感走软光分离色调，不改天气。",
       outside: "室外",
       indoors: "室内",
       current: "当前",
@@ -220,6 +225,11 @@
       filterHint: "Filter is independent of auto background; background layers 1–4 only.",
       filterStrength: "Filter strength",
       filterStrengthHint: "100% is the default; lowering it softens both tint and darkening.",
+      filterMode: "Filter style",
+      modeWeather: "Weather",
+      modeCinema: "Cinematic",
+      modeBoth: "Weather + Cinematic",
+      filterModeHint: "All three share the strength slider below; Cinematic uses soft-light split toning and leaves weather alone.",
       outside: "Outdoor",
       indoors: "Indoor",
       current: "Current",
@@ -1558,6 +1568,24 @@
     });
     section.appendChild(chips);
     section.appendChild(text("p", t("filterHint"), "ml-hint"));
+    var modeRow = el("div", "ml-deco-range-row");
+    modeRow.appendChild(text("label", t("filterMode"), "ml-deco-range-label"));
+    var modeSelect = el("select", "ml-deco-select", { "data-deco-filter-mode": "1" });
+    [["weather", t("modeWeather")], ["cinema", t("modeCinema")], ["both", t("modeBoth")]].forEach(function (pair) {
+      var opt = el("option", "", { value: pair[0] });
+      opt.textContent = pair[1];
+      if (D.filterMode(v) === pair[0]) opt.selected = true;
+      modeSelect.appendChild(opt);
+    });
+    modeSelect.addEventListener("change", function () {
+      var current = vars();
+      if (!current) return;
+      current.decoFilterMode = modeSelect.value;
+      refresh();
+    });
+    modeRow.appendChild(modeSelect);
+    section.appendChild(modeRow);
+    section.appendChild(text("p", t("filterModeHint"), "ml-hint"));
     var rawStrength = v.decoFilterStrength === undefined ? 100 : Number(v.decoFilterStrength);
     if (!isFinite(rawStrength)) rawStrength = 100;
     rawStrength = Math.max(0, Math.min(100, Math.round(rawStrength)));

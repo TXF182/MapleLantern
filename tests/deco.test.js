@@ -1138,3 +1138,40 @@ test("1.7.4 externalModInstalled：getAllModInfoByFromType 按名称与主版本
     if (previousMu === undefined) delete globalThis.modUtils; else globalThis.modUtils = previousMu;
   }
 });
+
+test("滤镜三档：默认天气、电影感只调色、天气+电影感两者叠加", () => {
+  const setup = { Locations: { get: () => "beach" }, locations: { beach: { parent: "town", outside: 1 } } };
+  const weather = { skyState: "night", name: "heavyPrecipitation", bloodMoon: false };
+  const run = (extra) => D.computeOverlay({
+    setup,
+    Weather: weather,
+    vars: vars(Object.assign({ background_image1: "beach", decoAutoBgFilterEnabled: true }, extra)),
+    filterLayers: ["background1"]
+  }).decoration_background1;
+
+  const w = run({});
+  assert.equal(w.grade, null, "默认天气档不做电影感调色");
+  assert.equal(w.alpha, 0.6);
+  assert.equal(w.brightness, -0.7);
+
+  const c = run({ decoFilterMode: "cinema" });
+  assert.equal(c.alpha, 0, "电影感档不叠天气染色");
+  assert.equal(c.brightness, 0, "电影感档不吃天气压暗");
+  assert.equal(c.veil, null, "电影感档不叠雾幕");
+  assert.equal(c.grade.contrast, 1.06);
+  assert.equal(c.grade.saturate, 1.03);
+  assert.equal(c.grade.split.alpha, 0.1);
+
+  const b = run({ decoFilterMode: "both" });
+  assert.equal(b.alpha, 0.6, "天气+电影感保留天气染色");
+  assert.equal(b.brightness, -0.7);
+  assert.equal(b.grade.contrast, 1.06);
+
+  const half = run({ decoFilterMode: "cinema", decoFilterStrength: 50 });
+  assert.equal(half.grade.contrast, 1.03, "强度 50% 时对比按比例减半");
+  assert.equal(half.grade.saturate, 1.015);
+  assert.equal(half.grade.split.alpha, 0.05);
+
+  assert.equal(D.filterMode({ decoFilterMode: "乱写" }), "weather", "非法值回落天气档");
+  assert.deepEqual(D.FILTER_MODES, ["weather", "cinema", "both"]);
+});

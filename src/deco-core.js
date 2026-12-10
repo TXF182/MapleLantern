@@ -157,7 +157,7 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "1.9.6";
+  var VERSION = "1.9.7";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };
@@ -890,6 +890,29 @@
     return clamp01(raw / 100);
   }
 
+  /* 三档滤镜共用一根强度滑杆：weather（原天气染色）/ cinema（电影感调色）/
+     both（先调色再叠天气）。缺省 weather，老存档不必迁移。 */
+  var FILTER_MODES = ["weather", "cinema", "both"];
+  function filterMode(vars) {
+    var raw = vars && vars.decoFilterMode;
+    return FILTER_MODES.indexOf(raw) >= 0 ? raw : "weather";
+  }
+
+  /* 电影感：软光分离色调（高光暖、暗部冷，soft-light 低透明度）
+     + 对比 1.06 + 饱和 1.03，全部按强度线性缩放。 */
+  function cinemaGrade(strength) {
+    var s = clamp01(strength);
+    return {
+      contrast: Math.round((1 + 0.06 * s) * 1000) / 1000,
+      saturate: Math.round((1 + 0.03 * s) * 1000) / 1000,
+      split: {
+        highlight: "hsl(36, 46%, 64%)",
+        shadow: "hsl(214, 34%, 34%)",
+        alpha: Math.round(0.1 * s * 1000) / 1000
+      }
+    };
+  }
+
   function computeOverlay(env) {
     env = env || {};
     var vars = getVars(env.vars) || {};
@@ -909,6 +932,9 @@
     var brightness = -dim;
     if (w.skyState === "night") brightness -= 0.2;
     var strength = filterStrength(vars);
+    var mode = filterMode(vars);
+    var weatherOn = mode !== "cinema";
+    var grade = mode === "weather" ? null : cinemaGrade(strength);
     var result = {};
     for (var i = 0; i < layerIds.length; i++) {
       var layer = layerById(layerIds[i]);
@@ -920,13 +946,14 @@
       result["decoration_" + layer.id] = {
         color: tint.color,
         blend: tint.blend,
-        alpha: Math.round(tint.alpha * strength * 1000) / 1000,
-        brightness: scaledBrightness,
-        veil: veil ? {
+        alpha: weatherOn ? Math.round(tint.alpha * strength * 1000) / 1000 : 0,
+        brightness: weatherOn ? scaledBrightness : 0,
+        veil: weatherOn && veil ? {
           color: veil.color,
           blend: veil.blend,
           alpha: Math.round(veil.alpha * strength * 1000) / 1000
-        } : null
+        } : null,
+        grade: grade
       };
     }
     return result;
@@ -1560,7 +1587,11 @@
     var step = {
       name: "mlDecoOverlay",
       condition: function (layer) {
-        return !!(layer && layer.decoColorOverlay && Number(layer.decoColorOverlay.alpha) > 0);
+        var o = layer && layer.decoColorOverlay;
+        if (!o) return false;
+        if (Number(o.alpha) > 0) return true;
+        if (o.veil && Number(o.veil.alpha) > 0) return true;
+        return !!(o.grade && (o.grade.contrast !== 1 || o.grade.saturate !== 1));
       },
       render: function (image, layer) {
         var overlay = layer.decoColorOverlay;
@@ -1569,7 +1600,16 @@
           var width = image.width;
           var height = image.height;
           var out = Renderer.createCanvas(width, height);
+          var grade = overlay.grade;
+          if (grade) {
+            try {
+              out.filter = "contrast(" + grade.contrast + ") saturate(" + grade.saturate + ")";
+            } catch (eFilter) { /* 老浏览器不认 filter，退化成无调色 */ }
+          }
           out.drawImage(image, 0, 0);
+          if (grade) {
+            try { out.filter = "none"; } catch (eFilter2) {}
+          }
           var alpha = Math.max(0, Math.min(1, Number(overlay.alpha) || 0));
           if (alpha > 0) {
             var tint = Renderer.createCanvas(width, height);
@@ -1587,6 +1627,17 @@
             out.globalCompositeOperation = veil.blend === "multiply" ? "multiply" : "screen";
             out.globalAlpha = Math.max(0, Math.min(1, Number(veil.alpha)));
             out.drawImage(fog.canvas, 0, 0);
+          }
+          if (grade && grade.split && Number(grade.split.alpha) > 0) {
+            try {
+              var grad = out.createLinearGradient(0, 0, 0, height);
+              grad.addColorStop(0, grade.split.highlight);
+              grad.addColorStop(1, grade.split.shadow);
+              out.globalCompositeOperation = "soft-light";
+              out.globalAlpha = Math.max(0, Math.min(1, Number(grade.split.alpha)));
+              out.fillStyle = grad;
+              out.fillRect(0, 0, width, height);
+            } catch (eSplit) {}
           }
           out.globalAlpha = 1;
           out.globalCompositeOperation = "source-over";
@@ -1644,6 +1695,9 @@
     exportDeco: exportDeco,
     importDeco: importDeco,
     computeOverlay: computeOverlay,
+    FILTER_MODES: FILTER_MODES,
+    filterMode: filterMode,
+    cinemaGrade: cinemaGrade,
     applyOverlay: applyOverlay,
     mixOverlay: mixOverlay,
     filterWeather: filterWeather,
