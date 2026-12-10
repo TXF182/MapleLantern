@@ -41,7 +41,7 @@ test("boot.json：身份、版本、四个必填列表与文件存在性", () =>
   /* deco-core 与图库包也是版本源；只改 boot 会让布景诊断/图库依赖停在旧值 */
   assert.equal(decoCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
   const mlDep = packBoot.dependenceInfo.find((d) => d.modName === "MapleLantern");
-  assert.equal(mlDep.version, ">=1.9.7", "图库包依赖下限同步 1.9.7");
+  assert.equal(mlDep.version, ">=1.9.9", "图库包依赖下限同步 1.9.9");
   assert.match(boot.nickName, /灯台/);
   for (const key of ["scriptFileList", "styleFileList", "tweeFileList", "imgFileList"]) {
     assert.ok(Array.isArray(boot[key]), key + " 必须是数组");
@@ -77,7 +77,7 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
      两个包分开安装、分开更新，本体不再替图库兜底。 */
   assert.deepEqual(boot.imgFileList, [], "灯台本体不应打包布景图");
   assert.equal(packBoot.name, "MapleLantern-ImagePack");
-  assert.equal(packBoot.version, "1.9.7", "图库包 23 张前景重画升到 1.9.7");
+  assert.equal(packBoot.version, "1.9.9", "图库包 121 张背景按可见区重绘升到 1.9.9");
   const addon = (packBoot.addonPlugin || []).find((a) => a.modName === "ModLoader DoL ImageLoaderHook" && a.addonName === "ImageLoaderAddon");
   assert.ok(addon, "图库包缺少 ImageLoaderAddon 声明");
   assert.equal(addon.modVersion, "^2.3.0");
