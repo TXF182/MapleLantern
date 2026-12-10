@@ -1,4 +1,4 @@
-# 灯台 · 布景图库（MapleLantern-ImagePack 1.9.9）
+# 灯台 · 布景图库（MapleLantern-ImagePack 1.9.10）
 
 本包提供布景九层使用的 **121 张背景 + 121 张前景**，和灯台本体分开发布、分开更新。
 

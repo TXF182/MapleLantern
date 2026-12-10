@@ -839,3 +839,15 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 前景：121 张逐张量 alpha bbox，全部已落在 `x=32..85` / `x=238..247`（`validate_foreground.py` 的边缘带口径），本来就不存在满幅裁边问题，故保留原画；另修 4 张内容落在 `y=194..255` / `x=0..31` 因而在游戏里永远不可见的文件（`lake_rock`、`nightingale`、`soup_kitchen`、`starfish`），按 bbox 等比缩放进左带、底部对齐，`tools/fit-foreground.py`。
 
 验证：前景 121/121 PASS；全量 **501/501 PASS**；图库包 1.9.9 为 244 条目 / 242 图 / 14,648,040 B，sha256 `8899fad06855a9a963884863dd91d11645b90430d8c78a45a6816747b4d24803`。未发布。
+
+### 17.14 图库 1.9.10：242 张硬边化，解决手机 3× 放大后“发糊”（2026-12-10）
+
+现象：手机上布景与前景看起来发糊，人物像素却很锐。
+
+取证：游戏本体 CSS 已经对 `img, canvas` 设了 `image-rendering: pixelated`（`Degrees of Lewdity.html` L12419–12424），`#img` 视口 216×192、子元素 `left:-32px`（L14335–14346）。手机上 DPR 3，216 宽的图会被最近邻放大 3 倍；截图里人物是整齐的 3×3 色块，背景却在块内出现渐变，说明素材本身带大量抗锯齿中间色（3 万级 unique colors），最近邻放大后仍读作“软”。
+
+处理：`tools/harden-pixelart.py`，逐帧 3×3 中值 → USM(1.2 / 140%) → 6bit（64 级/通道）色阶；不降分辨率、不改 alpha、不换构图。242 张全过一遍后 unique colors 从 3 万级降到 1.4–1.6 万级，文件从 21.5 MB（1.9.7）压到 10.0 MB。
+
+界面侧：`src/deco.css` 给 `.ml-deco-thumb-img` / `.ml-deco-pick-thumb` / `.ml-deco-hero-img` 补 `image-rendering: pixelated`，布景面板里的预览不再被浏览器插值糊掉。
+
+验证：背景 121/121 PASS、前景 121/121 PASS、全量 **501/501 PASS**；图库包 1.9.10 为 244 条目 / 242 图 / 10,054,094 B，sha256 `e782a5dd0cb289d0bf160c00bc16d1801d82ab85ede3aa6daef66f1998eb0a60`。未发布。
