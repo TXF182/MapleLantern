@@ -68,9 +68,15 @@ html[data-mlc="on"] #ml-root {
 
 /* --- 8b 按钮底纹 --------------------------------------------------------- */
 
+/* 字号滑杆：正文整体跟随 --mlc-font-scale，选项按 1em 继承（不再各乘一次，
+   否则 60% 会变成 36%）。默认 100% 与原来完全一致。 */
+html[data-mlc="on"] #passages .passage {
+  font-size: calc(15px * var(--mlc-font-scale, 1));
+}
+
 html[data-mlc="on"][data-mlc-btn="on"] #passages .passage a.link-internal:not(.macro-link) {
   background-color: var(--mlc-surface-a, var(--mlc-surface));
-  font-size: calc(1em * var(--mlc-font-scale, 1));
+  font-size: 1em;
 }
 
 /* 普通选项在原版是内联文字链接（宿主实测 rect 107×25）：图铺上去只有"文字宽度"一条，
@@ -125,7 +131,7 @@ html[data-mlc="on"][data-mlc-btn="on"] #passages .passage .ml-option-group > a.l
   padding: 8px 10px !important;
   line-height: 1.4;
   text-decoration: none !important;
-  font-size: calc(1em * var(--mlc-font-scale, 1));
+  font-size: 1em;
   color: var(--mlc-text);
 }
 

@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.12");
+  assert.equal(boot.version, "1.9.13");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -267,6 +267,18 @@ test("原生样式：左轨保持 32px，字号提升且每格有左侧色条", 
   assert.match(nativeCss, /#mobileStats \.stat::before\s*\{[^}]*linear-gradient\(90deg/s);
 });
 
+test("1.9.13 手机反馈：时钟缩放复位、状态读数不压条", () => {
+  assert.match(nativeCss,
+    /data-ml-chip="time"\] \.clockContainer \{[^}]*flex:\s*0 0 auto[^}]*transform:\s*none !important/s,
+    "原版 .clockContainer 的 scale(1.3) 会让 15.6px 的钟面在 58px 格子里左溢被裁，必须复位");
+  assert.match(nativeCss,
+    /#statmeters > div\[id\$="caption"\] \{[^}]*grid-template-columns:\s*54px minmax\(0, 1fr\) max-content !important/s,
+    "状态行要有第三列放读数，条宽让位而不是被读数盖住");
+  assert.match(nativeCss,
+    /\[data-ml-opt-meter-value="1"\] #statmeters > div\[id\$="caption"\]::after \{[^}]*grid-column:\s*3[^}]*position:\s*static/s,
+    "读数必须是 grid 项，绝对定位会压到进度条上");
+});
+
 test("原生样式：顶栏两行网格，开关跨行、金额/时间在上、日期整行在下", () => {
   assert.match(nativeCss,
     /#stats#stats \.centered-elements\s*\{[^}]*grid-template-columns:\s*32px minmax\(0, 1fr\) 64px !important/s,
@@ -309,8 +321,8 @@ test("1.1.27 窄屏数值：状态条轨道回宽、时间/星期不换行、选
     /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters\s*\{[^}]*width:\s*100% !important[^}]*max-width:\s*100% !important/s,
     "632px 窄屏下状态卡必须占满 #stats 内容宽，不能停在 184px");
   assert.match(nativeCss,
-    /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters > div\[id\$="caption"\]\s*\{[^}]*grid-template-columns:\s*46px minmax\(0, 1fr\) !important[^}]*padding:\s*7px 70px 7px 0 !important/s,
-    "标签列 46px + 右留白 70px 才能把七行进度条留到 64px，原 54/68 会压到 32px");
+    /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters > div\[id\$="caption"\]\s*\{[^}]*grid-template-columns:\s*46px minmax\(0, 1fr\) max-content !important[^}]*padding:\s*7px 8px 7px 0 !important/s,
+    "读数改成第三列 max-content 后，窄屏不再靠固定 70px 右留白猜宽度");
   assert.match(nativeCss,
     /@media \(max-width:\s*632px\)[\s\S]{0,3600}data-ml-chip="time"\] \.clockContainer img\s*\{[^}]*display:\s*block !important[^}]*width:\s*13px/s,
     "58px 时间格容得下 13px 图标 + 09:06，图标应保留");

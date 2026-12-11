@@ -101,7 +101,7 @@ test("读写设置：坏 JSON 回落默认；写入失败返回 false", () => {
 
 test("设置键名与本包版本固定", () => {
   assert.strictEqual(Core.SETTINGS_KEY, "MapleLanternDossier.settings.v1");
-  assert.strictEqual(Core.VERSION, "1.9.12");
+  assert.strictEqual(Core.VERSION, "1.9.13");
 });
 
 /* ---------------------------------------------------------------------------
@@ -112,7 +112,7 @@ test("sanitizeCustom：逐项夹取并落到步进", () => {
   const c = Core.sanitizeCustom({
     bgOpacity: 200, bgZoom: 10, bgX: 150, bgY: -5, bgSoft: 99,
     btnOpacity: -3, btnZoom: 1000, btnX: 33.4, btnY: 66.6,
-    fontScale: 70, surfaceAlpha: 0,
+    fontScale: 50, surfaceAlpha: 0,
     bgFit: "nope", btnFit: "fill"
   });
   assert.strictEqual(c.bgOpacity, 100);
@@ -123,7 +123,7 @@ test("sanitizeCustom：逐项夹取并落到步进", () => {
   assert.strictEqual(c.btnOpacity, 0);
   assert.strictEqual(c.btnZoom, 200);
   assert.strictEqual(c.btnFit, "fill");
-  assert.strictEqual(c.fontScale, 80);
+  assert.strictEqual(c.fontScale, 60);
   assert.strictEqual(c.surfaceAlpha, 0);
   assert.strictEqual(c.bgFit, "cover");
 });

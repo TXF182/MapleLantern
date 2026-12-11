@@ -880,7 +880,7 @@
     group.appendChild(dragHint);
 
     /* —— 字号 / 纸面 —— */
-    var fs = slider("fontScale", 80, 140, 5, "正文选项字号", function (v) { return v + "%"; });
+    var fs = slider("fontScale", 60, 140, 5, "正文字号", function (v) { return v + "%"; });
     var sa = slider("surfaceAlpha", 0, 100, 5, "面板遮蔽", function (v) { return v + "%"; });
     var saHint = note("面板遮蔽越低，自己导入的背景图越透出来；100% 就是纯色面板、看不到背景");
     group.appendChild(fs.node);

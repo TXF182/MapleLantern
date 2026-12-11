@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-10 / 本体 **1.9.12**、图库 **1.9.11**（本体改弹层关闭链，见 §17.16；图库仍为 1.9.9 画风 + 饱和 0.92）
+> 最近核对：2026-12-11 / 本体 **1.9.13**、图库 **1.9.11**（本体修手机端四处反馈，见 §17.17；图库仍为 1.9.9 画风 + 饱和 0.92）
 
 > 最后核对：2026-11-27 / **1.6.0 UI kit 组件层**（新增 `src/ui-kit.js` / `src/ui-kit.css`：`mark / row / card / section / segmented` 五入口，normal / hover / active / selected / disabled / danger / empty / loading 八状态；迁移此刻、身心、着装、设置、布景与原生衣柜；44px 触控、hover 只细指针、active 只 `scale(.97)`、`prefers-reduced-motion` / `data-motion=off` / 原生 `data-ml-motion=off` 三路关断。三处修复：segmented 选中同步不得覆盖 disabled，方向键/Home/End 跳过禁用项；section hint 与空槽文字由 faint 改 `--ml-ui-muted`（绿茵 `#7D8C6B` 对 `#E6F0D4` 仅 3.05:1）。布景 `markDeco()` 只让状态条承载缺包 danger，预设/自动/地点区块不被连带标红。全量 **340/340**（17 文件）、`verify.ps1` 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；12 张 contact 视觉基线（3 主题 × 390/600/899/1280），DOM 溢出 0；1.6.0 双包探针 PASS（both / 106+106 / 9 层 / 7 页签 / 320 无溢出 / pageErrors 0）；1.6.0 真实 file:// IDB 探针 PASS（全新 profile / 240,431 B + 14,352,462 B / 7 页签 / 106+106 / 1280+390 0 越界 / pageerror 0）；改前 02751c9 像素基线 12 组，严格 0.5% 10/12（grass 3 组 0.595–0.598% 窄超）；**已升 1.6.0，`dist\` 已重建**（主包 21 条目 / 240,431 B / `cc8e469c…`；图库 214 条目 / 212 图 / 14,352,462 B / `5885c117…`）；1.6.0 Release 已发布（Release 460184297 / v1.6.0），v1.5.14 旧资产不含 UI kit）。
 
@@ -893,3 +893,19 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 经验：这类"点了没反应"优先怀疑「原生那条链没跑完」，而不是灯台自己的控件；兜底要按"用户可感知结果"（层是否还看得见）判定，不能只看类名或只认某个按钮的矩形。
 
 发布（2026-12-10）：`main` 推到 GitHub，Release `v1.9.12` 挂双附件——`MapleLantern-1.9.12.mod.zip`（299,618 B / 21 条目 / sha256 `cc32533149e8f677137ab5b607cf35f5f53ddb92b21143bf83828bd697d3a097`）与 `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / 244 条目 / sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`）。远端 `main` 树 = 本地 1.9.12 树 `d2b7442`；本地 1.9.0 之后的 26 个提交此前从未推送，本次与 Windows 侧 1.9.1–1.9.4 历史在 `05171f8` 处分叉后合并（`a086fba`，保留 1.9.12 的树）。
+
+### 17.17 本体 1.9.13：QQ 群手机端四条反馈（2026-12-11）
+
+反馈原文（繁中，随截图）：① 時間顯示上有點不完全 ② 狀態欄數字會和狀態條重疊 ③ 戰鬥時文字會重疊 ④ 正文最小只能 80%，希望到 60%。
+
+取证环境：真实 0.5.12.13 页面（headless chromium + CDP，`Emulation.setDeviceMetricsOverride 390×844×3`），把 `src/` 的 CSS/JS 以字符串注入，先点 `Start Game!` 再量几何。
+
+- ① 根因确认：原版 `#style-module-clock` 给 `.clockContainer` 写了 `transform: scale(1.3)`。四格布局按 10px 钟面排版，视觉放大到 15.6px 后左溢 3.5px，格子的 `overflow: hidden` 正好切在钟面左缘（实测 `chip.left - clock.left = -3.5`）。修法：四格模式下 `.clockContainer` 复位 `transform: none / scale: 1` 并 `flex: 0 0 auto`。修后实测钟面距格左 5.3px，完全可见。
+- ② 根因确认：状态卡读数用 `::after` 绝对定位，靠 `padding-right: 68/70px` 预留位置；`7244.44/10000` 实测宽 75.6–78.3px，超出的部分直接压在进度条上。修法：读数改成 grid 第三列（`max-content`），条宽让位。实测 250px 行宽下条右缘 152.4、读数左缘 161.7，重叠 0。
+- ③ 未定位：截图里的战斗正文是两套不同措辞的句子叠在同一行（「興奮」/「熟練」），更像第三方战斗文本层叠字，而不是 `.passage` 的 line-height 问题（全库 72 条 line-height 规则已核对，最小 1.0 且只作用于图标/数字）。灯台不改 `.passage` 的 display/position。要复现需要言灵战斗的存档或录屏；本轮不猜着改。
+- ④ 下限 80 → 60（`dossier-panel.js` 滑杆、`dossier-core.js` 的 `clampStep` / `pickNum`）。同时把 `--mlc-font-scale` 真正落到正文：`custom.css` 里 `.passage` 用 `calc(15px * var(--mlc-font-scale, 1))`，选项改 `1em` 继承，避免两处各乘一次变成平方（60% 会变 36%）。100% 时与旧版逐像素一致。
+
+验证：`node --test tests/custom.test.js tests/contract.test.js` 124/124；全量 **509/509** PASS（290s）；`node tools/version-check.js` PASS 1.9.13；真实页面复测（同注入法）时钟左缘由 −3.5px 变为 +5.3px、状态读数重叠由 5.6px 变 0。
+
+打包：云主机没有 pwsh，`pack.ps1` 跑不了，改用同口径 Python 重打（路径排序、固定 1980-01-01 时间戳、条目集合等于 `src`、回读校验、禁 `..` 与反斜杠）。产物 `MapleLantern-1.9.13.mod.zip`：21 条目 / 295,498 B / sha256 `0f493e32f5d38192f34fbe915713e1659d7012ece7b912a904e69995cca67b3e`。与 .NET `Optimal` 的压缩字节不同（同树 1.9.12 重打为 295,098 B vs 发布件 299,618 B），条目与清单一致，属压缩器差异。
+

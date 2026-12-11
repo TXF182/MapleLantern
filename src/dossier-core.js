@@ -14,7 +14,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var VERSION = "1.9.12";
+  var VERSION = "1.9.13";
   var SETTINGS_KEY = "MapleLanternDossier.settings.v1";
 
   var FITS = ["cover", "contain", "fill"];
@@ -201,7 +201,7 @@
     out.cardX = clampStep(raw.cardX, 0, 100, 1, out.cardX);
     out.cardY = clampStep(raw.cardY, 0, 100, 1, out.cardY);
 
-    out.fontScale = clampStep(raw.fontScale, 80, 140, 5, out.fontScale);
+    out.fontScale = clampStep(raw.fontScale, 60, 140, 5, out.fontScale);
     out.surfaceAlpha = clampStep(raw.surfaceAlpha, 0, 100, 5, out.surfaceAlpha);
     if (typeof raw.syncMl === "boolean") out.syncMl = raw.syncMl;
 
@@ -275,7 +275,7 @@
     pickNum("cardX", 0, 100, 1);
     pickNum("cardY", 0, 100, 1);
 
-    pickNum("fontScale", 80, 140, 5);
+    pickNum("fontScale", 60, 140, 5);
     pickNum("surfaceAlpha", 0, 100, 5);
     pickBool("syncMl", out.custom);
 

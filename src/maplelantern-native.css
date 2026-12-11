@@ -840,6 +840,14 @@ html[data-ml-native="on"][data-ml-opt-stats="1"] #stats .centered-elements > div
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  /* 原版 #style-module-clock 给 .clockContainer 挂了 transform: scale(1.3)：
+     排版仍按 10px 钟面占位，视觉放大到约 15.6px，左右各溢出约 3px，
+     格子又是 overflow: hidden，左侧那截被切掉 —— 「时间显示不完全」。
+     四格模式已把时钟排进 flex 行，缩放没有意义，这里复位。 */
+  flex: 0 0 auto;
+  transform: none !important;
+  scale: 1 !important;
+  transform-origin: center;
 }
 
 html[data-ml-native="on"][data-ml-opt-stats="1"] #stats .centered-elements img {
@@ -952,12 +960,12 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters {
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"] {
   position: relative;
   display: grid !important;
-  grid-template-columns: 54px minmax(0, 1fr) !important;
+  grid-template-columns: 54px minmax(0, 1fr) max-content !important;
   grid-auto-rows: min-content;
   align-items: center;
   column-gap: 8px;
   min-height: 0 !important;
-  padding: 7px 68px 7px 0 !important;
+  padding: 7px 10px 7px 0 !important;
   box-sizing: border-box;
   border: 0 !important;
   border-bottom: 1px solid var(--mln-border) !important;
@@ -978,12 +986,14 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="cap
   box-shadow: inset 0 0 0 1px rgb(227 178 95 / 10%);
 }
 
-html[data-ml-native="on"][data-ml-opt-meter-value="1"] #statmeters > div[id$="caption"]::after {
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"][data-ml-opt-meter-value="1"] #statmeters > div[id$="caption"]::after {
   content: attr(data-ml-readout);
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
+  /* 数值走第三列（内容宽），不再用绝对定位压在条上：7244.44/10000
+     这类长读数比旧的 68px 右留白更宽，压过去就盖住进度条。 */
+  grid-column: 3;
+  grid-row: 1;
+  position: static;
+  transform: none;
   color: var(--mln-accent);
   font-size: 10px;
   font-weight: 650;
@@ -5002,9 +5012,9 @@ html[data-ml-native="on"]:not([data-ml-opt-stats="1"]) #stats#stats .centered-el
     padding: 4px 6px !important;
   }
   html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"] {
-    grid-template-columns: 46px minmax(0, 1fr) !important;
+    grid-template-columns: 46px minmax(0, 1fr) max-content !important;
     column-gap: 6px;
-    padding: 7px 70px 7px 0 !important;
+    padding: 7px 8px 7px 0 !important;
   }
   html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"]::after {
     font-size: 9.5px;
