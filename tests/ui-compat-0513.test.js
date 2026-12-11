@@ -39,11 +39,11 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.9.13，图库 1.9.11，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
-  assert.equal(boot.version, "1.9.13");
-  assert.match(core, /var VERSION = "1\.9\.13"/);
-  assert.match(dossier, /var VERSION = "1\.9\.13"/);
-  assert.match(deco, /var VERSION = "1\.9\.13"/);
+test("0.5.13 适配版本：六源同步 1.9.14，图库 1.9.11，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
+  assert.equal(boot.version, "1.9.14");
+  assert.match(core, /var VERSION = "1\.9\.14"/);
+  assert.match(dossier, /var VERSION = "1\.9\.14"/);
+  assert.match(deco, /var VERSION = "1\.9\.14"/);
   assert.equal(packBoot.version, "1.9.11", "图库包 = 1.9.9 画质 + 饱和度 0.92");
   assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.11/);
 

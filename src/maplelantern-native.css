@@ -960,7 +960,7 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters {
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"] {
   position: relative;
   display: grid !important;
-  grid-template-columns: 54px minmax(0, 1fr) max-content !important;
+  grid-template-columns: minmax(54px, max-content) minmax(0, 1fr) max-content !important;
   grid-auto-rows: min-content;
   align-items: center;
   column-gap: 8px;
@@ -1002,6 +1002,7 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"][data-ml-opt-meter-value="1
   line-height: 1.2;
   text-align: right;
   white-space: nowrap;
+  padding-left: 4px;
   pointer-events: none;
 }
 
@@ -1015,7 +1016,9 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="cap
   font-weight: 650;
   text-align: left;
   white-space: nowrap;
-  overflow: visible;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
 }
 
 /* 原版的「你感觉良好」状态句收进提示，行内只留标签、条和数值。 */
@@ -1049,8 +1052,70 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters :is(.meter, .r
   transition: width 180ms ease;
 }
 
+/* 汉化/功能模组会往 #statmeters 里插额外状态行（例如「你很平静」+ 自带条），
+   它们不在 id$="caption" 名单里；标签列固定 46px 放不下 4 个汉字，文字就压到条上。
+   这里按同一张卡排版：标签列按内容宽、条吃剩余宽，不设读数列。 */
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(54px, max-content) minmax(0, 1fr) !important;
+  grid-auto-rows: min-content;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 0 !important;
+  padding: 7px 10px 7px 0 !important;
+  box-sizing: border-box;
+  border: 0 !important;
+  border-bottom: 1px solid var(--mln-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--mln-text);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) > div:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 46vw;
+  padding: 0 !important;
+  color: var(--mln-text);
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) :is(.meter, .rightMeter) {
+  position: relative !important;
+  grid-column: 2;
+  grid-row: 1;
+  display: block !important;
+  width: 100% !important;
+  height: 7px !important;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: var(--mln-border-strong) !important;
+  overflow: hidden;
+  z-index: auto;
+}
+
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) :is(.meter, .rightMeter) > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 7px !important;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  transition: width 180ms ease;
+}
+
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters.condensed > div[id$="caption"] {
-  padding: 5px 68px 5px 0 !important;
+  padding: 5px 10px 5px 0 !important;
 }
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters.condensed > div[id$="caption"] > div:first-child > span,
@@ -1470,7 +1535,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.macro-li
   border-radius: 10px;
   background: var(--mln-surface);
   color: var(--mln-text) !important;
-  font-size: 14px;
+  font-size: calc(14px * var(--mlc-font-scale, 1));
   font-weight: 500;
   line-height: 1.4;
   text-align: left;
@@ -5012,12 +5077,16 @@ html[data-ml-native="on"]:not([data-ml-opt-stats="1"]) #stats#stats .centered-el
     padding: 4px 6px !important;
   }
   html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"] {
-    grid-template-columns: 46px minmax(0, 1fr) max-content !important;
-    column-gap: 6px;
+    grid-template-columns: minmax(46px, max-content) minmax(0, 1fr) max-content !important;
+    column-gap: 8px;
     padding: 7px 8px 7px 0 !important;
   }
   html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"]::after {
     font-size: 9.5px;
+  }
+  html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) {
+    grid-template-columns: minmax(46px, max-content) minmax(0, 1fr) !important;
+    padding: 7px 8px 7px 0 !important;
   }
   html[data-ml-native="on"][data-ml-opt-stats="1"] #stats .centered-elements > div {
     min-height: 32px;

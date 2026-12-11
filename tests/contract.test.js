@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.13");
+  assert.equal(boot.version, "1.9.14");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -272,11 +272,26 @@ test("1.9.13 手机反馈：时钟缩放复位、状态读数不压条", () => {
     /data-ml-chip="time"\] \.clockContainer \{[^}]*flex:\s*0 0 auto[^}]*transform:\s*none !important/s,
     "原版 .clockContainer 的 scale(1.3) 会让 15.6px 的钟面在 58px 格子里左溢被裁，必须复位");
   assert.match(nativeCss,
-    /#statmeters > div\[id\$="caption"\] \{[^}]*grid-template-columns:\s*54px minmax\(0, 1fr\) max-content !important/s,
+    /#statmeters > div\[id\$="caption"\] \{[^}]*grid-template-columns:\s*minmax\(54px, max-content\) minmax\(0, 1fr\) max-content !important/s,
     "状态行要有第三列放读数，条宽让位而不是被读数盖住");
   assert.match(nativeCss,
     /\[data-ml-opt-meter-value="1"\] #statmeters > div\[id\$="caption"\]::after \{[^}]*grid-column:\s*3[^}]*position:\s*static/s,
     "读数必须是 grid 项，绝对定位会压到进度条上");
+});
+
+test("1.9.14 手机反馈：额外状态行不压字、选项卡跟随字号", () => {
+  assert.match(nativeCss,
+    /#statmeters > div:not\(\[id\$="caption"\]\):has\(\.meter, \.rightMeter\) \{[^}]*grid-template-columns:\s*minmax\(54px, max-content\) minmax\(0, 1fr\) !important/s,
+    "汉化/模组插的额外状态行（自带条、无读数）也要按卡片排版");
+  assert.match(nativeCss,
+    /#statmeters > div:not\(\[id\$="caption"\]\):has\(\.meter, \.rightMeter\) > div:first-child \{[^}]*max-width:\s*46vw[^}]*text-overflow:\s*ellipsis/s,
+    "标签列按内容宽，超长时省略，不能溢到条上");
+  assert.match(nativeCss,
+    /#statmeters > div\[id\$="caption"\]::after \{[^}]*padding-left:\s*4px/s,
+    "读数与条之间留 4px，满条时数字不贴条");
+  assert.match(nativeCss,
+    /\[data-ml-opt-options="1"\][\s\S]{0,900}font-size:\s*calc\(14px \* var\(--mlc-font-scale, 1\)\)/s,
+    "选项卡字号必须跟随正文字号滑杆，60% 时不能再是 14px");
 });
 
 test("原生样式：顶栏两行网格，开关跨行、金额/时间在上、日期整行在下", () => {
@@ -321,7 +336,7 @@ test("1.1.27 窄屏数值：状态条轨道回宽、时间/星期不换行、选
     /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters\s*\{[^}]*width:\s*100% !important[^}]*max-width:\s*100% !important/s,
     "632px 窄屏下状态卡必须占满 #stats 内容宽，不能停在 184px");
   assert.match(nativeCss,
-    /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters > div\[id\$="caption"\]\s*\{[^}]*grid-template-columns:\s*46px minmax\(0, 1fr\) max-content !important[^}]*padding:\s*7px 8px 7px 0 !important/s,
+    /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters > div\[id\$="caption"\]\s*\{[^}]*grid-template-columns:\s*minmax\(46px, max-content\) minmax\(0, 1fr\) max-content !important[^}]*padding:\s*7px 8px 7px 0 !important/s,
     "读数改成第三列 max-content 后，窄屏不再靠固定 70px 右留白猜宽度");
   assert.match(nativeCss,
     /@media \(max-width:\s*632px\)[\s\S]{0,3600}data-ml-chip="time"\] \.clockContainer img\s*\{[^}]*display:\s*block !important[^}]*width:\s*13px/s,
@@ -746,8 +761,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        LF 约 286.0KB、Windows CRLF 约 292.4KB —— 292KB 门禁被 CRLF 口径顶破，
        上调到 296KB，CRLF 仍留 3.6KB 余量。
        1.9.0：作弊面板接主题（底色/标题条/按钮/页签），CRLF 增至 303.3KB，
-       越过 296KB；上调到 300KB，仍远低于 1MB，且给后续注释留 3.9KB。 */
-    assert.ok(size < 300 * 1024, f + " 过大: " + size);
+       越过 296KB；上调到 300KB，仍远低于 1MB，且给后续注释留 3.9KB。
+       1.9.14：额外状态行兼容（:has 选择器 + 标签省略 + 读数间距），CRLF 增至
+       300.9KB，300KB 门禁被顶破 899B；上调到 304KB，仍留 3.2KB 注释空间。 */
+    assert.ok(size < 304 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });

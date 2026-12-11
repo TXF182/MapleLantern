@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-11 / 本体 **1.9.13**、图库 **1.9.11**（本体修手机端四处反馈，见 §17.17；图库仍为 1.9.9 画风 + 饱和 0.92）
+> 最近核对：2026-12-12 / 本体 **1.9.14**、图库 **1.9.11**（本体收手机端尾巴：额外状态行不压字、选项卡字号跟随滑杆，见 §17.18；图库仍为 1.9.9 画风 + 饱和 0.92）
 
 > 最后核对：2026-11-27 / **1.6.0 UI kit 组件层**（新增 `src/ui-kit.js` / `src/ui-kit.css`：`mark / row / card / section / segmented` 五入口，normal / hover / active / selected / disabled / danger / empty / loading 八状态；迁移此刻、身心、着装、设置、布景与原生衣柜；44px 触控、hover 只细指针、active 只 `scale(.97)`、`prefers-reduced-motion` / `data-motion=off` / 原生 `data-ml-motion=off` 三路关断。三处修复：segmented 选中同步不得覆盖 disabled，方向键/Home/End 跳过禁用项；section hint 与空槽文字由 faint 改 `--ml-ui-muted`（绿茵 `#7D8C6B` 对 `#E6F0D4` 仅 3.05:1）。布景 `markDeco()` 只让状态条承载缺包 danger，预设/自动/地点区块不被连带标红。全量 **340/340**（17 文件）、`verify.ps1` 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；12 张 contact 视觉基线（3 主题 × 390/600/899/1280），DOM 溢出 0；1.6.0 双包探针 PASS（both / 106+106 / 9 层 / 7 页签 / 320 无溢出 / pageErrors 0）；1.6.0 真实 file:// IDB 探针 PASS（全新 profile / 240,431 B + 14,352,462 B / 7 页签 / 106+106 / 1280+390 0 越界 / pageerror 0）；改前 02751c9 像素基线 12 组，严格 0.5% 10/12（grass 3 组 0.595–0.598% 窄超）；**已升 1.6.0，`dist\` 已重建**（主包 21 条目 / 240,431 B / `cc8e469c…`；图库 214 条目 / 212 图 / 14,352,462 B / `5885c117…`）；1.6.0 Release 已发布（Release 460184297 / v1.6.0），v1.5.14 旧资产不含 UI kit）。
 
@@ -910,4 +910,13 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 打包：云主机没有 pwsh，`pack.ps1` 跑不了，改用同口径 Python 重打（路径排序、固定 1980-01-01 时间戳、条目集合等于 `src`、回读校验、禁 `..` 与反斜杠）。产物 `MapleLantern-1.9.13.mod.zip`：21 条目 / 295,498 B / sha256 `0f493e32f5d38192f34fbe915713e1659d7012ece7b912a904e69995cca67b3e`。与 .NET `Optimal` 的压缩字节不同（同树 1.9.12 重打为 295,098 B vs 发布件 299,618 B），条目与清单一致，属压缩器差异。该 Python 包仅作临时占位，正式发布改用 Windows `pack.ps1` 产物（见下）。
 
 发布（2026-12-11）：Windows 侧 `pack.ps1 -Force` 正式打包（verify 4/4 PASS、全量 509/509、110 文件 / 源码哈希 `b53eab842138249c` / 校验指纹 `64baa29a…`），产物 `MapleLantern-1.9.13.mod.zip` **21 条目 / 301,059 B / sha256 `9ba5279aec786caeb95226cc1ad7d02d69c9b339823767da9c77751fd8bdc858`**；Release `v1.9.13`（id 478437902）挂双附件：本体上述包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / 244 条目 / sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 1.9.12 附件同包，下载回读一致）。<https://github.com/TXF182/MapleLantern/releases/tag/v1.9.13>
+
+### 17.18 本体 1.9.14：手机端额外状态行与选项字号（2026-12-12）
+
+反馈（QQ 群，附截图）：① 状态条压在文字上，图上「你很平静」被条压住；② 正文已经缩小，但正文里的选项卡还是原大小。
+
+- ① 取证：截图里「你很平静」是控制句（原生 `You are confident.`），原生 0.5.12.13 的 `#statmeters` 只有 7 行、没有这一行；它来自汉化/功能模组插入的独立行（自带条、无读数）。1.9.13 只按 `#statmeters > div[id$="caption"]` 收行，这条不在名单里；标签列固定 46px，4 个汉字 15px 约 60px，直接压到条上。修法：`#statmeters > div:not([id$="caption"]):has(.meter, .rightMeter)` 按同一张卡排版（标签列 `minmax(54px,max-content)`、窄屏 46px、`max-width:46vw` + 省略、不设读数列）。390px 实测：标签右缘 75 / 条左缘 83，重叠 0。
+- ② 取证：`src/maplelantern-native.css` 的选项卡规则写死 `font-size: 14px`，`.passage` 上的 `calc(15px * --mlc-font-scale)` 穿不进去；60% 时正文 9px、选项 14px。修法：改 `calc(14px * var(--mlc-font-scale, 1))`。修后 60% 实测正文 9px / 选项 8.4px。
+- 顺带：标准状态行标签列改 `minmax(54px,max-content)`（窄屏 46px），读数加 `padding-left:4px`，满条时数字不贴条；`.condensed` 残留的 68px 右留白改 10px。
+- 验证：新增 1.9.14 契约 4 条（额外行选择器 / 标签省略 / 读数 4px / 选项 calc）；`node tools/version-check.js` PASS 1.9.14；全量 **510/510** PASS；真实页面 390px 注入 CSS 实测（额外行 + 满条读数）。
 
