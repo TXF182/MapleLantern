@@ -907,5 +907,7 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 
 验证：`node --test tests/custom.test.js tests/contract.test.js` 124/124；全量 **509/509** PASS（290s）；`node tools/version-check.js` PASS 1.9.13；真实页面复测（同注入法）时钟左缘由 −3.5px 变为 +5.3px、状态读数重叠由 5.6px 变 0。
 
-打包：云主机没有 pwsh，`pack.ps1` 跑不了，改用同口径 Python 重打（路径排序、固定 1980-01-01 时间戳、条目集合等于 `src`、回读校验、禁 `..` 与反斜杠）。产物 `MapleLantern-1.9.13.mod.zip`：21 条目 / 295,498 B / sha256 `0f493e32f5d38192f34fbe915713e1659d7012ece7b912a904e69995cca67b3e`。与 .NET `Optimal` 的压缩字节不同（同树 1.9.12 重打为 295,098 B vs 发布件 299,618 B），条目与清单一致，属压缩器差异。
+打包：云主机没有 pwsh，`pack.ps1` 跑不了，改用同口径 Python 重打（路径排序、固定 1980-01-01 时间戳、条目集合等于 `src`、回读校验、禁 `..` 与反斜杠）。产物 `MapleLantern-1.9.13.mod.zip`：21 条目 / 295,498 B / sha256 `0f493e32f5d38192f34fbe915713e1659d7012ece7b912a904e69995cca67b3e`。与 .NET `Optimal` 的压缩字节不同（同树 1.9.12 重打为 295,098 B vs 发布件 299,618 B），条目与清单一致，属压缩器差异。该 Python 包仅作临时占位，正式发布改用 Windows `pack.ps1` 产物（见下）。
+
+发布（2026-12-11）：Windows 侧 `pack.ps1 -Force` 正式打包（verify 4/4 PASS、全量 509/509、110 文件 / 源码哈希 `b53eab842138249c` / 校验指纹 `64baa29a…`），产物 `MapleLantern-1.9.13.mod.zip` **21 条目 / 301,059 B / sha256 `9ba5279aec786caeb95226cc1ad7d02d69c9b339823767da9c77751fd8bdc858`**；Release `v1.9.13`（id 478437902）挂双附件：本体上述包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / 244 条目 / sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 1.9.12 附件同包，下载回读一致）。<https://github.com/TXF182/MapleLantern/releases/tag/v1.9.13>
 
