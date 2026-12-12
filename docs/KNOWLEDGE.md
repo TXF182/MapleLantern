@@ -919,4 +919,5 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - ② 取证：`src/maplelantern-native.css` 的选项卡规则写死 `font-size: 14px`，`.passage` 上的 `calc(15px * --mlc-font-scale)` 穿不进去；60% 时正文 9px、选项 14px。修法：改 `calc(14px * var(--mlc-font-scale, 1))`。修后 60% 实测正文 9px / 选项 8.4px。
 - 顺带：标准状态行标签列改 `minmax(54px,max-content)`（窄屏 46px），读数加 `padding-left:4px`，满条时数字不贴条；`.condensed` 残留的 68px 右留白改 10px。
 - 验证：新增 1.9.14 契约 4 条（额外行选择器 / 标签省略 / 读数 4px / 选项 calc）；`node tools/version-check.js` PASS 1.9.14；全量 **510/510** PASS；真实页面 390px 注入 CSS 实测（额外行 + 满条读数）。
+发布（2026-12-12）：PC 工作副本从 1.9.12 脏树 `git stash -u` 备份后快进到 `bc848bd`；Windows 侧 `pack.ps1 -Release` 正式打包（verify 13 PASS / 2 已知 WARN，干净树 + tag 门禁通过），产物 `MapleLantern-1.9.14.mod.zip` **21 条目 / 301,563 B / sha256 `c910542eb8f9743621292029d37b9aed647bcee96667377dbbc84c0406d54434`**；Release `v1.9.14`（id 478558022）挂双附件：本体上述包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 1.9.13 同包）。<https://github.com/TXF182/MapleLantern/releases/tag/v1.9.14>
 
