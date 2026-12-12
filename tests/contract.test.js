@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.15");
+  assert.equal(boot.version, "1.9.16");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -301,6 +301,36 @@ test("1.9.15 宽屏状态卡：右侧只留滚动条位，不留 32px 空带", (
   assert.match(nativeCss,
     /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters\s*\{[^}]*width:\s*100% !important/s,
     "手机断点仍走 100% 宽，不能被 10px 预留回退");
+});
+
+test("1.9.16 手机反馈：选项卡/战斗字号、三行状态标签、CE 步进器", () => {
+  assert.match(nativeCss,
+    /a\.macro-link\[data-ml-option="1"\] \{[\s\S]{0,900}min-height:\s*calc\(19px \+ 25px \* var\(--mlc-font-scale, 1\)\)[\s\S]{0,260}padding:\s*calc\(3px \+ 6px \* var\(--mlc-font-scale, 1\)\)/s,
+    "正文选项卡卡片高度/内边距必须跟字号滑杆缩放，60% 不能再留 44px 高盒");
+  assert.match(nativeCss,
+    /\.ml-option-group \{[\s\S]{0,500}min-height:\s*calc\(19px \+ 25px \* var\(--mlc-font-scale, 1\)\)[\s\S]{0,220}padding:\s*0 calc\(6px \+ 6px \* var\(--mlc-font-scale, 1\)\)/s,
+    "成组选项卡的卡片本体也要随字号缩，不能只缩内层文字");
+  assert.match(customCss,
+    /\.ml-option-group > a\.link-internal:not\(\.macro-link\) \{[\s\S]{0,400}min-height:\s*calc\(19px \+ 25px \* var\(--mlc-font-scale, 1\)\) !important/s,
+    "底纹模式的分组选项行同样要跟随字号滑杆");
+  assert.match(nativeCss,
+    /#listContainer \[data-ml-radio-grid="1"\] label\[data-ml-radio-row="1"\] \{[\s\S]{0,420}min-height:\s*calc\(19px \+ 25px \* var\(--mlc-font-scale, 1\)\) !important[\s\S]{0,160}font-size:\s*calc\(13px \* var\(--mlc-font-scale, 1\)\)/s,
+    "战斗动作标签字号与触控高度都必须跟随滑杆，不能固定 13px/44px");
+  assert.match(nativeCss,
+    /#replaceAction > a \{[\s\S]{0,500}font-size:\s*calc\(12\.5px \* var\(--mlc-font-scale, 1\)\) !important/s,
+    "切换行动胶囊的字号也要跟随，不能只改动作标签");
+  assert.match(nativeCss,
+    /#statmeters > div\[id\$="caption"\]:not\(#drunkcaption\):not\(#druggedcaption\):not\(#hallucinogencaption\) > div:first-child > span/s,
+    "隐藏描述句的规则只能命中七个主状态行，不能再把醉酒/药物/致幻整行抹掉");
+  assert.match(nativeCss,
+    /#statmeters > :is\(#drunkcaption,#druggedcaption,#hallucinogencaption\) > div:first-child > span \{[\s\S]{0,200}display:\s*inline !important/s,
+    "三行没有裸文本标签，必须显式放回 span 里的本地化状态句");
+  assert.match(nativeCss,
+    /:is\(#customOverlay #cheat_extended_options ~ \*,#customOverlay #CE_settingsDiv,#customOverlay #mce-root,#mce-root\) \.numberStepper,[\s\S]{0,1100}min-height:\s*32px !important/s,
+    "CE 1.20.6 的 .numberStepper 必须恢复 32px 原版几何，不能被通用 44px 触控规则撑高");
+  assert.match(nativeCss,
+    /#passages \.passage > :not\(#phone-wrapper\) button,[\s\S]{0,120}min-height:\s*44px/s,
+    "修复 CE 步进器不能反手删掉正文按钮的 44px 触控下限");
 });
 
 test("原生样式：顶栏两行网格，开关跨行、金额/时间在上、日期整行在下", () => {
@@ -772,8 +802,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.9.0：作弊面板接主题（底色/标题条/按钮/页签），CRLF 增至 303.3KB，
        越过 296KB；上调到 300KB，仍远低于 1MB，且给后续注释留 3.9KB。
        1.9.14：额外状态行兼容（:has 选择器 + 标签省略 + 读数间距），CRLF 增至
-       300.9KB，300KB 门禁被顶破 899B；上调到 304KB，仍留 3.2KB 注释空间。 */
-    assert.ok(size < 304 * 1024, f + " 过大: " + size);
+       300.9KB，300KB 门禁被顶破 899B；上调到 304KB，仍留 3.2KB 注释空间。
+       1.9.16：四类手机反馈修复（选项卡/战斗几何随字号、三行状态标签、CE
+       步进器还原），CRLF 增至 304.5KB，越过 304KB；上调到 306KB。 */
+    assert.ok(size < 306 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
@@ -930,7 +962,9 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
   assert.doesNotMatch(native, /arrowButton/,
     "箭头按钮识别随 inline 改写一起移除，按钮几何交还原版");
   /* 选项卡片间距收紧到 3px，避免“图标卡外 + 空行”撑出的大段间隔。 */
-  assert.match(nativeCss, /margin: 3px 0 !important/);
+  assert.match(nativeCss,
+    /min-height:\s*calc\(19px \+ 25px \* var\(--mlc-font-scale, 1\)\);[\s\S]{0,120}margin:\s*calc\(1px \+ 2px \* var\(--mlc-font-scale, 1\)\) 0 !important/,
+    "1.9.16 起分组卡片的纵向外边距跟随字号滑杆，不再固定 3px");
   /* color-mix 前必须有 rgba 兜底，旧 WebView 才不是一整块实色。 */
   assert.match(nativeCss, /background-color: rgba\(18, 22, 27, \.62\);\s*\n\s*background-color: color-mix/);
   assert.match(nativeCss, /--mln-halo: rgba\(227, 178, 95, \.28\)/);

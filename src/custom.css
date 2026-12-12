@@ -125,10 +125,10 @@ html[data-mlc="on"][data-mlc-btn="on"] #passages .passage .ml-option-group > a.l
   align-items: center;
   width: 100% !important;
   min-width: 0;
-  min-height: 44px !important;
+  min-height: calc(19px + 25px * var(--mlc-font-scale, 1)) !important;
   box-sizing: border-box !important;
   margin: 0 !important;
-  padding: 8px 10px !important;
+  padding: calc(3px + 5px * var(--mlc-font-scale, 1)) calc(5px + 5px * var(--mlc-font-scale, 1)) !important;
   line-height: 1.4;
   text-decoration: none !important;
   font-size: 1em;

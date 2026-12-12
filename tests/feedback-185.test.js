@@ -34,7 +34,9 @@ function cssBlocks() {
 function optionCardSelectors() {
   const out = [];
   for (const b of cssBlocks()) {
-    if (!/min-height:\s*44px/.test(b.body)) { continue; }
+    /* 1.9.16 起选项卡高度随字号滑杆变成 calc()；100% 仍等于 44px，
+       但不能再只认字面量 44px，否则测试会把卡片规则整条漏掉。 */
+    if (!/(?:min-height:\s*44px|min-height:\s*calc\([^)]*--mlc-font-scale)/.test(b.body)) { continue; }
     if (!/-webkit-tap-highlight-color/.test(b.body)) { continue; }
     for (const sel of b.selector.split(",")) {
       if (/a\.(?:link-internal\.)?macro-link/.test(sel)) { out.push(sel.trim()); }
@@ -253,7 +255,7 @@ test("⑤ .food_ui 外面多包一层 wrapper 时，超市链接也不得被卡�
   dom.window.close();
 });
 
-test("⑤b 正向对照：正文里打了 data-ml-option 的选项仍然是 44px 卡片", () => {
+test("⑤b 正向对照：正文里打了 data-ml-option 的选项仍然是卡片", () => {
   const page = "<!doctype html><html data-ml-native='on' data-ml-opt-options='1'><head><meta charset='utf-8'></head><body>" +
     "<div id='story'><div id='passages'><div class='passage'><p>" +
       "<a class='link-internal macro-link' data-ml-option='1'>离开</a>" +

@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-12 / 本体 **1.9.15**、图库 **1.9.11**（本体收宽屏状态卡右缘：32px → 10px 滚动条预留，见 §17.19；图库仍为 1.9.9 画风 + 饱和 0.92）
+> 最近核对：2026-12-12 / 本体 **1.9.16**、图库 **1.9.11**（本体收四类手机反馈：选项卡/战斗几何随字号、三行状态标签、CE 步进器，见 §17.20；图库仍为 1.9.9 画风 + 饱和 0.92）
 
 > 最后核对：2026-11-27 / **1.6.0 UI kit 组件层**（新增 `src/ui-kit.js` / `src/ui-kit.css`：`mark / row / card / section / segmented` 五入口，normal / hover / active / selected / disabled / danger / empty / loading 八状态；迁移此刻、身心、着装、设置、布景与原生衣柜；44px 触控、hover 只细指针、active 只 `scale(.97)`、`prefers-reduced-motion` / `data-motion=off` / 原生 `data-ml-motion=off` 三路关断。三处修复：segmented 选中同步不得覆盖 disabled，方向键/Home/End 跳过禁用项；section hint 与空槽文字由 faint 改 `--ml-ui-muted`（绿茵 `#7D8C6B` 对 `#E6F0D4` 仅 3.05:1）。布景 `markDeco()` 只让状态条承载缺包 danger，预设/自动/地点区块不被连带标红。全量 **340/340**（17 文件）、`verify.ps1` 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；12 张 contact 视觉基线（3 主题 × 390/600/899/1280），DOM 溢出 0；1.6.0 双包探针 PASS（both / 106+106 / 9 层 / 7 页签 / 320 无溢出 / pageErrors 0）；1.6.0 真实 file:// IDB 探针 PASS（全新 profile / 240,431 B + 14,352,462 B / 7 页签 / 106+106 / 1280+390 0 越界 / pageerror 0）；改前 02751c9 像素基线 12 组，严格 0.5% 10/12（grass 3 组 0.595–0.598% 窄超）；**已升 1.6.0，`dist\` 已重建**（主包 21 条目 / 240,431 B / `cc8e469c…`；图库 214 条目 / 212 图 / 14,352,462 B / `5885c117…`）；1.6.0 Release 已发布（Release 460184297 / v1.6.0），v1.5.14 旧资产不含 UI kit）。
 
@@ -931,3 +931,14 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 读数并没有左对齐：`#statmeters > div[id$="caption"]::after` 是 `text-align: right`，右缘统贴卡片内容边（`padding-right: 10px`），照片的透视让上排数字看起来更靠右；空带的主因是卡片本身少了 32px。
 - 修法：`#statmeters` 的 `width` / `max-width` 从 `calc(100% - 32px)` 收到 `calc(100% - 10px)`——8px 给滚动条、2px 呼吸。宽屏卡片右缘到滚动条剩 10px，读数整体右移 22px；手机断点 100% 规则不动。
 - 验证：`tests/contract.test.js` 新增 1.9.15 两条断言（宽屏 10px 预留 / 手机断点仍 100%）；`node tools/version-check.js` PASS 1.9.15；全量 **511/511 PASS**；真实页面 1920×1440 与 390×844 几何探针复核（卡片右缘、滚动条间距、无横向溢出）。
+
+### 17.20 本体 1.9.16：QQ 群四类手机反馈（2026-12-12）
+
+反馈（QQ 群，五张截图）：① 正文字号缩小后，正文选项卡文字变小但卡片仍高，选项之间显得空；② 战斗动作文字不跟随字号滑杆；③ 侧栏状态卡里醉酒 / 药物 / 致幻三行只剩条和数值，没有标签；④ CE 1.20.6 状态页的数值步进器上下过高，怀疑手机端。
+
+- 取证方法：云主机 Chromium + Playwright 加载真实 DoL `0.5.12.13` 页面；把 1.9.15 的 `src` 现场压成临时 mod zip，用 `page.addInitScript` 注入 `modDataValueZipList`，在 `390×844 / DPR3` 视口启动游戏。先量 1.9.15 的 computed style，再换 1.9.16 源码复量；CE 1.20.6 未装进空白存档，按游戏原版 `.numberStepper` 源码、玩家截图命中链和合成 CE 子树复核，不冒充真机 CE。
+- ① 1.9.15 实测：`--mlc-font-scale:.6` 时选项卡文字 8.4px，但卡片仍 `min-height:44px`、`padding:9px 12px`、`gap:10px`、`margin:4px 0`，高度 44px。修法：纵向几何随滑杆缩放，`min-height:calc(19px+25px*scale)`、`padding:calc(3px+6px*scale) calc(6px+6px*scale)`、`gap:calc(4px+6px*scale)`、`margin:calc(2px+2px*scale) 0`；100% 仍是 44px / 9×12px / 10px / 4px，60% 实测 34px / 6.6×9.6px / 7.6px / 3.2px。成组选项卡的外层卡、内层文字行和底纹模式同步缩放，避免只缩文字不缩卡。
+- ② 1.9.15 实测：战斗 `label[data-ml-radio-row="1"]` 固定 13px，滑到 60% 仍是 13px；`#replaceAction > a` 与部位说明固定 12.5px。修法：三处分别改 `calc(13px*scale)`、`calc(12.5px*scale)`，动作标签的 `min-height` 同步改 `calc(19px+25px*scale)`；60% 实测 7.8px / 34px，100% 仍是 13px / 44px。
+- ③ 1.9.15 实测：按游戏 `drunkcaption` / `druggedcaption` / `hallucinogencaption` 的真实结构注入三行，`showCaptionText=true` 时文案只在 `div:first-child > span` 里；灯台统一隐藏 span 的规则把整行标签抹掉，`display:none`，行内只剩条。修法：隐藏规则加 `:not(#drunkcaption):not(#druggedcaption):not(#hallucinogencaption)`，三行显式 `display:inline`；标签列本身有 `max-width:46vw` + 省略，长句不会压条。60% 实测三行标签可见，行高 27.8–28.8px。
+- ④ 1.9.15 命中链：游戏原版 `.numberStepper` 固定宽 32px、零内边距、仅左分隔线；灯台通用 `#passages .passage > :not(#phone-wrapper) button` 给 CE 内容区的箭头按钮加了 `min-height:44px; padding:9px 14px`。CE 按钮被排除在“非 CE 按钮”规则之外，反而落进通用 44px，手机 DPR 放大后就是截图里的巨型箭头。修法：对 `#customOverlay #cheat_extended_options ~ *`、`#customOverlay #CE_settingsDiv`、`#customOverlay #mce-root`、`#mce-root` 下的 `.numberStepper` 恢复 32×32、零内边距、无圆角、仅左分隔线；通用 44px 正文按钮规则保留。
+- 验证：`tests/contract.test.js` 新增 1.9.16 一条九断言（选项卡几何 / 成组卡 / 底纹模式 / 战斗字号与高度 / 切换胶囊 / 三行标签放回 / CE 步进器 / 44px 不误删）；`node --test tests/contract.test.js` 101/101 PASS；全量 `node tools/run-tests.js` **512/512 PASS**（291.3s）；`node tools/version-check.js` PASS 1.9.16；真实页面 390×844 复量如上。
