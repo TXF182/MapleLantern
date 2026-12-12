@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-12 / 本体 **1.9.14**、图库 **1.9.11**（本体收手机端尾巴：额外状态行不压字、选项卡字号跟随滑杆，见 §17.18；图库仍为 1.9.9 画风 + 饱和 0.92）
+> 最近核对：2026-12-12 / 本体 **1.9.15**、图库 **1.9.11**（本体收宽屏状态卡右缘：32px → 10px 滚动条预留，见 §17.19；图库仍为 1.9.9 画风 + 饱和 0.92）
 
 > 最后核对：2026-11-27 / **1.6.0 UI kit 组件层**（新增 `src/ui-kit.js` / `src/ui-kit.css`：`mark / row / card / section / segmented` 五入口，normal / hover / active / selected / disabled / danger / empty / loading 八状态；迁移此刻、身心、着装、设置、布景与原生衣柜；44px 触控、hover 只细指针、active 只 `scale(.97)`、`prefers-reduced-motion` / `data-motion=off` / 原生 `data-ml-motion=off` 三路关断。三处修复：segmented 选中同步不得覆盖 disabled，方向键/Home/End 跳过禁用项；section hint 与空槽文字由 faint 改 `--ml-ui-muted`（绿茵 `#7D8C6B` 对 `#E6F0D4` 仅 3.05:1）。布景 `markDeco()` 只让状态条承载缺包 danger，预设/自动/地点区块不被连带标红。全量 **340/340**（17 文件）、`verify.ps1` 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；12 张 contact 视觉基线（3 主题 × 390/600/899/1280），DOM 溢出 0；1.6.0 双包探针 PASS（both / 106+106 / 9 层 / 7 页签 / 320 无溢出 / pageErrors 0）；1.6.0 真实 file:// IDB 探针 PASS（全新 profile / 240,431 B + 14,352,462 B / 7 页签 / 106+106 / 1280+390 0 越界 / pageerror 0）；改前 02751c9 像素基线 12 组，严格 0.5% 10/12（grass 3 组 0.595–0.598% 窄超）；**已升 1.6.0，`dist\` 已重建**（主包 21 条目 / 240,431 B / `cc8e469c…`；图库 214 条目 / 212 图 / 14,352,462 B / `5885c117…`）；1.6.0 Release 已发布（Release 460184297 / v1.6.0），v1.5.14 旧资产不含 UI kit）。
 
@@ -921,3 +921,13 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - 验证：新增 1.9.14 契约 4 条（额外行选择器 / 标签省略 / 读数 4px / 选项 calc）；`node tools/version-check.js` PASS 1.9.14；全量 **510/510** PASS；真实页面 390px 注入 CSS 实测（额外行 + 满条读数）。
 发布（2026-12-12）：PC 工作副本从 1.9.12 脏树 `git stash -u` 备份后快进到 `bc848bd`；Windows 侧 `pack.ps1 -Release` 正式打包（verify 13 PASS / 2 已知 WARN，干净树 + tag 门禁通过），产物 `MapleLantern-1.9.14.mod.zip` **21 条目 / 301,563 B / sha256 `c910542eb8f9743621292029d37b9aed647bcee96667377dbbc84c0406d54434`**；Release `v1.9.14`（id 478558022）挂双附件：本体上述包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 1.9.13 同包）。<https://github.com/TXF182/MapleLantern/releases/tag/v1.9.14>
 
+
+
+### 17.19 本体 1.9.15：宽屏状态卡右侧 32px 空带（2026-12-12）
+
+反馈（QQ 群，1920×1440 屏幕照片）：状态卡右侧有一大条空，卡片右缘与侧栏滚动条对不齐，玩家用黄圈标出。
+
+- 取证：照片里浅蓝竖条是 `#storyCaptionContent` 的滚动条，不是卡片边框；卡片右缘到竖条约 130px。按 3 倍 DPR 折合约 43 CSS px，正好等于 `#statmeters` 旧规则 `width: calc(100% - 32px)` 的 32px 预留 + 外层 8px 内边距 + 1px 边框。设备 CSS 宽约 640px（1920÷3），刚越过 632px 断点，落到了宽屏规则；≤632px 的手机断点本来就是 `width: 100%`，所以手机上不明显。
+- 读数并没有左对齐：`#statmeters > div[id$="caption"]::after` 是 `text-align: right`，右缘统贴卡片内容边（`padding-right: 10px`），照片的透视让上排数字看起来更靠右；空带的主因是卡片本身少了 32px。
+- 修法：`#statmeters` 的 `width` / `max-width` 从 `calc(100% - 32px)` 收到 `calc(100% - 10px)`——8px 给滚动条、2px 呼吸。宽屏卡片右缘到滚动条剩 10px，读数整体右移 22px；手机断点 100% 规则不动。
+- 验证：`tests/contract.test.js` 新增 1.9.15 两条断言（宽屏 10px 预留 / 手机断点仍 100%）；`node tools/version-check.js` PASS 1.9.15；全量 **511/511 PASS**；真实页面 1920×1440 与 390×844 几何探针复核（卡片右缘、滚动条间距、无横向溢出）。

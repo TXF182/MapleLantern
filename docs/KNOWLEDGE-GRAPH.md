@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-09 / 版本 **1.9.14**。
+> 生成：2026-12-12 / 版本 **1.9.15**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -71,6 +71,7 @@
 |---|---|---|
 | KG-CST-GEOM | 原生几何基线 | #ui-bar 280px、#img left:64px、canvas 256×256 不重写；KNOWLEDGE.md §1 |
 | KG-CST-ZOOM | 缩放判据 | 预览 vs 设备缩放换算；KNOWLEDGE.md §2 |
+| KG-CST-STATWIDTH | 宽屏状态卡右缘预留 | `#statmeters` `width: calc(100% - 10px)`：8px 滚动条 + 2px 呼吸；≤632px 走 100%；旧 32px 会在 640px 级宽屏留空带（KNOWLEDGE §17.19） |
 | KG-CST-CSP | DoL CSP 只认 'self' + data: | 图片必须 data URL；KNOWLEDGE.md §7.2 |
 | KG-CST-GATE | 原生层门控 | 全部 CSS 以 `html[data-ml-native="on"]` 前导；DoLGameUI 启用时让位；native.js:86 |
 | KG-CST-HAS | 旧 WebView `:has` 降级 | 平铺选择器与 `:not(:has(...))` 成员**不得混排**（旧引擎整条丢弃）；契约 D3；FUNCTION-MATRIX CSSN-press |
@@ -192,6 +193,7 @@ KG-MOD-CSSUIKIT -> KG-CST-UIKITSTATE 状态选择器
 KG-MOD-CSSUIKIT -> KG-CST-UIKITREAD  hint/empty 可读性色
 KG-MOD-CSSUIKIT -> KG-CST-MOTION    loading/hover 三路关断
 KG-MOD-CSSN -> KG-FUNC-PRESS        CSSN-press 按压组
+KG-MOD-CSSN -> KG-CST-STATWIDTH 宽屏状态卡右缘预留
 KG-MOD-CSSP -> KG-FUNC-PRESS        CSSP-press 按压组
 KG-MOD-CSSP -> KG-CST-MOTION        CSSP-motion-off 零 JS 判据
 KG-MOD-CSSC -> KG-FUNC-DOSSIER      三件套样式
@@ -239,6 +241,7 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 #文字色 #textcolor     KG-FUNC-TEXTCOLOR KG-CST-TEXTCOLOR CSSN-textcolor CSSP-color
 #动效 #motion          KG-CST-MOTION KG-MOD-CSSF CSSP-motion-off
 #几何 #缩放 #viewport   KG-FUNC-VIEWPORT KG-CST-ZOOM KG-CST-GEOM
+#状态卡 #status       KG-CST-STATWIDTH KG-MOD-CSSN
 #销毁 #destroy         KG-FUNC-DESTROY
 #MEE #compat           KG-FUNC-MEE KG-PIT-MEE KG-MOD-COMPAT
 #版本 #version         KG-CST-VERSION KG-VLD-TESTS

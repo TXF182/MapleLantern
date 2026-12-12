@@ -945,8 +945,10 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters {
   display: flex;
   flex-direction: column;
   gap: 0;
-  width: calc(100% - 32px) !important;
-  max-width: calc(100% - 32px) !important;
+  /* 仅给 8px 滚动条 + 2px 呼吸留位；旧的 32px 在平板/宽屏上会多出一整条空带，
+     卡片右缘与滚动条对不齐（1.9.15）。 */
+  width: calc(100% - 10px) !important;
+  max-width: calc(100% - 10px) !important;
   margin: 4px 0 0 !important;
   padding: 4px 10px !important;
   box-sizing: border-box;

@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.9.14");
+  assert.equal(boot.version, "1.9.15");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -292,6 +292,15 @@ test("1.9.14 手机反馈：额外状态行不压字、选项卡跟随字号", (
   assert.match(nativeCss,
     /\[data-ml-opt-options="1"\][\s\S]{0,900}font-size:\s*calc\(14px \* var\(--mlc-font-scale, 1\)\)/s,
     "选项卡字号必须跟随正文字号滑杆，60% 时不能再是 14px");
+});
+
+test("1.9.15 宽屏状态卡：右侧只留滚动条位，不留 32px 空带", () => {
+  assert.match(nativeCss,
+    /#statmeters \{[\s\S]{0,500}width:\s*calc\(100% - 10px\) !important;[\s\S]{0,120}max-width:\s*calc\(100% - 10px\) !important/s,
+    "宽屏卡片只预留 8px 滚动条 + 2px 呼吸，不能再用 32px 把右缘推离滚动条");
+  assert.match(nativeCss,
+    /@media \(max-width:\s*632px\)[\s\S]{0,3600}#statmeters\s*\{[^}]*width:\s*100% !important/s,
+    "手机断点仍走 100% 宽，不能被 10px 预留回退");
 });
 
 test("原生样式：顶栏两行网格，开关跨行、金额/时间在上、日期整行在下", () => {
