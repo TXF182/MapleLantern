@@ -38,7 +38,9 @@
     orbPointer: null,
     zoomObserver: null,
     disposed: false,
-    failed: false
+    failed: false,
+    coachTimer: 0,
+    insights: null
   };
 
   var els = {};
@@ -175,6 +177,130 @@
     } catch (e) { return null; }
   }
 
+  /* ---------------------------------------------------------------- 本地面板趋势 */
+
+  var INSIGHTS_KEY = "MapleLantern.insights.v1";
+  var INSIGHT_KEYS = ["stress", "trauma", "tiredness", "arousal", "pain"];
+  var INSIGHT_LIMIT = 72;
+
+  function readInsights() {
+    var out = { v: 1, points: [] };
+    try {
+      var raw = window.localStorage.getItem(INSIGHTS_KEY);
+      if (!raw) { return out; }
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.points)) { return out; }
+      parsed.points.forEach(function (p) {
+        if (!p || typeof p !== "object" || !p.values || typeof p.values !== "object") { return; }
+        var values = {};
+        INSIGHT_KEYS.forEach(function (k) {
+          var n = Number(p.values[k]);
+          if (isFinite(n)) { values[k] = Math.max(0, Math.min(100, Math.round(n))); }
+        });
+        if (!Object.keys(values).length) { return; }
+        out.points.push({
+          t: typeof p.t === "string" ? p.t.slice(0, 40) : "",
+          passage: typeof p.passage === "string" ? p.passage.slice(0, 80) : "",
+          values: values
+        });
+      });
+      if (out.points.length > INSIGHT_LIMIT) { out.points = out.points.slice(-INSIGHT_LIMIT); }
+    } catch (e) { /* 读不到就从空历史开始 */ }
+    return out;
+  }
+
+  function saveInsights() {
+    if (!state.insights) { return; }
+    try { window.localStorage.setItem(INSIGHTS_KEY, JSON.stringify(state.insights)); }
+    catch (e) { /* 存储不可用只影响趋势，不影响面板 */ }
+  }
+
+  function observeInsights(model) {
+    if (!state.insights) { state.insights = readInsights(); }
+    if (!model || !Array.isArray(model.vitals)) { return; }
+    var values = {};
+    model.vitals.forEach(function (v) {
+      if (INSIGHT_KEYS.indexOf(v.key) >= 0 && isFinite(v.pct)) {
+        values[v.key] = Math.max(0, Math.min(100, Math.round(v.pct)));
+      }
+    });
+    if (!Object.keys(values).length) { return; }
+    var clock = model.clock;
+    var t = clock ? clock.date + " " + C.formatClock(clock.hour, clock.minute) : "";
+    var passage = getPassage() || "";
+    var last = state.insights.points[state.insights.points.length - 1];
+    if (last && last.t === t && last.passage === passage) {
+      last.values = values;
+    } else {
+      state.insights.points.push({ t: t, passage: passage, values: values });
+      if (state.insights.points.length > INSIGHT_LIMIT) { state.insights.points.shift(); }
+    }
+    saveInsights();
+  }
+
+  function sparkline(values) {
+    var svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "ml-spark");
+    svg.setAttribute("viewBox", "0 0 100 24");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    var pts = values.map(function (v, i) {
+      var x = values.length === 1 ? 50 : (i / (values.length - 1)) * 100;
+      var y = 22 - (Math.max(0, Math.min(100, v)) / 100) * 20;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    var poly = doc.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    poly.setAttribute("points", pts);
+    svg.appendChild(poly);
+    return svg;
+  }
+
+  function exportVitalsSnapshot(model) {
+    var thresholds = {
+      stress: state.settings.alertStress, trauma: state.settings.alertTrauma,
+      tiredness: state.settings.alertTired, arousal: state.settings.alertArousal,
+      pain: state.settings.alertPain
+    };
+    var payload = {
+      schema: "maplelantern.vitals-snapshot",
+      version: C.VERSION,
+      exportedAt: new Date().toISOString(),
+      passage: getPassage(),
+      clock: model && model.clock ? model.clock : null,
+      thresholds: thresholds,
+      vitals: model && Array.isArray(model.vitals) ? model.vitals : [],
+      history: state.insights ? state.insights.points : []
+    };
+    return saveTextFile(
+      "MapleLantern-vitals-" + new Date().toISOString().slice(0, 10) + ".json",
+      JSON.stringify(payload, null, 2), "application/json;charset=utf-8"
+    );
+  }
+
+  function saveTextFile(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = doc.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.style.display = "none";
+      doc.body.appendChild(a);
+      a.click();
+      doc.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 1000);
+      return "download";
+    } catch (e) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text);
+          return "copy";
+        }
+      } catch (e2) { /* ignore */ }
+      return false;
+    }
+  }
+
   /* ---------------------------------------------------------------- 设置 */
 
   function loadSettings() {
@@ -196,6 +322,7 @@
       }
     }
     state.settings = result.value;
+    state.insights = readInsights();
     state.repaired = !result.empty && (result.repaired || result.migrated);
     state.tab = state.settings.tab;
     state.lang = C.pickLang(state.settings.lang, navigator.language || "zh");
@@ -244,6 +371,23 @@
     els.wash.classList.add("is-on");
   }
 
+  function markSeen() {
+    clearTimeout(state.coachTimer);
+    state.coachTimer = 0;
+    if (els.coach) { els.coach.hidden = true; }
+    if (state.settings && state.settings.seen) { return; }
+    if (!state.settings) { return; }
+    state.settings.seen = true;
+    saveSettings();
+  }
+
+  function showCoach() {
+    state.coachTimer = 0;
+    if (!els.coach || state.disposed || state.open) { return; }
+    if (!state.settings || state.settings.seen) { return; }
+    els.coach.hidden = false;
+  }
+
   function syncNative() {
     try {
       if (window.MapleLanternNative && typeof window.MapleLanternNative.refresh === "function") {
@@ -259,6 +403,7 @@
     els.root.setAttribute("data-motion", state.settings.motion ? "on" : "off");
     els.root.setAttribute("data-panel", state.settings.panel ? "on" : "off");
     if (els.orb) { els.orb.hidden = !state.settings.panel; }
+    if (els.coach) { els.coach.hidden = state.settings.seen || state.open; }
     if (els.ambient) { els.ambient.hidden = !state.settings.motion; }
     try {
       doc.documentElement.setAttribute("data-ml-motion", state.settings.motion ? "on" : "off");
@@ -554,11 +699,22 @@
     var sr = el("div", "ml-sr", { "aria-live": "polite" });
     var fxLayer = el("div", "ml-fx-layer", { "aria-hidden": "true" });
 
+    /* 首次引导：默认 panel:false 时没有悬浮球，新玩家容易找不到入口。
+       一次性小卡停在右下角，不挡正文；打开/知道了后写 seen，不再出现。 */
+    var coach = el("div", "ml-coach", { role: "status", "aria-live": "polite", hidden: "" });
+    var coachTitle = el("div", "ml-coach-title");
+    var coachText = el("p", "ml-coach-text");
+    var coachActions = el("div", "ml-coach-actions");
+    var coachOpen = el("button", "ml-btn ml-coach-open", { type: "button" });
+    var coachDismiss = el("button", "ml-btn ml-btn-quiet ml-coach-dismiss", { type: "button" });
+    coachActions.appendChild(coachOpen); coachActions.appendChild(coachDismiss);
+    coach.appendChild(coachTitle); coach.appendChild(coachText); coach.appendChild(coachActions);
+
     panel.appendChild(grip); panel.appendChild(head); panel.appendChild(tabs);
     panel.appendChild(body); panel.appendChild(foot); panel.appendChild(wash);
 
     root.appendChild(ambient); root.appendChild(scrim); root.appendChild(orb); root.appendChild(panel);
-    root.appendChild(toast); root.appendChild(sr); root.appendChild(fxLayer);
+    root.appendChild(toast); root.appendChild(sr); root.appendChild(fxLayer); root.appendChild(coach);
     doc.body.appendChild(root);
 
     els.root = root; els.ambient = ambient; els.scrim = scrim; els.orb = orb; els.orbRing = ring; els.orbDot = dot;
@@ -568,6 +724,11 @@
     els.footNote = note; els.footStatus = status; els.footVer = ver;
     els.wash = wash;
     els.toast = toast; els.sr = sr; els.fxLayer = fxLayer;
+    els.coach = coach; els.coachTitle = coachTitle; els.coachText = coachText;
+    els.coachOpen = coachOpen; els.coachDismiss = coachDismiss;
+
+    coachOpen.addEventListener("click", function () { openPanel(); });
+    coachDismiss.addEventListener("click", function () { markSeen(); });
 
     closeBtn.addEventListener("click", function () { closePanel("button"); });
     orb.addEventListener("pointerdown", onOrbDown);
@@ -594,9 +755,14 @@
     els.tabs.setAttribute("aria-label", s["a11y.tabs"]);
     els.footNote.textContent = s["app.readonly"];
     els.footVer.textContent = "v" + C.VERSION;
+    if (els.coachTitle) { els.coachTitle.textContent = s["onboard.title"]; }
+    if (els.coachText) { els.coachText.textContent = s["onboard.text"]; }
+    if (els.coachOpen) { els.coachOpen.textContent = s["onboard.open"]; }
+    if (els.coachDismiss) { els.coachDismiss.textContent = s["onboard.dismiss"]; }
 
     renderTabs();
     renderFooterStatus();
+    fitTabs();
   }
 
   function renderTabs() {
@@ -621,6 +787,33 @@
     var glint = el("span", "ml-tab-glint", { "aria-hidden": "true" });
     els.tabs.appendChild(glint);
     syncTabGlint();
+  }
+
+  /* 页签自适应：英文标签比中文两字长，390px 手机和 379px 桌面面板都会溢出。
+     逐个量“图标 + 间距 + 标签 + 内边距”，只要有一个超过等分宽度就切 4+3 两行；
+     中文/短标签保持单行，不改变现有布局。 */
+  function fitTabs() {
+    if (!els.tabs) { return; }
+    var buttons = Array.prototype.slice.call(els.tabs.querySelectorAll(".ml-tab"));
+    if (buttons.length < 2) { els.tabs.removeAttribute("data-wrap"); return; }
+    els.tabs.removeAttribute("data-wrap");
+    /* 380px 以下 CSS 已经切成三列，不再叠加 4 列规则。 */
+    try {
+      if (window.matchMedia && window.matchMedia("(max-width: 380px)").matches) { return; }
+    } catch (e) { /* ignore */ }
+    var per = 0;
+    try { per = buttons[0].getBoundingClientRect().width || buttons[0].offsetWidth || 0; } catch (e2) { per = 0; }
+    if (!per) { return; }
+    var needWrap = buttons.some(function (btn) {
+      var icon = btn.querySelector(".ml-ico");
+      var label = btn.querySelector(".ml-tab-label");
+      var iw = 0, lw = 0;
+      try { iw = icon ? (icon.getBoundingClientRect().width || icon.offsetWidth || 0) : 0; } catch (e3) { iw = 0; }
+      try { lw = label ? (label.getBoundingClientRect().width || label.offsetWidth || 0) : 0; } catch (e4) { lw = 0; }
+      /* 2px gap + 左右各 2px padding，与 .ml-tab 的盒模型一致。 */
+      return iw + lw + 6 > per + 0.5;
+    });
+    if (needWrap) { els.tabs.setAttribute("data-wrap", "4"); }
   }
 
   /* 光线指示器跟当前页签走：用 offsetLeft/offsetWidth（不含滚动与变换），
@@ -971,8 +1164,87 @@
     return "is-cool";
   }
 
+  function renderInsights(pane, model) {
+    var s = C.strings(state.lang);
+    var wrap = el("div", "ml-trend");
+    ui(wrap, "section", "normal");
+    var head = el("div", "ml-trend-head");
+    var title = el("span", "ml-trend-title");
+    title.textContent = s["vitals.trend"];
+    var snap = el("button", "ml-btn ml-btn-quiet ml-trend-snap", { type: "button" });
+    snap.textContent = s["vitals.snapshot"];
+    snap.addEventListener("click", function () {
+      var out = exportVitalsSnapshot(model);
+      toast(text(out ? "vitals.snapshotOk" : "vitals.snapshotFail"));
+    });
+    head.appendChild(title); head.appendChild(snap);
+    wrap.appendChild(head);
+
+    var thresholds = {
+      stress: state.settings.alertStress,
+      trauma: state.settings.alertTrauma,
+      tiredness: state.settings.alertTired,
+      arousal: state.settings.alertArousal,
+      pain: state.settings.alertPain
+    };
+    var byKey = {};
+    (model.vitals || []).forEach(function (v) { byKey[v.key] = v; });
+    var hits = [];
+    INSIGHT_KEYS.forEach(function (key) {
+      var v = byKey[key];
+      var limit = thresholds[key];
+      if (!v || typeof limit !== "number") { return; }
+      if (v.pct >= limit) { hits.push({ key: key, v: v, limit: limit }); }
+    });
+    if (hits.length) {
+      var alerts = el("div", "ml-trend-alerts");
+      hits.forEach(function (hit) {
+        var chip = el("span", "ml-trend-alert is-" + hit.key);
+        chip.textContent = C.fmt(s["vitals.alert"], {
+          name: s["vital." + hit.key], pct: Math.round(hit.v.pct), limit: hit.limit
+        });
+        alerts.appendChild(chip);
+      });
+      wrap.appendChild(alerts);
+    } else {
+      var calm = el("p", "ml-note is-faint ml-trend-calm");
+      calm.textContent = s["vitals.alertNone"];
+      wrap.appendChild(calm);
+    }
+
+    var points = (state.insights && state.insights.points) || [];
+    if (points.length < 2) {
+      var empty = el("p", "ml-note is-faint");
+      empty.textContent = s["vitals.trendEmpty"];
+      wrap.appendChild(empty);
+      pane.appendChild(wrap);
+      return;
+    }
+    var chart = el("div", "ml-trend-chart");
+    INSIGHT_KEYS.forEach(function (key) {
+      var values = points.map(function (p) { return p.values[key]; })
+        .filter(function (v) { return isFinite(v); });
+      if (values.length < 2) { return; }
+      var row = el("div", "ml-trend-row", { "data-key": key });
+      var label = el("span", "ml-trend-k");
+      label.textContent = s["vital." + key];
+      var line = sparkline(values);
+      line.setAttribute("aria-label", s["vital." + key] + " " + Math.round(values[values.length - 1]) + "%");
+      var value = el("span", "ml-trend-v");
+      value.textContent = Math.round(values[values.length - 1]) + "%";
+      row.appendChild(label); row.appendChild(line); row.appendChild(value);
+      chart.appendChild(row);
+    });
+    wrap.appendChild(chart);
+    var note = el("p", "ml-note is-faint");
+    note.textContent = C.fmt(s["vitals.trendNote"], { n: points.length });
+    wrap.appendChild(note);
+    pane.appendChild(wrap);
+  }
+
   function renderVitals(pane, model) {
     var s = C.strings(state.lang);
+    renderInsights(pane, model);
     var list = el("div", "ml-vitals");
     var shown = 0;
     (model.vitals || []).forEach(function (v) {
@@ -1201,8 +1473,108 @@
     });
   }
 
+  /* 全量配置：基础设置 + 自定义外观。只读写灯台自己的 localStorage，
+     不碰 State.variables，也不把布景图库/游戏存档装进 JSON。 */
+  var CONFIG_SCHEMA = "maplelantern.config";
+  var CONFIG_SCHEMA_VERSION = 1;
+  var DOSSIER_KEY = "MapleLanternDossier.settings.v1";
+
+  function cloneJSON(value) {
+    try { return JSON.parse(JSON.stringify(value)); } catch (e) { return null; }
+  }
+
+  function readDossierConfig() {
+    try {
+      var raw = window.localStorage.getItem(DOSSIER_KEY);
+      if (!raw) { return null; }
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (e) { return null; }
+  }
+
+  function exportConfigText() {
+    return JSON.stringify({
+      schema: CONFIG_SCHEMA,
+      schemaVersion: CONFIG_SCHEMA_VERSION,
+      version: C.VERSION,
+      exportedAt: new Date().toISOString(),
+      settings: cloneJSON(state.settings),
+      dossier: readDossierConfig()
+    }, null, 2);
+  }
+
+  function importConfigText(text) {
+    var parsed;
+    try { parsed = JSON.parse(String(text || "")); } catch (e) { return { ok: false, reason: "json" }; }
+    if (!parsed || parsed.schema !== CONFIG_SCHEMA || parsed.schemaVersion !== CONFIG_SCHEMA_VERSION) {
+      return { ok: false, reason: "schema" };
+    }
+    if (!parsed.settings || typeof parsed.settings !== "object") {
+      return { ok: false, reason: "settings" };
+    }
+    var cleaned = C.sanitizeSettings(parsed.settings);
+    var custom = null;
+    if (parsed.dossier && parsed.dossier.custom) {
+      var dc = window.MapleLanternDossierCore;
+      if (!dc || typeof dc.sanitizeCustom !== "function") {
+        return { ok: false, reason: "dossier" };
+      }
+      custom = dc.sanitizeCustom(parsed.dossier.custom);
+    }
+    /* tab 不跟着配置走：导入后仍停在设置页，避免下一次打开跳到旧页签。 */
+    var keepTab = state.tab;
+    cleaned.value.tab = keepTab;
+    state.settings = cleaned.value;
+    state.lang = C.pickLang(state.settings.lang, navigator.language || "zh");
+
+    if (custom) {
+      try {
+        window.localStorage.setItem(DOSSIER_KEY, JSON.stringify({ v: 1, custom: custom }));
+      } catch (e) { /* 存储不可用时仍应用基础设置 */ }
+    }
+
+    saveSettings();
+    applySettings();
+    renderChrome();
+    renderActive();
+    syncNative();
+    return { ok: true, repaired: !!cleaned.repaired };
+  }
+
+  function downloadConfig() {
+    var text = exportConfigText();
+    var name = "MapleLantern-config-" + new Date().toISOString().slice(0, 10) + ".json";
+    return !!saveTextFile(name, text, "application/json;charset=utf-8");
+  }
+
   function renderSettings(pane) {
     var s = C.strings(state.lang);
+
+    /* 设置页很长：顶部 sticky 目录按块跳转，避免玩家在 8 屏控件里找一项。 */
+    var nav = el("div", "ml-setnav", { role: "navigation", "aria-label": s["settings.title"] });
+    [
+      ["general", s["settings.nav.general"], null],
+      ["look", s["settings.nav.look"], "ml-settings-look"],
+      ["backup", s["settings.nav.backup"], "ml-settings-backup"],
+      ["reset", s["settings.nav.reset"], "ml-settings-reset"]
+    ].forEach(function (item) {
+      var b = el("button", "ml-setnav-btn", { type: "button", "data-setnav": item[0] });
+      b.textContent = item[1];
+      b.addEventListener("click", function () {
+        var target = item[2] ? doc.getElementById(item[2]) : pane;
+        if (target && target.scrollIntoView) {
+          try {
+            target.scrollIntoView({ block: "start", behavior: state.settings.motion ? "smooth" : "auto" });
+          } catch (e) { target.scrollIntoView(true); }
+        }
+        if (!item[2] && els.body) { els.body.scrollTop = 0; }
+      });
+      nav.appendChild(b);
+    });
+    pane.appendChild(nav);
+    var generalHead = el("div", "ml-setsec-h", { id: "ml-settings-general" });
+    generalHead.textContent = s["settings.generalTitle"];
+    pane.appendChild(generalHead);
 
     function field(title, control) {
       var box = el("div", "ml-field");
@@ -1436,6 +1808,22 @@
     glassHint.textContent = s["settings.glassHint"];
     pane.appendChild(glassHint);
 
+    var alertHead = el("div", "ml-setsec-h");
+    alertHead.textContent = s["settings.alerts"];
+    pane.appendChild(alertHead);
+    [
+      ["alertStress", s["settings.alertStress"]],
+      ["alertTrauma", s["settings.alertTrauma"]],
+      ["alertTired", s["settings.alertTired"]],
+      ["alertArousal", s["settings.alertArousal"]],
+      ["alertPain", s["settings.alertPain"]]
+    ].forEach(function (item) {
+      rangeControl(item[0], 20, 100, 5, item[1], function (v) { return v + "%"; });
+    });
+    var alertHint = el("p", "ml-note is-faint");
+    alertHint.textContent = s["settings.alertsHint"];
+    pane.appendChild(alertHint);
+
     pane.appendChild(field(s["settings.density"], segmented([
       { value: "cozy", label: s["density.cozy"] },
       { value: "compact", label: s["density.compact"] }
@@ -1483,6 +1871,71 @@
       placeOrb();
       renderSettingsPaneRefresh();
     })));
+
+    /* 外观组由 dossier-panel 注入到这个容器；模块不在时保留一个说明位。 */
+    var look = el("section", "ml-setsec", { id: "ml-settings-look" });
+    var lookHead = el("div", "ml-setsec-h");
+    lookHead.textContent = s["settings.lookTitle"];
+    look.appendChild(lookHead);
+    var lookBody = el("div", "ml-settings-look-body", { id: "ml-settings-look-body" });
+    look.appendChild(lookBody);
+    pane.appendChild(look);
+
+    var backup = el("section", "ml-setsec", { id: "ml-settings-backup" });
+    var backupHead = el("div", "ml-setsec-h");
+    backupHead.textContent = s["settings.backupTitle"];
+    backup.appendChild(backupHead);
+    var backupNote = el("p", "ml-note is-faint");
+    backupNote.textContent = s["settings.exportHint"];
+    backup.appendChild(backupNote);
+    var backupActions = el("div", "ml-set-actions");
+    var exportBtn = el("button", "ml-btn ml-btn-quiet", { type: "button" });
+    exportBtn.textContent = s["settings.export"];
+    var importBtn = el("button", "ml-btn ml-btn-quiet", { type: "button" });
+    importBtn.textContent = s["settings.import"];
+    var importFile = doc.createElement("input");
+    importFile.type = "file";
+    importFile.accept = ".json,application/json";
+    importFile.hidden = true;
+    var backupStatus = el("p", "ml-note is-faint");
+    backupStatus.setAttribute("role", "status");
+    backupStatus.textContent = s["settings.importHint"];
+    exportBtn.addEventListener("click", function () {
+      var ok = downloadConfig();
+      backupStatus.textContent = ok ? s["settings.exportOk"] : s["settings.exportFail"];
+      backupStatus.className = "ml-note is-faint" + (ok ? "" : " is-warn");
+    });
+    importBtn.addEventListener("click", function () {
+      try { importFile.click(); } catch (e) { backupStatus.textContent = s["settings.importFail"]; }
+    });
+    importFile.addEventListener("change", function () {
+      var file = importFile.files && importFile.files[0];
+      try { importFile.value = ""; } catch (e) { /* ignore */ }
+      if (!file) { return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var res = importConfigText(reader.result);
+        backupStatus.textContent = res.ok ? s["settings.importOk"] : s["settings.importFail"];
+        backupStatus.className = "ml-note is-faint" + (res.ok ? "" : " is-warn");
+      };
+      reader.onerror = function () {
+        backupStatus.textContent = s["settings.importFail"];
+        backupStatus.className = "ml-note is-faint is-warn";
+      };
+      reader.readAsText(file);
+    });
+    backupActions.appendChild(exportBtn);
+    backupActions.appendChild(importBtn);
+    backup.appendChild(backupActions);
+    backup.appendChild(importFile);
+    backup.appendChild(backupStatus);
+    pane.appendChild(backup);
+
+    var resetHead = el("div", "ml-setsec", { id: "ml-settings-reset" });
+    var resetHeadText = el("div", "ml-setsec-h");
+    resetHeadText.textContent = s["settings.resetTitle"];
+    resetHead.appendChild(resetHeadText);
+    pane.appendChild(resetHead);
 
     var resets = el("div", "ml-resets");
     function resetBtn(label, fn) {
@@ -1534,6 +1987,7 @@
        否则会沿用旧的 --ml-vw 和 data-sheet，非抽屉面板会横向拉出屏幕。 */
     applyLayout();
     state.open = true;
+    markSeen();
     state.lastFocus = doc.activeElement;
     clearTimeout(state.closeTimer);
     els.panel.hidden = false;
@@ -1549,6 +2003,7 @@
     }
 
     renderActive();
+    fitTabs();
     syncPanelOrigin();
     syncTabGlint();
     var first = els.tabs && els.tabs.querySelector('[data-tab="' + state.tab + '"]');
@@ -1844,10 +2299,12 @@
   function applyPassage() {
     if (state.disposed || state.failed) { return; }
     try {
-      var clock = C.readModel({
+      var model = C.readModel({
         vars: getVars(), time: window.Time, constants: window.Constants,
         passage: getPassage(), lang: state.lang
-      }).clock;
+      });
+      var clock = model.clock;
+      observeInsights(model);
       updateOrb(clock);
       /* 行动模式切换/战斗重绘走 passageend，不保证触发 resize；
          这里补一次落位，避免旧宽视口留下的 left 把球卡在屏外。 */
@@ -1874,6 +2331,7 @@
       applyLayout();
       if (state.open) {
         renderActive(false);
+        fitTabs();
         syncPanelOrigin();
         syncTabGlint();
       }
@@ -1923,6 +2381,7 @@
     clearTimeout(state.scrollTimer);
     clearTimeout(toastTimer);
     clearTimeout(moveTimer);
+    if (state.coachTimer) { clearTimeout(state.coachTimer); state.coachTimer = 0; }
     clearPressTimers();
     try {
       if (window.jQuery) { window.jQuery(doc).off(":passageend", onPassage); }
@@ -2052,6 +2511,7 @@
     bind();
     syncNative();
     state.mounted = true;
+    if (!state.settings.seen) { state.coachTimer = setTimeout(showCoach, 900); }
 
     if (state.repaired) { toast(text("toast.repaired")); }
     else if (!state.storageOK) { toast(text("toast.storage")); }
@@ -2076,6 +2536,10 @@
     close: function () { closePanel("api"); },
     toggle: togglePanel,
     destroy: destroy,
+    _fitTabs: fitTabs,
+    _exportConfigText: exportConfigText,
+    _importConfigText: importConfigText,
+    _reloadInsights: function () { state.insights = readInsights(); if (state.open) { renderActive(false); } },
     reset: function () {
       try { window.localStorage.removeItem(C.STORAGE_KEY); } catch (e) { /* ignore */ }
       state.storageOK = true;

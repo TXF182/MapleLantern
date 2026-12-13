@@ -737,6 +737,11 @@
   #ml-root .ml-tab { flex: 1 1 33.333%; min-height: 42px; }
   #ml-root .ml-tab-glint { display: none; }
 }
+/* 390px 手机 / 379px 桌面：英文标签比等分宽度长，运行时量宽后切 4+3 两行。
+   中文两字不会命中 data-wrap，保持单行。 */
+#ml-root .ml-tabs[data-wrap="4"] { flex-wrap: wrap; overflow-x: visible; padding: 0 4px; }
+#ml-root .ml-tabs[data-wrap="4"] .ml-tab { flex: 1 1 25%; min-height: 40px; }
+#ml-root .ml-tabs[data-wrap="4"] .ml-tab-glint { display: none; }
 #ml-root .ml-tab:hover { color: var(--ml-muted); background: rgba(255, 255, 255, .03); }
 #ml-root .ml-tab[aria-selected="true"] { color: var(--ml-accent); text-shadow: 0 0 10px var(--ml-accent-soft); }
 /* 单一光线指示器：切页签时从旧标签滑向新标签，而不是每个标签各自淡入。
@@ -2132,3 +2137,134 @@ html[data-ml-native="on"]:not([data-ml-theme="paper"]) #customOverlayContent .bl
 }
 
 
+
+/* ---------------------------------------------------------------- 设置导航 */
+
+/* 设置页约 8 屏高：顶部目录吸顶，四块一键跳转；窄屏允许横向滚动但不再拉长页面。 */
+#ml-root .ml-setnav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  margin: -2px 0 6px;
+  padding: 6px 0 8px;
+  background: linear-gradient(var(--ml-bg) 72%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#ml-root .ml-setnav::-webkit-scrollbar { display: none; }
+#ml-root .ml-setnav-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--ml-line);
+  border-radius: 999px;
+  background: var(--ml-bg-soft);
+  color: var(--ml-muted);
+  font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  white-space: nowrap;
+}
+#ml-root .ml-setnav-btn:hover { color: var(--ml-text); border-color: var(--ml-accent); }
+#ml-root .ml-setnav-btn:active { transform: scale(.97); }
+#ml-root .ml-setsec { scroll-margin-top: 52px; }
+#ml-root .ml-setsec-h {
+  margin: 18px 0 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ml-line);
+  color: var(--ml-accent);
+  font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+#ml-root #ml-settings-general { margin-top: 4px; padding-top: 2px; border-top: 0; }
+#ml-root .ml-set-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+#ml-root .ml-set-actions .ml-btn { flex: 1 1 150px; min-height: 44px; }
+#ml-root .ml-settings-look-body:empty::after {
+  content: "";
+  display: block;
+  min-height: 2px;
+}
+@media (pointer: coarse), (hover: none) {
+  #ml-root .ml-setnav-btn { min-height: 44px; padding: 0 14px; }
+}
+
+/* ---------------------------------------------------------------- 首次引导 */
+
+/* 默认 panel:false 时没有悬浮球；首次安装给一张一次性小卡，打开或“知道了”后置 seen。 */
+#ml-root .ml-coach {
+  position: fixed;
+  right: calc(16px + var(--ml-safe-r, 0px));
+  bottom: calc(76px + var(--ml-safe-b, 0px));
+  z-index: 8;
+  width: min(310px, calc(100vw - 32px));
+  padding: 13px 14px 12px;
+  border: 1px solid var(--ml-line-strong);
+  border-radius: 14px;
+  background: var(--ml-bg-soft);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .38);
+  color: var(--ml-text);
+  pointer-events: auto;
+}
+#ml-root .ml-coach[hidden] { display: none; }
+#ml-root .ml-coach-title {
+  font-size: calc(13px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-weight: 600;
+  color: var(--ml-accent);
+  margin-bottom: 4px;
+}
+#ml-root .ml-coach-text {
+  margin: 0 0 10px;
+  font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  line-height: 1.65;
+  color: var(--ml-muted);
+}
+#ml-root .ml-coach-actions { display: flex; gap: 6px; }
+#ml-root .ml-coach-actions .ml-btn { flex: 1 1 0; min-height: 44px; }
+#ml-root .ml-coach-open { background: var(--ml-accent); color: var(--ml-accent-ink); border-color: transparent; }
+
+/* ---------------------------------------------------------------- 状态趋势 */
+
+#ml-root .ml-trend {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-card-radius);
+  background: var(--ml-bg-soft);
+}
+#ml-root .ml-trend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#ml-root .ml-trend-title { color: var(--ml-accent); font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); letter-spacing: .1em; }
+#ml-root .ml-trend-snap { flex: 0 0 auto; min-height: 36px; padding: 0 10px; font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
+#ml-root .ml-trend-alerts { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 2px; }
+#ml-root .ml-trend-alert {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--ml-danger) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ml-danger) 12%, transparent);
+  color: var(--ml-text);
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+}
+#ml-root .ml-trend-alert.is-arousal { border-color: color-mix(in srgb, var(--ml-rose) 45%, transparent); background: color-mix(in srgb, var(--ml-rose) 12%, transparent); }
+#ml-root .ml-trend-calm { margin: 6px 0 0; }
+#ml-root .ml-trend-chart { display: flex; flex-direction: column; margin-top: 7px; }
+#ml-root .ml-trend-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  border-bottom: 1px solid var(--ml-line);
+}
+#ml-root .ml-trend-row:last-child { border-bottom: 0; }
+#ml-root .ml-trend-k { color: var(--ml-muted); font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
+#ml-root .ml-spark { width: 100%; height: 20px; overflow: visible; }
+#ml-root .ml-spark polyline { fill: none; stroke: var(--ml-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+#ml-root .ml-trend-row[data-key="stress"] .ml-spark polyline { stroke: var(--ml-accent); }
+#ml-root .ml-trend-row[data-key="trauma"] .ml-spark polyline { stroke: var(--ml-danger); }
+#ml-root .ml-trend-row[data-key="tiredness"] .ml-spark polyline { stroke: #7FA8D8; }
+#ml-root .ml-trend-row[data-key="arousal"] .ml-spark polyline { stroke: var(--ml-rose); }
+#ml-root .ml-trend-row[data-key="pain"] .ml-spark polyline { stroke: #C98A6A; }
+#ml-root .ml-trend-v { text-align: right; color: var(--ml-text); font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); font-variant-numeric: tabular-nums; }
+@media (pointer: coarse), (hover: none) {
+  #ml-root .ml-trend-snap { min-height: 44px; }
+}

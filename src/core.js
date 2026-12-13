@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "1.9.16";
+  var VERSION = "1.10.0";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -120,6 +120,12 @@
       "vital.pain": "疼痛", "vital.hygiene": "卫生", "vital.oxygen": "氧气",
       "vital.missing": "本存档缺少 {n} 项可读字段",
       "vital.none": "读不到状态字段，面板只保留时间与场景",
+      "vitals.trend": "状态趋势", "vitals.trendEmpty": "多走几步后这里会出现状态曲线",
+      "vitals.alert": "{name} {pct}% 已超过阈值 {limit}%",
+      "vitals.alertNone": "当前没有超过提醒阈值",
+      "vitals.snapshot": "导出快照", "vitals.snapshotOk": "状态快照已导出",
+      "vitals.snapshotFail": "快照导出失败", "vitals.snapshotHint": "只导出当前读数与本地趋势，不写入存档",
+      "vitals.trendNote": "最近 {n} 次换页 · 只存本地",
       "worn.title": "着装", "worn.count": "已记录 {n} / {total} 个槽位",
       "worn.empty": "无", "worn.note": "服饰名优先使用游戏汉化包的中文名，缺失时保留原值",
       "system.title": "系统", "system.copy": "复制诊断", "system.copied": "已复制到剪贴板",
@@ -133,6 +139,19 @@
       "motion.system": "跟随系统", "motion.off": "已关闭",
       "mode.auto": "自动 / 跟随宿主", "mode.manual": "手动主题",
       "settings.title": "设置", "settings.theme": "主题", "settings.scale": "字号",
+      "settings.nav.general": "常规", "settings.nav.look": "外观", "settings.nav.backup": "备份", "settings.nav.reset": "复位",
+      "settings.generalTitle": "常规", "settings.lookTitle": "灯台外观", "settings.backupTitle": "配置备份", "settings.resetTitle": "复位",
+      "settings.export": "导出配置", "settings.exportHint": "导出基础设置与自定义外观为 JSON；不包含游戏存档，也不读取或写入存档变量",
+      "settings.import": "导入配置", "settings.importHint": "只恢复灯台设置与自定义外观；不会改动游戏存档",
+      "settings.importOk": "配置已导入：基础设置与自定义外观已恢复",
+      "settings.importFail": "配置无效或版本不兼容，未做任何修改",
+      "settings.exportOk": "配置已导出", "settings.exportCopy": "已复制配置 JSON",
+      "settings.exportFail": "导出失败，请检查浏览器下载权限",
+      "settings.alerts": "提醒阈值", "settings.alertsHint": "只在灯台里提示，不写入存档；到阈值时在“身心”页顶部显示",
+      "settings.alertStress": "压力提醒", "settings.alertTrauma": "创伤提醒", "settings.alertTired": "疲惫提醒",
+      "settings.alertArousal": "兴奋提醒", "settings.alertPain": "疼痛提醒",
+      "onboard.title": "第一次用灯台？", "onboard.text": "选项 → 灯台 可随时打开；设置里能改字号、主题和外观。默认不占屏幕，只留一个入口。",
+      "onboard.open": "打开灯台", "onboard.dismiss": "知道了",
       "deco.loading": "布景模块尚未就绪",
       "settings.glass": "通透度", "settings.density": "密度", "settings.motion": "动效", "settings.lang": "语言",
       "settings.position": "悬浮球位置",
@@ -203,6 +222,12 @@
       "vital.pain": "Pain", "vital.hygiene": "Hygiene", "vital.oxygen": "Oxygen",
       "vital.missing": "{n} readable field(s) missing",
       "vital.none": "No state fields readable; only time and scene are shown",
+      "vitals.trend": "Vitals trend", "vitals.trendEmpty": "Trend lines appear after a few passages",
+      "vitals.alert": "{name} at {pct}% is over the {limit}% threshold",
+      "vitals.alertNone": "No alert threshold crossed",
+      "vitals.snapshot": "Export snapshot", "vitals.snapshotOk": "Vitals snapshot exported",
+      "vitals.snapshotFail": "Snapshot export failed", "vitals.snapshotHint": "Exports current readings and local history; never writes a save",
+      "vitals.trendNote": "Last {n} passages · local only",
       "worn.title": "Worn", "worn.count": "{n} / {total} slots recorded",
       "worn.empty": "None", "worn.note": "Item names use the game's Chinese pack when available",
       "system.title": "System", "system.copy": "Copy diagnostics", "system.copied": "Copied to clipboard",
@@ -216,6 +241,19 @@
       "motion.system": "Follow system", "motion.off": "Off",
       "mode.auto": "Auto / follow host", "mode.manual": "Manual theme",
       "settings.title": "Settings", "settings.theme": "Theme", "settings.scale": "Text size",
+      "settings.nav.general": "General", "settings.nav.look": "Look", "settings.nav.backup": "Backup", "settings.nav.reset": "Reset",
+      "settings.generalTitle": "General", "settings.lookTitle": "Lantern look", "settings.backupTitle": "Config backup", "settings.resetTitle": "Reset",
+      "settings.export": "Export config", "settings.exportHint": "Exports base settings and custom appearance as JSON; no game save data is read or written",
+      "settings.import": "Import config", "settings.importHint": "Restores only Lantern settings and custom appearance; game saves are untouched",
+      "settings.importOk": "Config imported: base settings and custom appearance restored",
+      "settings.importFail": "Invalid or incompatible config; nothing was changed",
+      "settings.exportOk": "Config exported", "settings.exportCopy": "Config JSON copied",
+      "settings.exportFail": "Export failed; check browser download permissions",
+      "settings.alerts": "Alert thresholds", "settings.alertsHint": "Shown only inside the Lantern and never written to a save; crossed thresholds appear at the top of Vitals",
+      "settings.alertStress": "Stress alert", "settings.alertTrauma": "Trauma alert", "settings.alertTired": "Tiredness alert",
+      "settings.alertArousal": "Arousal alert", "settings.alertPain": "Pain alert",
+      "onboard.title": "New to the Lantern?", "onboard.text": "Open it from Options → Lantern; Settings lets you change text size, theme and look. It stays out of the way by default.",
+      "onboard.open": "Open Lantern", "onboard.dismiss": "Got it",
       "deco.loading": "Scenery module is not ready",
       "settings.glass": "Clarity", "settings.density": "Density", "settings.motion": "Motion", "settings.lang": "Language",
       "settings.position": "Orb position",
@@ -293,6 +331,7 @@
     side: "right",
     y: 0.78,
     seen: false,
+    alertStress: 70, alertTrauma: 50, alertTired: 80, alertArousal: 85, alertPain: 60,
     native: true,
     panel: false,
     ornament: true,
@@ -322,6 +361,9 @@
       density: DEFAULTS.density,
       motion: DEFAULTS.motion, lang: DEFAULTS.lang, tab: DEFAULTS.tab,
       side: DEFAULTS.side, y: DEFAULTS.y, seen: DEFAULTS.seen,
+      alertStress: DEFAULTS.alertStress, alertTrauma: DEFAULTS.alertTrauma,
+      alertTired: DEFAULTS.alertTired, alertArousal: DEFAULTS.alertArousal,
+      alertPain: DEFAULTS.alertPain,
       native: DEFAULTS.native, panel: DEFAULTS.panel,
       ornament: DEFAULTS.ornament,
       thirdPartyNative: DEFAULTS.thirdPartyNative,
@@ -383,6 +425,16 @@
       else { out.y = clamp(Math.round(y * 1000) / 1000, 0.12, 0.92); }
     }
     if (raw.seen !== undefined) { out.seen = raw.seen === true; }
+    var alertKeys = ["alertStress", "alertTrauma", "alertTired", "alertArousal", "alertPain"];
+    for (var ai = 0; ai < alertKeys.length; ai++) {
+      var ak = alertKeys[ai];
+      if (raw[ak] === undefined) { continue; }
+      var av = num(raw[ak]);
+      if (av === null) { repaired = true; continue; }
+      var as = Math.round(clamp(av, 20, 100) / 5) * 5;
+      if (as !== av) { repaired = true; }
+      out[ak] = as;
+    }
     if (raw.native !== undefined) {
       out.native = raw.native !== false;
       if (typeof raw.native !== "boolean") { repaired = true; }

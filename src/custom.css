@@ -507,3 +507,11 @@ html[data-mlc="on"] .md-resets {
   }
 }
 
+
+/* 手机/平板：颜色格、跟随按钮、预设选择全部抬到 44px 触控下限。 */
+@media (pointer: coarse), (hover: none) {
+  html[data-mlc="on"] .md-mini { min-height: 44px; padding: 0 10px; }
+  html[data-mlc="on"] .md-color-input { width: 44px; height: 44px; min-height: 44px; }
+  html[data-mlc="on"] .md-pick { min-height: 44px; padding: 0 12px; }
+  html[data-mlc="on"] .md-color-row { min-height: 44px; }
+}

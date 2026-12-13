@@ -210,3 +210,12 @@
   #ml-root .ml-deco-grid { grid-template-columns: 1fr; }
   #ml-root .ml-deco-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* 手机/平板：紧凑按钮也必须满足 44px 触控下限；桌面保持紧凑视觉。 */
+@media (pointer: coarse), (hover: none) {
+  #ml-root .ml-btn.ml-btn-sm { min-height: 44px; padding: 8px 12px; }
+  #ml-root .ml-deco-chip { min-height: 44px; padding: 6px 10px; }
+  #ml-root .ml-deco-chip-x { min-width: 44px; min-height: 44px; }
+  #ml-root .ml-deco-close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  #ml-root .ml-deco-exchange-actions .ml-btn { min-height: 44px; }
+}

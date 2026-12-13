@@ -30,13 +30,143 @@
   /* 三种可导入的图：显示名 + 对应的开关键。加新槽位只改这两张表，
      剩下分支一律走这里，避免再散落一串 kind==="bg" ? ... : ... */
   var KINDS = ["bg", "btn", "card"];
-  var KIND_LABEL = { bg: "背景", btn: "按钮底纹", card: "浮窗卡片" };
   var KIND_ON = { bg: "bgOn", btn: "btnOn", card: "cardOn" };
+
+  /* 外观组自己的小词典：它由灯台主面板注入，但文案不跟主面板共用 key，
+     避免主面板的 strings 被一组可选模块撑大。语言以 <html data-ml-lang> 为准。 */
+  var TEXT = {
+    zh: {
+      "title": "灯台外观",
+      "intro": "这些设置只改灯台外观，不写入存档；关掉对应开关即回到原版",
+      "stage.aria": "灯台外观预览",
+      "stage.preview": "预览 · 与游戏内同比例",
+      "stage.p1": "你站在家门口，屋里传来孩子的动静。门缝里透出一点灯光，厨房的水声还在响。",
+      "stage.p2": "街上安静得反常，只有远处传来收摊的铁器声。",
+      "stage.opt1": "01 走进浴室", "stage.opt2": "02 翻开日记",
+      "stage.cardNo": "CH-01", "stage.cardName": "样例页面", "stage.cardMeta": "体型 · 发色 · 互动次数",
+      "stage.hint": "拖动画面里的图可调位置 · 双击可居中",
+      "kind.bg": "背景", "kind.btn": "按钮底纹", "kind.card": "浮窗卡片",
+      "kind.btnShort": "按钮", "kind.cardShort": "卡片",
+      "import.bg": "导入背景图", "import.btn": "导入按钮底纹", "import.card": "导入浮窗卡片",
+      "remove": "移除", "applyBg": "应用背景",
+      "page.bg": "页面背景", "btn.panel": "按钮底纹", "card.panel": "浮窗卡片",
+      "fit": "适配方式", "fit.cover": "铺满", "fit.contain": "完整", "fit.fill": "拉伸",
+      "fit.btn": "按钮底纹适配", "fit.card": "浮窗卡片适配",
+      "fit.equal": "等比",
+      "opacity.bg": "背景不透明度", "zoom.bg": "背景缩放", "blur.bg": "背景模糊",
+      "opacity.btn": "按钮底纹不透明度", "zoom.btn": "按钮底纹缩放",
+      "opacity.card": "浮窗卡片不透明度", "zoom.card": "浮窗卡片缩放",
+      "font": "正文字号", "surface": "面板遮蔽",
+      "colors": "配色", "color.accent": "强调色", "color.surface": "面板", "color.text": "正文", "color.line": "描边",
+      "follow": "跟随主题", "following": "跟随中",
+      "sync": "同步给灯台", "syncHint": "打开时这四色同时写进灯台的 --mln-*，整页一起变；关掉只动本模组自己的落点",
+      "reset": "复位 · {x}", "reset.bg": "背景", "reset.btn": "按钮底纹", "reset.card": "浮窗卡片",
+      "reset.colors": "颜色", "reset.type": "字号与遮蔽", "reset.all": "恢复出厂",
+      "note.card": "只改游戏自己的浮窗/弹窗（选项弹窗、存档与设置对话框）的卡片底图；预览里拖那张样例卡片就是调它的位置",
+      "note.drag": "背景 / 按钮底纹 / 浮窗卡片都可以直接在预览里拖：按住对应区域拖动即可改位置；缩到比盒子还小时拖不动，先把缩放调大",
+      "note.surface": "面板遮蔽越低，自己导入的背景图越透出来；100% 就是纯色面板、看不到背景",
+      "note.size": "背景建议长边 ≥ 1200 px；导入时窄屏压到 1200 px、宽屏压到 1600 px 再存，单张上限 15 MB",
+      "note.noPicker": "这个浏览器不让脚本点开文件框，请用下面的“选择图片”按钮",
+      "note.processing": "正在处理图片…", "note.applying": "正在应用背景…", "note.applied": "已应用",
+      "note.updated": "{kind}已更新 · {w}×{h} · {size}{session}{extra}",
+      "note.removed": "{kind}已移除", "note.importFail": "导入失败", "note.applyFail": "应用失败",
+      "note.session": "（浏览器不让存，本次会话有效）",
+      "note.alignSurface": " · 面板遮蔽已顺带调到 {v}%，不然背景透不出来",
+      "note.alignBg": " · 背景不透明度已调到 {v}%",
+      "warn.small": " · 原图只有 {px} px，铺满会糊，建议换 ≥1200 px 的",
+      "warn.ratioBg": " · 比例很极端，铺满会裁掉大半，建议选“完整”",
+      "warn.ratioCard": " · 比例很极端，卡片底图会被压扁",
+      "warn.ratioBtn": " · 比例很极端，底纹会被压扁",
+      "contrast.bad": "正文与纸面只有 {r}:1，字会不好认（建议 ≥ 4.5）",
+      "contrast.ok": "正文 / 纸面对比度 {r}:1",
+      "drag.bgOff": "先在下面导入背景图（或把背景开关打开）再拖",
+      "drag.kindOff": "先在下面导入「{kind}」（或把开关打开）再拖",
+      "drag.bgSmall": "图已经装得比画面小，没有可移动余量：先把「背景缩放」调大",
+      "drag.kindSmall": "{kind}底纹比盒子还小，先把缩放调大",
+      "center": "{kind}已居中 50% / 50%",
+      "pos.title": "位置 · {bg} ｜ {btn} ｜ {card}",
+      "pos.bg": "背景 {x}% / {y}%", "pos.btn": "按钮 {x}% / {y}%", "pos.card": "卡片 {x}% / {y}%",
+      "pos.off": "{kind} 未启用"
+    },
+    en: {
+      "title": "Lantern look",
+      "intro": "These settings only change the Lantern look and never write saves; turn a switch off to restore the original.",
+      "stage.aria": "Lantern look preview",
+      "stage.preview": "Preview · same ratio as in game",
+      "stage.p1": "You stand at the front door. Sounds come from inside; a little light leaks through the gap, and water is still running in the kitchen.",
+      "stage.p2": "The street is unnaturally quiet, save for the clatter of a distant closing stall.",
+      "stage.opt1": "01 Step into the bathroom", "stage.opt2": "02 Open the diary",
+      "stage.cardNo": "CH-01", "stage.cardName": "Sample page", "stage.cardMeta": "Build · Hair · Encounters",
+      "stage.hint": "Drag an image in the preview to reposition it · double-click to center",
+      "kind.bg": "Background", "kind.btn": "Button texture", "kind.card": "Overlay card",
+      "kind.btnShort": "Button", "kind.cardShort": "Card",
+      "import.bg": "Import background", "import.btn": "Import button texture", "import.card": "Import overlay card",
+      "remove": "Remove", "applyBg": "Apply background",
+      "page.bg": "Page background", "btn.panel": "Button texture", "card.panel": "Overlay card",
+      "fit": "Fit", "fit.cover": "Cover", "fit.contain": "Contain", "fit.fill": "Stretch",
+      "fit.btn": "Button texture fit", "fit.card": "Overlay card fit",
+      "fit.equal": "Proportional",
+      "opacity.bg": "Background opacity", "zoom.bg": "Background zoom", "blur.bg": "Background blur",
+      "opacity.btn": "Button texture opacity", "zoom.btn": "Button texture zoom",
+      "opacity.card": "Overlay card opacity", "zoom.card": "Overlay card zoom",
+      "font": "Story text size", "surface": "Panel veil",
+      "colors": "Colors", "color.accent": "Accent", "color.surface": "Panel", "color.text": "Text", "color.line": "Outline",
+      "follow": "Use theme", "following": "Following",
+      "sync": "Sync to Lantern", "syncHint": "When on, these four colors are also written to the Lantern's --mln-* tokens, so the whole page follows; off only changes this module's own surfaces.",
+      "reset": "Reset · {x}", "reset.bg": "Background", "reset.btn": "Button texture", "reset.card": "Overlay card",
+      "reset.colors": "Colors", "reset.type": "Text & veil", "reset.all": "Factory reset",
+      "note.card": "Only changes the card base of the game's own overlays (option dialog, save and settings dialogs); drag the sample card in the preview to position it.",
+      "note.drag": "Background, button texture and overlay card can all be dragged directly in the preview; when an image is smaller than its box it cannot move, so raise the zoom first.",
+      "note.surface": "Lower panel veil lets your background show through; 100% is a solid panel with no background visible.",
+      "note.size": "Use a background with a long edge ≥ 1200 px; imports are downscaled to 1200 px on narrow screens and 1600 px on wide screens, max 15 MB each.",
+      "note.noPicker": "This browser blocks scripted file pickers; use the “Choose image” button below.",
+      "note.processing": "Processing image…", "note.applying": "Applying background…", "note.applied": "Applied",
+      "note.updated": "{kind} updated · {w}×{h} · {size}{session}{extra}",
+      "note.removed": "{kind} removed", "note.importFail": "Import failed", "note.applyFail": "Apply failed",
+      "note.session": " (browser could not persist it; this session only)",
+      "note.alignSurface": " · Panel veil was adjusted to {v}% so the background can show",
+      "note.alignBg": " · Background opacity was adjusted to {v}%",
+      "warn.small": " · Source is only {px} px; it will blur when stretched. Use ≥1200 px.",
+      "warn.ratioBg": " · Extreme ratio; Cover will crop most of it. Try Contain.",
+      "warn.ratioCard": " · Extreme ratio; the card base will be squashed.",
+      "warn.ratioBtn": " · Extreme ratio; the texture will be squashed.",
+      "contrast.bad": "Text and surface are only {r}:1; hard to read (aim for ≥ 4.5).",
+      "contrast.ok": "Text / surface contrast {r}:1",
+      "drag.bgOff": "Import a background below (or turn Background on) before dragging.",
+      "drag.kindOff": "Import “{kind}” below (or turn its switch on) before dragging.",
+      "drag.bgSmall": "The image is smaller than the viewport, so there is no room to move it; raise Background zoom first.",
+      "drag.kindSmall": "{kind} is smaller than its box; raise the zoom first.",
+      "center": "{kind} centered at 50% / 50%",
+      "pos.title": "Position · {bg} ｜ {btn} ｜ {card}",
+      "pos.bg": "Background {x}% / {y}%", "pos.btn": "Button {x}% / {y}%", "pos.card": "Card {x}% / {y}%",
+      "pos.off": "{kind} off"
+    }
+  };
+
+  function lang() {
+    var v = "";
+    try { v = doc.documentElement.getAttribute("data-ml-lang") || ""; } catch (e) { /* ignore */ }
+    return v === "en" ? "en" : "zh";
+  }
+
+  function fmt(text, vars) {
+    return String(text).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+    });
+  }
+
+  function t(key, vars) {
+    var table = TEXT[lang()] || TEXT.zh;
+    return fmt(table[key] || (TEXT.zh[key] || key), vars || {});
+  }
+
+  function kindLabel(kind) { return t("kind." + kind); }
+  function hintDefault() { return t("stage.hint"); }
+
   var draft = null;           // 拖动 / 滑杆过程中的临时设置
   var pending = null;         // 待提交的补丁
   var drag = null;
   var loadingNote = "";
-  var HINT_DEFAULT = "拖动画面里的图可调位置 · 双击可居中";
   var hintTimer = 0;
 
   /** 舞台底部那行提示：临时换成操作反馈，2.6 s 后自己回默认文案。 */
@@ -49,7 +179,7 @@
     hintTimer = root.setTimeout(function () {
       hintTimer = 0;
       if (!h.parentNode) return;
-      h.textContent = HINT_DEFAULT;
+      h.textContent = hintDefault();
       h.classList.remove("is-warn");
     }, 2600);
   }
@@ -256,7 +386,7 @@
    * ---------------------------------------------------------------------- */
 
   function buildStage() {
-    var stage = el("div", "md-stage", { id: "mdStage", "aria-label": "灯台外观预览" });
+    var stage = el("div", "md-stage", { id: "mdStage", "aria-label": t("stage.aria") });
     stage.setAttribute(MARK_ATTR, "stage");
     var bg = el("div", "md-stage-bg");
     bg.setAttribute("aria-hidden", "true");
@@ -264,17 +394,16 @@
 
     var body = el("div", "md-stage-body");
     var title = el("div", "md-stage-title");
-    title.textContent = "预览 · 与游戏内同比例";
+    title.textContent = t("stage.preview");
     body.appendChild(title);
 
-    ["你站在家门口，屋里传来孩子的动静。门缝里透出一点灯光，厨房的水声还在响。",
-     "街上安静得反常，只有远处传来收摊的铁器声。"].forEach(function (line) {
+    [t("stage.p1"), t("stage.p2")].forEach(function (line) {
       var para = el("p", "md-stage-p");
       para.textContent = line;
       body.appendChild(para);
     });
 
-    ["01 走进浴室", "02 翻开日记"].forEach(function (label, i) {
+    [t("stage.opt1"), t("stage.opt2")].forEach(function (label, i) {
       var opt = el("div", "md-stage-opt", { "data-mlc-stage-opt": String(i) });
       var no = el("span", "md-stage-no");
       no.textContent = label.slice(0, 2);
@@ -288,13 +417,13 @@
     var card = el("div", "md-stage-card");
     var rail = el("div", "md-stage-rail");
     var no2 = el("span", "md-stage-no");
-    no2.textContent = "CH-01";
+    no2.textContent = t("stage.cardNo");
     rail.appendChild(no2);
     var cbody = el("div", "md-stage-cbody");
     var name = el("div", "md-stage-name");
-    name.textContent = "样例页面";
+    name.textContent = t("stage.cardName");
     var meta = el("div", "md-stage-meta");
-    meta.textContent = "体型 · 发色 · 互动次数";
+    meta.textContent = t("stage.cardMeta");
     cbody.appendChild(name);
     cbody.appendChild(meta);
     card.appendChild(rail);
@@ -302,7 +431,7 @@
     body.appendChild(card);
 
     var hint = el("div", "md-stage-hint");
-    hint.textContent = HINT_DEFAULT;
+    hint.textContent = hintDefault();
     body.appendChild(hint);
     stage.appendChild(body);
     stage.__hint = hint;
@@ -317,7 +446,7 @@
       var key = kind === "bg" ? "bg" : (kind === "card" ? "card" : "btn");
       p[key + "X"] = 50; p[key + "Y"] = 50;
       commit(p);
-      flashHint(KIND_LABEL[kind] + "已居中 50% / 50%");
+      flashHint(t("center", { kind: kindLabel(kind) }));
     });
     return stage;
   }
@@ -391,8 +520,8 @@
     var kind = optHit ? "btn" : (cardHit ? "card" : "bg");
     if (!stageAllowed(kind)) {
       flashHint(kind === "bg"
-        ? "先在下面导入背景图（或把背景开关打开）再拖"
-        : "先在下面导入「" + KIND_LABEL[kind] + "」（或把开关打开）再拖");
+        ? t("drag.bgOff")
+        : t("drag.kindOff", { kind: kindLabel(kind) }));
       return;
     }
     var info = stageInfo(kind);
@@ -401,8 +530,8 @@
      * 这时给一句能直接照做的提示，别让玩家对着死界面反复拖。 */
     if (info.bgW <= info.boxW + 1 && info.bgH <= info.boxH + 1) {
       flashHint(kind === "bg"
-        ? "图已经装得比画面小，没有可移动余量：先把「背景缩放」调大"
-        : KIND_LABEL[kind] + "底纹比盒子还小，先把缩放调大");
+        ? t("drag.bgSmall")
+        : t("drag.kindSmall", { kind: kindLabel(kind) }));
       return;
     }
     drag = {
@@ -524,7 +653,7 @@
     filePicker.setAttribute("data-mlc-kind", kind);
     try { filePicker.value = ""; } catch (e2) { /* ignore */ }
     try { filePicker.click(); } catch (e3) {
-      loadingNote = "这个浏览器不让脚本点开文件框，请用下面的“选择图片”按钮";
+      loadingNote = t("note.noPicker");
       sync();
     }
   }
@@ -549,7 +678,7 @@
   }
 
   function ingest(kind, file) {
-    setNote("正在处理图片…");
+    setNote(t("note.processing"));
     Assets.process(file).then(function (rec) {
       return Assets.save(kind, rec.blob, {
         w: rec.w, h: rec.h, bytes: rec.bytes, type: rec.type, at: Date.now()
@@ -564,8 +693,10 @@
         bytes: rec.bytes,
         type: rec.type
       });
-      setNote(KIND_LABEL[kind] + "已更新 · " + rec.w + "×" + rec.h + " · " + Core.formatBytes(rec.bytes) +
-        (res.ok ? "" : "（浏览器不让存，本次会话有效）") + warnHint(rec, kind));
+      setNote(t("note.updated", {
+        kind: kindLabel(kind), w: rec.w, h: rec.h, size: Core.formatBytes(rec.bytes),
+        session: res.ok ? "" : t("note.session"), extra: warnHint(rec, kind)
+      }));
       var p = {};
       p[KIND_ON[kind]] = true;
       var extraNote = "";
@@ -577,20 +708,21 @@
         var fix = Core.alignForBackground(cur && cur.custom ? cur.custom : {});
         if (typeof fix.surfaceAlpha === "number") {
           p.surfaceAlpha = fix.surfaceAlpha;
-          extraNote += " · 面板遮蔽已顺带调到 " + fix.surfaceAlpha + "%，不然背景透不出来";
+          extraNote += t("note.alignSurface", { v: fix.surfaceAlpha });
         }
         if (typeof fix.bgOpacity === "number") {
           p.bgOpacity = fix.bgOpacity;
-          extraNote += " · 背景不透明度已调到 " + fix.bgOpacity + "%";
+          extraNote += t("note.alignBg", { v: fix.bgOpacity });
         }
       }
       commit(p);
-      if (extraNote) setNote(KIND_LABEL[kind] + "已更新 · " + rec.w + "×" + rec.h +
-        " · " + Core.formatBytes(rec.bytes) + (res.ok ? "" : "（浏览器不让存，本次会话有效）") +
-        warnHint(rec, kind) + extraNote);
+      if (extraNote) setNote(t("note.updated", {
+        kind: kindLabel(kind), w: rec.w, h: rec.h, size: Core.formatBytes(rec.bytes),
+        session: res.ok ? "" : t("note.session"), extra: warnHint(rec, kind) + extraNote
+      }));
       });
     }).catch(function (e) {
-      setNote((e && e.message) || "导入失败");
+      setNote((e && e.message) || t("note.importFail"));
     });
   }
 
@@ -600,13 +732,11 @@
    */
   function warnHint(rec, kind) {
     var srcLong = Math.max(rec.srcW || rec.w || 0, rec.srcH || rec.h || 0);
-    if (srcLong && srcLong < 200) return " · 原图只有 " + srcLong + " px，铺满会糊，建议换 ≥1200 px 的";
+    if (srcLong && srcLong < 200) return t("warn.small", { px: srcLong });
     var w = rec.w || 0;
     var h = rec.h || 0;
     if (w && h && (h / w > 3 || w / h > 3)) {
-      return kind === "bg"
-        ? " · 比例很极端，铺满会裁掉大半，建议选“完整”"
-        : (kind === "card" ? " · 比例很极端，卡片底图会被压扁" : " · 比例很极端，底纹会被压扁");
+      return kind === "bg" ? t("warn.ratioBg") : (kind === "card" ? t("warn.ratioCard") : t("warn.ratioBtn"));
     }
     return "";
   }
@@ -614,7 +744,7 @@
   function removeImage(kind) {
     setImage(kind, null);
     Assets.drop(kind);
-    setNote(KIND_LABEL[kind] + "已移除");
+    setNote(t("note.removed", { kind: kindLabel(kind) }));
     var p = {};
     p[KIND_ON[kind]] = false;
     commit(p);
@@ -629,7 +759,7 @@
    * ---------------------------------------------------------------------- */
 
   function applyBackground() {
-    setNote("正在应用背景…");
+    setNote(t("note.applying"));
     var jobs = KINDS.map(function (kind) {
       return Assets.load(kind).then(function (rec) {
         if (!rec || !rec.blob) return false;
@@ -655,13 +785,12 @@
       Theme.apply(s);
       /* 切过标签页或面板滚出视口后，fixed 图层可能不重绘；读一次布局逼它同步重排 */
       if (doc.body) void doc.body.offsetHeight;
-      var sum = Core.appliedSummary(s.custom, !!img.bg, !!img.btn, !!img.card);
-      setNote(sum.note);
+      setNote(t("note.applied") + " · " + t("surface") + " " + s.custom.surfaceAlpha + "%");
       paintStage();
       paintPicks();
       paintPos();
     }).then(null, function (e) {
-      setNote((e && e.message) || "应用失败");
+      setNote((e && e.message) || t("note.applyFail"));
     });
   }
 
@@ -695,10 +824,10 @@
    * ---------------------------------------------------------------------- */
 
   var COLOR_ROWS = [
-    { key: "accent", label: "强调色", css: "--mlc-accent" },
-    { key: "surface", label: "面板", css: "--mlc-surface" },
-    { key: "text", label: "正文", css: "--mlc-text" },
-    { key: "line", label: "描边", css: "--mlc-line" }
+    { key: "accent", labelKey: "color.accent", css: "--mlc-accent" },
+    { key: "surface", labelKey: "color.surface", css: "--mlc-surface" },
+    { key: "text", labelKey: "color.text", css: "--mlc-text" },
+    { key: "line", labelKey: "color.line", css: "--mlc-line" }
   ];
 
   function cssColorToHex(v) {
@@ -725,28 +854,28 @@
     var surface = colors.surface || fallbackHex("--mlc-surface");
     var ratio = Core.contrastRatio(text, surface);
     if (ratio == null) return "";
-    if (ratio < 4.5) return "正文与纸面只有 " + ratio + ":1，字会不好认（建议 ≥ 4.5）";
-    return "正文 / 纸面对比度 " + ratio + ":1";
+    if (ratio < 4.5) return t("contrast.bad", { r: ratio });
+    return t("contrast.ok", { r: ratio });
   }
 
   function buildColorRow(spec, paintAll) {
     var row = el("div", "md-color-row");
     row.setAttribute(MARK_ATTR, "color-" + spec.key);
     var lab = el("span", "md-color-k");
-    lab.textContent = spec.label;
+    lab.textContent = t(spec.labelKey);
 
-    var input = el("input", "md-color-input", { type: "color", "aria-label": spec.label });
+    var input = el("input", "md-color-input", { type: "color", "aria-label": t(spec.labelKey) });
     input.value = current().custom.colors[spec.key] || fallbackHex(spec.css);
 
     var follow = el("button", "md-mini", { type: "button" });
-    follow.textContent = "跟随主题";
+    follow.textContent = t("follow");
 
     function paint() {
       var c = current().custom.colors[spec.key];
       input.value = c || fallbackHex(spec.css);
       row.setAttribute("data-mlc-follow", c ? "0" : "1");
       follow.setAttribute("aria-pressed", c ? "false" : "true");
-      follow.textContent = c ? "跟随主题" : "跟随中";
+      follow.textContent = c ? t("follow") : t("following");
     }
 
     input.addEventListener("input", function () {
@@ -781,17 +910,17 @@
   function buildGroup() {
     var group = el("section", "md-custom");
     group.setAttribute(MARK, "1");
-    group.setAttribute("aria-label", "灯台外观");
+    group.setAttribute("aria-label", t("title"));
 
     var head = el("div", "md-custom-head");
     var h = el("div", "md-custom-h");
-    h.textContent = "灯台外观";
+    h.textContent = t("title");
     var tag = el("span", "md-custom-tag");
     tag.textContent = "v" + Core.VERSION;
     head.appendChild(h);
     head.appendChild(tag);
     group.appendChild(head);
-    group.appendChild(note("这些设置只改灯台外观，不写入存档；关掉对应开关即回到原版"));
+    group.appendChild(note(t("intro")));
 
     group.appendChild(buildStage());
     var posLine = el("p", "md-stage-pos");
@@ -802,30 +931,30 @@
     var bgRow = el("div", "md-pick-row");
     bgRow.setAttribute(MARK_ATTR, "bg-pick");
     var bgPick = el("button", "ml-btn ml-btn-quiet md-pick", { type: "button" });
-    bgPick.textContent = "导入背景图";
+    bgPick.textContent = t("import.bg");
     var bgDel = el("button", "ml-btn ml-btn-quiet md-pick", { type: "button" });
-    bgDel.textContent = "移除";
+    bgDel.textContent = t("remove");
     bgRow.appendChild(bgPick);
     bgRow.appendChild(bgDel);
-    group.appendChild(field("页面背景", bgRow, "bg-buttons"));
+    group.appendChild(field(t("page.bg"), bgRow, "bg-buttons"));
 
     /* 「应用背景」：导入完图点一下，重新挂图 + 整份设置重放一次。
        导入不生效、或改了图想立刻看到时用，不必退出设置页或刷新游戏。 */
     var applyBtn = el("button", "ml-btn md-apply", { type: "button" });
-    applyBtn.textContent = "应用背景";
+    applyBtn.textContent = t("applyBg");
     applyBtn.setAttribute(MARK_ATTR, "apply-bg");
     group.appendChild(applyBtn);
 
     var bgFit = seg([
-      { value: "cover", label: "铺满" },
-      { value: "contain", label: "完整" },
-      { value: "fill", label: "拉伸" }
+      { value: "cover", label: t("fit.cover") },
+      { value: "contain", label: t("fit.contain") },
+      { value: "fill", label: t("fit.fill") }
     ], current().custom.bgFit, function (v) { commit(one("bgFit", v)); }, "seg-bg-fit");
-    group.appendChild(field("适配方式", bgFit, "bg-fit"));
+    group.appendChild(field(t("fit"), bgFit, "bg-fit"));
 
-    var op = slider("bgOpacity", 0, 100, 5, "背景不透明度", function (v) { return v + "%"; });
-    var zm = slider("bgZoom", 50, 200, 5, "背景缩放", function (v) { return v + "%"; });
-    var sf = slider("bgSoft", 0, 8, 1, "背景模糊", function (v) { return v + " px"; });
+    var op = slider("bgOpacity", 0, 100, 5, t("opacity.bg"), function (v) { return v + "%"; });
+    var zm = slider("bgZoom", 50, 200, 5, t("zoom.bg"), function (v) { return v + "%"; });
+    var sf = slider("bgSoft", 0, 8, 1, t("blur.bg"), function (v) { return v + " px"; });
     group.appendChild(op.node);
     group.appendChild(zm.node);
     group.appendChild(sf.node);
@@ -834,21 +963,21 @@
     var btnRow = el("div", "md-pick-row");
     btnRow.setAttribute(MARK_ATTR, "btn-pick");
     var btnPick = el("button", "ml-btn ml-btn-quiet md-pick", { type: "button" });
-    btnPick.textContent = "导入按钮底纹";
+    btnPick.textContent = t("import.btn");
     var btnDel = el("button", "ml-btn ml-btn-quiet md-pick", { type: "button" });
-    btnDel.textContent = "移除";
+    btnDel.textContent = t("remove");
     btnRow.appendChild(btnPick);
     btnRow.appendChild(btnDel);
-    group.appendChild(field("按钮底纹", btnRow, "btn-buttons"));
+    group.appendChild(field(t("btn.panel"), btnRow, "btn-buttons"));
 
     var btnFit = seg([
-      { value: "cover", label: "等比" },
-      { value: "fill", label: "拉伸" }
+      { value: "cover", label: t("fit.equal") },
+      { value: "fill", label: t("fit.fill") }
     ], current().custom.btnFit === "fill" ? "fill" : "cover", function (v) { commit(one("btnFit", v)); }, "seg-btn-fit");
-    group.appendChild(field("按钮底纹适配", btnFit, "btn-fit"));
+    group.appendChild(field(t("fit.btn"), btnFit, "btn-fit"));
 
-    var bop = slider("btnOpacity", 0, 100, 5, "按钮底纹不透明度", function (v) { return v + "%"; });
-    var bzm = slider("btnZoom", 50, 200, 5, "按钮底纹缩放", function (v) { return v + "%"; });
+    var bop = slider("btnOpacity", 0, 100, 5, t("opacity.btn"), function (v) { return v + "%"; });
+    var bzm = slider("btnZoom", 50, 200, 5, t("zoom.btn"), function (v) { return v + "%"; });
     group.appendChild(bop.node);
     group.appendChild(bzm.node);
 
@@ -856,33 +985,33 @@
     var cardRow = el("div", "md-pick-row");
     cardRow.setAttribute(MARK_ATTR, "card-buttons");
     var cardPick = el("button", "ml-btn ml-btn-quiet md-pick", { type: "button" });
-    cardPick.textContent = "导入浮窗卡片";
+    cardPick.textContent = t("import.card");
     var cardDel = el("button", "ml-btn ml-btn-quiet md-pick", { type: "button" });
-    cardDel.textContent = "移除";
+    cardDel.textContent = t("remove");
     cardRow.appendChild(cardPick);
     cardRow.appendChild(cardDel);
-    group.appendChild(field("浮窗卡片", cardRow, "card-buttons"));
+    group.appendChild(field(t("card.panel"), cardRow, "card-buttons"));
 
     var cardFit = seg([
-      { value: "cover", label: "等比" },
-      { value: "fill", label: "拉伸" }
+      { value: "cover", label: t("fit.equal") },
+      { value: "fill", label: t("fit.fill") }
     ], current().custom.cardFit === "fill" ? "fill" : "cover", function (v) { commit(one("cardFit", v)); }, "seg-card-fit");
-    group.appendChild(field("浮窗卡片适配", cardFit, "card-fit"));
+    group.appendChild(field(t("fit.card"), cardFit, "card-fit"));
 
-    var cop = slider("cardOpacity", 0, 100, 5, "浮窗卡片不透明度", function (v) { return v + "%"; });
-    var czm = slider("cardZoom", 50, 200, 5, "浮窗卡片缩放", function (v) { return v + "%"; });
+    var cop = slider("cardOpacity", 0, 100, 5, t("opacity.card"), function (v) { return v + "%"; });
+    var czm = slider("cardZoom", 50, 200, 5, t("zoom.card"), function (v) { return v + "%"; });
     group.appendChild(cop.node);
     group.appendChild(czm.node);
-    var cardHint = note("只改游戏自己的浮窗/弹窗（选项弹窗、存档与设置对话框）的卡片底图；预览里拖那张样例卡片就是调它的位置");
+    var cardHint = note(t("note.card"));
     group.appendChild(cardHint);
 
-    var dragHint = note("背景 / 按钮底纹 / 浮窗卡片都可以直接在预览里拖：按住对应区域拖动即可改位置；缩到比盒子还小时拖不动，先把缩放调大");
+    var dragHint = note(t("note.drag"));
     group.appendChild(dragHint);
 
     /* —— 字号 / 纸面 —— */
-    var fs = slider("fontScale", 60, 140, 5, "正文字号", function (v) { return v + "%"; });
-    var sa = slider("surfaceAlpha", 0, 100, 5, "面板遮蔽", function (v) { return v + "%"; });
-    var saHint = note("面板遮蔽越低，自己导入的背景图越透出来；100% 就是纯色面板、看不到背景");
+    var fs = slider("fontScale", 60, 140, 5, t("font"), function (v) { return v + "%"; });
+    var sa = slider("surfaceAlpha", 0, 100, 5, t("surface"), function (v) { return v + "%"; });
+    var saHint = note(t("note.surface"));
     group.appendChild(fs.node);
     group.appendChild(sa.node);
     group.appendChild(saHint);
@@ -898,9 +1027,9 @@
       colorsBox.appendChild(buildColorRow(spec, function () { paintHint(); }));
     });
     colorsBox.appendChild(hint);
-    group.appendChild(field("配色", colorsBox, "colors-field"));
+    group.appendChild(field(t("colors"), colorsBox, "colors-field"));
 
-    var syncSw = switchControl("syncMl", "同步给灯台", "打开时这四色同时写进灯台的 --mln-*，整页一起变；关掉只动本模组自己的落点");
+    var syncSw = switchControl("syncMl", t("sync"), t("syncHint"));
     group.appendChild(syncSw.node);
     if (syncSw.hint) group.appendChild(syncSw.hint);
 
@@ -908,15 +1037,15 @@
     var resets = el("div", "ml-resets md-resets");
     resets.setAttribute(MARK_ATTR, "resets");
     [
-      ["背景", "bg"],
-      ["按钮底纹", "btn"],
-      ["浮窗卡片", "card"],
-      ["颜色", "colors"],
-      ["字号与遮蔽", "type"],
-      ["恢复出厂", "all"]
+      [t("reset.bg"), "bg"],
+      [t("reset.btn"), "btn"],
+      [t("reset.card"), "card"],
+      [t("reset.colors"), "colors"],
+      [t("reset.type"), "type"],
+      [t("reset.all"), "all"]
     ].forEach(function (pair) {
       var b = el("button", "ml-btn ml-btn-quiet", { type: "button" });
-      b.textContent = "复位 · " + pair[0];
+      b.textContent = t("reset", { x: pair[0] });
       b.addEventListener("click", function () { resetGroup(pair[1]); });
       resets.appendChild(b);
     });
@@ -930,7 +1059,7 @@
     cardDel.addEventListener("click", function () { removeImage("card"); });
     applyBtn.addEventListener("click", applyBackground);
 
-    var note0 = note(loadingNote || "背景建议长边 ≥ 1200 px；导入时窄屏压到 1200 px、宽屏压到 1600 px 再存，单张上限 15 MB");
+    var note0 = note(loadingNote || t("note.size"));
     note0.setAttribute(MARK_ATTR, "note");
 
     // note 放在舞台下面更好读：挪一次位置
@@ -998,10 +1127,16 @@
   function paintPos() {
     if (!ui || !ui.posLine) return;
     var c = (draft || current()).custom;
-    var bg = (img.bg && c.bgOn) ? "背景 " + c.bgX + "% / " + c.bgY + "%" : "背景 未启用";
-    var bt = (img.btn && c.btnOn) ? "按钮 " + c.btnX + "% / " + c.btnY + "%" : "按钮 未启用";
-    var cd = (img.card && c.cardOn) ? "卡片 " + c.cardX + "% / " + c.cardY + "%" : "卡片 未启用";
-    ui.posLine.textContent = "位置 · " + bg + " ｜ " + bt + " ｜ " + cd;
+    var bg = (img.bg && c.bgOn)
+      ? t("pos.bg", { x: c.bgX, y: c.bgY })
+      : t("pos.off", { kind: t("kind.bg") });
+    var bt = (img.btn && c.btnOn)
+      ? t("pos.btn", { x: c.btnX, y: c.btnY })
+      : t("pos.off", { kind: t("kind.btnShort") });
+    var cd = (img.card && c.cardOn)
+      ? t("pos.card", { x: c.cardX, y: c.cardY })
+      : t("pos.off", { kind: t("kind.cardShort") });
+    ui.posLine.textContent = t("pos.title", { bg: bg, btn: bt, card: cd });
   }
 
   /** 没图时「移除」按钮禁用：避免点了没反应，也避免误触丢图。 */
@@ -1071,9 +1206,15 @@
     ui = null;
 
     var group = buildGroup();
-    var anchor = pane.querySelector(".ml-resets");
-    // 落点：设置页底部「恢复默认」之前，避免夹在灯台原有滑杆中间打断节奏
-    pane.insertBefore(group, anchor || null);
+    var host = pane.querySelector("#ml-settings-look-body");
+    if (host) {
+      // 1.10.0 设置页把外观组收进「外观」分区；有容器就放进去，导航能准确跳到这里。
+      host.appendChild(group);
+    } else {
+      var anchor = pane.querySelector(".ml-resets");
+      // 兼容旧设置页/独立注入：落点仍在「恢复默认」之前。
+      pane.insertBefore(group, anchor || null);
+    }
     loadImages();
     sync();
   }
