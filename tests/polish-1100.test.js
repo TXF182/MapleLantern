@@ -1,4 +1,4 @@
-/* MapleLantern 1.10.0 — 页签自适应 / 触控下限 / 外观页 i18n */
+/* MapleLantern 1.10.0–1.10.1 — 页签自适应 / 触控下限 / 外观页 i18n / 配置导入 */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -108,6 +108,43 @@ test("全量配置：导出只含灯台设置，导入不写游戏存档", () =>
   assert.equal(dossier.custom.surfaceAlpha, 45);
   assert.equal(w.MapleLantern._importConfigText('{"schema":"wrong"}').ok, false, "坏配置必须拒绝");
   assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).scale, 135, "坏配置不得改动现状");
+});
+
+test("配置导入：自定义外观立即应用，回执不被重绘吞掉", async () => {
+  const { w } = createEnv({ width: 390, height: 844, seed: { v: 1, lang: "zh", motion: false } });
+  load(w, "dossier-core.js");
+  load(w, "dossier-assets.js");
+  load(w, "dossier-theme.js");
+  load(w, "custom.js");
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const input = w.document.querySelector("#ml-settings-backup input[type=file]");
+  assert.ok(input, "备份区应有隐藏的文件选择框");
+  const payload = {
+    schema: "maplelantern.config", schemaVersion: 1,
+    settings: { v: 1, lang: "zh", scale: 115 },
+    dossier: { v: 1, custom: { colors: { accent: "#ff0000", surface: "#000000", text: "#ffffff", line: "#333333" }, surfaceAlpha: 40 } }
+  };
+  const file = new w.File([JSON.stringify(payload)], "config.json", { type: "application/json" });
+  Object.defineProperty(input, "files", { configurable: true, value: [file] });
+  input.dispatchEvent(new w.Event("change"));
+  await new Promise((r) => w.setTimeout(r, 160));
+  assert.equal(w.document.documentElement.style.getPropertyValue("--mln-accent"), "#ff0000",
+    "导入的自定义强调色应当场落到页面");
+  assert.equal(w.document.documentElement.style.getPropertyValue("--mln-surface"), "#000000");
+  const status = w.document.querySelector("#ml-settings-backup p[role=status]").textContent;
+  assert.match(status, /配置已导入/, "导入成功后新的状态节点必须显示成功回执: " + status);
+  assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).scale, 115);
+
+  /* 导出的“无自定义外观”配置也必须能清掉当前外观，而不是只留着旧色。 */
+  const clean = w.MapleLantern._importConfigText(JSON.stringify({
+    schema: "maplelantern.config", schemaVersion: 1,
+    settings: { v: 1, lang: "zh" }, dossier: null
+  }));
+  assert.equal(clean.ok, true);
+  assert.equal(w.document.documentElement.style.getPropertyValue("--mln-accent"), "",
+    "导入无外观配置应撤掉旧强调色");
+  w.close();
 });
 
 test("首次引导：默认不显示悬浮球，一次性小卡可打开或关闭", async () => {

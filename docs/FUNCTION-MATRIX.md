@@ -1,8 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-13 / 版本 **1.10.0**（行号锚点以 1.10.0 源码重新抓取；1.5.1–1.9.16 的细分行号保留作历史，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-13 / 版本 **1.10.1**（模块行数按 1.10.1 源码；功能行号沿用 1.10.0 基线，1.10.1 仅改配置导入/备份区，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **1.10.1 增量**：`importConfigText` 导入自定义外观时走 `MapleLanternCustom.setSettings` / `Theme.apply` 即时重放，不再只写 localStorage；导入回执在设置页重绘后写入新 `role=status` 节点；全量 **522/522 PASS**。
 > **1.10.0 增量**：页签 `fitTabs()` 运行时量宽切 4+3；`@media (pointer: coarse)` 统一 44px；外观组本地双语词典；设置页 `ml-setnav` 吸顶目录 + `#ml-settings-look/#ml-settings-backup/#ml-settings-reset` 锚点；`exportConfigText/importConfigText` 零存档写入；`markSeen/showCoach` 一次性引导；`observeInsights/renderInsights/exportVitalsSnapshot` 本地趋势与阈值。全量 **521/521 PASS**。
 > **1.9.4 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 21 个 `*.test.js`；图库 1.9.3 独立版本（121+121）；全量测试以当轮输出为准。1.8.0 的历史扫描口径保留在发布记录。
 
@@ -13,7 +14,7 @@
 | MOD-core | `src/core.js` | 891 | 纯逻辑层：设置/字符串/主题/视口/面板原点，无 DOM | `window.MapleLanternCore` |
 | MOD-deco-core | `src/deco-core.js` | 1,721 | 九层布景纯逻辑：4 背景 + 5 前景、地点链、自动收录、预设、JSON 往返、宿主桥接 | `window.MapleLanternDeco` |
 | MOD-native | `src/maplelantern-native.js` | 3,830 | 原生层接管：侧栏四格、状态卡、商店/衣柜、CE 共存、入口注入 | `window.MapleLanternNative` |
-| MOD-render | `src/render.js` | 2,566 | 面板渲染：悬浮球、面板、页签、按压反馈、生命周期 | `window.MapleLantern` |
+| MOD-render | `src/render.js` | 2,600 | 面板渲染：悬浮球、面板、页签、按压反馈、生命周期 | `window.MapleLantern` |
 | MOD-ui-kit | `src/ui-kit.js` | 169 | UI 组件原语：row/card/section/segmented/mark；状态与键盘语义 | `window.MapleLanternUI` |
 | MOD-dossier-core | `src/dossier-core.js` | 570 | 自定义外观逻辑：颜色推导、对比度、背景几何、设置净化 | `window.MapleLanternDossierCore` |
 | MOD-dossier-assets | `src/dossier-assets.js` | 381 | 图库：IndexedDB 存取、解码缩放、webp 检测、CSP data URL | `window.MapleLanternDossierAssets` |

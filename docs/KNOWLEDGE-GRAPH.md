@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-13 / 版本 **1.10.0**。
+> 生成：2026-12-13 / 版本 **1.10.1**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -8,6 +8,7 @@
 > 3. 想找「为什么这么设计/踩过什么坑」→ 节点类型 PIT/CST 指向 `docs/KNOWLEDGE.md` 章节或 `.learnings/ERRORS.md`。
 > 4. 维护：新增功能/约束/坑位时，在 §2 加一条边，必要时在 §3 加 tag；行号改了就顺手更新 FUNCTION-MATRIX。
 
+> **1.10.1 增量**：`importConfigText` 的自定义外观导入优先调用 `MapleLanternCustom.setSettings`（写盘 + `Theme.apply`），无 API 时退化为写盘 + `MapleLanternDossierTheme.apply`；导入回执查询重绘后的新状态节点；全量 **522/522 PASS**。
 > **1.10.0 增量**：`render.js#fitTabs` 负责页签量宽换行；`dossier-panel.js` 的 `TEXT` 词典只服务外观组，不扩大主面板 strings；`exportConfigText/importConfigText` 只碰 `MapleLantern.settings.v1` 与 `MapleLanternDossier.settings.v1`；`observeInsights` 的历史写 `MapleLantern.insights.v1`，与 `State.variables` 完全隔离。
 
 ## 1. 节点清单

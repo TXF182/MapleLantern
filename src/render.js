@@ -1503,6 +1503,33 @@
     }, null, 2);
   }
 
+  /* 导入的自定义外观必须当场应用：只写 localStorage 的话，设置页会显示新值，
+     但整页颜色/纸面要等刷新后才变，玩家会以为导入没生效。优先走自定义外观的
+     setSettings（写盘 + Theme.apply）；模块不在时退化为直接写盘再手动 apply。 */
+  function applyDossierConfig(custom) {
+    var dc = window.MapleLanternDossierCore;
+    var next = custom;
+    if (!next && dc && typeof dc.sanitizeCustom === "function") {
+      next = dc.sanitizeCustom(null);
+    }
+    try {
+      var api = window.MapleLanternCustom;
+      if (next && api && typeof api.setSettings === "function") {
+        api.setSettings(next);
+        return;
+      }
+      if (next) {
+        window.localStorage.setItem(DOSSIER_KEY, JSON.stringify({ v: 1, custom: next }));
+      } else {
+        window.localStorage.removeItem(DOSSIER_KEY);
+      }
+      var theme = window.MapleLanternDossierTheme;
+      if (next && theme && typeof theme.apply === "function") {
+        theme.apply({ custom: next });
+      }
+    } catch (e) { /* 存储或主题层不可用时不影响基础设置 */ }
+  }
+
   function importConfigText(text) {
     var parsed;
     try { parsed = JSON.parse(String(text || "")); } catch (e) { return { ok: false, reason: "json" }; }
@@ -1511,6 +1538,10 @@
     }
     if (!parsed.settings || typeof parsed.settings !== "object") {
       return { ok: false, reason: "settings" };
+    }
+    var hasDossier = Object.prototype.hasOwnProperty.call(parsed, "dossier");
+    if (hasDossier && parsed.dossier !== null && typeof parsed.dossier !== "object") {
+      return { ok: false, reason: "dossier" };
     }
     var cleaned = C.sanitizeSettings(parsed.settings);
     var custom = null;
@@ -1527,11 +1558,7 @@
     state.settings = cleaned.value;
     state.lang = C.pickLang(state.settings.lang, navigator.language || "zh");
 
-    if (custom) {
-      try {
-        window.localStorage.setItem(DOSSIER_KEY, JSON.stringify({ v: 1, custom: custom }));
-      } catch (e) { /* 存储不可用时仍应用基础设置 */ }
-    }
+    if (hasDossier) { applyDossierConfig(custom); }
 
     saveSettings();
     applySettings();
@@ -1544,7 +1571,7 @@
   function downloadConfig() {
     var text = exportConfigText();
     var name = "MapleLantern-config-" + new Date().toISOString().slice(0, 10) + ".json";
-    return !!saveTextFile(name, text, "application/json;charset=utf-8");
+    return saveTextFile(name, text, "application/json;charset=utf-8");
   }
 
   function renderSettings(pane) {
@@ -1900,13 +1927,21 @@
     var backupStatus = el("p", "ml-note is-faint");
     backupStatus.setAttribute("role", "status");
     backupStatus.textContent = s["settings.importHint"];
+    /* 导入会重建设置页，旧 backupStatus 节点会被替换；状态必须写到新节点，
+       否则回执停在“只恢复…”的提示上，玩家看不到成功/失败。 */
+    function paintBackupStatus(message, warn) {
+      var live = doc.querySelector("#ml-settings-backup p[role=status]");
+      var target = live || backupStatus;
+      if (!target) { return; }
+      target.textContent = message;
+      target.className = "ml-note is-faint" + (warn ? " is-warn" : "");
+    }
     exportBtn.addEventListener("click", function () {
-      var ok = downloadConfig();
-      backupStatus.textContent = ok ? s["settings.exportOk"] : s["settings.exportFail"];
-      backupStatus.className = "ml-note is-faint" + (ok ? "" : " is-warn");
+      var out = downloadConfig();
+      paintBackupStatus(out === "copy" ? s["settings.exportCopy"] : (out ? s["settings.exportOk"] : s["settings.exportFail"]), !out);
     });
     importBtn.addEventListener("click", function () {
-      try { importFile.click(); } catch (e) { backupStatus.textContent = s["settings.importFail"]; }
+      try { importFile.click(); } catch (e) { paintBackupStatus(s["settings.importFail"], true); }
     });
     importFile.addEventListener("change", function () {
       var file = importFile.files && importFile.files[0];
@@ -1915,12 +1950,11 @@
       var reader = new FileReader();
       reader.onload = function () {
         var res = importConfigText(reader.result);
-        backupStatus.textContent = res.ok ? s["settings.importOk"] : s["settings.importFail"];
-        backupStatus.className = "ml-note is-faint" + (res.ok ? "" : " is-warn");
+        var cs = C.strings(state.lang);
+        paintBackupStatus(res.ok ? cs["settings.importOk"] : cs["settings.importFail"], !res.ok);
       };
       reader.onerror = function () {
-        backupStatus.textContent = s["settings.importFail"];
-        backupStatus.className = "ml-note is-faint is-warn";
+        paintBackupStatus(C.strings(state.lang)["settings.importFail"], true);
       };
       reader.readAsText(file);
     });
