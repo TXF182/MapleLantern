@@ -942,3 +942,18 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 - ③ 1.9.15 实测：按游戏 `drunkcaption` / `druggedcaption` / `hallucinogencaption` 的真实结构注入三行，`showCaptionText=true` 时文案只在 `div:first-child > span` 里；灯台统一隐藏 span 的规则把整行标签抹掉，`display:none`，行内只剩条。修法：隐藏规则加 `:not(#drunkcaption):not(#druggedcaption):not(#hallucinogencaption)`，三行显式 `display:inline`；标签列本身有 `max-width:46vw` + 省略，长句不会压条。60% 实测三行标签可见，行高 27.8–28.8px。
 - ④ 1.9.15 命中链：游戏原版 `.numberStepper` 固定宽 32px、零内边距、仅左分隔线；灯台通用 `#passages .passage > :not(#phone-wrapper) button` 给 CE 内容区的箭头按钮加了 `min-height:44px; padding:9px 14px`。CE 按钮被排除在“非 CE 按钮”规则之外，反而落进通用 44px，手机 DPR 放大后就是截图里的巨型箭头。修法：对 `#customOverlay #cheat_extended_options ~ *`、`#customOverlay #CE_settingsDiv`、`#customOverlay #mce-root`、`#mce-root` 下的 `.numberStepper` 恢复 32×32、零内边距、无圆角、仅左分隔线；通用 44px 正文按钮规则保留。
 - 验证：`tests/contract.test.js` 新增 1.9.16 一条九断言（选项卡几何 / 成组卡 / 底纹模式 / 战斗字号与高度 / 切换胶囊 / 三行标签放回 / CE 步进器 / 44px 不误删）；`node --test tests/contract.test.js` 101/101 PASS；全量 `node tools/run-tests.js` **512/512 PASS**（291.3s）；`node tools/version-check.js` PASS 1.9.16；真实页面 390×844 复量如上。
+
+### 17.21 本体 1.10.0 / 1.10.1：手机面板收口与配置导入修复（2026-12-13）
+
+反馈承接：QQ 群截图指英文页签在手机面板互压、布景/设置按钮过小、外观组中英混排、设置页过长。1.10.0 用真实 DoL `0.5.12.13` + Chromium/Playwright 注入当前 mod zip 取证：390px 面板英文页签互相压字，379px 桌面面板同样；布景页 `Retry / Choose image / Clear / Import local image` 实测 30px，设置页 4 个“跟随中”26px；外观组英文界面残留中文；设置页约 8 屏高且无目录。修法：`fitTabs()` 按真实文字宽度切 4+3 两行；`@media (pointer: coarse)` 统一 44px 触控下限；`dossier-panel.js` 本地 zh/en 词典；设置页 sticky 四段目录；新增全量配置导出导入、一次性首次引导、身心趋势 sparkline / 五项阈值 / 快照导出。1.10.0 全量 **521/521 PASS**，真实页面 390/1280 复量通过。
+
+1.10.0 复查又发现两个收尾缺陷，均用真实页面 + 配置导入/导出探针复现：
+
+- **自定义外观导入不即时生效**：`importConfigText` 只把 `dossier.custom` 写进 `MapleLanternDossier.settings.v1`，没有调用 `MapleLanternCustom.setSettings` / `MapleLanternDossierTheme.apply`；导入后主题 jade、字号 130、语言 en 都变了，但 `--mln-accent` / `--mln-surface` 仍为空，颜色/纸面要刷新游戏才出现。
+- **导入回执被重绘吞掉**：导入成功后 `renderActive()` 重建设置页，旧 `backupStatus` 节点被替换，`reader.onload` 仍写旧节点；状态停在“只恢复…”提示，玩家看不到成功回执。
+
+1.10.1 修法：`src/render.js` 新增 `applyDossierConfig(custom)`，优先 `MapleLanternCustom.setSettings(next)`（写盘 + `Theme.apply`）；模块不在时写 localStorage 后调用 `MapleLanternDossierTheme.apply({ custom: next })`；`dossier:null` 用 `sanitizeCustom(null)` 清回默认外观。`importConfigText` 增加 `hasDossier` 判断，`dossier` 非对象且非 null 时拒绝；有 `dossier` 字段就调用 `applyDossierConfig`，导出的无外观配置也能清旧色。`downloadConfig()` 返回 `saveTextFile` 真实结果。`renderSettings` 备份区新增 `paintBackupStatus()`，每次查询重绘后的 `#ml-settings-backup p[role=status]` 新节点，成功/失败回执不再丢；导出走剪贴板兜底时显示“已复制配置 JSON”。
+
+验证：`tests/polish-1100.test.js` 增至 10 条，真实 `FileReader` 导入配置断言 `--mln-accent=#ff0000`、`--mln-surface=#000000`、新状态节点出现“配置已导入”、字号 115 落盘；再导入 `dossier:null` 断言旧强调色撤掉。1.10.1 全量 **522/522 PASS**（298.3s）；`node tools/version-check.js` PASS 1.10.1。最终 PC 包用真实页面复量：导出 827 B / schema `maplelantern.config`；导入后 jade、字号 130、en，`--mln-accent=#ff0000`、`--mln-surface=#000000`，回执 “Config imported: base settings and custom appearance restored”，外观组 CJK 0；快照 1,716 B / schema `maplelantern.vitals-snapshot`；390→320 resize 后 body/client 306、无横向溢出。
+
+打包（2026-12-13，**未发布**）：PC `pack.ps1` 本地包验证 4/4 PASS（全量 522/522、宿主装配 PASS、111 文件 / 源码哈希 `506eb319a6fa14ec`、指纹 `0f36c561732dc1928739b000350a3386018ebd8bc11c2050a14404d99b1388ba`）；产物 `MapleLantern-1.10.1.mod.zip` **21 条目 / 314,897 B / sha256 `d17c3700988e9587672528e437dd5c1def2ee0c18cc6a2ab4351227036ee6a61`**；无 tag、无 Release。
