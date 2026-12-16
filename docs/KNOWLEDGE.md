@@ -957,3 +957,31 @@ ormalizeCheatLayout\ 的宽度/背景/页签/渐隐/地点重排 165+90+17 行�
 验证：`tests/polish-1100.test.js` 增至 10 条，真实 `FileReader` 导入配置断言 `--mln-accent=#ff0000`、`--mln-surface=#000000`、新状态节点出现“配置已导入”、字号 115 落盘；再导入 `dossier:null` 断言旧强调色撤掉。1.10.1 全量 **522/522 PASS**（298.3s）；`node tools/version-check.js` PASS 1.10.1。最终 PC 包用真实页面复量：导出 827 B / schema `maplelantern.config`；导入后 jade、字号 130、en，`--mln-accent=#ff0000`、`--mln-surface=#000000`，回执 “Config imported: base settings and custom appearance restored”，外观组 CJK 0；快照 1,716 B / schema `maplelantern.vitals-snapshot`；390→320 resize 后 body/client 306、无横向溢出。
 
 打包（2026-12-13，**未发布**）：PC `pack.ps1` 本地包验证 4/4 PASS（全量 522/522、宿主装配 PASS、111 文件 / 源码哈希 `506eb319a6fa14ec`、指纹 `0f36c561732dc1928739b000350a3386018ebd8bc11c2050a14404d99b1388ba`）；产物 `MapleLantern-1.10.1.mod.zip` **21 条目 / 314,897 B / sha256 `d17c3700988e9587672528e437dd5c1def2ee0c18cc6a2ab4351227036ee6a61`**；无 tag、无 Release。
+
+### 17.22 本体 2.0.0：Degrees of Lewdity 0.5.14.x（Quietus）适配（2026-12-16）
+
+取证材料：本机官方无 ModLoader 单文件 `DoL-Project\game-05144\Degrees of Lewdity.html`（0.5.14.4 / Quietus / SugarCube 2.36.1 / 17,629 passages / 56,727,460 B / SHA256 `148B1165CE14647A2D26D7D752C810E27014BE2CC0ACBD7A746E92C351DFB1AC`）。用 Edge 159 无头 + CDP 注入 1.10.1 CSS/JS 复现，真实页面暴露以下问题并逐条修复：
+
+- **商店分类不配对**：0.5.14 服装店首层的 `img.icon + a.macro-link` 直接挂在 `#clothingShop-div` 下；换 passage 时 MutationObserver 交来的脏根是祖先节点（如 `.passage`），`scopedNodes(dirty, shop, sel)` 因 `shop.contains(ancestor)` 为 false 整批跳过，首拍 `0` 个 `.ml-shop-cat` 且之后不再补。修法：`scopedNodes` 对 `r === root` / `root.contains(r)` 照旧，新增 `r.contains(root)` 时把扫描基准换成 `root` 整棵子树。
+- **筛选菜单被裁**：`src/maplelantern-native.css` 通用 `details` 规则带 `overflow:hidden`，命中原版 `details.clothingFilterDropdown` 后，绝对定位的 `.clothingFilterMenu` 被裁掉。修法：在通用 details/radio 规则之后（战斗界面块之前）追加 0.5.14 覆盖，`details.clothingFilterDropdown` 设 `overflow:visible !important`、透明无边框；并给筛选摘要、面板按钮、清空按钮、搜索框、分页按钮、筛选面板/菜单、筛选分节/范围/色块逐项接主题；新规则不用 `:has()`。
+- **筛选 radio 被误标设置卡**：`markRadioRows` 只跳过衣柜列表与手机岛，0.5.14 的 `.clothingFilterMenu/.clothingFilterPanel/#hairContainer/#hairGrid/.hairGrid` 内 radio label 被打成 44px 单选卡。修法：跳过选择器补齐这五类。
+- **衣柜行 ⋯ 菜单消失**：`packWardrobeRows` 把 `.wardrobeMenuButton` 搬进 `.ml-ward-body`，但行未标菜单，且 `.wardrobe-action` 的 `padding:2px 4px !important` 覆盖了原版为 ⋯ 预留的 36px。修法：`packWardrobeRows` 检测 `.wardrobeMenuButton` 写 `data-ml-ward-has-menu="1"`，`unpackWardrobeRows` 清理；CSS 给带菜单行 `padding-right:34px !important`，菜单按钮与内部 `a` 固定 32×32、`min-height:0`。
+- **衣柜固定行溢出**：0.5.14 `#wardrobeFixedRows` 的 `.wardrobeItem.wardrobe-action` 受原版 `min-width:200px` 与灯台 50% 宽叠加，两枚并排右侧被裁；改为 `width:100% !important`、`min-width:0`、内层链接整行 44px。
+- **衣柜分类页签斜切**：0.5.14 分类栏移到 `.wardrobeTabsBlock .shop-category-tabs`（无 `#shopCategories` id），原 `skewX(-30deg)` 未被覆盖；补 44×44 格、去 transform、active 边框与浅色主题图标反相。
+- **衣物套网格挤压**：新增 `#clothingSetGrid`/`.clothingSetCell`/拖拽柄/菜单按钮两列网格与主题底，按钮重置 38px 高；`#listoutfits #outfitName` 输入框整宽接主题。
+- **空白衣柜消息**：0.5.14 以 `#wardrobeMessage` 替代 `#wardrobewear`，空消息节点仍含数十个空格导致 `:empty` 不命中；`markWardrobeMessage` 按去空白文本写 `data-ml-empty="1"`，CSS 同时隐藏 `:empty` 与该标记。
+- **暖度指示图类名变更**：0.5.14 移除 `#warmthIndicator` / `#warmthIndicatorNew`，改为 `.warmth-indicator` 与 `.warmth-indicator-arrow`（原版 30px 大图 / `bottom:32px` 箭头）；灯台 16px 暖度条容器会裁切。CSS 补 `.warmth-indicator` 18×18 居中、`.warmth-indicator-arrow` 10×10 贴顶，测试补两条断言。
+
+TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度类断言后 7/7 PASS）；既有测试版本断言同步到 2.0.0 与 `>=0.5.12.13 && <0.5.15.0`，CSS 体积门禁 306KB → 324KB（实测 331,534 B ≈ 323.8KB）。`node tools/version-check.js` PASS 2.0.0；`pwsh tools\verify.ps1` 全绿 **529/529 PASS**（40 测试文件 / 112 文件源码哈希 `0456ecdbbb024ea6` / 指纹 `3abe2b2b09599f0035055ac3225db2387ba31d112d5d5881ba751e5a4db3a826`；宿主探针首次因 `%TEMP%\moli_host_probe_8801` 残留损坏 profile 报 IndexedDB 格式错误，清理该临时 profile 后重跑 PASS）。
+
+真实 0.5.14.4 页面复测（Edge 159 无头 + CDP 注入源码，390×844，无横向溢出）：
+
+- 商店首层：`ml-shop-cat` 17 组；列表页筛选下拉 `overflow:visible`，菜单 210×280、`elementFromPoint` 命中菜单内部，面板 326×2090、底色 `rgb(11,16,32)`，搜索框高 38，分页按钮接主题；筛选面板/菜单内 `label[data-ml-radio-row]` 0 个。
+- 衣柜：分类页签 12 格 44px、`transform:none`；固定行动作 3 枚均宽 326、右缘 374（视口 390）不溢出；衣物套 5 格两列 `160px 160px`、主题底 `rgb(11,16,32)`；衣物行 ⋯ 按钮 32×32、行 `padding-right:34px`、`scrollWidth=clientWidth=324`；`#wardrobeMessage` 标记 `data-ml-empty="1"` 且 `display:none`。
+- 发型页：Filters `details.clothingFilterDropdown` `overflow:visible`，菜单 210×390 命中内部，`#hairContainer` 内误标 radio 0 个。
+- 页面异常仅 1 条 `Event`，无模组基线页面同样复现，非灯台引入。
+- 暖度条（2.0.0 收尾）：真实 0.5.14.4 页面注入 2.0.0 CSS 后，`.warmth-scale-container` 302×18 / `overflow:hidden`，`.warmth-indicator` 18×18 居中（`top:8px` / `translate(-50%,-50%)`），`.warmth-indicator-arrow` 10×10 贴顶（`top:-1px`），无新增页面异常。
+
+地点覆盖：`ML_GAME=game-05144 ML_OLD_GAME=game-05138 node tools\location-coverage.js` → 原版地点 107、可达无图 0、未使用仅 `plains`；0.5.14.4 新增 passage 1,178 个，`addedMapped=0`、`addedUnmapped=1,178`，全部沿既有图链显示，图库保持 1.9.11 不升版不补键。
+
+打包（2026-12-16，**未发布**）：PC `pack.ps1 -Force` 本地包校验 13 PASS / 2 WARN / 0 FAIL（WARN 为 GameVersion 区间放宽与未声明 StoneFreeHost，同 1.10.1 既有口径）；产物 `MapleLantern-2.0.0.mod.zip` **21 条目 / 318,280 B / sha256 `4a23b59a3746fa9c45f6723f47c0818cfb9bf9b068fbe47a4879701da2764391`**；`check_ui_mod.py` 13 PASS / 2 WARN / 0 FAIL；无 tag、无 Release。图库保持 1.9.11。

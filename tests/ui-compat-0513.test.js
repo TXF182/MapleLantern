@@ -24,12 +24,12 @@ const deco = fs.readFileSync(path.join(SRC, "deco-core.js"), "utf8");
 const nativeJs = fs.readFileSync(path.join(SRC, "maplelantern-native.js"), "utf8");
 const nativeCss = fs.readFileSync(path.join(SRC, "maplelantern-native.css"), "utf8");
 
-const GAME_RANGE = ">=0.5.12.13 && <0.5.14.0";
+const GAME_RANGE = ">=0.5.12.13 && <0.5.15.0";
 
 function satisfiesGameRange(version) {
   const nums = version.split(".").map(Number);
   const lo = [0, 5, 12, 13];
-  const hi = [0, 5, 14, 0];
+  const hi = [0, 5, 15, 0];
   const cmp = (a, b) => {
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
       if ((a[i] || 0) !== (b[i] || 0)) { return (a[i] || 0) - (b[i] || 0); }
@@ -39,11 +39,11 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13 适配版本：六源同步 1.10.1，图库 1.9.11，GameVersion 覆盖 0.5.12.13–0.5.13.x", () => {
-  assert.equal(boot.version, "1.10.1");
-  assert.match(core, /var VERSION = "1\.10\.1"/);
-  assert.match(dossier, /var VERSION = "1\.10\.1"/);
-  assert.match(deco, /var VERSION = "1\.10\.1"/);
+test("0.5.13/0.5.14 适配版本：六源同步 2.0.0，图库 1.9.11，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
+  assert.equal(boot.version, "2.0.0");
+  assert.match(core, /var VERSION = "2\.0\.0"/);
+  assert.match(dossier, /var VERSION = "2\.0\.0"/);
+  assert.match(deco, /var VERSION = "2\.0\.0"/);
   assert.equal(packBoot.version, "1.9.11", "图库包 = 1.9.9 画质 + 饱和度 0.92");
   assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 1\.9\.11/);
 
@@ -59,7 +59,9 @@ test("0.5.13 适配版本：六源同步 1.10.1，图库 1.9.11，GameVersion �
   assert.ok(satisfiesGameRange("0.5.12.13"), "旧版 0.5.12.13 仍需放行，避免升级后旧端掉包");
   assert.ok(satisfiesGameRange("0.5.13.7"), "0.5.13.7 本地官方包必须放行");
   assert.ok(satisfiesGameRange("0.5.13.8"), "官方当前 0.5.13.8 必须放行");
-  assert.equal(satisfiesGameRange("0.5.14.0"), false, "不得误放行 0.5.14.x");
+  assert.ok(satisfiesGameRange("0.5.14.0"), "0.5.14.0 必须放行");
+  assert.ok(satisfiesGameRange("0.5.14.4"), "0.5.14.4 本地官方包必须放行");
+  assert.equal(satisfiesGameRange("0.5.15.0"), false, "不得误放行 0.5.15.x");
 });
 
 test("0.5.13 滚动条：按灯台主题重着色，且不进入手机岛", () => {

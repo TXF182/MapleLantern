@@ -8,6 +8,7 @@
 
 - 原版地点（`setup.addlocation`）：**107** 个
 - 图库：背景 **121** 键 / 前景 **121** 键
+- **0.5.14.4 对照（2026-12-16，`ML_GAME=game-05144 ML_OLD_GAME=game-05138 node tools\location-coverage.js`）**：原版地点仍 107 个，可达但无图 **0**、未使用仍只 `plains`；新增 passage **1,178** 个（0.5.13.8 16,455 → 0.5.14.4 17,629），`addedMapped=0`、`addedUnmapped=1,178`，全部沿既有地点/父链图显示；图库暂不新增键。
 - 同名直接命中：**67** 个；visual 派生命中：**7** 个；父链继承命中：**32** 个
 - **可达但无图**（自身、visual、父链都无图，且 passage 里确有赋值）：**0** 个
 - **未使用地点**（原版 `setup.addlocation` 注册，但没有任何 passage 赋值，补图无意义）：**1** 个

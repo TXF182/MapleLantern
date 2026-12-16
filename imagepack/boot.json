@@ -268,7 +268,7 @@
     },
     {
       "modName": "GameVersion",
-      "version": ">=0.5.12.13 && <0.5.14.0"
+      "version": ">=0.5.12.13 && <0.5.15.0"
     },
     {
       "modName": "MapleLantern",

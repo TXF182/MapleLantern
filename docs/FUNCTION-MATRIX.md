@@ -1,8 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-13 / 版本 **1.10.1**（模块行数按 1.10.1 源码；功能行号沿用 1.10.0 基线，1.10.1 仅改配置导入/备份区，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-16 / 版本 **2.0.0**（模块行数按 2.0.0 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **2.0.0 增量**：0.5.14 适配——`scopedNodes` 支持祖先脏根展开为目标容器全扫；`markWardrobeMessage` 隐藏纯空白 `#wardrobeMessage`；`packWardrobeRows/unpackWardrobeRows` 维护 `data-ml-ward-has-menu`；`markRadioRows` 跳过 `.clothingFilter*` 与发型容器；`maplelantern-native.css` 追加 0.5.14 商店/衣柜/筛选/分页/衣物套主题块；`tests/ui-compat-0514.test.js` 7 条新契约；全量 **529/529 PASS**。
 > **1.10.1 增量**：`importConfigText` 导入自定义外观时走 `MapleLanternCustom.setSettings` / `Theme.apply` 即时重放，不再只写 localStorage；导入回执在设置页重绘后写入新 `role=status` 节点；全量 **522/522 PASS**。
 > **1.10.0 增量**：页签 `fitTabs()` 运行时量宽切 4+3；`@media (pointer: coarse)` 统一 44px；外观组本地双语词典；设置页 `ml-setnav` 吸顶目录 + `#ml-settings-look/#ml-settings-backup/#ml-settings-reset` 锚点；`exportConfigText/importConfigText` 零存档写入；`markSeen/showCoach` 一次性引导；`observeInsights/renderInsights/exportVitalsSnapshot` 本地趋势与阈值。全量 **521/521 PASS**。
 > **1.9.4 扫描口径**：`src` 21 文件 = 11 JS（boot 注入）+ 7 CSS + `boot.json` + `README.md`；测试 21 个 `*.test.js`；图库 1.9.3 独立版本（121+121）；全量测试以当轮输出为准。1.8.0 的历史扫描口径保留在发布记录。
@@ -13,7 +14,7 @@
 |---|---|---|---|---|
 | MOD-core | `src/core.js` | 891 | 纯逻辑层：设置/字符串/主题/视口/面板原点，无 DOM | `window.MapleLanternCore` |
 | MOD-deco-core | `src/deco-core.js` | 1,721 | 九层布景纯逻辑：4 背景 + 5 前景、地点链、自动收录、预设、JSON 往返、宿主桥接 | `window.MapleLanternDeco` |
-| MOD-native | `src/maplelantern-native.js` | 3,830 | 原生层接管：侧栏四格、状态卡、商店/衣柜、CE 共存、入口注入 | `window.MapleLanternNative` |
+| MOD-native | `src/maplelantern-native.js` | 3,861 | 原生层接管：侧栏四格、状态卡、商店/衣柜、CE 共存、入口注入 | `window.MapleLanternNative` |
 | MOD-render | `src/render.js` | 2,600 | 面板渲染：悬浮球、面板、页签、按压反馈、生命周期 | `window.MapleLantern` |
 | MOD-ui-kit | `src/ui-kit.js` | 169 | UI 组件原语：row/card/section/segmented/mark；状态与键盘语义 | `window.MapleLanternUI` |
 | MOD-dossier-core | `src/dossier-core.js` | 570 | 自定义外观逻辑：颜色推导、对比度、背景几何、设置净化 | `window.MapleLanternDossierCore` |
@@ -23,7 +24,7 @@
 | MOD-custom | `src/custom.js` | 71 | 外观持久化与应用入口 | `window.MapleLanternCustom` |
 | MOD-deco-panel | `src/deco-panel.js` | 1,954 | 布景页：九层卡、图库选择器、图库包状态、自动地点、预设、JSON 导入导出 | `window.MapleLanternDecoPanel` |
 | MOD-compat | `src/compat-preload.js` | 110 | inject_early：MEE 假阳性修复（`window.mee` 未安装保持 undefined） | — |
-| CSS-native | `src/maplelantern-native.css` | 6,736 | 原生层样式（`html[data-ml-native="on"]` 前导） | — |
+| CSS-native | `src/maplelantern-native.css` | 7,330 | 原生层样式（`html[data-ml-native="on"]` 前导） | — |
 | CSS-style | `src/style.css` | 2,270 | 面板层样式（`#ml-root` 作用域） | — |
 | CSS-effects | `src/effects.css` | 880 | 动效层 keyframes | — |
 | CSS-custom | `src/custom.css` | 517 | 玩家自定义外观三件套（背景/按钮底纹/浮窗卡片） | — |
@@ -365,6 +366,7 @@
 | core.test.js | core 纯逻辑全量（版本断言、九主题调色板与浅底对比度、文字色逐色 ≥4.5:1） |
 | system-compat.test.js | 系统页第三方兼容区渲染；`appendChild(text(...))` 回归（1.7.1） |
 | ui-compat-0513.test.js | 0.5.13 原生单选行/CE 传送页标记；旧 `data-ml-radio-row` 选择器契约 |
+| ui-compat-0514.test.js | 0.5.14 适配：六源 2.0.0/门禁；商店分类祖先脏树配对；筛选 radio 不误标；筛选下拉/搜索/分页主题；衣柜页签/固定行/衣物套/行菜单；`#wardrobeMessage` 空白标记 |
 | dom.test.js | render 面板层 DOM 装配（文字色落值/换主题回退） |
 | native.test.js / native-round2.test.js | 原生层打标（round2 含 `<a>` 入口、CE 结构签名回归） |
 | contract.test.js | CSS/JS 契约不变量（按压选择器分列、主题落值、边饰八套/开关/小屏、文字色只挂正文层） |

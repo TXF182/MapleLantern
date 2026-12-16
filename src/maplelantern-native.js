@@ -588,6 +588,13 @@
         if (c.classList.contains("icon-container") || c.classList.contains("spanIcon")) { icon = c; break; }
       }
       if (!icon) { continue; }
+      /* 0.5.14 衣物行右侧新增绝对定位的 ⋯ 菜单（.wardrobeMenuButton）；
+         CSS 要按这个标记给行留 34px 内边距，否则菜单压住属性文字。 */
+      if (row.querySelector(".wardrobeMenuButton")) {
+        row.setAttribute("data-ml-ward-has-menu", "1");
+      } else {
+        row.removeAttribute("data-ml-ward-has-menu");
+      }
       /* 衣物图标后面紧跟 1–2 个 <span.spanIcon><img.accIcon>（配件叠画）。
          它们原版靠绝对定位贴在主图标上，必须和主图标进同一个定位格；
          留在正文流里会变成 0×0 壳，表现为「附件图标不显示」。 */
@@ -701,6 +708,7 @@
         row.removeChild(body);
       }
       row.removeAttribute("data-ml-ward-item");
+      row.removeAttribute("data-ml-ward-has-menu");
     }
   }
 
@@ -778,7 +786,7 @@
       /* 衣柜里的 Wear / Discard / Repair / Separate 是动作按钮，不是设置页的
          单选卡。它们和排序项、衣物列表同处 #wardrobeList；按设置页逻辑标记会
          让整个列表被当成单选组铺 grid，排序项和衣物行都被拉成整行。 */
-      if (label.closest && label.closest("#wardrobeList, #clothes-list, .wardrobeItem")) {
+      if (label.closest && label.closest("#wardrobeList, #clothes-list, .wardrobeItem, .clothingFilterDropdown, .clothingFilterMenu, .clothingFilterPanel, #hairContainer, #hairGrid, .hairGrid")) {
         label.removeAttribute("data-ml-radio-row");
         continue;
       }
@@ -2745,10 +2753,18 @@
     for (var i = 0; i < roots.length; i++) {
       var r = roots[i];
       if (!r || r.nodeType !== 1) { continue; }
-      if (root && r !== root && !root.contains(r)) { continue; }
-      push(r);
-      if (r.querySelectorAll) {
-        var list = r.querySelectorAll(sel);
+      var base = r;
+      /* 0.5.14 换 passage 时新增节点可能是 .passage 甚至 #passages 本体（祖先），
+         它不是 shop 的后代；按「脏树含目标容器」放宽为扫描整个目标容器，
+         否则商店首层分类图与链接在首拍漏配对后再也不补。 */
+      if (root) {
+        if (r === root || root.contains(r)) { base = r; }
+        else if (r.contains && r.contains(root)) { base = root; }
+        else { continue; }
+      }
+      push(base);
+      if (base.querySelectorAll) {
+        var list = base.querySelectorAll(sel);
         for (var j = 0; j < list.length; j++) { push(list[j]); }
       }
     }
@@ -2757,6 +2773,20 @@
 
   function scopedLinks(roots, root, sel) {
     return scopedNodes(roots, root, sel, true);
+  }
+
+  /* 0.5.14 的 #wardrobeMessage 即使没有消息也留着几十个空格，
+     CSS :empty 匹配不到；按去空白后的文本写标记再隐藏。 */
+  function markWardrobeMessage(root) {
+    var boxes = root.querySelectorAll("#wardrobeMessage");
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      if (box.children.length === 0 && !(box.textContent || "").trim()) {
+        box.setAttribute("data-ml-empty", "1");
+      } else {
+        box.removeAttribute("data-ml-empty");
+      }
+    }
   }
 
   function markPassages() {
@@ -2785,6 +2815,7 @@
 
     var shopPage = passages.querySelector("#clothingShop-div, #clothes-list");
     var wardrobeBits = passages.querySelector(".wardrobe-action, #listoutfits, #wardrobe");
+    if (wardrobeBits) { markWardrobeMessage(passages); }
     markRadioRows(passages, dirty);
     markCharacterCreateMenu(passages, dirty);
 

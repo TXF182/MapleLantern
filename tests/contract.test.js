@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "1.10.1");
+  assert.equal(boot.version, "2.0.0");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -65,7 +65,7 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
   const gv = deps.find((d) => d.modName === "GameVersion");
   /* ModLoader Neo 的 InfiniteSemVer 只按 `&&` 拆同一区间的上下界，不认空格；
      写成 `>=a <b` 会被当成单条 >= 解析，0.5.12.13 反而被判不满足。 */
-  assert.equal(gv.version, ">=0.5.12.13 && <0.5.14.0");
+  assert.equal(gv.version, ">=0.5.12.13 && <0.5.15.0");
   assert.match(gv.version, /\s&&\s/, "版本区间必须用 && 连接，兼容 ModLoader Neo");
   assert.doesNotMatch(gv.version, />=[\d.]+\s+<[\d.]+/, "上下界之间不能用空格连接");
   const host = deps.find((d) => d.modName === "StoneFreeHost");
@@ -804,8 +804,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.9.14：额外状态行兼容（:has 选择器 + 标签省略 + 读数间距），CRLF 增至
        300.9KB，300KB 门禁被顶破 899B；上调到 304KB，仍留 3.2KB 注释空间。
        1.9.16：四类手机反馈修复（选项卡/战斗几何随字号、三行状态标签、CE
-       步进器还原），CRLF 增至 304.5KB，越过 304KB；上调到 306KB。 */
-    assert.ok(size < 306 * 1024, f + " 过大: " + size);
+       步进器还原），CRLF 增至 304.5KB，越过 304KB；上调到 306KB。
+       2.0.0：0.5.14 适配（筛选下拉/面板/搜索/分页、衣柜分类页签/固定行/衣物套、
+       衣物行菜单占位），CRLF 约 323KB；上调到 324KB，仍远低于 1MB。 */
+    assert.ok(size < 324 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
