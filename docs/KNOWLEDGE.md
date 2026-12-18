@@ -1034,3 +1034,5 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 其余七套（自动 / 赛博朋克 / 琥珀 / 雾港 / 旧校舍 / 纸灯 / 绿茵）名字与配色一致，保持不变。`theme.jade` / `theme.star` 键名、`data-theme` 值、`data-theme-preview` 值全部不动，存档里的 `theme` 值零迁移；上一节 §18 表格保留旧名，作为 2.0.1 的历史记录。
 
 **验证**：`node tools/version-check.js` PASS 2.0.2；`tools\verify.ps1` 4/4 PASS；作弊面板探针 440/393/360/320 四档全绿（原版基线 4、灯台 16、纸灯 4）。
+
+**发布（2026-12-18）**：HEAD `2ee35e5`，tag `v2.0.2`；`verify.ps1` 4/4 PASS（531/531、宿主 PASS、112 文件 / `fd2e3b50c7f5f7fd` / stamp `a79f8ce76416d98f2efb663f775fcb96148f701ba6d8a329c2c0299eed20bcb4`）；`pack.ps1 -Release` 产物 `MapleLantern-2.0.2.mod.zip` **21 条目 / 320,185 B / sha256 `77b8b3db262f4b911dbe4f17eb8447252e1913f6b6a9ae25b69510b0d01c41e3`**。Release `v2.0.2`（id 487809785）挂双附件：主包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`）；两资产服务端 digest 与本地 SHA256 全等。**注**：本机 hosts 把 `api.github.com` 指向 `20.27.177.113`，该 IP 会把 API 请求 301 回网页；发布改用 `--resolve api.github.com:443:20.205.243.168` 固定正确 IP 完成，后续发布照此办理。CDN `release-assets.githubusercontent.com` 当前网络不可达，下载回读未完成，以服务端 digest 为准。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.2>
