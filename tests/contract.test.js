@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "2.0.0");
+  assert.equal(boot.version, "2.0.1");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -667,7 +667,7 @@ test("普通弹层：主题页纹理与半透明材质透出，不只是纯色�
   assert.match(nativeCss, /background-color:\s*color-mix\(in srgb,\s*var\(--mln-surface\) 62%,\s*transparent\)/);
   assert.match(nativeCss, /#customOverlayContent[\s\S]{0,300}background-image:\s*var\(--mln-page-texture\),\s*var\(--mln-surface-texture\)/);
   /* 旧 WebView 不支持 :has()/color-mix() 时的 rgba + 页纹理兜底。 */
-  assert.match(nativeCss, /#customOverlay:not\(\[data-mln-ce="1"\]\):not\(\[data-overlay="modloader"\]\)\s*\{[\s\S]{0,200}background-color:\s*rgba\(11, 13, 16, \.58\)/);
+  assert.match(nativeCss, /#customOverlay:not\(\[data-mln-ce="1"\]\):not\(\[data-overlay="modloader"\]\)\s*\{[\s\S]{0,200}background-color:\s*rgba\(16, 14, 10, \.58\)/);
 });
 
 test("赛博朋克主题：默认调色板、双 CSS 入口与设置项齐全，旧主题仍保留", () => {
@@ -675,12 +675,12 @@ test("赛博朋克主题：默认调色板、双 CSS 入口与设置项齐全，
   assert.match(core, /cyberpunk:\s*\{/);
   assert.match(index, /C\.THEME_META\.map/, "主题设置项必须由 THEME_META 生成");
   assert.ok(coreModule.THEME_META.some((meta) => meta.id === "cyberpunk"), "赛博朋克必须在主题元数据里");
-  assert.match(css, /#ml-root\[data-theme="cyberpunk"\][\s\S]*--ml-accent:\s*#00E5FF/);
+  assert.match(css, /#ml-root\[data-theme="cyberpunk"\][\s\S]*--ml-accent:\s*#5B8DEF/);
   assert.match(css, /赛博朋克主题装饰/);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\]\s*\{[\s\S]*--mln-accent:\s*#00E5FF/);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\]\s*\{[\s\S]*--mln-accent:\s*#5B8DEF/);
   assert.match(nativeCss, /赛博朋克主题装饰/);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlay:not\(\[data-mln-ce="1"\]\):not\(:has\(>#CE_settingsDiv[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#05070F 58%,\s*transparent\)/s);
-  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlayContent:not\(\[data-mln-ce-content="1"\]\):not\(:has\(>#CE_settingsDiv[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#080D19 62%,\s*transparent\)/s);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlay:not\(\[data-mln-ce="1"\]\):not\(:has\(>#CE_settingsDiv[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#07111F 58%,\s*transparent\)/s);
+  assert.match(nativeCss, /data-ml-theme="cyberpunk"\] #customOverlayContent:not\(\[data-mln-ce-content="1"\]\):not\(:has\(>#CE_settingsDiv[\s\S]{0,400}background-color:\s*color-mix\(in srgb,\s*#091524 62%,\s*transparent\)/s);
   for (const old of ["amber", "jade", "grass", "star"]) {
     assert.ok(core.includes("theme." + old), "旧主题 " + old + " 不应被删除");
   }
@@ -721,8 +721,8 @@ test("新增主题：雾港/旧校舍/纸灯 的调色板、双语文案、设�
   assert.ok(nativeCss.includes('#customOverlay:not([data-mln-ce="1"]):not([data-overlay="modloader"]):not(:has('));
   assert.match(nativeCss, /data-ml-theme="fog"\] #history-backward/);
   assert.match(nativeCss, /data-ml-theme="school"\] #history-backward/);
-  assert.match(nativeCss, /data-ml-theme="fog"\] #passages \.passage > :not\(#phone-wrapper\) \.red\s*\{[^}]*#E58C7F/s);
-  assert.match(nativeCss, /data-ml-theme="school"\] #passages \.passage > :not\(#phone-wrapper\) \.red\s*\{[^}]*#E08373/s);
+  assert.match(nativeCss, /data-ml-theme="fog"\] #passages \.passage > :not\(#phone-wrapper\) \.red\s*\{[^}]*#E39A8A/s);
+  assert.match(nativeCss, /data-ml-theme="school"\] #passages \.passage > :not\(#phone-wrapper\) \.red\s*\{[^}]*#D9917F/s);
   assert.match(nativeCss, /data-ml-theme="fog"\] #gameVersionDisplay/);
   assert.match(nativeCss, /data-ml-theme="school"\] #gameVersionDisplay/);
   assert.match(nativeCss, /data-ml-theme="paper"\] #gameVersionDisplay/);
@@ -968,8 +968,8 @@ test("1.1.9：Android 真实 DOM 兜底——晚替换链接重组、CE 不超�
     /min-height:\s*calc\(19px \+ 25px \* var\(--mlc-font-scale, 1\)\);[\s\S]{0,120}margin:\s*calc\(1px \+ 2px \* var\(--mlc-font-scale, 1\)\) 0 !important/,
     "1.9.16 起分组卡片的纵向外边距跟随字号滑杆，不再固定 3px");
   /* color-mix 前必须有 rgba 兜底，旧 WebView 才不是一整块实色。 */
-  assert.match(nativeCss, /background-color: rgba\(18, 22, 27, \.62\);\s*\n\s*background-color: color-mix/);
-  assert.match(nativeCss, /--mln-halo: rgba\(227, 178, 95, \.28\)/);
+  assert.match(nativeCss, /background-color: rgba\(23, 20, 14, \.62\);\s*\n\s*background-color: color-mix/);
+  assert.match(nativeCss, /--mln-halo: rgba\(232, 194, 122, \.28\)/);
 });
 
 test("CE 页签与关闭按钮不再被灯台 inline 改写", () => {
@@ -1252,13 +1252,13 @@ test("纸灯：左轨时间数字与顶部时钟统一为墨色", () => {
   assert.ok(!/\[data-ml-opt-rail-skin="1"\]\[data-ml-theme="paper"\] #mobileStats \.stat\.time/.test(nativeCss),
     "纸灯时间墨色不得依赖左轨皮肤开关（默认为关，会导致仍用原版浅字）");
   assert.match(nativeCss,
-    /\[data-ml-theme="paper"\] #mobileStats \.stat\.time,[\s\S]{0,180}\.stat\.time \.vertical \{[\s\S]{0,180}color:\s*#2A2118\s*!important/s,
+    /\[data-ml-theme="paper"\] #mobileStats \.stat\.time,[\s\S]{0,180}\.stat\.time \.vertical \{[\s\S]{0,180}color:\s*#33291F\s*!important/s,
     "纸灯左轨时间块必须用深墨色");
   assert.match(nativeCss,
-    /\[data-ml-theme="paper"\] #mobileStats \.stat\.time \.vertical \{[\s\S]{0,80}color:\s*#1F1912/s,
+    /\[data-ml-theme="paper"\] #mobileStats \.stat\.time \.vertical \{[\s\S]{0,80}color:\s*#261E16/s,
     "纸灯竖排日期必须比正文更深");
   assert.match(nativeCss,
-    /\[data-ml-theme="paper"\] #stats \.clockContainer \{[\s\S]{0,120}color:\s*#1F1912\s*!important/s,
+    /\[data-ml-theme="paper"\] #stats \.clockContainer \{[\s\S]{0,120}color:\s*#261E16\s*!important/s,
     "纸灯顶部时钟必须用墨色");
 });
 
@@ -1590,19 +1590,19 @@ test("衣物选项：配件叠加图标必须与主图标同格，防飘出卡�
 /* ============================ 1.5.1：绿茵 / 边饰 / 石墨移除 ============================ */
 
 test("绿茵主题：调色板、双语、设置项、双 CSS 入口与青绿描边", () => {
-  assert.match(core, /grass: \{[\s\S]{0,340}?bg: "#E6F0D4"[\s\S]{0,300}?accent: "#2F6B2B"[\s\S]{0,160}?danger: "#AE3A28"/,
+  assert.match(core, /grass: \{[\s\S]{0,340}?bg: "#E6F2E2"[\s\S]{0,300}?accent: "#236A5D"[\s\S]{0,160}?danger: "#AE3A28"/,
     "绿茵调色板必须齐全（bg/accent/danger 三端都在）");
   assert.match(core, /"theme\.grass": "绿茵"/);
   assert.match(core, /"theme\.grass": "Meadow"/);
   assert.ok(coreModule.THEME_META.some((meta) => meta.id === "grass"), "设置页必须有绿茵主题元数据");
-  assert.match(css, /#ml-root\[data-theme="grass"\][\s\S]{0,560}?--ml-line: rgba\(27, 122, 110, \.34\)/,
+  assert.match(css, /#ml-root\[data-theme="grass"\][\s\S]{0,560}?--ml-line: rgba\(35, 106, 93, \.24\)/,
     "组件边缘必须是青绿描边（--ml-line）");
-  assert.match(css, /#ml-root\[data-theme="grass"\][\s\S]{0,760}?--ml-line-strong: rgba\(20, 138, 124, \.62\)/);
-  assert.match(nativeCss, /data-ml-theme="grass"\] \{[\s\S]{0,460}?--mln-border: rgb\(27 122 110 \/ 34%\)/,
+  assert.match(css, /#ml-root\[data-theme="grass"\][\s\S]{0,760}?--ml-line-strong: rgba\(35, 106, 93, \.46\)/);
+  assert.match(nativeCss, /data-ml-theme="grass"\] \{[\s\S]{0,460}?--mln-border: rgb\(35 106 93 \/ 32%\)/,
     "原生层同样要青绿边框，不能只改面板");
   assert.match(nativeCss, /data-ml-theme="grass"\] #passages \.passage > :not\(#phone-wrapper\) \.gold \{ color: #6F5210; \}/,
     "浅底上原版金色数值必须换深墨，否则对比度不足");
-  assert.match(nativeCss, /data-ml-theme="grass"\][\s\S]{0,2600}?rgb\(223 234 202 \/ 45%\) 28px 56px/, "割草条纹必须落在正文背景纹理里");
+  assert.match(nativeCss, /data-ml-theme="grass"\][\s\S]{0,2600}?rgb\(220 238 219 \/ 45%\) 28px 56px/, "割草条纹必须落在正文背景纹理里");
 });
 
 test("石墨主题已移除：源码零残留，旧设置值回落默认主题", () => {

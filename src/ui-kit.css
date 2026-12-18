@@ -12,14 +12,14 @@
   --ml-ui-pad-row: 10px;
   --ml-ui-line: var(--ml-line, var(--mln-line, rgba(255, 255, 255, .12)));
   --ml-ui-line-strong: var(--ml-line-strong, rgba(255, 255, 255, .22));
-  --ml-ui-surface: var(--ml-bg-soft, var(--mln-surface, #12161B));
-  --ml-ui-surface-raise: var(--ml-bg-raise, var(--mln-surface-2, #1A1E25));
-  --ml-ui-text: var(--ml-text, var(--mln-text, #E9E3D6));
-  --ml-ui-muted: var(--ml-muted, var(--mln-muted, #ADA69A));
-  --ml-ui-faint: var(--ml-faint, var(--mln-faint, #857F75));
-  --ml-ui-accent: var(--ml-accent, var(--mln-accent, #E3B25F));
-  --ml-ui-accent-soft: var(--ml-accent-soft, rgba(227, 178, 95, .16));
-  --ml-ui-danger: var(--ml-danger, var(--mln-danger, #C65449));
+  --ml-ui-surface: var(--ml-bg-soft, var(--mln-surface, #17140E));
+  --ml-ui-surface-raise: var(--ml-bg-raise, var(--mln-surface-2, #211C13));
+  --ml-ui-text: var(--ml-text, var(--mln-text, #F1E9D8));
+  --ml-ui-muted: var(--ml-muted, var(--mln-muted, #A99D87));
+  --ml-ui-faint: var(--ml-faint, var(--mln-faint, #877B68));
+  --ml-ui-accent: var(--ml-accent, var(--mln-accent, #E8C27A));
+  --ml-ui-accent-soft: var(--ml-accent-soft, rgba(232, 194, 122, .16));
+  --ml-ui-danger: var(--ml-danger, var(--mln-danger, #D06558));
   --ml-ui-radius: var(--ml-radius, var(--mln-radius, 12px));
   --ml-ui-radius-sm: var(--mln-radius-sm, 10px);
   --ml-ui-focus: 0 0 0 2px var(--ml-ui-surface), 0 0 0 4px var(--ml-ui-accent);
@@ -62,7 +62,7 @@
 :is(#ml-root, html[data-ml-native="on"] #passages .passage) .ml-ui-section-hint {
   flex: none;
   margin: 0;
-  /* 提示文字按 WCAG 正文门槛取 muted；绿茵 faint 对 #E6F0D4 仅 3.05:1，不能用于正文。 */
+  /* 提示文字按 WCAG 正文门槛取 muted；正文提示不降到 faint，留出对比余量。 */
   color: var(--ml-ui-muted);
 }
 

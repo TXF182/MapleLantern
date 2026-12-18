@@ -279,127 +279,127 @@
 /* ---- 主题参数：只改变量，不复制结构 ---- */
 
 #ml-root[data-theme="cyberpunk"] {
-  --ml-fx-ambient-a: rgba(0, 229, 255, .16);
-  --ml-fx-ambient-b: rgba(255, 61, 154, .11);
-  --ml-fx-ambient-c: rgba(88, 255, 214, .08);
+  --ml-fx-ambient-a: rgba(91, 141, 239, .16);
+  --ml-fx-ambient-b: rgba(227, 143, 168, .11);
+  --ml-fx-ambient-c: rgba(95, 212, 208, .08);
   --ml-fx-ambient-w: 36vmax;
   --ml-fx-ambient-h: 28vmax;
   --ml-fx-ambient-speed: 22s;
   --ml-fx-ambient-opacity: .80;
-  --ml-veil-a: rgba(0, 229, 255, .10);
-  --ml-veil-b: rgba(255, 61, 154, .07);
+  --ml-veil-a: rgba(91, 141, 239, .10);
+  --ml-veil-b: rgba(227, 143, 168, .07);
   --ml-veil-opacity: .28;
   --ml-veil-speed: 26s;
 }
 
 #ml-root[data-theme="auto"] {
-  --ml-fx-ambient-a: rgba(227, 178, 95, .28);
+  --ml-fx-ambient-a: rgba(232, 194, 122, .28);
   --ml-fx-ambient-b: rgba(255, 255, 255, .16);
-  --ml-fx-ambient-c: rgba(121, 201, 190, .18);
+  --ml-fx-ambient-c: rgba(111, 199, 176, .18);
   --ml-fx-ambient-w: 34vmax;
   --ml-fx-ambient-h: 28vmax;
   --ml-fx-ambient-speed: 26s;
   --ml-fx-ambient-opacity: .84;
-  --ml-veil-a: rgba(227, 178, 95, .24);
-  --ml-veil-b: rgba(121, 201, 190, .16);
+  --ml-veil-a: rgba(232, 194, 122, .24);
+  --ml-veil-b: rgba(111, 199, 176, .16);
   --ml-veil-opacity: .42;
   --ml-veil-speed: 28s;
 }
 
 #ml-root[data-theme="amber"] {
-  --ml-fx-ambient-a: rgba(227, 178, 95, .16);
-  --ml-fx-ambient-b: rgba(255, 153, 74, .10);
-  --ml-fx-ambient-c: rgba(255, 228, 180, .07);
+  --ml-fx-ambient-a: rgba(232, 194, 122, .16);
+  --ml-fx-ambient-b: rgba(214, 140, 80, .10);
+  --ml-fx-ambient-c: rgba(255, 236, 206, .07);
   --ml-fx-ambient-w: 32vmax;
   --ml-fx-ambient-h: 26vmax;
   --ml-fx-ambient-speed: 26s;
   --ml-fx-ambient-opacity: .78;
-  --ml-veil-a: rgba(227, 178, 95, .14);
-  --ml-veil-b: rgba(255, 153, 74, .09);
+  --ml-veil-a: rgba(232, 194, 122, .14);
+  --ml-veil-b: rgba(214, 140, 80, .09);
   --ml-veil-opacity: .32;
   --ml-veil-speed: 30s;
 }
 
 #ml-root[data-theme="jade"] {
-  --ml-fx-ambient-a: rgba(95, 191, 172, .14);
-  --ml-fx-ambient-b: rgba(127, 214, 197, .10);
+  --ml-fx-ambient-a: rgba(95, 224, 196, .14);
+  --ml-fx-ambient-b: rgba(111, 224, 208, .10);
   --ml-fx-ambient-c: rgba(220, 255, 247, .07);
   --ml-fx-ambient-w: 34vmax;
   --ml-fx-ambient-h: 28vmax;
   --ml-fx-ambient-speed: 30s;
   --ml-fx-ambient-opacity: .76;
-  --ml-veil-a: rgba(95, 191, 172, .10);
-  --ml-veil-b: rgba(127, 214, 197, .08);
+  --ml-veil-a: rgba(95, 224, 196, .10);
+  --ml-veil-b: rgba(111, 224, 208, .08);
   --ml-veil-opacity: .30;
   --ml-veil-speed: 36s;
 }
 
 #ml-root[data-theme="grass"] {
-  --ml-fx-ambient-a: rgba(255, 233, 168, .22);
-  --ml-fx-ambient-b: rgba(47, 107, 43, .08);
-  --ml-fx-ambient-c: rgba(20, 138, 124, .07);
+  --ml-fx-ambient-a: rgba(255, 248, 224, .22);
+  --ml-fx-ambient-b: rgba(35, 106, 93, .08);
+  --ml-fx-ambient-c: rgba(35, 106, 93, .07);
   --ml-fx-ambient-w: 34vmax;
   --ml-fx-ambient-h: 26vmax;
   --ml-fx-ambient-speed: 30s;
   --ml-fx-ambient-opacity: .70;
-  --ml-veil-a: rgba(255, 233, 168, .12);
-  --ml-veil-b: rgba(20, 138, 124, .06);
+  --ml-veil-a: rgba(255, 248, 224, .12);
+  --ml-veil-b: rgba(35, 106, 93, .06);
   --ml-veil-opacity: .22;
   --ml-veil-speed: 34s;
 }
 
 #ml-root[data-theme="star"] {
-  --ml-fx-ambient-a: rgba(143, 166, 255, .17);
-  --ml-fx-ambient-b: rgba(111, 224, 210, .10);
+  --ml-fx-ambient-a: rgba(182, 138, 239, .17);
+  --ml-fx-ambient-b: rgba(114, 201, 190, .10);
   --ml-fx-ambient-c: rgba(255, 255, 255, .14);
   --ml-fx-ambient-w: 32vmax;
   --ml-fx-ambient-h: 26vmax;
   --ml-fx-ambient-speed: 28s;
   --ml-fx-ambient-opacity: .84;
-  --ml-veil-a: rgba(143, 166, 255, .14);
-  --ml-veil-b: rgba(111, 224, 210, .10);
+  --ml-veil-a: rgba(182, 138, 239, .14);
+  --ml-veil-b: rgba(114, 201, 190, .10);
   --ml-veil-opacity: .36;
   --ml-veil-speed: 34s;
 }
 
 #ml-root[data-theme="fog"] {
-  --ml-fx-ambient-a: rgba(188, 210, 214, .32);
-  --ml-fx-ambient-b: rgba(121, 201, 190, .22);
-  --ml-fx-ambient-c: rgba(231, 182, 107, .14);
+  --ml-fx-ambient-a: rgba(169, 190, 184, .32);
+  --ml-fx-ambient-b: rgba(111, 199, 176, .22);
+  --ml-fx-ambient-c: rgba(232, 194, 122, .14);
   --ml-fx-ambient-w: 44vmax;
   --ml-fx-ambient-h: 32vmax;
   --ml-fx-ambient-speed: 32s;
   --ml-fx-ambient-opacity: 1;
-  --ml-veil-a: rgba(188, 210, 214, .24);
-  --ml-veil-b: rgba(121, 201, 190, .19);
+  --ml-veil-a: rgba(169, 190, 184, .24);
+  --ml-veil-b: rgba(111, 199, 176, .19);
   --ml-veil-opacity: .44;
   --ml-veil-speed: 46s;
 }
 
 #ml-root[data-theme="school"] {
   --ml-fx-ambient-a: rgba(255, 255, 255, .14);
-  --ml-fx-ambient-b: rgba(201, 174, 114, .10);
-  --ml-fx-ambient-c: rgba(127, 156, 132, .08);
+  --ml-fx-ambient-b: rgba(168, 180, 90, .10);
+  --ml-fx-ambient-c: rgba(127, 165, 122, .08);
   --ml-fx-ambient-w: 5px;
   --ml-fx-ambient-h: 5px;
   --ml-fx-ambient-speed: 16s;
   --ml-fx-ambient-opacity: .88;
   --ml-veil-a: rgba(255, 255, 255, .09);
-  --ml-veil-b: rgba(201, 174, 114, .07);
+  --ml-veil-b: rgba(168, 180, 90, .07);
   --ml-veil-opacity: .26;
   --ml-veil-speed: 30s;
 }
 
 #ml-root[data-theme="paper"] {
-  --ml-fx-ambient-a: rgba(109, 95, 80, .14);
-  --ml-fx-ambient-b: rgba(169, 54, 42, .08);
-  --ml-fx-ambient-c: rgba(72, 111, 97, .08);
+  --ml-fx-ambient-a: rgba(111, 97, 83, .14);
+  --ml-fx-ambient-b: rgba(173, 62, 101, .08);
+  --ml-fx-ambient-c: rgba(63, 113, 98, .08);
   --ml-fx-ambient-w: 7px;
   --ml-fx-ambient-h: 7px;
   --ml-fx-ambient-speed: 18s;
   --ml-fx-ambient-opacity: .84;
-  --ml-veil-a: rgba(109, 95, 80, .08);
-  --ml-veil-b: rgba(169, 54, 42, .06);
+  --ml-veil-a: rgba(111, 97, 83, .08);
+  --ml-veil-b: rgba(173, 62, 101, .06);
   --ml-veil-opacity: .24;
   --ml-veil-speed: 32s;
 }
@@ -408,99 +408,99 @@
    让“天”在手机空白区能被看见，同时仍低于正文与面板的对比度。 ---- */
 
 #ml-root[data-theme="cyberpunk"] {
-  --ml-sky-a: rgba(0, 229, 255, .42);
-  --ml-sky-b: rgba(255, 61, 154, .28);
-  --ml-sky-c: rgba(0, 229, 255, .26);
-  --ml-sky-c2: rgba(255, 61, 154, .24);
+  --ml-sky-a: rgba(91, 141, 239, .42);
+  --ml-sky-b: rgba(227, 143, 168, .28);
+  --ml-sky-c: rgba(91, 141, 239, .26);
+  --ml-sky-c2: rgba(227, 143, 168, .24);
   --ml-sky-opacity: .58;
   --ml-sky-speed: 24s;
 }
 
 #ml-root[data-theme="auto"] {
-  --ml-sky-a: rgba(255, 205, 140, .42);
-  --ml-sky-b: rgba(126, 214, 200, .26);
+  --ml-sky-a: rgba(240, 215, 160, .42);
+  --ml-sky-b: rgba(95, 224, 196, .26);
   --ml-sky-c: rgba(255, 246, 224, .24);
-  --ml-sky-c2: rgba(255, 205, 140, .30);
+  --ml-sky-c2: rgba(240, 215, 160, .30);
   --ml-sky-opacity: .62;
   --ml-sky-speed: 32s;
 }
 
 #ml-root[data-theme="amber"] {
-  --ml-sky-a: rgba(227, 178, 95, .46);
+  --ml-sky-a: rgba(232, 194, 122, .46);
   --ml-sky-b: rgba(255, 255, 255, .20);
-  --ml-sky-c: rgba(255, 153, 74, .26);
-  --ml-sky-c2: rgba(255, 228, 180, .22);
+  --ml-sky-c: rgba(214, 140, 80, .26);
+  --ml-sky-c2: rgba(255, 236, 206, .22);
   --ml-sky-opacity: .56;
   --ml-sky-speed: 34s;
 }
 
 #ml-root[data-theme="jade"] {
-  --ml-sky-a: rgba(95, 191, 172, .36);
+  --ml-sky-a: rgba(95, 224, 196, .36);
   --ml-sky-b: rgba(220, 255, 247, .18);
-  --ml-sky-c: rgba(127, 214, 197, .22);
+  --ml-sky-c: rgba(111, 224, 208, .22);
   --ml-sky-c2: rgba(220, 255, 247, .14);
   --ml-sky-opacity: .48;
   --ml-sky-speed: 38s;
 }
 
 #ml-root[data-theme="grass"] {
-  --ml-sky-a: rgba(255, 233, 168, .34);
-  --ml-sky-b: rgba(220, 240, 200, .30);
-  --ml-sky-c: rgba(20, 138, 124, .14);
-  --ml-sky-c2: rgba(47, 107, 43, .12);
+  --ml-sky-a: rgba(255, 248, 224, .34);
+  --ml-sky-b: rgba(220, 242, 226, .30);
+  --ml-sky-c: rgba(35, 106, 93, .14);
+  --ml-sky-c2: rgba(35, 106, 93, .12);
   --ml-sky-opacity: .42;
   --ml-sky-speed: 40s;
 }
 
 #ml-root[data-theme="star"] {
-  --ml-sky-a: rgba(143, 166, 255, .50);
+  --ml-sky-a: rgba(182, 138, 239, .50);
   --ml-sky-b: rgba(255, 255, 255, .30);
-  --ml-sky-c: rgba(111, 224, 210, .26);
-  --ml-sky-c2: rgba(143, 166, 255, .30);
+  --ml-sky-c: rgba(114, 201, 190, .26);
+  --ml-sky-c2: rgba(182, 138, 239, .30);
   --ml-sky-opacity: .68;
   --ml-sky-speed: 30s;
   --ml-sky-dust:
     radial-gradient(1.4px 1.4px at 18px 26px, rgba(255, 255, 255, .55) 0, transparent 1.8px) 0 0 / 220px 220px repeat,
-    radial-gradient(1px 1px at 74px 88px, rgba(196, 208, 255, .34) 0, transparent 1.4px) 0 0 / 280px 280px repeat;
+    radial-gradient(1px 1px at 74px 88px, rgba(224, 208, 255, .34) 0, transparent 1.4px) 0 0 / 280px 280px repeat;
   --ml-sky-stars:
     radial-gradient(2.0px 2.0px at 12% 16%, rgba(255, 255, 255, .95), transparent 100%),
     radial-gradient(1.7px 1.7px at 28% 9%, rgba(255, 255, 255, .88), transparent 100%),
-    radial-gradient(2.2px 2.2px at 46% 22%, rgba(214, 228, 255, .92), transparent 100%),
+    radial-gradient(2.2px 2.2px at 46% 22%, rgba(232, 220, 255, .92), transparent 100%),
     radial-gradient(1.5px 1.5px at 63% 8%, rgba(255, 255, 255, .82), transparent 100%),
     radial-gradient(2.4px 2.4px at 78% 18%, rgba(255, 255, 255, .96), transparent 100%),
     radial-gradient(1.8px 1.8px at 91% 10%, rgba(206, 224, 255, .88), transparent 100%),
     radial-gradient(1.8px 1.8px at 6% 42%, rgba(255, 255, 255, .78), transparent 100%),
     radial-gradient(2.1px 2.1px at 22% 55%, rgba(255, 255, 255, .90), transparent 100%),
-    radial-gradient(1.6px 1.6px at 40% 38%, rgba(214, 228, 255, .80), transparent 100%),
+    radial-gradient(1.6px 1.6px at 40% 38%, rgba(232, 220, 255, .80), transparent 100%),
     radial-gradient(2.3px 2.3px at 58% 52%, rgba(255, 255, 255, .94), transparent 100%),
     radial-gradient(1.9px 1.9px at 74% 40%, rgba(255, 255, 255, .84), transparent 100%),
-    radial-gradient(2.0px 2.0px at 88% 56%, rgba(214, 228, 255, .90), transparent 100%),
+    radial-gradient(2.0px 2.0px at 88% 56%, rgba(232, 220, 255, .90), transparent 100%),
     radial-gradient(1.4px 1.4px at 34% 66%, rgba(255, 255, 255, .72), transparent 100%),
     radial-gradient(1.5px 1.5px at 66% 70%, rgba(255, 255, 255, .76), transparent 100%);
 }
 
 #ml-root[data-theme="fog"] {
-  --ml-sky-a: rgba(188, 210, 214, .54);
-  --ml-sky-b: rgba(231, 182, 107, .28);
-  --ml-sky-c: rgba(121, 201, 190, .30);
-  --ml-sky-c2: rgba(188, 210, 214, .24);
+  --ml-sky-a: rgba(169, 190, 184, .54);
+  --ml-sky-b: rgba(232, 194, 122, .28);
+  --ml-sky-c: rgba(111, 199, 176, .30);
+  --ml-sky-c2: rgba(169, 190, 184, .24);
   --ml-sky-opacity: .70;
   --ml-sky-speed: 36s;
 }
 
 #ml-root[data-theme="school"] {
   --ml-sky-a: rgba(255, 255, 255, .28);
-  --ml-sky-b: rgba(201, 174, 114, .18);
-  --ml-sky-c: rgba(127, 156, 132, .16);
+  --ml-sky-b: rgba(168, 180, 90, .18);
+  --ml-sky-c: rgba(127, 165, 122, .16);
   --ml-sky-c2: rgba(255, 255, 255, .12);
   --ml-sky-opacity: .40;
   --ml-sky-speed: 40s;
 }
 
 #ml-root[data-theme="paper"] {
-  --ml-sky-a: rgba(109, 95, 80, .26);
+  --ml-sky-a: rgba(111, 97, 83, .26);
   --ml-sky-b: rgba(255, 255, 255, .14);
-  --ml-sky-c: rgba(169, 54, 42, .12);
+  --ml-sky-c: rgba(173, 62, 101, .12);
   --ml-sky-c2: rgba(255, 255, 255, .10);
   --ml-sky-opacity: .36;
   --ml-sky-speed: 44s;
@@ -509,58 +509,58 @@
 /* auto 主题“天光”：默认主题跟随游戏时段换气。只改环境色，不动正文与面板，
    让默认主题在黎明/白天/黄昏/夜晚都有可见但可忽略的底色流动。 */
 #ml-root[data-theme="auto"][data-phase="dawn"] {
-  --ml-fx-ambient-a: rgba(255, 196, 120, .30);
-  --ml-fx-ambient-b: rgba(255, 143, 112, .20);
-  --ml-fx-ambient-c: rgba(126, 214, 200, .18);
-  --ml-veil-a: rgba(255, 196, 120, .26);
-  --ml-veil-b: rgba(126, 214, 200, .17);
-  --ml-sky-a: rgba(255, 196, 120, .48);
-  --ml-sky-b: rgba(255, 143, 112, .30);
-  --ml-sky-c: rgba(255, 228, 180, .28);
+  --ml-fx-ambient-a: rgba(245, 200, 130, .30);
+  --ml-fx-ambient-b: rgba(227, 143, 168, .20);
+  --ml-fx-ambient-c: rgba(95, 224, 196, .18);
+  --ml-veil-a: rgba(245, 200, 130, .26);
+  --ml-veil-b: rgba(95, 224, 196, .17);
+  --ml-sky-a: rgba(245, 200, 130, .48);
+  --ml-sky-b: rgba(227, 143, 168, .30);
+  --ml-sky-c: rgba(255, 236, 206, .28);
   --ml-sky-c2: rgba(255, 255, 255, .24);
 }
 
 #ml-root[data-theme="auto"][data-phase="day"] {
-  --ml-fx-ambient-a: rgba(126, 190, 255, .26);
+  --ml-fx-ambient-a: rgba(100, 160, 255, .26);
   --ml-fx-ambient-b: rgba(255, 255, 255, .16);
-  --ml-fx-ambient-c: rgba(126, 214, 200, .16);
-  --ml-veil-a: rgba(126, 190, 255, .24);
-  --ml-veil-b: rgba(126, 214, 200, .15);
-  --ml-sky-a: rgba(126, 190, 255, .36);
+  --ml-fx-ambient-c: rgba(95, 224, 196, .16);
+  --ml-veil-a: rgba(100, 160, 255, .24);
+  --ml-veil-b: rgba(95, 224, 196, .15);
+  --ml-sky-a: rgba(100, 160, 255, .36);
   --ml-sky-b: rgba(255, 255, 255, .24);
-  --ml-sky-c: rgba(126, 214, 200, .22);
+  --ml-sky-c: rgba(95, 224, 196, .22);
   --ml-sky-c2: rgba(255, 255, 255, .18);
 }
 
 #ml-root[data-theme="auto"][data-phase="dusk"] {
-  --ml-fx-ambient-a: rgba(255, 150, 90, .27);
-  --ml-fx-ambient-b: rgba(255, 110, 150, .18);
-  --ml-fx-ambient-c: rgba(255, 205, 130, .16);
-  --ml-veil-a: rgba(255, 150, 90, .25);
-  --ml-veil-b: rgba(255, 110, 150, .16);
-  --ml-sky-a: rgba(255, 150, 90, .46);
-  --ml-sky-b: rgba(255, 110, 150, .30);
-  --ml-sky-c: rgba(255, 205, 130, .26);
+  --ml-fx-ambient-a: rgba(232, 170, 110, .27);
+  --ml-fx-ambient-b: rgba(227, 143, 168, .18);
+  --ml-fx-ambient-c: rgba(232, 194, 122, .16);
+  --ml-veil-a: rgba(232, 170, 110, .25);
+  --ml-veil-b: rgba(227, 143, 168, .16);
+  --ml-sky-a: rgba(232, 170, 110, .46);
+  --ml-sky-b: rgba(227, 143, 168, .30);
+  --ml-sky-c: rgba(232, 194, 122, .26);
   --ml-sky-c2: rgba(255, 246, 224, .20);
 }
 
 #ml-root[data-theme="auto"][data-phase="night"] {
-  --ml-fx-ambient-a: rgba(120, 150, 255, .24);
-  --ml-fx-ambient-b: rgba(90, 210, 220, .17);
+  --ml-fx-ambient-a: rgba(91, 141, 239, .24);
+  --ml-fx-ambient-b: rgba(95, 212, 208, .17);
   --ml-fx-ambient-c: rgba(255, 255, 255, .14);
-  --ml-veil-a: rgba(120, 150, 255, .22);
-  --ml-veil-b: rgba(90, 210, 220, .15);
-  --ml-sky-a: rgba(120, 150, 255, .34);
-  --ml-sky-b: rgba(90, 210, 220, .24);
+  --ml-veil-a: rgba(91, 141, 239, .22);
+  --ml-veil-b: rgba(95, 212, 208, .15);
+  --ml-sky-a: rgba(91, 141, 239, .34);
+  --ml-sky-b: rgba(95, 212, 208, .24);
   --ml-sky-c: rgba(255, 255, 255, .20);
-  --ml-sky-c2: rgba(120, 150, 255, .18);
+  --ml-sky-c2: rgba(91, 141, 239, .18);
   --ml-sky-dust:
     radial-gradient(1.3px 1.3px at 24px 34px, rgba(255, 255, 255, .48) 0, transparent 1.7px) 0 0 / 240px 240px repeat,
-    radial-gradient(1px 1px at 92px 16px, rgba(196, 208, 255, .30) 0, transparent 1.4px) 0 0 / 300px 300px repeat;
+    radial-gradient(1px 1px at 92px 16px, rgba(224, 208, 255, .30) 0, transparent 1.4px) 0 0 / 300px 300px repeat;
   --ml-sky-stars:
     radial-gradient(1.8px 1.8px at 16% 18%, rgba(255, 255, 255, .88), transparent 100%),
     radial-gradient(1.5px 1.5px at 42% 12%, rgba(255, 255, 255, .78), transparent 100%),
-    radial-gradient(2.0px 2.0px at 68% 22%, rgba(214, 228, 255, .88), transparent 100%),
+    radial-gradient(2.0px 2.0px at 68% 22%, rgba(232, 220, 255, .88), transparent 100%),
     radial-gradient(1.6px 1.6px at 86% 14%, rgba(255, 255, 255, .82), transparent 100%),
     radial-gradient(1.7px 1.7px at 28% 48%, rgba(255, 255, 255, .72), transparent 100%),
     radial-gradient(1.5px 1.5px at 74% 52%, rgba(255, 255, 255, .76), transparent 100%);
@@ -577,7 +577,7 @@
 
 #ml-root[data-theme="cyberpunk"] .ml-ambient::before {
   opacity: .42;
-  background: repeating-linear-gradient(0deg, rgba(0, 229, 255, .035) 0 1px, transparent 1px 5px);
+  background: repeating-linear-gradient(0deg, rgba(91, 141, 239, .035) 0 1px, transparent 1px 5px);
   -webkit-mask-image: linear-gradient(180deg, #000 0 10%, transparent 24% 76%, #000 90% 100%);
   mask-image: linear-gradient(180deg, #000 0 10%, transparent 24% 76%, #000 90% 100%);
   animation: ml-scan-sweep 14s linear infinite alternate;
@@ -586,7 +586,7 @@
 #ml-root[data-theme="amber"] .ml-ambient::before {
   opacity: .45;
   background:
-    radial-gradient(50% 32% at 18% 88%, rgba(227, 178, 95, .10), transparent 70%),
+    radial-gradient(50% 32% at 18% 88%, rgba(232, 194, 122, .10), transparent 70%),
     radial-gradient(40% 26% at 82% 12%, rgba(255, 255, 255, .04), transparent 72%);
   animation: ml-ember-pulse 10s ease-in-out infinite alternate;
 }
@@ -596,8 +596,8 @@
 #ml-root[data-theme="auto"] .ml-ambient::before {
   opacity: .70;
   background:
-    radial-gradient(46% 30% at 14% 84%, var(--ml-sky-a, rgba(255, 196, 120, .20)), transparent 70%),
-    radial-gradient(38% 24% at 84% 14%, var(--ml-sky-b, rgba(126, 214, 200, .12)), transparent 72%);
+    radial-gradient(46% 30% at 14% 84%, var(--ml-sky-a, rgba(245, 200, 130, .20)), transparent 70%),
+    radial-gradient(38% 24% at 84% 14%, var(--ml-sky-b, rgba(95, 224, 196, .12)), transparent 72%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0 8%, #000 26% 74%, transparent 92%);
   mask-image: linear-gradient(180deg, transparent 0 8%, #000 26% 74%, transparent 92%);
   animation: ml-ember-pulse 14s ease-in-out infinite alternate;
@@ -614,11 +614,11 @@
   background:
     linear-gradient(108deg,
       transparent 0 26%,
-      var(--ml-sky-c, rgba(255, 205, 140, .18)) 35%,
+      var(--ml-sky-c, rgba(240, 215, 160, .18)) 35%,
       var(--ml-sky-c2, rgba(255, 246, 224, .24)) 38%,
-      var(--ml-sky-c, rgba(255, 205, 140, .18)) 41%,
+      var(--ml-sky-c, rgba(240, 215, 160, .18)) 41%,
       transparent 50% 100%),
-    radial-gradient(50% 28% at 24% 20%, var(--ml-sky-b, rgba(126, 214, 200, .12)), transparent 72%);
+    radial-gradient(50% 28% at 24% 20%, var(--ml-sky-b, rgba(95, 224, 196, .12)), transparent 72%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 90%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 90%, transparent 100%);
   animation: ml-sky-band 26s var(--ml-fx-ease-out, ease) infinite alternate;
@@ -627,8 +627,8 @@
 #ml-root[data-theme="jade"] .ml-ambient::before {
   opacity: .55;
   background:
-    radial-gradient(ellipse 30% 20% at 76% 78%, transparent 0 36%, rgba(95, 191, 172, .06) 37% 38%, transparent 39%),
-    radial-gradient(ellipse 24% 16% at 24% 26%, transparent 0 38%, rgba(127, 214, 197, .045) 39% 40%, transparent 41%);
+    radial-gradient(ellipse 30% 20% at 76% 78%, transparent 0 36%, rgba(95, 224, 196, .06) 37% 38%, transparent 39%),
+    radial-gradient(ellipse 24% 16% at 24% 26%, transparent 0 38%, rgba(111, 224, 208, .045) 39% 40%, transparent 41%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 0 40%, #000 78%);
   mask-image: radial-gradient(ellipse at 50% 50%, transparent 0 40%, #000 78%);
   animation: ml-ink-ripple 18s ease-in-out infinite alternate;
@@ -639,13 +639,13 @@
   background:
     radial-gradient(1.6px 1.6px at 12% 18%, rgba(255, 255, 255, .9), transparent 100%),
     radial-gradient(1.4px 1.4px at 28% 34%, rgba(255, 255, 255, .7), transparent 100%),
-    radial-gradient(1.8px 1.8px at 43% 12%, rgba(200, 220, 255, .8), transparent 100%),
+    radial-gradient(1.8px 1.8px at 43% 12%, rgba(224, 208, 255, .8), transparent 100%),
     radial-gradient(1.2px 1.2px at 61% 26%, rgba(255, 255, 255, .65), transparent 100%),
     radial-gradient(1.7px 1.7px at 78% 42%, rgba(255, 255, 255, .8), transparent 100%),
-    radial-gradient(1.3px 1.3px at 89% 18%, rgba(210, 225, 255, .7), transparent 100%),
+    radial-gradient(1.3px 1.3px at 89% 18%, rgba(232, 220, 255, .7), transparent 100%),
     radial-gradient(1.5px 1.5px at 18% 62%, rgba(255, 255, 255, .7), transparent 100%),
     radial-gradient(1.1px 1.1px at 36% 78%, rgba(255, 255, 255, .6), transparent 100%),
-    radial-gradient(1.7px 1.7px at 54% 66%, rgba(200, 220, 255, .75), transparent 100%),
+    radial-gradient(1.7px 1.7px at 54% 66%, rgba(224, 208, 255, .75), transparent 100%),
     radial-gradient(1.2px 1.2px at 71% 84%, rgba(255, 255, 255, .65), transparent 100%),
     radial-gradient(1.5px 1.5px at 92% 72%, rgba(255, 255, 255, .7), transparent 100%),
     radial-gradient(1.0px 1.0px at 8% 86%, rgba(255, 255, 255, .55), transparent 100%);
@@ -663,7 +663,7 @@
   height: 2px;
   pointer-events: none;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(220, 235, 255, .9), transparent);
+  background: linear-gradient(90deg, transparent, rgba(232, 222, 255, .9), transparent);
   opacity: 0;
   transform: translate3d(0, 0, 0) rotate(20deg) scaleX(.4);
   transform-origin: 100% 50%;
@@ -672,7 +672,7 @@
 
 #ml-root[data-theme="fog"] .ml-ambient::before {
   opacity: .62;
-  background: linear-gradient(100deg, transparent 0 25%, rgba(188, 210, 214, .11) 40%, transparent 54% 100%);
+  background: linear-gradient(100deg, transparent 0 25%, rgba(169, 190, 184, .11) 40%, transparent 54% 100%);
   -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 28% 72%, #000 100%);
   mask-image: linear-gradient(90deg, #000 0, transparent 28% 72%, #000 100%);
   animation: ml-fog-band 26s ease-in-out infinite alternate;
@@ -687,10 +687,10 @@
   pointer-events: none;
   opacity: .26;
   background:
-    radial-gradient(58% 38% at 16% 84%, rgba(188, 210, 214, .20), transparent 70%),
-    radial-gradient(44% 28% at 78% 22%, rgba(121, 201, 190, .16), transparent 72%),
-    radial-gradient(50% 30% at 54% 58%, rgba(231, 182, 107, .06), transparent 76%),
-    radial-gradient(62% 34% at 72% 92%, rgba(188, 210, 214, .14), transparent 74%);
+    radial-gradient(58% 38% at 16% 84%, rgba(169, 190, 184, .20), transparent 70%),
+    radial-gradient(44% 28% at 78% 22%, rgba(111, 199, 176, .16), transparent 72%),
+    radial-gradient(50% 30% at 54% 58%, rgba(232, 194, 122, .06), transparent 76%),
+    radial-gradient(62% 34% at 72% 92%, rgba(169, 190, 184, .14), transparent 74%);
   -webkit-mask-image: linear-gradient(90deg, #000 0 30%, transparent 38% 62%, #000 70% 100%);
   mask-image: linear-gradient(90deg, #000 0 30%, transparent 38% 62%, #000 70% 100%);
   animation: ml-fog-breathe 24s ease-in-out infinite alternate;
@@ -706,7 +706,7 @@
 
 #ml-root[data-theme="paper"] .ml-ambient::before {
   opacity: .45;
-  background: repeating-linear-gradient(102deg, rgba(109, 95, 80, .035) 0 1px, transparent 1px 9px);
+  background: repeating-linear-gradient(102deg, rgba(111, 97, 83, .035) 0 1px, transparent 1px 9px);
   -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 0 38%, #000 72%);
   mask-image: radial-gradient(ellipse at 50% 50%, transparent 0 38%, #000 72%);
   animation: ml-paper-fiber 28s linear infinite alternate;

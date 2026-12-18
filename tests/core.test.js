@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const C = require("../src/core.js");
 
 test("VERSION / STORAGE_KEY / 页签集合稳定", () => {
-  assert.equal(C.VERSION, "2.0.0");
+  assert.equal(C.VERSION, "2.0.1");
   assert.equal(C.STORAGE_KEY, "MapleLantern.settings.v1");
   assert.deepEqual(C.TAB_KEYS, ["now", "vitals", "worn", "deco", "system", "switches", "settings"]);
   assert.equal(C.THEMES.length, 9);
@@ -23,8 +23,8 @@ test("默认主题为 cyberpunk，auto 回退色板也是 cyberpunk", () => {
   assert.equal(C.paletteFor("cyberpunk"), C.PALETTES.cyberpunk);
   assert.equal(C.paletteFor("auto"), C.PALETTES.cyberpunk);
   assert.equal(C.paletteFor("not-a-theme"), C.PALETTES.cyberpunk);
-  assert.equal(C.PALETTES.cyberpunk.accent, "#00E5FF");
-  assert.equal(C.PALETTES.cyberpunk.rose, "#FF3D9A");
+  assert.equal(C.PALETTES.cyberpunk.accent, "#5B8DEF");
+  assert.equal(C.PALETTES.cyberpunk.rose, "#E38FA8");
 });
 
 test("服装槽位不包含私密槽（butt_plug / genitals）", () => {
@@ -243,22 +243,25 @@ test("readThirdParty：两个第三方都缺失时返回 null，不增加空面�
   assert.equal(C.readModel({ vars: { money: 1 } }).thirdParty, null);
 });
 
-test("对比度：正文/次要文字/强调色达到 WCAG AA（4.5:1）", () => {
+test("对比度：正文/次要文字/强调/成功/玫瑰/危险色均达到 WCAG AA（4.5:1）", () => {
   for (const name of ["cyberpunk", "amber", "jade", "star", "fog", "school", "paper", "grass"]) {
     const p = C.paletteFor(name);
-    assert.ok(C.contrast(p.text, p.bg) >= 4.5, name + " text " + C.contrast(p.text, p.bg));
-    assert.ok(C.contrast(p.muted, p.bg) >= 4.5, name + " muted " + C.contrast(p.muted, p.bg));
-    assert.ok(C.contrast(p.accent, p.bg) >= 4.5, name + " accent " + C.contrast(p.accent, p.bg));
+    for (const key of ["text", "muted", "faint", "accent", "jade", "rose", "danger"]) {
+      const ratio = C.contrast(p[key], p.bg);
+      assert.ok(ratio >= 4.5, name + " " + key + " " + ratio);
+    }
+    const inkRatio = C.contrast(p.accentInk, p.accent);
+    assert.ok(inkRatio >= 4.5, name + " accentInk " + inkRatio);
   }
 });
 
 test("绿茵：调色板落值、主题清单、浅底强调色仍过 AA", () => {
   assert.deepEqual(C.THEMES, ["auto", "cyberpunk", "amber", "jade", "star", "fog", "school", "paper", "grass"]);
   const p = C.paletteFor("grass");
-  assert.equal(p.bg, "#E6F0D4");
-  assert.equal(p.text, "#20301A");
-  assert.equal(p.accent, "#2F6B2B");
-  assert.equal(p.line, "rgba(32,48,26,.18)");
+  assert.equal(p.bg, "#E6F2E2");
+  assert.equal(p.text, "#1F3327");
+  assert.equal(p.accent, "#236A5D");
+  assert.equal(p.line, "rgba(35,106,93,.24)");
   /* 浅底上玫瑰/危险色也必须可读，不能直接沿用深色主题取值 */
   assert.ok(C.contrast(p.rose, p.bg) >= 4.5, "grass rose " + C.contrast(p.rose, p.bg));
   assert.ok(C.contrast(p.danger, p.bg) >= 4.5, "grass danger " + C.contrast(p.danger, p.bg));
@@ -295,7 +298,7 @@ test("panelOrigin：球心换算成面板内坐标，越界夹到 8px，量不�
 test("诊断结构：未连宿主时 present=false，不伪造能力", () => {
   const d = C.buildDiagnostics({ game: "0.5.12.13", host: null, storage: false });
   assert.equal(d.mod, "MapleLantern");
-  assert.equal(d.version, "2.0.0");
+  assert.equal(d.version, "2.0.1");
   assert.deepEqual(d.host, { present: false });
   assert.equal(d.storage, false);
   assert.equal(d.stateReadable, false);
@@ -317,11 +320,11 @@ test("正文文字色：预设逐色过 4.5:1，自定义按主题底校验，�
     }
   }
   assert.equal(C.textColorFor("auto", "grass"), null, "自动不落自定义值");
-  assert.equal(C.textColorFor("#20301A", "grass"), "#20301a", "合法色统一小写");
+  assert.equal(C.textColorFor("#1F3327", "grass"), "#1f3327", "合法色统一小写");
   assert.equal(C.textColorFor("#FFFFFF", "grass"), null, "浅底白字必须判不合格");
   assert.equal(C.textColorFor("not-a-color", "grass"), null);
-  const ok = C.sanitizeSettings({ textColor: "#2F6B2B" });
-  assert.equal(ok.value.textColor, "#2f6b2b");
+  const ok = C.sanitizeSettings({ textColor: "#236A5D" });
+  assert.equal(ok.value.textColor, "#236a5d");
   assert.equal(ok.repaired, false);
   const bad = C.sanitizeSettings({ textColor: "很深的蓝" });
   assert.equal(bad.value.textColor, "auto");

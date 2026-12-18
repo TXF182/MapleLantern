@@ -1,8 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-16 / 版本 **2.0.0**（模块行数按 2.0.0 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-18 / 版本 **2.0.1**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **2.0.1 增量**：八套既有主题重调色与对比度收尾，清理赛博朋克/琥珀/旧校舍/自动预览残留旧色，详见 `docs/KNOWLEDGE.md` §18；全量 **529/529 PASS**。
 > **2.0.0 增量**：0.5.14 适配——`scopedNodes` 支持祖先脏根展开为目标容器全扫；`markWardrobeMessage` 隐藏纯空白 `#wardrobeMessage`；`packWardrobeRows/unpackWardrobeRows` 维护 `data-ml-ward-has-menu`；`markRadioRows` 跳过 `.clothingFilter*` 与发型容器；`maplelantern-native.css` 追加 0.5.14 商店/衣柜/筛选/分页/衣物套主题块；`tests/ui-compat-0514.test.js` 7 条新契约；全量 **529/529 PASS**。
 > **1.10.1 增量**：`importConfigText` 导入自定义外观时走 `MapleLanternCustom.setSettings` / `Theme.apply` 即时重放，不再只写 localStorage；导入回执在设置页重绘后写入新 `role=status` 节点；全量 **522/522 PASS**。
 > **1.10.0 增量**：页签 `fitTabs()` 运行时量宽切 4+3；`@media (pointer: coarse)` 统一 44px；外观组本地双语词典；设置页 `ml-setnav` 吸顶目录 + `#ml-settings-look/#ml-settings-backup/#ml-settings-reset` 锚点；`exportConfigText/importConfigText` 零存档写入；`markSeen/showCoach` 一次性引导；`observeInsights/renderInsights/exportVitalsSnapshot` 本地趋势与阈值。全量 **521/521 PASS**。
@@ -366,7 +367,7 @@
 | core.test.js | core 纯逻辑全量（版本断言、九主题调色板与浅底对比度、文字色逐色 ≥4.5:1） |
 | system-compat.test.js | 系统页第三方兼容区渲染；`appendChild(text(...))` 回归（1.7.1） |
 | ui-compat-0513.test.js | 0.5.13 原生单选行/CE 传送页标记；旧 `data-ml-radio-row` 选择器契约 |
-| ui-compat-0514.test.js | 0.5.14 适配：六源 2.0.0/门禁；商店分类祖先脏树配对；筛选 radio 不误标；筛选下拉/搜索/分页主题；衣柜页签/固定行/衣物套/行菜单；`#wardrobeMessage` 空白标记 |
+| ui-compat-0514.test.js | 0.5.14 适配：六源 2.0.1/门禁；商店分类祖先脏树配对；筛选 radio 不误标；筛选下拉/搜索/分页主题；衣柜页签/固定行/衣物套/行菜单；`#wardrobeMessage` 空白标记 |
 | dom.test.js | render 面板层 DOM 装配（文字色落值/换主题回退） |
 | native.test.js / native-round2.test.js | 原生层打标（round2 含 `<a>` 入口、CE 结构签名回归） |
 | contract.test.js | CSS/JS 契约不变量（按压选择器分列、主题落值、边饰八套/开关/小屏、文字色只挂正文层） |

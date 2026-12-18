@@ -36,13 +36,17 @@ test("主题文案：每套主题的 labelKey 在 zh/en 都存在且非空", () 
   }
 });
 
-test("主题色板：每套元数据都指向存在的 palette，正文对比度过 4.5:1", () => {
+test("主题色板：每套元数据都指向存在的 palette，正文与强调/语义色对比度过 4.5:1", () => {
   for (const meta of C.THEME_META) {
     const palette = C.PALETTES[meta.palette];
     assert.ok(palette, meta.id + " 指向不存在的 palette: " + meta.palette);
     assert.deepEqual(C.paletteFor(meta.id), palette, meta.id + " 取色板不一致");
-    const ratio = C.contrast(palette.text, palette.bg);
-    assert.ok(ratio !== null && ratio >= 4.5, meta.id + " 正文对比度不足: " + ratio);
+    for (const key of ["text", "muted", "faint", "accent", "jade", "rose", "danger"]) {
+      const ratio = C.contrast(palette[key], palette.bg);
+      assert.ok(ratio !== null && ratio >= 4.5, meta.id + " " + key + " 对比度不足: " + ratio);
+    }
+    const inkRatio = C.contrast(palette.accentInk, palette.accent);
+    assert.ok(inkRatio !== null && inkRatio >= 4.5, meta.id + " accentInk 对比度不足: " + inkRatio);
   }
 });
 

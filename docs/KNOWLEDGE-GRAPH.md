@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-16 / 版本 **2.0.0**。
+> 生成：2026-12-18 / 版本 **2.0.1**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -8,6 +8,7 @@
 > 3. 想找「为什么这么设计/踩过什么坑」→ 节点类型 PIT/CST 指向 `docs/KNOWLEDGE.md` 章节或 `.learnings/ERRORS.md`。
 > 4. 维护：新增功能/约束/坑位时，在 §2 加一条边，必要时在 §3 加 tag；行号改了就顺手更新 FUNCTION-MATRIX。
 
+> **2.0.1 增量**：八套既有主题重调色与对比度收尾；补齐青瓷/星空线色与轨道色，清理赛博朋克/琥珀/旧校舍/自动预览残留旧色，纸灯强调色压深至 `#AD3E65`；全量 **529/529 PASS**。
 > **2.0.0 增量**：0.5.14 适配——`scopedNodes` 遇祖先脏根（`r.contains(root)`）改为全扫目标容器，修复服装店首层分类在换 passage 首拍漏配对；`markWardrobeMessage` 给纯空白 `#wardrobeMessage` 写 `data-ml-empty="1"` 供 CSS 隐藏；`packWardrobeRows` 写 `data-ml-ward-has-menu="1"` 为右侧 ⋯ 菜单留 34px；`markRadioRows` 跳过 `.clothingFilterDropdown/.clothingFilterMenu/.clothingFilterPanel/#hairContainer/#hairGrid/.hairGrid`；CSS 在通用 details 之后追加 0.5.14 商店/衣柜/筛选/分页/衣物套规则；全量 **529/529 PASS**。
 > **1.10.1 增量**：`importConfigText` 的自定义外观导入优先调用 `MapleLanternCustom.setSettings`（写盘 + `Theme.apply`），无 API 时退化为写盘 + `MapleLanternDossierTheme.apply`；导入回执查询重绘后的新状态节点；全量 **522/522 PASS**。
 > **1.10.0 增量**：`render.js#fitTabs` 负责页签量宽换行；`dossier-panel.js` 的 `TEXT` 词典只服务外观组，不扩大主面板 strings；`exportConfigText/importConfigText` 只碰 `MapleLantern.settings.v1` 与 `MapleLanternDossier.settings.v1`；`observeInsights` 的历史写 `MapleLantern.insights.v1`，与 `State.variables` 完全隔离。
@@ -280,3 +281,4 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-1714-CLOSE | 1.7.14 · 原版弹层 ✖ 关闭失效 | 玩家录屏（720×1584，15s 起面板静止、X 从未关闭）取证：面板是 DoL 原版 `#customOverlay`，关闭键由 `<<widget "closeButton">>` 输出为 `.customOverlayClose`（24×24、`right:12px`，`::before/::after` 画 ✖），灯台此前只认 CE 的 `.CE-close-btn`，X 完全无人接。第二层：`function closeOverlay()` 第一句 `wikifier("journalNotesTextareaSave")` 在 ModLoader 作用域抛错，后续 `updateOptions()` / `addClass("hidden")` 全不执行。第三层：灯台 `html[data-ml-native="on"] #customOverlay:not(:has(>CE…)):not([data-overlay="modloader"])` 的 `display:flex !important` 特异性（`:has` 里带 id → 计 2 个 id）高过 `.hidden` 的 `display:none`，overlay 带着 hidden 类仍可见、JS 按类判「已关」→ 死锁。修法：`ceCloseButton` 认 `.customOverlayClose`；`closeCePanel` 首行 `!ceOverlayOpen() && !btn` 放行、`stillVisible` 加 `!!btn`；`onCeClosePointer` 先取按钮再判开合；弹层接管规则补 `:not(.hidden)`；`.hidden` 再钉一层 `display:none !important`；pointerdown 后的合成 click 在防抖分支同步 `stopPropagation`，避免二次触发原 handler。验证：`_diag_close.js` 夹具 A `hit=customOverlayClose / afterTouch.hidden=true / hostHidden=true`，夹具 B `scenB.display=none / visible=false`；410/410（新增 A19 + 2 条行为测试）；包 275,868 B / 21 条目 / `eebe8e99…6723ef` |
 | KG-VER-180-COLLECT | 1.8.0 · 1.7.9–1.7.14 六轮补丁收口 | 不引入新功能、不改存档与数据格式；图库包仍 1.7.0，`dependenceInfo` 仍是 `>=1.7.0`，老玩家不用重装图库。六个补丁的根因、取证与验证见 KNOWLEDGE.md 第 16 节与 KG-VER-179 ~ KG-VER-1714。收口时顺手修 `core.js` 里 1.7.11 插入 `numText` 时把 `function phaseKey(state) {` 与 `if (...)` 挤到同一行的格式问题。410/410（20 文件）；verify 版本六源 1.8.0 / 宿主探针 PASS |
 | KG-VER-191-NEO | 1.9.1 · DoL 0.5.13.8 / ModLoader Neo v1.0.7 共存 | 加载器管理器 `#MyConfig` 与 44px 悬浮球（z 2147482600）自成一套；手机 390×844 下抽屉右下与球相交。灯台只读球位置，抽屉预留球高 + 8px，自家球撞上时上移；管理器与 `.neo-*` 零改写。真机 Chromium 146 装 1.9.1 包验证 76px 安全带、底栏不重叠、桌面不留白；`loader-neo-107` 4/4 |
+| KG-VER-200-PALETTE | 2.0.0 · 主题调色（未升版） | 八套既有主题按宝石蓝/樱花粉/橄榄绿/薄荷青/椰奶白/天湖金/葡萄紫重调；全 token 对底色 ≥4.5:1；补青瓷/星空 line/track，去分段选中硬编码琥珀，赛博荧光青洋红降饱和；面板/原生/边饰/环境光/预览卡同步；版本仍 2.0.0，未打包未发布 |

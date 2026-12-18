@@ -1,6 +1,8 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-12 / 本体 **1.9.16**、图库 **1.9.11**（本体收四类手机反馈：选项卡/战斗几何随字号、三行状态标签、CE 步进器，见 §17.20；图库仍为 1.9.9 画风 + 饱和 0.92）
+> 最近核对：2026-12-18 / 本体 **2.0.1 主题调色与收尾**：八套主题参照宝石蓝 / 樱花粉 / 橄榄绿 / 薄荷青 / 椰奶白 / 天湖金 / 葡萄紫重调，全主题正文/次要字/强调/语义色对底色 ≥4.5:1；面板、原生层、边饰、环境光与预览卡同步，并清理残留旧色与补调纸灯强调色，详见 §18。
+
+> 最后核对：2026-12-12 / 本体 **1.9.16**、图库 **1.9.11**（本体收四类手机反馈：选项卡/战斗几何随字号、三行状态标签、CE 步进器，见 §17.20；图库仍为 1.9.9 画风 + 饱和 0.92）
 
 > 最后核对：2026-11-27 / **1.6.0 UI kit 组件层**（新增 `src/ui-kit.js` / `src/ui-kit.css`：`mark / row / card / section / segmented` 五入口，normal / hover / active / selected / disabled / danger / empty / loading 八状态；迁移此刻、身心、着装、设置、布景与原生衣柜；44px 触控、hover 只细指针、active 只 `scale(.97)`、`prefers-reduced-motion` / `data-motion=off` / 原生 `data-ml-motion=off` 三路关断。三处修复：segmented 选中同步不得覆盖 disabled，方向键/Home/End 跳过禁用项；section hint 与空槽文字由 faint 改 `--ml-ui-muted`（绿茵 `#7D8C6B` 对 `#E6F0D4` 仅 3.05:1）。布景 `markDeco()` 只让状态条承载缺包 danger，预设/自动/地点区块不被连带标红。全量 **340/340**（17 文件）、`verify.ps1` 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`）；12 张 contact 视觉基线（3 主题 × 390/600/899/1280），DOM 溢出 0；1.6.0 双包探针 PASS（both / 106+106 / 9 层 / 7 页签 / 320 无溢出 / pageErrors 0）；1.6.0 真实 file:// IDB 探针 PASS（全新 profile / 240,431 B + 14,352,462 B / 7 页签 / 106+106 / 1280+390 0 越界 / pageerror 0）；改前 02751c9 像素基线 12 组，严格 0.5% 10/12（grass 3 组 0.595–0.598% 窄超）；**已升 1.6.0，`dist\` 已重建**（主包 21 条目 / 240,431 B / `cc8e469c…`；图库 214 条目 / 212 图 / 14,352,462 B / `5885c117…`）；1.6.0 Release 已发布（Release 460184297 / v1.6.0），v1.5.14 旧资产不含 UI kit）。
 
@@ -985,3 +987,22 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 地点覆盖：`ML_GAME=game-05144 ML_OLD_GAME=game-05138 node tools\location-coverage.js` → 原版地点 107、可达无图 0、未使用仅 `plains`；0.5.14.4 新增 passage 1,178 个，`addedMapped=0`、`addedUnmapped=1,178`，全部沿既有图链显示，图库保持 1.9.11 不升版不补键。
 
 发布（2026-12-16）：PC `pack.ps1 -Force` 校验 13 PASS / 2 WARN / 0 FAIL（WARN 为 GameVersion 区间放宽与未声明 StoneFreeHost，同 1.10.1 既有口径）；主包 `MapleLantern-2.0.0.mod.zip` **21 条目 / 318,280 B / sha256 `4a23b59a3746fa9c45f6723f47c0818cfb9bf9b068fbe47a4879701da2764391`**，`check_ui_mod.py` 13 PASS / 2 WARN / 0 FAIL。已推 `main` 至 `667361f` 并建 tag `v2.0.0`；Release `v2.0.0`（id 484952222）挂双附件：本体上述包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / sha256 `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 1.9.14 同包）；两资产 digest 与下载回读全等。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.0>
+
+## 18. 主题调色与收尾（2.0.1，2026-12-18）
+
+八套既有主题保留 id、名称、顺序、默认主题与版本号，只重调色板及相关 CSS 落点；同步到 `src/core.js`、`src/style.css`、`src/effects.css`、`src/ornaments.css`、`src/maplelantern-native.css`、`src/custom.css`、`src/ui-kit.css`、`src/render.js` 与预览卡。
+
+| 主题 | 底色 | 主文字 | 强调 | 说明 |
+|---|---|---|---|---|
+| 赛博朋克 `cyberpunk` / `auto` 回退 | `#07111F` | `#E7F0FF` | `#5B8DEF` | 宝石蓝主光，冰青 `#5FD4D0` 与豆沙粉 `#E38FA8` 副光 |
+| 琥珀 `amber` | `#100E0A` | `#F1E9D8` | `#E8C27A` | 暖金纸纤维 |
+| 青瓷 `jade` | `#08211D` | `#E4F8F3` | `#5FE0C4` | 薄荷青釉面 |
+| 星空 `star` | `#150F1C` | `#F0E9F8` | `#B68AEF` | 葡萄紫星云 |
+| 雾港 `fog` | `#0B1A1C` | `#EDF4EE` | `#E8C27A` | 深湖青底配天湖金灯光 |
+| 旧校舍 `school` | `#12140C` | `#ECEBD8` | `#A8B45A` | 橄榄绿粉笔与旧木 |
+| 纸灯 `paper` | `#F7F1E5` | `#33291F` | `#AD3E65` | 椰奶白宣纸配樱花粉，语义色保留深墨 |
+| 绿茵 `grass` | `#E6F2E2` | `#1F3327` | `#236A5D` | 薄荷青草场，暖白高光与青绿描边 |
+
+- 可读性：`text` / `muted` / `faint` / `accent` / `jade` / `rose` / `danger` 对底色与 `accentInk` 对 `accent` 全部 ≥4.5:1；原生层按钮悬停底 `--mln-surface-3` 同样过线（赛博朋克压深至 `#142843`，纸灯提亮至 `#F2E9DA`）。复查补调：纸灯 `accent` 由 `#B1426A` 压深至 `#AD3E65`，使 `--ml-bg-soft` 上的强调文字达到 4.61:1（原 4.36:1）。
+- 附带修复：青瓷与星空补齐 `--ml-line` / `--ml-line-strong` / `--ml-track`，避免继承根琥珀金线；通用分段选中态不再硬编码旧琥珀描边；`custom.css` / `ui-kit.css` / `render.js` 旧琥珀兜底同步到新色板；赛博朋克旧荧光青/洋红装饰与进度条统一降饱和为宝石蓝、冰青、豆沙粉；复查清除赛博朋克侧栏/弹层、旧校舍侧栏阴影、琥珀进度条与自动预览残留旧色值，并同步侧栏状态色描边。
+- 验证：`node --test tests\*.test.js` 全量通过；`pwsh -NoProfile -File tools\verify.ps1` 通过；版本 2.0.1，已纳入 2.0.1 发布包。

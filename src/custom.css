@@ -5,14 +5,14 @@
  * ========================================================================== */
 
 html[data-mlc="on"] {
-  --mlc-line: var(--mln-border, #2A313A);
-  --mlc-line-2: var(--mln-border-strong, #3A434E);
-  --mlc-accent: var(--mln-accent, #E3B25F);
-  --mlc-text: var(--mln-text, #E9E3D6);
-  --mlc-muted: var(--mln-muted, #9AA3AD);
-  --mlc-faint: var(--mln-faint, #6F7883);
-  --mlc-surface: var(--mln-surface, #12161B);
-  --mlc-surface-2: var(--mln-surface-2, #171C22);
+  --mlc-line: var(--mln-border, #3A3120);
+  --mlc-line-2: var(--mln-border-strong, #54472E);
+  --mlc-accent: var(--mln-accent, #E8C27A);
+  --mlc-text: var(--mln-text, #F1E9D8);
+  --mlc-muted: var(--mln-muted, #A99D87);
+  --mlc-faint: var(--mln-faint, #877B68);
+  --mlc-surface: var(--mln-surface, #17140E);
+  --mlc-surface-2: var(--mln-surface-2, #211C13);
   --mlc-mono: var(--mln-mono, "Cascadia Mono", "JetBrains Mono", Consolas, "Noto Sans Mono", monospace);
   --mlc-dash: color-mix(in srgb, var(--mlc-line) 72%, transparent);
   --mlc-accent-line: color-mix(in srgb, var(--mlc-accent) 52%, var(--mlc-line));

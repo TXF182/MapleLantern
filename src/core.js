@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.0.0";
+  var VERSION = "2.0.1";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -45,52 +45,52 @@
   /* 主题色板：用于对比度计算与「非 auto」时的字面色。 */
   var PALETTES = {
     cyberpunk: {
-      bg: "#05070F", bgSoft: "#0B1020", bgRaise: "#101830",
-      text: "#E6F7FF", muted: "#8AA4BE", faint: "#5D7692",
-      accent: "#00E5FF", accentInk: "#021014", line: "rgba(0,229,255,.18)",
-      jade: "#58FFD6", rose: "#FF3D9A", danger: "#FF4F70"
+      bg: "#07111F", bgSoft: "#0C1B2E", bgRaise: "#12263F",
+      text: "#E7F0FF", muted: "#97ADC8", faint: "#6C84A1",
+      accent: "#5B8DEF", accentInk: "#04101F", line: "rgba(91,141,239,.22)",
+      jade: "#5FD4D0", rose: "#E38FA8", danger: "#E06B6B"
     },
     amber: {
-      bg: "#0B0D10", bgSoft: "#12151A", bgRaise: "#1A1E25",
-      text: "#E9E3D6", muted: "#9A9388", faint: "#6E685F",
-      accent: "#E3B25F", accentInk: "#1A1206", line: "rgba(255,255,255,.09)",
-      jade: "#5FBFAC", rose: "#D2737B", danger: "#C65449"
+      bg: "#100E0A", bgSoft: "#17140E", bgRaise: "#211C13",
+      text: "#F1E9D8", muted: "#A99D87", faint: "#877B68",
+      accent: "#E8C27A", accentInk: "#1C1405", line: "rgba(232,194,122,.18)",
+      jade: "#6FC7A8", rose: "#D58E83", danger: "#D06558"
     },
     jade: {
-      bg: "#0A1110", bgSoft: "#111A18", bgRaise: "#182421",
-      text: "#E6EEE9", muted: "#93A79F", faint: "#667B72",
-      accent: "#5FBFAC", accentInk: "#06130F", line: "rgba(255,255,255,.09)",
-      jade: "#7FD6C5", rose: "#D2737B", danger: "#C65449"
+      bg: "#08211D", bgSoft: "#0E2E28", bgRaise: "#153D35",
+      text: "#E4F8F3", muted: "#9BC2B8", faint: "#6F978D",
+      accent: "#5FE0C4", accentInk: "#041A16", line: "rgba(95,224,196,.20)",
+      jade: "#6FE0D0", rose: "#D48FA6", danger: "#E06B6B"
     },
     star: {
-      bg: "#070A14", bgSoft: "#0D1222", bgRaise: "#151B31",
-      text: "#E5EAF8", muted: "#909BBA", faint: "#626E8E",
-      accent: "#8FA6FF", accentInk: "#080C1A", line: "rgba(143,166,255,.14)",
-      jade: "#6FE0D2", rose: "#D98CCB", danger: "#E06B6B"
+      bg: "#150F1C", bgSoft: "#1E1528", bgRaise: "#2A1E38",
+      text: "#F0E9F8", muted: "#B6A4C8", faint: "#8A789E",
+      accent: "#B68AEF", accentInk: "#160D24", line: "rgba(182,138,239,.22)",
+      jade: "#72C9BE", rose: "#D791B5", danger: "#E06B7B"
     },
     fog: {
-      bg: "#0B1418", bgSoft: "#111D23", bgRaise: "#17262E",
-      text: "#E9F2F3", muted: "#A6B8BD", faint: "#7B9096",
-      accent: "#E7B66B", accentInk: "#191207", line: "rgba(231,182,107,.18)",
-      jade: "#79C9BE", rose: "#C9867B", danger: "#D8665B"
+      bg: "#0B1A1C", bgSoft: "#102629", bgRaise: "#163236",
+      text: "#EDF4EE", muted: "#A5B9B2", faint: "#788E88",
+      accent: "#E8C27A", accentInk: "#1C1405", line: "rgba(232,194,122,.20)",
+      jade: "#6FC7B0", rose: "#D68C7A", danger: "#D96B5E"
     },
     school: {
-      bg: "#12110D", bgSoft: "#1A1813", bgRaise: "#232016",
-      text: "#ECE5D4", muted: "#AAA18C", faint: "#8A8170",
-      accent: "#C9AE72", accentInk: "#1B1508", line: "rgba(201,174,114,.16)",
-      jade: "#7F9C84", rose: "#B56E63", danger: "#D05B4E"
+      bg: "#12140C", bgSoft: "#1A1D12", bgRaise: "#242819",
+      text: "#ECEBD8", muted: "#A7A98C", faint: "#7E8068",
+      accent: "#A8B45A", accentInk: "#141508", line: "rgba(168,180,90,.19)",
+      jade: "#7FA57A", rose: "#C98E7A", danger: "#D26A5A"
     },
     paper: {
-      bg: "#F1E7D3", bgSoft: "#E7D8BF", bgRaise: "#FBF4E6",
-      text: "#2A2118", muted: "#6D5F50", faint: "#756451",
-      accent: "#A9362A", accentInk: "#FFF8EC", line: "rgba(42,33,24,.16)",
-      jade: "#486F61", rose: "#9B5149", danger: "#8E2A21"
+      bg: "#F7F1E5", bgSoft: "#EFE5D4", bgRaise: "#FFFBF2",
+      text: "#33291F", muted: "#6F6153", faint: "#7A6B5C",
+      accent: "#AD3E65", accentInk: "#FFF7FA", line: "rgba(51,41,31,.14)",
+      jade: "#3F7162", rose: "#98545C", danger: "#A63F37"
     },
     grass: {
-      bg: "#E6F0D4", bgSoft: "#DDE8C6", bgRaise: "#F4F9E9",
-      text: "#20301A", muted: "#5A6A47", faint: "#7D8C6B",
-      accent: "#2F6B2B", accentInk: "#F6FBEE", line: "rgba(32,48,26,.18)",
-      jade: "#3F8F5B", rose: "#9C4A2A", danger: "#AE3A28"
+      bg: "#E6F2E2", bgSoft: "#DCECDB", bgRaise: "#F4FAF1",
+      text: "#1F3327", muted: "#526B5B", faint: "#587163",
+      accent: "#236A5D", accentInk: "#F2FBF7", line: "rgba(35,106,93,.24)",
+      jade: "#2B7355", rose: "#84464D", danger: "#AE3A28"
     }
   };
 

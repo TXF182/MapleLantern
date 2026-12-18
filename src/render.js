@@ -444,7 +444,7 @@
     var tokens = state.host && state.host.tokens;
     if (state.settings.theme === "auto" && tokens) {
       if (typeof tokens.ocean === "string" && tokens.ocean.indexOf("--") === 0) {
-        els.root.style.setProperty("--ml-accent", "var(" + tokens.ocean + ", #E3B25F)");
+        els.root.style.setProperty("--ml-accent", "var(" + tokens.ocean + ", #E8C27A)");
         if (window.CSS && typeof window.CSS.supports === "function" &&
             window.CSS.supports("color", "color-mix(in srgb, #fff 10%, transparent)")) {
           els.root.style.setProperty("--ml-accent-soft", "color-mix(in srgb, var(" + tokens.ocean + ") 16%, transparent)");
