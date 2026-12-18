@@ -51,6 +51,34 @@ const TELEPORT = `
   </div>
 </div>`;
 
+/* 0.5.14.4 的 cheats-teleport：两个 .settingsToggleItem 各自用 <hr> 分出第二类。
+   前一项是「镇内 / 镇外」，后一项是「城镇街道 / 地下」。 */
+const TELEPORT_GROUPS = `
+<div class="settingsGrid">
+  <div class="settingsToggleItem">
+    <span class="gold">镇内</span><br>
+    <span class="icon-container"><img class="icon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></span>
+    <a class="link-internal macro-link" data-passage="孤儿院">孤儿院</a><br>
+    <span class="icon-container"><img class="icon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></span>
+    <a class="link-internal macro-link" data-passage="医院">医院</a><br>
+    <hr>
+    <span class="gold">镇外</span><br>
+    <span class="icon-container"><img class="icon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></span>
+    <a class="link-internal macro-link" data-passage="森林">森林</a><br>
+    <span class="icon-container"><img class="icon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></span>
+    <a class="link-internal macro-link" data-passage="鹰塔">鹰塔</a><br>
+  </div>
+  <div class="settingsToggleItem">
+    <span class="gold">城镇街道</span><br>
+    <a class="link-internal macro-link" data-passage="宅邸街">宅邸街</a><br>
+    <a class="link-internal macro-link" data-passage="商业街">商业街</a><br>
+    <hr>
+    <span class="gold">地下</span><br>
+    <a class="link-internal macro-link" data-passage="住宅区排水系统">住宅区排水系统</a><br>
+    <a class="link-internal macro-link" data-passage="工业区排水系统">工业区排水系统</a><br>
+  </div>
+</div>`;
+
 const BODY = `
 <div class="settingsGrid">
   <div class="settingsToggleItem">
@@ -70,11 +98,50 @@ function openPanel(w, html) {
     '<div id="customOverlay" class="customOverlay" data-overlay="cheats">' +
     '<div id="customOverlayTitle"><span>作弊</span>' +
     '<div id="overlayTabs"><button class="tab-selected">状态</button><button>外观</button><button>NPC</button>' +
-    '<button>传送</button><button>其它</button><button>模组作弊</button><button class="customOverlayClose">✕</button></div></div>' +
+    '<button>传送</button><button>其它</button><button>模组作弊</button><button>生育扩展作弊</button><button class="customOverlayClose">✕</button></div></div>' +
     '<div id="customOverlayContent">' + html + "</div></div>";
   passage.appendChild(host);
   return host;
 }
+
+/* 0.5.14.4 的 <<cheats-transform>>：转化种类每一行是
+   「图标 + 名称：<a>设置</a> | <a>清除</a><br>」。动作之间的竖线不是成组选项的
+   分隔符，必须保留；<br> 也必须留给版式，不能被正文规则或分隔符处理吃掉。 */
+const TRANSFORM = `
+<div class="settingsGrid">
+  <div class="settingsToggleItem" data-probe="tf-types">
+    <span class="gold">转化种类</span><br>
+    <span class="description">同一时间只能拥有一个动物转化与一个神圣转化。</span><br>
+    <span class="icon-container"><img class="icon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></span>
+    天使：<a class="link-internal macro-link">设置</a> | <a class="link-internal macro-link">清除</a><br>
+    <span class="icon-container"><img class="icon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></span>
+    狼：<a class="link-internal macro-link">设置</a> | <a class="link-internal macro-link">清除</a><br>
+  </div>
+</div>`;
+
+test("作弊面板：转化页动作间竖线保留，且非 CE 面板容器抬到 body", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const host = openPanel(w, TRANSFORM);
+  w.MapleLanternNative.refresh();
+  await tick(w, 200);
+
+  const overlay = host.querySelector("#customOverlay");
+  assert.equal(overlay.getAttribute("data-mln-ce"), null, "7 个原版页签 + 模组页签不得误判成 CE");
+  assert.equal(host.parentElement, w.document.body,
+    "非 CE 作弊面板容器要抬到 body，脱离 #passages .passage 的正文规则（尤其 a.macro-link + br 隐藏）");
+  const content = overlay.querySelector("#customOverlayContent");
+  assert.equal(content.querySelectorAll(".mln-ce-sep").length, 0,
+    "「设置 | 清除」之间的竖线是动作分隔，不能包进 .mln-ce-sep 被隐藏");
+  const links = [...content.querySelectorAll("a")];
+  assert.equal(links.length, 4);
+  for (let i = 0; i < links.length; i += 2) {
+    assert.match(links[i].nextSibling.nodeValue || "", /\|/, "设置链接后的竖线文本必须原样留在原位");
+    assert.match(links[i + 1].previousSibling.nodeValue || "", /\|/, "清除链接前的竖线文本必须原样留在原位");
+  }
+  assert.ok(content.querySelectorAll("br").length >= 3, "<br> 换行必须保留");
+  assert.equal(content.querySelectorAll(".mln-ce-locs").length, 0, "转化页不得被误收成传送地点卡");
+});
 
 test("作弊面板：正文投影不接管面板链接，图标+链接不搬进 .ml-option-group", async () => {
   const { w } = createEnv();
@@ -85,7 +152,8 @@ test("作弊面板：正文投影不接管面板链接，图标+链接不搬进 
 
   /* 页面里可能同时存在游戏自带同名容器；断言必须锁定刚插入的宿主。 */
   const overlay = host.querySelector("#customOverlay");
-  assert.equal(overlay.getAttribute("data-mln-ce"), "1", "六页签面板必须被识别为 CE 面板");
+  assert.equal(overlay.getAttribute("data-mln-ce"), null,
+    "只往原版 #overlayTabs 追加模组/生育扩展页签，不得误判成 CE 面板（否则手机端会丢掉滚动）");
 
   const links = host.querySelectorAll("#customOverlayContent a");
   assert.equal(links.length, 2);
@@ -122,6 +190,42 @@ test("作弊面板：传送页地点收成两列卡片，图标进卡，不留�
   assert.equal(content.querySelectorAll(".settingsToggleItem > a").length, 0,
     "地点链接必须离开 .settingsToggleItem 的直接子级");
   assert.equal(overlay.getAttribute("data-mln-ce-page"), "teleport", "传送页标记要写上");
+});
+
+test("作弊面板：传送页 <hr> 分出的镇内/镇外、城镇街道/地下各自成网格", async () => {
+  const { w } = createEnv();
+  await tick(w);
+  const host = openPanel(w, TELEPORT_GROUPS);
+  const overlay = host.querySelector("#customOverlay");
+  for (const b of w.document.querySelectorAll("#overlayTabs button")) {
+    b.classList.toggle("tab-selected", b.textContent.trim() === "传送");
+  }
+  w.MapleLanternNative.refresh();
+  await tick(w, 200);
+
+  const content = overlay.querySelector("#customOverlayContent");
+  const grids = [...content.querySelectorAll(".mln-ce-locs")];
+  assert.equal(grids.length, 4, "四个分类必须各自一个网格，不能全部并进第一个网格");
+  assert.deepEqual(
+    grids.map((g) => [...g.querySelectorAll(".mln-ce-loc > a")].map((a) => a.textContent.trim())),
+    [["孤儿院", "医院"], ["森林", "鹰塔"], ["宅邸街", "商业街"], ["住宅区排水系统", "工业区排水系统"]]
+  );
+
+  /* 标题后面必须紧跟自己那一组的网格，不能标题留在末尾、条目挂在上一组下面。 */
+  const first = content.querySelectorAll(".settingsToggleItem")[0];
+  const order = [...first.children].filter((n) => n.matches("span.gold, hr, .mln-ce-locs"));
+  assert.deepEqual(order.map((n) => n.matches("span.gold") ? "H:" + n.textContent.trim()
+    : n.matches("hr") ? "HR" : "GRID"), ["H:镇内", "GRID", "HR", "H:镇外", "GRID"]);
+  for (const heading of content.querySelectorAll(".settingsToggleItem > span.gold")) {
+    let next = heading.nextElementSibling;
+    while (next && next.matches("br")) { next = next.nextElementSibling; }
+    assert.ok(next && next.matches(".mln-ce-locs"), `「${heading.textContent.trim()}」分类下没有内容`);
+    assert.ok(next.querySelectorAll(".mln-ce-loc").length > 0);
+  }
+  for (const card of content.querySelectorAll(".mln-ce-loc")) {
+    assert.ok(card.querySelector(".icon-container, img.icon") || !card.textContent.includes("孤儿院"),
+      "图标应跟随所属分组进入卡片");
+  }
 });
 
 test("作弊面板：成组选项铺两列并包住竖线（不再满宽单列）", async () => {

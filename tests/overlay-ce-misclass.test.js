@@ -48,10 +48,14 @@ test("普通 OPTIONS 九页签：宿主必须抬到 body，不能被判成 CE", 
   assert.equal(host.parentElement, w.document.body, "普通 OPTIONS 浮层宿主必须在 body");
 });
 
-test("真 CE 六页签：仍要留在 passage 给 CE 让位", async () => {
+test("真 CE 六页签：含 CE 节点时仍要留在 passage 给 CE 让位", async () => {
   const { w } = createEnv({ html: shell(), seed: { v: 1, lang: "zh", motion: false } });
   await tick(w, 150);
   const host = mountOverlay(w, ["属性", "社交", "特质", "日志", "统计", "模组作弊"]);
+  /* 光有第六个「模组作弊」页签不能当 CE（MapleBirch/Fertility 也会往原版页签条追加）；
+     真正的 CE 面板必须带 CE 自己的节点。 */
+  w.document.getElementById("customOverlayContent").insertAdjacentHTML("beforeend",
+    "<div id='cheat_extended_options'></div>");
   await tick(w, 500);
 
   assert.notEqual(host.parentElement, w.document.body, "CE 浮层宿主不能抬到 body");

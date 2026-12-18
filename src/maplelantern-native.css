@@ -3724,16 +3724,28 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   transform: none !important;
 }
 
+/* numberStepper 统一恢复原版几何：32×32 触控方块、零内边距、无圆角，
+   仅保留原版组内左分隔线（首枚无左线）。颜色取 --000（深色条上的亮色），
+   字号固定 14px、行高 normal —— 原版按钮 90% × 15px ≈13.5px，双图标
+   -12px 负边距是按这个字号调的；继承正文 13px 会让图标缩到 11.7px、
+   重叠比从 0.62 涨到 0.70，|< 粘成 K 形。 */
 html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .settingsGrid .numberStepper:not(#customOverlayContainer *) {
   width: 32px !important;
   min-width: 32px !important;
   max-width: 32px !important;
+  height: 32px !important;
   min-height: 32px !important;
+  max-height: 32px !important;
   padding: 0 !important;
-  border: none !important;
+  border: 0 !important;
+  border-left: 1px solid var(--400, #6b7280) !important;
   border-radius: 0 !important;
-  font-size: 90% !important;
-  line-height: 1 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--000, #eee) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
   transform: none !important;
 }
 
@@ -3742,12 +3754,19 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   width: 32px !important;
   min-width: 32px !important;
   max-width: 32px !important;
+  height: 32px !important;
   min-height: 32px !important;
+  max-height: 32px !important;
   padding: 0 !important;
-  border: none !important;
+  border: 0 !important;
+  border-left: 1px solid var(--400, #6b7280) !important;
   border-radius: 0 !important;
-  font-size: 90% !important;
-  line-height: 1 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--000, #eee) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
   transform: none !important;
 }
 
@@ -3755,7 +3774,7 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
    .settingsToggleItem 里直接排 <<numberStepper>>。通用 44px 按钮规则会把每个
    32px 箭头撑成 44px 并塞进 9px/14px 内边距，双图标 |< … >| 被挤出按钮，
    看起来就是箭头跑到格子外。这里对非 CE overlay 的所有 numberStepper 恢复
-   原版几何：32×32、零内边距、无底色无边框，箭头与数值条重新贴合。 */
+   原版几何：32×32、零内边距、无底色无圆角，箭头与数值条重新贴合。 */
 html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .numberStepper:not(#customOverlayContainer *) {
   width: 32px !important;
   min-width: 32px !important;
@@ -3764,13 +3783,15 @@ html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .numberStepper:not(
   min-height: 32px !important;
   max-height: 32px !important;
   padding: 0 !important;
-  border: none !important;
+  border: 0 !important;
+  border-left: 1px solid var(--400, #6b7280) !important;
   border-radius: 0 !important;
   background-color: transparent !important;
   box-shadow: none !important;
-  color: inherit !important;
-  font-size: 90% !important;
-  line-height: 1 !important;
+  color: var(--000, #eee) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
   transform: none !important;
 }
 
@@ -3783,19 +3804,42 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   min-height: 32px !important;
   max-height: 32px !important;
   padding: 0 !important;
-  border: none !important;
+  border: 0 !important;
+  border-left: 1px solid var(--400, #6b7280) !important;
   border-radius: 0 !important;
   background-color: transparent !important;
   box-shadow: none !important;
-  color: inherit !important;
-  font-size: 90% !important;
-  line-height: 1 !important;
+  color: var(--000, #eee) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
   transform: none !important;
 }
 
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .settingsGrid .numberStepper:first-child:not(#customOverlayContainer *),
+html[data-ml-native="on"][data-ml-opt-overlay="1"] #passages .numberStepper:first-child:not(#customOverlayContainer *) {
+  border-left: 0 !important;
+}
+
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsGrid .numberStepper:first-child,
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:first-child {
+  border-left: 0 !important;
+}
+
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:disabled {
+  background-color: var(--550, #444) !important;
+  color: var(--850, #222) !important;
+}
+
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:hover {
-  border: none !important;
-  background-color: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid var(--400, #6b7280) !important;
+  background-color: rgb(255 255 255 / 8%) !important;
+  color: var(--000, #eee) !important;
+}
+
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:first-child:hover {
+  border-left: 0 !important;
 }
 
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:hover,
@@ -5992,7 +6036,9 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
     width: auto !important;
     max-width: none !important;
     height: auto !important;
-    display: block !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
   }
   html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayTitle,
   html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayContent {
@@ -7176,12 +7222,16 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
   border-color: var(--mln-accent, #d8b04a);
   background: rgb(255 255 255 / 8%);
 }
-/* 面板里的 .settingsGrid / .settingsHeader / .settingsToggleItem：原版是薄边、
-   无底色的一段文字区；灯台的主题规则会给它们加卡片底、内边距和悬停底色，
-   叠在两层两列网格上就是用户看到的「一层层套框」。这里整段还原成原版。
+/* 面板里的 .settingsGrid / .settingsHeader / .settingsToggleItem：恢复原版
+   网格语义（auto-fit，窄屏单列、宽屏两列），但不再把条目边框/内边距剥光。
+   每节（转化种类 / 转化点数 / 各设置组）是独立薄边卡片，标题条为整行主题条；
+   这样既没有「一层层套框」，也不会让两节文字糊成一片。
    特异性：3 个 id + 3 属性，高于灯台的 2 id + 2 属性主题规则。 */
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsGrid {
-  display: block !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(48.5%, 1fr)) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -7189,34 +7239,55 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
   background: none !important;
 }
 
+html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsGrid > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsHeader {
-  margin: 0 0 4px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: none !important;
-  color: inherit !important;
-  font-size: inherit !important;
-  font-weight: 600 !important;
-  letter-spacing: normal !important;
+  grid-column: 1 / -1 !important;
+  margin: 0 !important;
+  padding: 7px 10px !important;
+  border: 1px solid var(--mln-border, #6b6255) !important;
+  border-radius: var(--mln-radius-sm, 8px) !important;
+  background: var(--mln-surface-2, #26231d) !important;
+  color: var(--mln-accent, #d8b04a) !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+  letter-spacing: .02em !important;
+  text-align: center !important;
+}
+
+html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsHeader span {
+  color: var(--mln-accent, #d8b04a) !important;
 }
 
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsToggleItem,
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsToggleItemWide {
   display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   min-height: 0 !important;
-  margin: 0 0 6px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--mln-border, #6b6255) !important;
+  border-radius: var(--mln-radius-sm, 8px) !important;
+  background: var(--mln-surface-2, #26231d) !important;
   box-shadow: none !important;
+  line-height: 1.55 !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  transition: none !important;
 }
 
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsToggleItem:hover,
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsToggleItemWide:hover {
-  background: none !important;
-  border-color: transparent !important;
+  background: var(--mln-surface-2, #26231d) !important;
+  border-color: var(--mln-border, #6b6255) !important;
 }
 
 /* 传送页里同一条目内的 <br> 由网格接管，避免多出一条空行。 */
@@ -7256,7 +7327,8 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
   transform: none !important;
   white-space: normal !important;
   overflow: visible !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
 }
 /* 标题条实色底：容器的 3px backdrop 模糊被灯台降载后，原版透明的标题条
    会把身后的正文直接透到页签下面。这里只给非 CE 的作弊面板标题条补底，
@@ -7266,24 +7338,29 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
 }
 
 
-/* 模组作弊 / CE 面板滚动兜底（1.9.8，QQ 群反馈「划不下去」）：
-   CE 打开时按当时视口算死面板高度，灯台把字号与行高调大后内容更高，
-   面板底边落到屏幕外；弹层打开时正文不滚，整页又是 overflow:hidden，
-   于是下半截永远划不到。这里只钉「面板不高过视口 + 内容区自己滚」，
-   不动 CE 自己的分栏与页签布局，也不接管它的配色。 */
+/* 模组作弊 / CE 面板滚动兜底：面板纵向 flex，标题自适应，内容区独占剩余高度并滚动。
+   原版内容区写死 height:calc(100% - 60px)，两行页签就会把底部裁掉。 */
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"],
 html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
   max-height: calc(var(--ml-vh, 100vh) - 20px) !important;
   overflow: hidden !important;
   box-sizing: border-box;
 }
 
+html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"] #customOverlayTitle,
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayTitle {
+  flex: 0 0 auto !important;
+  min-height: 0;
+}
+
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"] #customOverlayContent,
-html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"] #cheat_extended_options,
-html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayContent,
-html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #cheat_extended_options,
-html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] .CEDISPLAY {
+html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayContent {
+  flex: 1 1 0 !important;
   min-height: 0 !important;
+  height: auto !important;
   max-height: none !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;

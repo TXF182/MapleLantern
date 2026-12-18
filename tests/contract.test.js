@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "2.0.1");
+  assert.equal(boot.version, "2.0.2");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -588,11 +588,13 @@ test("1.1.18：CE 面板不写 inline 布局，关闭时标记与样式都还原
   assert.match(native, /function hasExtendedCheatTabs/,
     "原版作弊页的第三方页签必须单独识别，不能只按当前内容节点判归属");
   assert.match(native, /tabCount > 5/,
-    "超过五个页签即第三方扩展，内容换页后仍要保持 CE 归属");
+    "超过五个页签的区分仍需保留，但只能作为 CE 曾出现后的粘滞证据");
   assert.match(native, /label === "close"/,
     "移动端 closeButtonMobile 的 Close 按钮不能算作第六个页签");
-  assert.match(native, /if \(hasExtendedCheatTabs\(overlay\)\) \{ return false; \}/,
-    "有第三方页签时不得判回纯原版页，否则灯台会接管标题层和关闭键");
+  assert.match(native, /data-mln-ce-seen/,
+    "仅追加模组/生育扩展页签时不能判成 CE 面板，CE 归属只能由真实 CE 节点触发");
+  assert.doesNotMatch(native, /if \(hasExtendedCheatTabs\(overlay\)\) \{ return true; \}/,
+    "不得仅凭多出来的原版页签把整页当成 CE 面板");
   assert.match(native, /if \(!active\)[\s\S]{0,140}restoreCeStyle/,
     "watchOverlay 发现 CE 不活跃时要立刻还原，不能直接 return");
   assert.doesNotMatch(native, /imp\(overlay, "width", "calc\(100vw - "/,
@@ -806,8 +808,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        1.9.16：四类手机反馈修复（选项卡/战斗几何随字号、三行状态标签、CE
        步进器还原），CRLF 增至 304.5KB，越过 304KB；上调到 306KB。
        2.0.0：0.5.14 适配（筛选下拉/面板/搜索/分页、衣柜分类页签/固定行/衣物套、
-       衣物行菜单占位），CRLF 约 323KB；上调到 324KB，仍远低于 1MB。 */
-    assert.ok(size < 324 * 1024, f + " 过大: " + size);
+       衣物行菜单占位），CRLF 约 323KB；上调到 324KB，仍远低于 1MB。
+       2.0.1：作弊面板转化页修复（grid 节卡、动作竖线保留、numberStepper
+       字号/对比度/左分隔线恢复），CRLF 增至约 327.6KB；上调到 330KB，仍远低于 1MB。 */
+    assert.ok(size < 330 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });
@@ -1243,9 +1247,15 @@ test("作弊页 numberStepper：原版 32×32 几何不得被灯台 inline 改�
   assert.ok(stepper, "numberStepper 规则块必须存在，且含 32px 高度");
   assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?padding:\s*0\s*!important/);
   assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?background-color:\s*transparent\s*!important/);
-  assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?border:\s*none\s*!important/);
-  assert.match(nativeCss, /\.numberStepper:hover \{[\s\S]{0,120}background-color:\s*transparent/s,
-    "hover 不得把箭头按钮涂回卡片底色");
+  assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?border:\s*0\s*!important/);
+  assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?border-left:\s*1px solid var\(--400/,
+    "组内步进按钮必须保留原版左分隔线（首枚由 :first-child 去掉）");
+  assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?color:\s*var\(--000,\s*#eee\)\s*!important/,
+    "步进箭头必须取深色条上的亮色，不能继承暗色正文色");
+  assert.match(nativeCss, /\.numberStepper,\r?\n[\s\S]{0,900}?font-size:\s*14px\s*!important/,
+    "步进按钮字号固定 14px，避免双图标 -12px 负边距粘连");
+  assert.match(nativeCss, /\.numberStepper:hover \{[\s\S]{0,180}background-color:\s*rgb\(255 255 255 \/ 8%\)/,
+    "hover 不得把箭头按钮涂回卡片底色；保留左分隔线");
 });
 
 test("纸灯：左轨时间数字与顶部时钟统一为墨色", () => {
@@ -1829,12 +1839,23 @@ test("A19 原版弹层 ✖ 交还原生关闭，hidden 必须压过灯台 flex",
     "灯台自己的弹层标题层仍保留 relative");
 });
 
-test("1.9.8：模组作弊 / CE 面板钉在视口内且内容区自己滚", () => {
+test("1.9.8 + 2.0.2：作弊面板纵向 flex，内容区独占滚动，不再让页签/内容嵌套滚动", () => {
   const nativeCss = fs.readFileSync(path.join(SRC, "maplelantern-native.css"), "utf8");
-  assert.match(nativeCss, /#customOverlay\[data-mln-cheat="1"\],\s*\nhtml\[data-ml-native="on"\] #customOverlay\[data-mln-ce="1"\] \{/);
-  assert.match(nativeCss, /max-height: calc\(var\(--ml-vh, 100vh\) - 20px\) !important/);
-  for (const sel of ["#customOverlayContent", "#cheat_extended_options", ".CEDISPLAY"]) {
-    assert.ok(nativeCss.includes(sel), "滚动白名单缺 " + sel);
-  }
-  assert.match(nativeCss, /overflow-y: auto !important;\s*\n\s*overflow-x: hidden !important;\s*\n\s*-webkit-overflow-scrolling: touch !important;\s*\n\s*overscroll-behavior: contain;/);
+  const overlayBlock = nativeCss.match(/html\[data-ml-native="on"\] #customOverlay\[data-mln-cheat="1"\][\s\S]{0,520}?\}/);
+  assert.ok(overlayBlock, "缺少作弊面板高度兜底规则");
+  assert.match(overlayBlock[0], /display:\s*flex !important/, "面板必须是纵向 flex 容器");
+  assert.match(overlayBlock[0], /flex-direction:\s*column !important/, "面板必须是纵向 flex 容器");
+  assert.match(overlayBlock[0], /max-height: calc\(var\(--ml-vh, 100vh\) - 20px\) !important/);
+  assert.match(overlayBlock[0], /overflow:\s*hidden !important/);
+  const scrollBlock = nativeCss.match(/html\[data-ml-native="on"\] #customOverlay\[data-mln-cheat="1"\] #customOverlayContent[\s\S]{0,560}?\}/);
+  assert.ok(scrollBlock, "缺少内容区滚动规则");
+  assert.match(scrollBlock[0], /flex:\s*1 1 0 !important/, "内容区必须吃满标题之后的剩余高度");
+  assert.match(scrollBlock[0], /min-height:\s*0 !important/, "内容区必须允许收缩才能滚动");
+  assert.match(scrollBlock[0], /height:\s*auto !important/, "内容区高度不能沿用原版 calc(100% - 60px)");
+  assert.match(scrollBlock[0], /overflow-y:\s*auto !important/);
+  assert.doesNotMatch(scrollBlock[0], /#cheat_extended_options|\.CEDISPLAY/,
+    "页签条与 CE 中间容器不得再设纵向滚动，避免嵌套滚动截断");
+  const contentRule = nativeCss.slice(nativeCss.indexOf("html[data-ml-native=\"on\"] #customOverlay[data-mln-cheat=\"1\"] #customOverlayContent"), nativeCss.indexOf("/* ===", nativeCss.indexOf("html[data-ml-native=\"on\"] #customOverlay[data-mln-cheat=\"1\"] #customOverlayContent")));
+  assert.doesNotMatch(contentRule, /#cheat_extended_options\s*[,{][\s\S]{0,200}overflow-y:\s*auto/,
+    "CE 页签条不能自己纵向滚动");
 });

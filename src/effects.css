@@ -653,7 +653,7 @@
   animation: ml-star-twinkle 7s ease-in-out infinite alternate;
 }
 
-/* 星空：每 12s 一颗低频流星，从右上斜划向左下；只占右上空白，不压正文。 */
+/* 紫夜：每 12s 一颗低频流星，从右上斜划向左下；只占右上空白，不压正文。 */
 #ml-root[data-theme="star"] .ml-ambient::after {
   content: "";
   position: absolute;

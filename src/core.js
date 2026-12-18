@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.0.1";
+  var VERSION = "2.0.2";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -184,8 +184,8 @@
       "native.entry": "灯台",
       "native.entryHint": "打开灯台面板",
       "shop.filters": "筛选", "shop.options": "选项", "shop.legend": "图例",
-      "theme.auto": "自动", "theme.cyberpunk": "赛博朋克", "theme.amber": "琥珀", "theme.jade": "青瓷",
-      "theme.star": "星空", "theme.fog": "雾港", "theme.school": "旧校舍", "theme.paper": "纸灯",
+      "theme.auto": "自动", "theme.cyberpunk": "赛博朋克", "theme.amber": "琥珀", "theme.jade": "翡翠",
+      "theme.star": "紫夜", "theme.fog": "雾港", "theme.school": "旧校舍", "theme.paper": "纸灯",
       "theme.grass": "绿茵",
       "density.cozy": "舒适", "density.compact": "紧凑",
       "lang.auto": "自动", "lang.zh": "中文", "lang.en": "English",
@@ -286,8 +286,8 @@
       "native.entry": "Lantern",
       "native.entryHint": "Open the Lantern panel",
       "shop.filters": "Filters", "shop.options": "Options", "shop.legend": "Legend",
-      "theme.auto": "Auto", "theme.cyberpunk": "Cyberpunk", "theme.amber": "Amber", "theme.jade": "Jade",
-      "theme.star": "Starfield", "theme.fog": "Fog Harbor", "theme.school": "Old School", "theme.paper": "Paper Lantern",
+      "theme.auto": "Auto", "theme.cyberpunk": "Cyberpunk", "theme.amber": "Amber", "theme.jade": "Emerald",
+      "theme.star": "Violet Night", "theme.fog": "Fog Harbor", "theme.school": "Old School", "theme.paper": "Paper Lantern",
       "theme.grass": "Meadow",
       "density.cozy": "Cozy", "density.compact": "Compact",
       "lang.auto": "Auto", "lang.zh": "中文", "lang.en": "English",

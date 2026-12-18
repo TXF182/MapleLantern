@@ -1958,6 +1958,7 @@
     var overlay = doc.getElementById("customOverlay");
     if (overlay) {
       overlay.removeAttribute("data-mln-ce");
+      overlay.removeAttribute("data-mln-ce-seen");
       overlay.removeAttribute("data-mln-ce-content");
       var content = doc.getElementById("customOverlayContent");
       if (content) { content.removeAttribute("data-mln-ce-content"); }
@@ -2009,10 +2010,10 @@
     } catch (e) { return false; }
   }
 
-  /* 纯 DoL titleCheats 页（data-overlay="cheats" + 只有五个原版页签）且不嵌
-     任何 CE 节点时，才按原版页走灯台样式。只要这一页多出第三方页签，或嵌了
-     CE 菜单/设置网格，仍是 CE 面板：1.8.0 起 CE 的底色、纹理、边框、按钮、
-     页签排布全部交还原版，不能因为内容换页就把整页重新染回灯台。 */
+  /* 纯 DoL titleCheats 页（data-overlay="cheats" + 原版页签）且不嵌任何
+     CE 节点时，才按原版页走灯台样式。多出「模组作弊 / 生育扩展作弊」页签
+     但没有任何 CE 节点时仍走常规原版浮层路径（滚动由灯台容器负责），
+     不能误判成 CE 的 display:block 几何。 */
   function isOriginalCheatOverlay(overlay) {
     if (!overlay || typeof overlay.getAttribute !== "function") { return false; }
     try {
@@ -2030,16 +2031,29 @@
     try {
       if (overlay.classList.contains("hidden")) { return false; }
     } catch (e) { /* 旧 WebView 的 classList 异常时按可见处理 */ }
-    if (tabs) { return true; }
-    /* 第六个第三方页签存在时，即使 CE 节点还没插回来（或本局没装 CE），
-       也要按 CE 面板让位；否则灯台会接管标题层和关闭键。 */
-    if (hasExtendedCheatTabs(overlay)) { return true; }
+    if (tabs) {
+      try { overlay.setAttribute("data-mln-ce-seen", "1"); } catch (e) { /* 只读时忽略 */ }
+      return true;
+    }
     /* 页签容器可能是 .CEtab / #CE_settingsDiv，或面板刚打开还没插进来；只要
        弹层里出现 CE 节点就按 CE 面板处理 —— CSS 的让位全靠 data-mln-ce 属性，
        属性设不上就会被灯台的标题栏/页签规则接管。 */
+    var hasCeNode = false;
     try {
-      return !!(overlay.querySelector("#cheat_extended_options, .CEtab, .CEbuttonBar, .CEDISPLAY, #CE_settingsDiv, #mce-root"));
-    } catch (e) { return false; }
+      hasCeNode = !!(overlay.querySelector("#cheat_extended_options, .CEtab, .CEbuttonBar, .CEDISPLAY, #CE_settingsDiv, #mce-root"));
+    } catch (e) { hasCeNode = false; }
+    if (hasCeNode) {
+      try { overlay.setAttribute("data-mln-ce-seen", "1"); } catch (e) { /* 只读时忽略 */ }
+      return true;
+    }
+    /* MapleBirch / 生育扩展会往原版 #overlayTabs 末尾追加「模组作弊 / 生育扩展作弊」，
+       纯原版页签条多出按钮并不是 CE，不能把原版面板切成 CE 的 display:block 几何
+       （否则内容区高度变 auto，底部被 overflow:hidden 裁掉且滚不到底）。
+       只有 CE 节点曾经出现过、且同一轮打开里 CE 节点暂时被换走时，才用页签当粘滞证据。 */
+    try {
+      if (hasExtendedCheatTabs(overlay) && overlay.getAttribute("data-mln-ce-seen") === "1") { return true; }
+    } catch (e) { /* 读取失败按非 CE 处理 */ }
+    return false;
   }
 
   function setImp(el, prop, val) {
@@ -2523,43 +2537,103 @@
     return null;
   }
 
-  /* 传送页：同一张卡里「图标 + 链接」重复多次时，收成两列地点卡（图标进卡内）。 */
+  /* 传送页：同一张卡里「图标 + 链接」重复多次时，收成两列地点卡（图标进卡内）。
+     0.5.14.4 一张 .settingsToggleItem 里会用 <hr> + span.gold 分成两类
+     （镇内/镇外、城镇街道/地下）；必须按分组边界分别建网格，不能把后一组的
+     链接搬进前一组的网格，否则第二个标题下面会空掉。 */
   function packCheatLocations(root) {
     var items = root.querySelectorAll(".settingsToggleItem, .settingsToggleItemWide");
     var built = 0;
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
-      if (item.querySelector(".mln-ce-locs")) { built++; continue; }
-      var links = [];
-      var anchors = item.querySelectorAll("a.link-internal, a.macro-link");
-      for (var a = 0; a < anchors.length; a++) {
-        if (anchors[a].parentElement === item) { links.push(anchors[a]); }
+      var directLinks = [];
+      var groups = [];
+      var cur = [];
+      for (var c = 0; c < item.childNodes.length; c++) {
+        var node = item.childNodes[c];
+        if (node.nodeType === 1) {
+          var isLink = false;
+          try { isLink = !!(node.matches && node.matches("a.link-internal, a.macro-link")); } catch (e) { isLink = false; }
+          if (isLink) {
+            cur.push(node);
+            directLinks.push(node);
+            continue;
+          }
+          if (node.tagName === "BR") { continue; }
+          if (node.classList && (node.classList.contains("icon-container") || node.classList.contains("icon"))) { continue; }
+          /* <hr>、<span class="gold"> 等任何非图标节点都是分组边界，原样留在原位。 */
+          if (cur.length) { groups.push(cur); cur = []; }
+          continue;
+        }
+        if (node.nodeType === 3 && (node.nodeValue || "").trim()) {
+          if (cur.length) { groups.push(cur); cur = []; }
+        }
       }
-      if (links.length < 2) { continue; }
+      if (cur.length) { groups.push(cur); }
+      if (!directLinks.length) {
+        built += item.querySelectorAll(".mln-ce-locs").length;
+        continue;
+      }
+      if (directLinks.length < 2 || !groups.length) { continue; }
       /* 图标必须先在原位找好：箱子插到第一条链接前面之后，它的前一个兄弟
          就变成箱子本身，第一张卡会丢图标、图标留在箱子外。 */
-      var icons = [];
-      for (var k = 0; k < links.length; k++) { icons.push(cheatIconBefore(links[k])); }
-      var box = doc.createElement("div");
-      box.className = "mln-ce-locs";
-      item.insertBefore(box, links[0]);
-      for (var l = 0; l < links.length; l++) {
-        var link = links[l];
-        var cell = doc.createElement("div");
-        cell.className = "mln-ce-loc";
-        box.appendChild(cell);
-        if (icons[l]) { cell.appendChild(icons[l]); }
-        cell.appendChild(link);
+      var plans = [];
+      for (var g = 0; g < groups.length; g++) {
+        var icons = [];
+        var breaks = [];
+        for (var k = 0; k < groups[g].length; k++) {
+          icons.push(cheatIconBefore(groups[g][k]));
+          /* 原流水每条链接后面跟一个 <br>，搬走后会留下一串空行；
+             顺带把自己这一条的 <br> 也记下来收掉，排版一次到位。 */
+          var after = groups[g][k].nextSibling;
+          while (after && after.nodeType === 3 && !(after.nodeValue || "").trim()) { after = after.nextSibling; }
+          if (after && after.nodeType === 1 && after.tagName === "BR") { breaks.push(after); }
+        }
+        plans.push({ links: groups[g], icons: icons, breaks: breaks });
+      }
+      for (var p = 0; p < plans.length; p++) {
+        var plan = plans[p];
+        var box = doc.createElement("div");
+        box.className = "mln-ce-locs";
+        item.insertBefore(box, plan.links[0]);
+        for (var l = 0; l < plan.links.length; l++) {
+          var link = plan.links[l];
+          var cell = doc.createElement("div");
+          cell.className = "mln-ce-loc";
+          box.appendChild(cell);
+          if (plan.icons[l]) { cell.appendChild(plan.icons[l]); }
+          cell.appendChild(link);
+        }
+        for (var b = 0; b < plan.breaks.length; b++) {
+          if (plan.breaks[b].parentNode === item) { item.removeChild(plan.breaks[b]); }
+        }
+        built++;
       }
       setAttr(item, "data-mln-locs-item", "1");
-      built++;
     }
     return built;
   }
 
   /* 剩下的竖线：原版把选项组放在 .settingsToggleItem 里，前后还有标题文本，
-     结构不规整，packCheatOptions 不会认成网格。这里兜底 —— 只藏「同一父节点里
-     至少两个链接」的纯竖线文本，正文里的竖线不受影响。 */
+     结构不规整，packCheatOptions 不会认成网格。这里只兜底「选项组」那种
+     `<span><a>…</a></span> | <span><a>…</a></span>` 的竖线：纯文本竖线的
+     前后非空兄弟必须都是带链接的 SPAN。转化页的 `<a>设置</a> | <a>清除</a>`
+     两侧是 A 元素，是动作之间的排版分隔，必须保留，不能被这里包进隐藏层。 */
+  function cheatPipeIsOptionSep(text) {
+    var prev = text.previousSibling;
+    while (prev && prev.nodeType === 3 && !(prev.nodeValue || "").trim()) { prev = prev.previousSibling; }
+    var next = text.nextSibling;
+    while (next && next.nodeType === 3 && !(next.nodeValue || "").trim()) { next = next.nextSibling; }
+    if (!prev || !next || prev.nodeType !== 1 || next.nodeType !== 1) { return false; }
+    if (prev.tagName !== "SPAN" || next.tagName !== "SPAN") { return false; }
+    try {
+      return !!(prev.querySelector("a.link-internal, a.macro-link") &&
+        next.querySelector("a.link-internal, a.macro-link"));
+    } catch (e) {
+      return false;
+    }
+  }
+
   function packCheatSeparators(root) {
     var walker = null;
     try { walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, null); } catch (e) { return 0; }
@@ -2571,9 +2645,7 @@
       if (!cheatIsPipe(text.nodeValue || "")) { continue; }
       var parent = text.parentNode;
       if (!parent || (parent.className && String(parent.className).indexOf("mln-ce-sep") >= 0)) { continue; }
-      var links = 0;
-      try { links = parent.querySelectorAll("a.link-internal, a.macro-link").length; } catch (e) { links = 0; }
-      if (links < 2) { continue; }
+      if (!cheatPipeIsOptionSep(text)) { continue; }
       cheatSepWrap(text);
       count++;
     }
@@ -2944,11 +3016,13 @@
   function overlayHasCe(overlay) {
     if (!overlay || typeof overlay.querySelector !== "function") { return false; }
     if (isOriginalCheatOverlay(overlay)) { return false; }
-    if (hasExtendedCheatTabs(overlay)) { return true; }
     var nodes = overlay.querySelectorAll("#cheat_extended_options, #CE_settingsDiv, .CEtab, .CEbuttonBar, .CEDISPLAY, #mce-root");
     for (var i = 0; i < nodes.length; i++) {
       if (ceNodeVisible(nodes[i])) { return true; }
     }
+    /* 纯原版多出的「模组作弊 / 生育扩展作弊」页签不是 CE；只有 CE 节点曾经出现过、
+       同一轮打开里又暂时被换走时，才用扩展页签兜底。 */
+    if (hasExtendedCheatTabs(overlay) && overlay.getAttribute("data-mln-ce-seen") === "1") { return true; }
     return false;
   }
 

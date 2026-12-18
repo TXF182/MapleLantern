@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-18 / 版本 **2.0.1**。
+> 生成：2026-12-18 / 版本 **2.0.2**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -8,6 +8,7 @@
 > 3. 想找「为什么这么设计/踩过什么坑」→ 节点类型 PIT/CST 指向 `docs/KNOWLEDGE.md` 章节或 `.learnings/ERRORS.md`。
 > 4. 维护：新增功能/约束/坑位时，在 §2 加一条边，必要时在 §3 加 tag；行号改了就顺手更新 FUNCTION-MATRIX。
 
+> **2.0.2 增量**：作弊面板（七页签 CE 覆盖层）版式回归——`packCheatSeparators` 不再吞掉「设置/清除」之间的动作竖线，`markCheatSegments` 只认 CE 自身容器、不再把转化区误判为分段，通用 44px 按钮规则让位于 `numberStepper` 的 32px 分段几何；主题显示名 青瓷→翡翠、星空→紫夜（`theme.*` 词典，节点 ID / 选择器 / 存档值不变）；全量 **531/531 PASS**。
 > **2.0.1 增量**：八套既有主题重调色与对比度收尾；补齐青瓷/星空线色与轨道色，清理赛博朋克/琥珀/旧校舍/自动预览残留旧色，纸灯强调色压深至 `#AD3E65`；全量 **529/529 PASS**。
 > **2.0.0 增量**：0.5.14 适配——`scopedNodes` 遇祖先脏根（`r.contains(root)`）改为全扫目标容器，修复服装店首层分类在换 passage 首拍漏配对；`markWardrobeMessage` 给纯空白 `#wardrobeMessage` 写 `data-ml-empty="1"` 供 CSS 隐藏；`packWardrobeRows` 写 `data-ml-ward-has-menu="1"` 为右侧 ⋯ 菜单留 34px；`markRadioRows` 跳过 `.clothingFilterDropdown/.clothingFilterMenu/.clothingFilterPanel/#hairContainer/#hairGrid/.hairGrid`；CSS 在通用 details 之后追加 0.5.14 商店/衣柜/筛选/分页/衣物套规则；全量 **529/529 PASS**。
 > **1.10.1 增量**：`importConfigText` 的自定义外观导入优先调用 `MapleLanternCustom.setSettings`（写盘 + `Theme.apply`），无 API 时退化为写盘 + `MapleLanternDossierTheme.apply`；导入回执查询重绘后的新状态节点；全量 **522/522 PASS**。

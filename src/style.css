@@ -1379,14 +1379,14 @@
     repeating-linear-gradient(115deg, rgba(232, 194, 122, .10) 0px, rgba(232, 194, 122, .10) 1px, transparent 1px, transparent 9px),
     linear-gradient(135deg, var(--ml-pv-raise), var(--ml-pv-bg) 72%);
 }
-/* 青瓷：两道釉光弧。 */
+/* 翡翠：两道釉光弧。 */
 #ml-root .ml-seg--themes .ml-theme-tile[data-theme-preview="jade"] .ml-theme-scene {
   background-image:
     radial-gradient(85% 70% at 18% 92%, rgba(95, 224, 196, .34), transparent 62%),
     radial-gradient(70% 55% at 92% 20%, rgba(95, 224, 196, .20), transparent 66%),
     linear-gradient(135deg, var(--ml-pv-raise), var(--ml-pv-bg) 72%);
 }
-/* 星空：三颗定位星 + 蓝色星带。 */
+/* 紫夜：三颗定位星 + 紫色星带。 */
 #ml-root .ml-seg--themes .ml-theme-tile[data-theme-preview="star"] .ml-theme-scene {
   background-image:
     radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .92) 0, rgba(255, 255, 255, .92) 1px, transparent 1.5px),
