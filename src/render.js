@@ -361,6 +361,89 @@
     renderActive();
   }
 
+  /* 滑杆控件：设置页与开关页共用。拖动时即时 applySettings，松手/键盘改值才落盘。 */
+  function makeRangeControl(key, min, max, step, label, format, onCommit) {
+    var node = el("div", "ml-scale");
+    var slider = el("div", "ml-slider", {
+      role: "slider", tabindex: "0", "data-key": key,
+      "aria-valuemin": String(min), "aria-valuemax": String(max),
+      "aria-valuenow": String(state.settings[key]),
+      "aria-valuetext": format(state.settings[key]),
+      "aria-label": label
+    });
+    var track = el("div", "ml-track");
+    var fill = el("div", "ml-fill");
+    var thumb = el("div", "ml-thumb");
+    track.appendChild(fill);
+    track.appendChild(thumb);
+    slider.appendChild(track);
+    var out = el("output", "ml-range-out");
+    out.textContent = format(state.settings[key]);
+
+    function paint() {
+      var v = state.settings[key];
+      var pct = (v - min) / (max - min) * 100;
+      fill.style.width = pct + "%";
+      thumb.style.left = pct + "%";
+      slider.setAttribute("aria-valuenow", String(v));
+      slider.setAttribute("aria-valuetext", format(v));
+      out.textContent = format(v);
+    }
+
+    function commit() {
+      saveSettings();
+      if (typeof onCommit === "function") { onCommit(); }
+    }
+
+    function setValue(v, persist) {
+      var next = Math.max(min, Math.min(max, Math.round(v / step) * step));
+      if (next === state.settings[key]) { paint(); return; }
+      state.settings[key] = next;
+      paint();
+      applySettings();
+      if (persist) { commit(); }
+    }
+
+    function valueFromX(clientX) {
+      var r = track.getBoundingClientRect();
+      var p = r.width ? (clientX - r.left) / r.width : 0;
+      return min + Math.max(0, Math.min(1, p)) * (max - min);
+    }
+
+    slider.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      slider.focus();
+      setValue(valueFromX(ev.clientX), false);
+      var move = function (e) { setValue(valueFromX(e.clientX), false); };
+      var end = function () {
+        doc.removeEventListener("pointermove", move);
+        doc.removeEventListener("pointerup", end);
+        doc.removeEventListener("pointercancel", end);
+        commit();
+      };
+      doc.addEventListener("pointermove", move);
+      doc.addEventListener("pointerup", end);
+      doc.addEventListener("pointercancel", end);
+    });
+
+    slider.addEventListener("keydown", function (ev) {
+      var kstep = ev.shiftKey ? Math.max(step, 10) : step;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { setValue(state.settings[key] + kstep, true); ev.preventDefault(); }
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { setValue(state.settings[key] - kstep, true); ev.preventDefault(); }
+      else if (ev.key === "Home") { setValue(min, true); ev.preventDefault(); }
+      else if (ev.key === "End") { setValue(max, true); ev.preventDefault(); }
+    });
+
+    paint();
+    node.appendChild(slider);
+    node.appendChild(out);
+    return {
+      node: node,
+      set: function (v) { setValue(v, true); },
+      refresh: paint
+    };
+  }
+
   /* 换主题时的一层短促强调光：只染面板底色，不压字、不新增布局。
      动效关闭时不挂 class，CSS 侧还有 reduced-motion 兜底。 */
   function pulseTheme() {
@@ -420,6 +503,8 @@
         if (state.settings[key] === false) { doc.documentElement.removeAttribute(optAttrs[key]); }
         else { doc.documentElement.setAttribute(optAttrs[key], "1"); }
       });
+      doc.documentElement.style.setProperty("--ml-next-w", String((Number(state.settings.nextWidth) || 100) / 100));
+      doc.documentElement.style.setProperty("--ml-next-h", String((Number(state.settings.nextHeight) || 100) / 100));
     } catch (e) { /* documentElement 不可写时忽略 */ }
     els.root.style.setProperty("--ml-scale", String(state.settings.scale / 100));
     var glass = Math.max(0, Math.min(100, Number(state.settings.glass)));
@@ -1441,6 +1526,7 @@
     pane.appendChild(note);
 
     var items = [
+      { key: "optFloatNext", label: s["opt.floatNext"], hint: s["opt.floatNextHint"], defaultOn: false },
       { key: "optStats", label: s["opt.stats"], hint: s["opt.statsHint"] },
       { key: "optMoney", label: s["opt.money"], hint: s["opt.moneyHint"] },
       { key: "optRailSkin", label: s["opt.railSkin"], hint: s["opt.railSkinHint"] },
@@ -1449,8 +1535,7 @@
       { key: "optMeterValue", label: s["opt.meterValue"], hint: s["opt.meterValueHint"] },
       { key: "optOptions", label: s["opt.options"], hint: s["opt.optionsHint"] },
       { key: "optSidebar", label: s["opt.sidebar"], hint: s["opt.sidebarHint"] },
-      { key: "optOverlay", label: s["opt.overlay"], hint: s["opt.overlayHint"] },
-      { key: "optFloatNext", label: s["opt.floatNext"], hint: s["opt.floatNextHint"], defaultOn: false }
+      { key: "optOverlay", label: s["opt.overlay"], hint: s["opt.overlayHint"] }
     ];
 
     items.forEach(function (item) {
@@ -1468,6 +1553,24 @@
       var isOn = item.defaultOn === false
         ? state.settings[item.key] === true
         : state.settings[item.key] !== false;
+      var sizeBox = null;
+      if (item.key === "optFloatNext") {
+        box.classList.add("ml-field--float");
+        sizeBox = el("div", "ml-next-size", { "data-next-size": "1" });
+        sizeBox.hidden = !isOn;
+        var sizeHint = el("p", "ml-next-size-hint");
+        sizeHint.textContent = s["next.sizeHint"];
+        sizeBox.appendChild(sizeHint);
+        [["nextWidth", 100, 240, "next.width"], ["nextHeight", 100, 200, "next.height"]].forEach(function (def) {
+          var row = el("div", "ml-next-size-row");
+          var sizeLabel = el("div", "ml-next-size-k");
+          sizeLabel.textContent = s[def[3]];
+          var ctl = makeRangeControl(def[0], def[1], def[2], 5, s[def[3]], function (v) { return v + "%"; }, syncNative);
+          row.appendChild(sizeLabel);
+          row.appendChild(ctl.node);
+          sizeBox.appendChild(row);
+        });
+      }
       var sw = el("button", "ml-switch", {
         type: "button", role: "switch",
         "aria-checked": isOn ? "true" : "false",
@@ -1480,6 +1583,7 @@
           : state.settings[item.key] === false;
         state.settings[item.key] = next;
         sw.setAttribute("aria-checked", next ? "true" : "false");
+        if (sizeBox) { sizeBox.hidden = !next; }
         setSetting(item.key, next, false);
       });
       wrap.appendChild(sw);
@@ -1493,6 +1597,7 @@
         wrap.appendChild(reset);
       }
       box.appendChild(k); box.appendChild(wrap);
+      if (sizeBox) { box.appendChild(sizeBox); }
       pane.appendChild(box);
     });
   }
@@ -1776,81 +1881,9 @@
     pane.appendChild(colorHint);
 
     function rangeControl(key, min, max, step, label, format) {
-      var wrap = el("div", "ml-scale");
-      var slider = el("div", "ml-slider", {
-        role: "slider", tabindex: "0", "data-key": key,
-        "aria-valuemin": String(min), "aria-valuemax": String(max),
-        "aria-valuenow": String(state.settings[key]),
-        "aria-valuetext": format(state.settings[key]),
-        "aria-label": label
-      });
-      var track = el("div", "ml-track");
-      var fill = el("div", "ml-fill");
-      var thumb = el("div", "ml-thumb");
-      track.appendChild(fill);
-      track.appendChild(thumb);
-      slider.appendChild(track);
-      var out = el("output", "ml-range-out");
-      out.textContent = format(state.settings[key]);
-
-      function paint() {
-        var v = state.settings[key];
-        var pct = (v - min) / (max - min) * 100;
-        fill.style.width = pct + "%";
-        thumb.style.left = pct + "%";
-        slider.setAttribute("aria-valuenow", String(v));
-        slider.setAttribute("aria-valuetext", format(v));
-        out.textContent = format(v);
-      }
-
-      function setValue(v, persist) {
-        var next = Math.max(min, Math.min(max, Math.round(v / step) * step));
-        if (next === state.settings[key]) { paint(); return; }
-        state.settings[key] = next;
-        paint();
-        applySettings();
-        if (persist) { saveSettings(); }
-      }
-
-      function valueFromX(clientX) {
-        var r = track.getBoundingClientRect();
-        var p = r.width ? (clientX - r.left) / r.width : 0;
-        return min + Math.max(0, Math.min(1, p)) * (max - min);
-      }
-
-      slider.addEventListener("pointerdown", function (ev) {
-        ev.preventDefault();
-        slider.focus();
-        setValue(valueFromX(ev.clientX), false);
-        var move = function (e) { setValue(valueFromX(e.clientX), false); };
-        var end = function () {
-          doc.removeEventListener("pointermove", move);
-          doc.removeEventListener("pointerup", end);
-          doc.removeEventListener("pointercancel", end);
-          saveSettings();
-        };
-        doc.addEventListener("pointermove", move);
-        doc.addEventListener("pointerup", end);
-        doc.addEventListener("pointercancel", end);
-      });
-
-      slider.addEventListener("keydown", function (ev) {
-        var kstep = ev.shiftKey ? Math.max(step, 10) : step;
-        if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { setValue(state.settings[key] + kstep, true); ev.preventDefault(); }
-        else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { setValue(state.settings[key] - kstep, true); ev.preventDefault(); }
-        else if (ev.key === "Home") { setValue(min, true); ev.preventDefault(); }
-        else if (ev.key === "End") { setValue(max, true); ev.preventDefault(); }
-      });
-
-      paint();
-      wrap.appendChild(slider);
-      wrap.appendChild(out);
-      pane.appendChild(field(label, wrap));
-
-      return {
-        set: function (v) { setValue(v, true); },
-        refresh: paint
-      };
+      var ctl = makeRangeControl(key, min, max, step, label, format);
+      pane.appendChild(field(label, ctl.node));
+      return { set: ctl.set, refresh: ctl.refresh };
     }
 
     var scaleCtl = rangeControl("scale", 80, 140, 5, s["settings.scale"], function (v) { return v + "%"; });

@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "2.0.4");
+  assert.equal(boot.version, "2.0.5");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -812,8 +812,10 @@ test("体积预算：UI 包源码应远小于 1MB", () => {
        2.0.1：作弊面板转化页修复（grid 节卡、动作竖线保留、numberStepper
        字号/对比度/左分隔线恢复），CRLF 增至约 327.6KB；上调到 330KB，仍远低于 1MB。
        2.0.4：选项加成提示卡、战斗继续主按钮/悬浮拖动与移动端面板兜底，
-       CRLF 增至约 335KB；上调到 336KB，仍远低于 1MB。 */
-    assert.ok(size < 336 * 1024, f + " 过大: " + size);
+       CRLF 增至约 335KB；上调到 336KB，仍远低于 1MB。
+       2.0.5：悬浮继续按钮默认收紧宽度并加宽高滑杆，CRLF 小幅增长；
+       上调到 340KB，仍远低于 1MB。 */
+    assert.ok(size < 340 * 1024, f + " 过大: " + size);
   }
   assert.ok(core.length > 1000 && index.length > 1000 && native.length > 1000);
 });

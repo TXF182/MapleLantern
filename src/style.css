@@ -1203,6 +1203,32 @@
   line-height: 1.4;
 }
 #ml-root .ml-field--opt .ml-switch-wrap { flex: 0 0 auto; gap: 6px; }
+/* 悬浮继续开关置顶，展开宽度/高度滑杆；隐藏时不占位。 */
+#ml-root .ml-field--float { flex-wrap: wrap; }
+#ml-root .ml-next-size {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 4px;
+}
+#ml-root .ml-next-size[hidden] { display: none; }
+#ml-root .ml-next-size-hint {
+  margin: 0 0 2px;
+  color: var(--ml-faint);
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  line-height: 1.4;
+}
+#ml-root .ml-next-size-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#ml-root .ml-next-size-k {
+  flex: 0 0 auto;
+  min-width: 56px;
+  color: var(--ml-muted);
+  font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  letter-spacing: .05em;
+}
+#ml-root .ml-next-size-row > .ml-scale { flex: 1 1 auto; min-width: 0; gap: 10px; }
 #ml-root .ml-field-k { font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-muted); letter-spacing: .1em; }
 #ml-root .ml-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 #ml-root .ml-seg--themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -1070,3 +1070,19 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 | 5 | 布景地点胶囊在 `(pointer: coarse),(hover:none)` 被 44px 规则撑大；独立外观移动端视口被算宽时走桌面浮窗 `bottom:92px` | `deco.css` 胶囊改 30px/×20px + `::after inset:-10px` 透明触控外扩；`computeSheet` 补 `screen.width<=600` 与粗指针回退，`style.css` `@media(max-width:600px)` 强制面板贴底 88% |
 
 **验证**：`tests/native-204.test.js` 8 条（选项加成/拆组、战斗竖线/选中、继续按钮、拖动/记忆/误触、开关与复位、抽屉回退、CSS 契约）；真实 Chromium 390×844 量测：选项组 342×74、加成一排 21px；长动作名难度列单行 46×18；悬浮继续按钮 220×52 固定右下，拖动位移与指针一致、重渲染恢复位置；窄屏兜底 `bottom:0`、高 742.72px；触屏胶囊 30px、× 20px。全量 **542/542 PASS**，版本门禁 2.0.4 通过；图库保持 1.9.11，不发布 Release。
+
+## 22. 2.0.5 悬浮继续按钮尺寸与开关置顶（2026-12-20）
+
+**现象**：战斗页悬浮的「(1) 继续」按钮被 `min-width: min(220px, 62vw)` 拉成长条；「战斗继续按钮可拖动」开关埋在开关页后面，且不能调大小。
+
+**改动**：
+
+| # | 点 | 说明 |
+|---|---|---|
+| 1 | 开关置顶 | `renderSwitches` 首项改为 `optFloatNext`；其下嵌 `.ml-next-size[data-next-size="1"]`，开关关闭时整块隐藏（`hidden`），打开才展开尺寸滑杆 |
+| 2 | 尺寸可调 | 新增 `nextWidth`（100–240，步进 5）与 `nextHeight`（100–200，步进 5），`sanitizeSettings` 夹紧、5% 吸附；100% 即原尺寸，低于 100 回夹到 100 |
+| 3 | 默认收紧 | 悬浮继续最小宽度从 `min(220px,62vw)` 改为 `calc(6.5em * var(--ml-next-w,1))`，高度 `calc((30px + 22px * var(--mlc-font-scale,1)) * var(--ml-next-h,1))`；`applySettings` 把比例写到根节点 `--ml-next-w/--ml-next-h`，滑杆提交时 `syncNative()` 重新钳制拖动位置 |
+| 4 | 滑杆复用 | `render.js` 抽出 `makeRangeControl`，设置页与其上尺寸区共用；拖动即时写变量、松手/键盘/预设提交落盘 |
+| 5 | 测试/文档 | 新增 `tests/native-205.test.js` 2 条；版本六源与 README/矩阵/图谱/上游矩阵同步到 2.0.5；图库保持 1.9.11 不升版 |
+
+**验证**：`node tools/version-check.js` PASS 2.0.5；全量 `node tools/run-tests.js` **544/544 PASS**（43 文件）。真实 Chromium 390×844 探针（`/usr/local/bin/chromium`）：默认悬浮按钮 **97.5×52**（原 220×52），150%/150% → **146.25×78**，240%/200% → **234×104**，`pageerror` 0。确定性 Python 重建 `dist/MapleLantern-2.0.5.mod.zip` **21 条目 / 324,132 B / sha256 `3fc706f59085c8b974e8fe02eab0dc40a1b03594bada06526d645c7b768041e2`**（双次构建哈希一致、逐条目回读全等），`dist/SHA256.txt` 顶部已更新；不发布 Release。

@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.0.4";
+  var VERSION = "2.0.5";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -181,8 +181,9 @@
       "opt.options": "正文选项卡片", "opt.optionsHint": "整行卡片、图标分组与按压反馈；关闭回原版文字链接",
       "opt.sidebar": "侧栏按钮卡片", "opt.sidebarHint": "两列卡片与紧凑字号；关闭回原版纵向按钮",
       "opt.overlay": "原生弹层/属性卡", "opt.overlayHint": "圆角、留白、滚动、关闭按钮与属性页卡片；关闭回原版弹层与属性页",
-      "opt.floatNext": "战斗继续按钮可拖动", "opt.floatNextHint": "开启后战斗页的「继续」悬浮可拖动并记住位置；关闭保持固定整行主按钮",
+      "opt.floatNext": "战斗继续按钮可拖动", "opt.floatNextHint": "开启后战斗页的「继续」悬浮可拖动并记住位置；下方可调宽高，关闭保持固定整行主按钮",
       "next.resetPos": "复位位置",
+      "next.width": "按钮宽度", "next.height": "按钮高度", "next.sizeHint": "100% 为原尺寸，最小只能到原尺寸，可往上调大",
       "native.entry": "灯台",
       "native.entryHint": "打开灯台面板",
       "shop.filters": "筛选", "shop.options": "选项", "shop.legend": "图例",
@@ -285,8 +286,9 @@
       "opt.options": "Passage option cards", "opt.optionsHint": "Full-row cards, icon grouping and press feedback; off restores text links",
       "opt.sidebar": "Sidebar button cards", "opt.sidebarHint": "Two-column cards and compact labels; off restores vertical buttons",
       "opt.overlay": "Overlay / attribute cards", "opt.overlayHint": "Radius, padding, scrolling, close button and attribute cards; off restores the native overlay and attribute page",
-      "opt.floatNext": "Draggable combat Continue", "opt.floatNextHint": "The combat Continue button floats and remembers where you drag it; off keeps a fixed full-row primary button",
+      "opt.floatNext": "Draggable combat Continue", "opt.floatNextHint": "The combat Continue button floats and remembers where you drag it; adjust width and height below; off keeps a fixed full-row primary button",
       "next.resetPos": "Reset position",
+      "next.width": "Button width", "next.height": "Button height", "next.sizeHint": "100% is the original size (minimum); enlarge as needed",
       "native.entry": "Lantern",
       "native.entryHint": "Open the Lantern panel",
       "shop.filters": "Filters", "shop.options": "Options", "shop.legend": "Legend",
@@ -349,7 +351,9 @@
     optOptions: true,
     optSidebar: true,
     optOverlay: true,
-    optFloatNext: false
+    optFloatNext: false,
+    nextWidth: 100,
+    nextHeight: 100
   });
 
   function isObj(x) { return !!x && typeof x === "object"; }
@@ -376,7 +380,8 @@
       optRailSkin: DEFAULTS.optRailSkin, optRailPct: DEFAULTS.optRailPct,
       optMeterSkin: DEFAULTS.optMeterSkin, optMeterValue: DEFAULTS.optMeterValue,
       optOptions: DEFAULTS.optOptions, optSidebar: DEFAULTS.optSidebar,
-      optOverlay: DEFAULTS.optOverlay, optFloatNext: DEFAULTS.optFloatNext
+      optOverlay: DEFAULTS.optOverlay, optFloatNext: DEFAULTS.optFloatNext,
+      nextWidth: DEFAULTS.nextWidth, nextHeight: DEFAULTS.nextHeight
     };
     var repaired = false;
     if (!isObj(raw)) { return { value: out, repaired: true, migrated: false, empty: true }; }
@@ -468,6 +473,16 @@
     if (raw.optFloatNext !== undefined) {
       out.optFloatNext = raw.optFloatNext === true;
       if (typeof raw.optFloatNext !== "boolean") { repaired = true; }
+    }
+    var nextSizeKeys = [["nextWidth", 100, 240], ["nextHeight", 100, 200]];
+    for (var ni = 0; ni < nextSizeKeys.length; ni++) {
+      var nk = nextSizeKeys[ni][0];
+      if (raw[nk] === undefined) { continue; }
+      var nv = num(raw[nk]);
+      if (nv === null) { repaired = true; continue; }
+      var ns = Math.round(clamp(nv, nextSizeKeys[ni][1], nextSizeKeys[ni][2]) / 5) * 5;
+      if (ns !== nv) { repaired = true; }
+      out[nk] = ns;
     }
 
     return { value: out, repaired: repaired, migrated: raw.v !== 1, empty: false };

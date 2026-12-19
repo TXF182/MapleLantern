@@ -1,8 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-20 / 版本 **2.0.4**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-20 / 版本 **2.0.5**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **2.0.5 增量**：`renderSwitches` 把 `optFloatNext` 移到开关页首项，开启后在紧邻尺寸区用公共 `makeRangeControl` 渲染宽度（`nextWidth` 100–240%）/高度（`nextHeight` 100–200%）滑杆；`applySettings` 把比例写到根节点 `--ml-next-w/--ml-next-h`；`maplelantern-native.css` 悬浮继续默认最小宽度由 220px 收紧为 `6.5em`（约 97.5px），宽高分别随比例变量放大；`core.js` `DEFAULTS`/`sanitizeSettings` 新增两字段（最小 100%，5% 步进）；新增 `tests/native-205.test.js` 2 条，全量 **544/544 PASS**。
 > **2.0.4 增量**：`maplelantern-native.js` 新增 `packOptionEffects/collectOptionEffects/unpackOptions` 加成提示收养（需以 `|` 开头，跳过衣柜行）；新增 `tidyCombatLabels/syncCombatChecked/findContinueControl/markCombatNext` 与拖拽 `onNextDragStart/Move/End/onNextClickCapture`（位置存 `MapleLantern.nextPos.v1`）；`render.js` `computeSheet` 补粗指针/物理屏宽回退，开关页新增 `optFloatNext` 与复位按钮；`style.css` 窄屏面板贴底兜底，`deco.css` 胶囊紧凑；新增 `tests/native-204.test.js` 8 条，全量 **542/542 PASS**。
 > **2.0.3 增量**：页面背景层 z-index 压回原版负 z 内容之下（神殿恩典条不再被盖）；关闭「原生弹层/属性卡」只撤换皮、宿主留在 body（侧栏可点）；换页清理旧弹层宿主只留一份；弹层 id 读取统一走树序 `overlayEl`（兼容旧 jsdom）；新增 `tests/feedback-overlay-leak.test.js` 2 条，全量 **534/534 PASS**。
 > **2.0.2 增量**：七页签作弊面板排版回归原版（转化行逐行独立、动作分隔竖线保留、`numberStepper` 回到 32px 分段控件），主题显示名 青瓷→翡翠 / 星空→紫夜（标识与存档零迁移），详见 `docs/KNOWLEDGE.md` §19；全量 **531/531 PASS**。
