@@ -486,7 +486,16 @@
     var w = vp.width;
     var h = vp.height;
     var hostMobile = !!(state.host && state.host.layout === "mobile");
-    return w <= 560 || h <= 520 || (hostMobile && w <= 600);
+    if (w <= 560 || h <= 520 || (hostMobile && w <= 600)) { return true; }
+    /* 独立外观（无宿主）时若整页缩放让本地视口被算宽，手机仍应按抽屉贴底：
+       粗指针设备或物理屏宽 <= 600 也一律走抽屉，避免浮窗 bottom:92px 悬空。 */
+    var coarse = false;
+    try { coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) { coarse = false; }
+    var screenW = 0;
+    try { screenW = Number(window.screen && window.screen.width) || 0; } catch (e2) { screenW = 0; }
+    if (screenW > 0 && screenW <= 600) { return true; }
+    if (coarse && Math.min(w, h) <= 900) { return true; }
+    return false;
   }
 
   /* 第三方悬浮球：ModLoader Neo v1.0.7 的 #neo-manager-orb 固定在右下角、
@@ -1440,7 +1449,8 @@
       { key: "optMeterValue", label: s["opt.meterValue"], hint: s["opt.meterValueHint"] },
       { key: "optOptions", label: s["opt.options"], hint: s["opt.optionsHint"] },
       { key: "optSidebar", label: s["opt.sidebar"], hint: s["opt.sidebarHint"] },
-      { key: "optOverlay", label: s["opt.overlay"], hint: s["opt.overlayHint"] }
+      { key: "optOverlay", label: s["opt.overlay"], hint: s["opt.overlayHint"] },
+      { key: "optFloatNext", label: s["opt.floatNext"], hint: s["opt.floatNextHint"], defaultOn: false }
     ];
 
     items.forEach(function (item) {
@@ -1455,19 +1465,33 @@
       k.appendChild(hint);
       var wrap = el("div", "ml-switch-wrap");
       ui(wrap, "row", "normal");
+      var isOn = item.defaultOn === false
+        ? state.settings[item.key] === true
+        : state.settings[item.key] !== false;
       var sw = el("button", "ml-switch", {
         type: "button", role: "switch",
-        "aria-checked": state.settings[item.key] === false ? "false" : "true",
+        "aria-checked": isOn ? "true" : "false",
         "aria-label": item.label
       });
       sw.appendChild(el("span", "ml-knob", { "aria-hidden": "true" }));
       sw.addEventListener("click", function () {
-        var next = state.settings[item.key] === false;
+        var next = item.defaultOn === false
+          ? state.settings[item.key] !== true
+          : state.settings[item.key] === false;
         state.settings[item.key] = next;
         sw.setAttribute("aria-checked", next ? "true" : "false");
         setSetting(item.key, next, false);
       });
       wrap.appendChild(sw);
+      if (item.defaultOn === false) {
+        var reset = el("button", "ml-btn ml-btn-sm ml-next-reset", { type: "button" });
+        reset.textContent = s["next.resetPos"];
+        reset.addEventListener("click", function () {
+          try { window.localStorage.removeItem("MapleLantern.nextPos.v1"); } catch (e) {}
+          syncNative();
+        });
+        wrap.appendChild(reset);
+      }
       box.appendChild(k); box.appendChild(wrap);
       pane.appendChild(box);
     });

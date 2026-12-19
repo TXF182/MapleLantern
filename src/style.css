@@ -1202,7 +1202,7 @@
   font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
   line-height: 1.4;
 }
-#ml-root .ml-field--opt .ml-switch-wrap { flex: 0 0 auto; }
+#ml-root .ml-field--opt .ml-switch-wrap { flex: 0 0 auto; gap: 6px; }
 #ml-root .ml-field-k { font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-muted); letter-spacing: .1em; }
 #ml-root .ml-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 #ml-root .ml-seg--themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1658,6 +1658,26 @@
    安全区由 --ml-safe-b 继续叠加。 */
 #ml-root[data-sheet="1"] .ml-body { padding-bottom: calc(10px + var(--ml-safe-b)); }
 #ml-root[data-sheet="1"] .ml-foot { padding-bottom: calc(10px + var(--ml-safe-b)); }
+
+/* 独立外观等非宿主场景：缩放后本地视口可能被误判成桌面浮窗，
+   bottom:92px + 620px 高度会把面板抬离屏幕底部留一大块空区。
+   窄屏一律贴底、按 88% 视口拉高，不再悬空。 */
+@media (max-width: 600px) {
+  #ml-root .ml-panel {
+    left: max(var(--ml-safe-l), 8px) !important;
+    right: max(var(--ml-safe-r), 8px) !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: 88vh !important;
+    max-height: 88dvh !important;
+    max-height: calc(var(--ml-vh, 100vh) * .88) !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-bottom: 0 !important;
+  }
+}
 
 /* 抽屉打开时球被盖住：先让位，关闭后回来 */
 #ml-root[data-sheet="1"][data-open="1"] .ml-orb { opacity: 0; pointer-events: none; transform: scale(.92); }

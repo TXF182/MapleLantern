@@ -51,6 +51,10 @@
     ceStyleHome: null,
     ceGuardBound: false,
     ceCloseTimer: null,
+    nextTarget: null,
+    nextDrag: null,
+    nextSuppressEl: null,
+    nextSuppressUntil: 0,
     perf: { applies: 0, sweeps: 0, ceNorm: 0, packs: 0, writes: 0, writesSaved: 0 }
   };
 
@@ -800,6 +804,7 @@
       if (radio) { setAttr(label, "data-ml-radio-row", "1"); }
     }
     markRadioGroups(root);
+    tidyCombatLabels(root);
   }
 
   /* 角色创建的单选组结构很杂：
@@ -1015,6 +1020,247 @@
       buckets[idx].labels.push(labels[i]);
     }
     return buckets.length ? buckets : null;
+  }
+
+  /* ---- 0.5.13.8 战斗页细节：动作名尾孤立「|」、单选选中态、继续按钮 ----
+     动作难度片段在无线电模式下会追加「 |\xa0」；stripRadioChrome 不进 label，
+     竖线就挂在每张动作卡尾部。这里只清文本节点首尾的竖线，难度文字原样保留。 */
+  function tidyCombatLabels(root) {
+    var labels = root.querySelectorAll("#listContainer label[data-ml-radio-row=\"1\"]");
+    for (var i = 0; i < labels.length; i++) {
+      var label = labels[i];
+      var walker = doc.createTreeWalker(label, 4, null);
+      var texts = [];
+      while (walker.nextNode()) { texts.push(walker.currentNode); }
+      for (var j = 0; j < texts.length; j++) {
+        var node = texts[j];
+        var parent = node.parentElement;
+        if (parent && parent.closest && parent.closest("mouse, .tooltip, .small-description, script, style")) { continue; }
+        var raw = node.nodeValue || "";
+        if (!raw.trim()) { continue; }
+        if (/^[\s|\u00a0]+$/.test(raw) && raw.indexOf("|") >= 0) {
+          node.nodeValue = "";
+          continue;
+        }
+        var clean = raw.replace(/[\s\u00a0]*\|[\s\u00a0]*$/g, "").replace(/^[\s\u00a0]*\|[\s\u00a0]*/g, "");
+        if (clean !== raw) { node.nodeValue = clean; }
+      }
+    }
+    syncCombatChecked(root);
+  }
+
+  function syncCombatChecked(root) {
+    if (!root || !root.querySelectorAll) { return; }
+    var labels = root.querySelectorAll("#listContainer label[data-ml-radio-row=\"1\"]");
+    for (var i = 0; i < labels.length; i++) {
+      var input = labels[i].querySelector('input[type="radio"]');
+      setAttr(labels[i], "data-ml-radio-checked", input && input.checked ? "1" : null);
+    }
+  }
+
+  function onRadioChange(e) {
+    var t = e && e.target;
+    if (!t || !t.closest) { return; }
+    var label = t.closest('#listContainer label[data-ml-radio-row="1"]');
+    if (!label) { return; }
+    /* 同名 radio 是互斥组：改选另一项时旧 label 的选中态要一起清掉。 */
+    var scope = t.closest("#listContainer") || label.parentNode;
+    syncCombatChecked(scope);
+  }
+
+  var NEXT_POS_KEY = "MapleLantern.nextPos.v1";
+  function readNextPos() {
+    try {
+      var raw = window.localStorage.getItem(NEXT_POS_KEY);
+      if (!raw) { return null; }
+      var p = JSON.parse(raw);
+      if (p && isFinite(p.x) && isFinite(p.y)) { return { x: Number(p.x), y: Number(p.y) }; }
+    } catch (e) { /* 存储不可用时退回默认落点 */ }
+    return null;
+  }
+  function writeNextPos(pos) {
+    try {
+      if (pos) { window.localStorage.setItem(NEXT_POS_KEY, JSON.stringify(pos)); }
+      else { window.localStorage.removeItem(NEXT_POS_KEY); }
+    } catch (e) { /* 只读存储时本次拖动仍生效 */ }
+  }
+  function isContinueLabel(el) {
+    if (!el) { return false; }
+    var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+    t = t.replace(/^\(\d+\)\s*/, "").replace(/^\[\d+\]\s*/, "").replace(/^\d+[.、:：]\s*/, "");
+    return /^(继续|繼續|continue|next|下一步)$/i.test(t);
+  }
+  function usableNext(el) {
+    if (!el || el.disabled) { return false; }
+    if (el.closest && el.closest("#ml-root, #listContainer, #customOverlayContainer, #customOverlay")) { return false; }
+    try {
+      if (el.classList && el.classList.contains("hidden")) { return false; }
+    } catch (e) { /* 无 classList 时按普通节点判 */ }
+    return true;
+  }
+  function findContinueControl() {
+    if (!doc.querySelector("#listContainer, #replaceAction")) { return null; }
+    var preferred = doc.querySelectorAll("#next a, #next button, a#next, button#next, span#next > a, span#next > button");
+    for (var i = 0; i < preferred.length; i++) {
+      var node = preferred[i];
+      if (usableNext(node) && (isContinueLabel(node) || node.id === "next")) { return node; }
+    }
+    var list = doc.getElementById("listContainer");
+    var scope = list && list.closest ? (list.closest(".passage") || doc) : doc;
+    var els = scope.querySelectorAll("a, button, [role=\"button\"]");
+    for (var j = 0; j < els.length; j++) {
+      if (usableNext(els[j]) && isContinueLabel(els[j])) { return els[j]; }
+    }
+    var all = doc.querySelectorAll("button, a, [role=\"button\"]");
+    for (var k = 0; k < all.length; k++) {
+      if (usableNext(all[k]) && isContinueLabel(all[k])) { return all[k]; }
+    }
+    return null;
+  }
+  function clearCombatNextMarks(keep) {
+    var marked = doc.querySelectorAll("[data-ml-combat-next], [data-ml-combat-next-wrap]");
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      if (el === keep) { continue; }
+      el.removeAttribute("data-ml-combat-next");
+      el.removeAttribute("data-ml-combat-next-wrap");
+      el.removeAttribute("data-ml-next-float");
+      el.removeAttribute("data-ml-next-dragging");
+      if (el.style && el.style.removeProperty) {
+        el.style.removeProperty("--ml-next-x");
+        el.style.removeProperty("--ml-next-y");
+        el.style.removeProperty("--ml-next-r");
+        el.style.removeProperty("--ml-next-b");
+      }
+    }
+  }
+  function onlyInteractiveChild(parent, el) {
+    if (!parent || !parent.children) { return false; }
+    var n = 0;
+    for (var i = 0; i < parent.children.length; i++) {
+      var c = parent.children[i];
+      if (c === el || (c.contains && c.contains(el))) { n++; continue; }
+      if (c.tagName === "A" || c.tagName === "BUTTON" || c.getAttribute("role") === "button") { return false; }
+      if ((c.textContent || "").trim()) { return false; }
+    }
+    return n === 1;
+  }
+  function markCombatNext() {
+    var target = findContinueControl();
+    if (!target) {
+      clearCombatNextMarks(null);
+      state.nextTarget = null;
+      return;
+    }
+    clearCombatNextMarks(target);
+    state.nextTarget = target;
+    setAttr(target, "data-ml-combat-next", "1");
+    var parent = target.parentElement;
+    if (parent && parent !== doc.body && (parent.id === "next" || onlyInteractiveChild(parent, target))) {
+      setAttr(parent, "data-ml-combat-next-wrap", "1");
+    }
+    var floatOn = !!(state.settings && state.settings.optFloatNext === true);
+    if (!floatOn) {
+      target.removeAttribute("data-ml-next-float");
+      target.removeAttribute("data-ml-next-dragging");
+      if (target.style && target.style.removeProperty) {
+        target.style.removeProperty("--ml-next-x");
+        target.style.removeProperty("--ml-next-y");
+        target.style.removeProperty("--ml-next-r");
+        target.style.removeProperty("--ml-next-b");
+      }
+      return;
+    }
+    setAttr(target, "data-ml-next-float", "1");
+    var pos = readNextPos();
+    if (pos) {
+      var vp = C.viewportSize ? C.viewportSize(doc) : { width: window.innerWidth || 1024, height: window.innerHeight || 768 };
+      var w = target.offsetWidth || 190;
+      var h = target.offsetHeight || 48;
+      var maxX = Math.max(4, vp.width - w - 4);
+      var maxY = Math.max(4, vp.height - h - 4);
+      var x = Math.max(4, Math.min(maxX, pos.x));
+      var y = Math.max(4, Math.min(maxY, pos.y));
+      target.style.setProperty("--ml-next-x", Math.round(x) + "px");
+      target.style.setProperty("--ml-next-y", Math.round(y) + "px");
+      target.style.setProperty("--ml-next-r", "auto");
+      target.style.setProperty("--ml-next-b", "auto");
+    } else if (target.style && target.style.removeProperty) {
+      target.style.removeProperty("--ml-next-x");
+      target.style.removeProperty("--ml-next-y");
+      target.style.removeProperty("--ml-next-r");
+      target.style.removeProperty("--ml-next-b");
+    }
+  }
+
+  function nextPoint(ev) {
+    if (ev && ev.touches && ev.touches.length) { return { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; }
+    if (ev && ev.clientX !== undefined) { return { x: ev.clientX, y: ev.clientY }; }
+    return null;
+  }
+  function onNextDragStart(ev) {
+    var el = ev && ev.target && ev.target.closest ? ev.target.closest('[data-ml-next-float="1"]') : null;
+    if (!el || el.getAttribute("data-ml-combat-next") !== "1") { return; }
+    if (ev.type === "mousedown" && ev.button !== 0 && ev.button !== undefined) { return; }
+    var p = nextPoint(ev);
+    if (!p) { return; }
+    var vp = C.viewportSize ? C.viewportSize(doc) : { width: window.innerWidth || 1024, height: window.innerHeight || 768, zoom: 1 };
+    var rect = null;
+    try { rect = el.getBoundingClientRect(); } catch (e) { rect = null; }
+    var z = vp.zoom || 1;
+    /* getBoundingClientRect 是乘过 body zoom 的视觉坐标；位置存储与
+       fixed 的 --ml-next-x/y 走本地像素，先除 zoom 再参与拖动计算。 */
+    var w = ((rect && rect.width) || el.offsetWidth || 190) / z;
+    var h = ((rect && rect.height) || el.offsetHeight || 48) / z;
+    var savedX = parseFloat(el.style.getPropertyValue("--ml-next-x"));
+    var savedY = parseFloat(el.style.getPropertyValue("--ml-next-y"));
+    var left = isFinite(savedX) ? savedX : ((rect && rect.width) ? rect.left / z : vp.width - w - 14);
+    var top = isFinite(savedY) ? savedY : ((rect && rect.height) ? rect.top / z : vp.height - h - 96);
+    state.nextDrag = {
+      el: el, pointerId: ev.pointerId, sx: p.x, sy: p.y,
+      left: left, top: top, w: w, h: h,
+      zoom: z, vw: vp.width, vh: vp.height, moved: false
+    };
+    el.setAttribute("data-ml-next-dragging", "1");
+  }
+  function onNextDragMove(ev) {
+    var d = state.nextDrag;
+    if (!d) { return; }
+    if (d.pointerId !== undefined && ev.pointerId !== undefined && ev.pointerId !== d.pointerId) { return; }
+    var p = nextPoint(ev);
+    if (!p) { return; }
+    var dx = (p.x - d.sx) / d.zoom;
+    var dy = (p.y - d.sy) / d.zoom;
+    if (!d.moved && Math.sqrt(dx * dx + dy * dy) < 10) { return; }
+    d.moved = true;
+    var x = Math.max(4, Math.min(Math.max(4, d.vw - d.w - 4), d.left + dx));
+    var y = Math.max(4, Math.min(Math.max(4, d.vh - d.h - 4), d.top + dy));
+    d.x = x; d.y = y;
+    d.el.style.setProperty("--ml-next-x", Math.round(x) + "px");
+    d.el.style.setProperty("--ml-next-y", Math.round(y) + "px");
+    d.el.style.setProperty("--ml-next-r", "auto");
+    d.el.style.setProperty("--ml-next-b", "auto");
+    if (ev.cancelable && ev.type === "touchmove") { try { ev.preventDefault(); } catch (e) { /* 忽略 */ } }
+  }
+  function onNextDragEnd() {
+    var d = state.nextDrag;
+    if (!d) { return; }
+    state.nextDrag = null;
+    d.el.removeAttribute("data-ml-next-dragging");
+    if (d.moved) {
+      state.nextSuppressEl = d.el;
+      state.nextSuppressUntil = Date.now() + 450;
+      if (d.x !== undefined) { writeNextPos({ x: Math.round(d.x), y: Math.round(d.y) }); }
+    }
+  }
+  function onNextClickCapture(ev) {
+    if (!state.nextSuppressEl || Date.now() > state.nextSuppressUntil) { return; }
+    var t = ev && ev.target;
+    if (t && t.closest && t.closest('[data-ml-combat-next="1"]') === state.nextSuppressEl) {
+      ev.preventDefault();
+      if (ev.stopImmediatePropagation) { ev.stopImmediatePropagation(); }
+      ev.stopPropagation();
+    }
   }
 
   /* 角色创建顶部的模式按钮：窄屏固定两列，避免不同宽度下自动排成三列。 */
@@ -1823,6 +2069,144 @@
       adoptOrphanIcons(passage, memo);
       attachStrayIcons(passage, memo);
       tidyGroupGaps(passage);
+      packOptionEffects(passage, blocked);
+    }
+  }
+
+  /* DoL 选项后面的属性/好感/露出癖提示（<<note>>、<<ltrauma>>、<<glove>> 等）
+     是链接之后的兄弟文本与彩色 span（形如「 | <span class="pink">露出癖 5</span>」）。
+     灯台把链接做成卡片后它们仍留在卡外，看起来像选项之间飘着的孤立字。
+     这里把紧跟选项、由「|」引导的整段提示收进同张卡片底部；遇到正文或下一个选项立即收手。 */
+  var EFFECT_COLOR_RE = /(^|\s)(red|green|teal|blue|pink|purple|gold|orange|yellow|white|grey|gray)(\s|$)/;
+  function isEffectSpan(node) {
+    if (!node || node.nodeType !== 1) { return false; }
+    if (!/^(SPAN|B|EM|STRONG|FONT|SMALL)$/.test(node.tagName)) { return false; }
+    if (node.querySelector && node.querySelector("a, button, input, img, div, p, ul, ol, table, label")) { return false; }
+    var txt = (node.textContent || "").replace(/\s+/g, " ").trim();
+    return !!txt && txt.length <= 120;
+  }
+  function isEffectPipeText(node) {
+    var v = node && node.nodeType === 3 ? (node.nodeValue || "") : "";
+    return /\|/.test(v) && /^[\s|\u00a0]+$/.test(v);
+  }
+  function beginsOptionEffect(node) {
+    if (!node) { return false; }
+    if (node.nodeType === 3) {
+      var v = node.nodeValue || "";
+      if (!v.trim()) { return false; }
+      return /^\s*\|/.test(v) || isEffectPipeText(node);
+    }
+    /* 加成段一定以「|」开头（statChange / 露出癖等宏都先输出 " | "），
+       不能让没有竖线的普通彩色标签把后面的正文误吞进选项卡。 */
+    return false;
+  }
+  function collectOptionEffects(start) {
+    var items = [];
+    var cur = start;
+    var hasToken = false;
+    var started = false;
+    while (cur) {
+      if (cur.nodeType === 3) {
+        var raw = cur.nodeValue || "";
+        if (!raw.trim()) { cur = cur.nextSibling; continue; }
+        if (isEffectPipeText(cur)) {
+          started = true;
+          items.push({ node: cur, kind: "sep" });
+          cur = cur.nextSibling;
+          continue;
+        }
+        if (/^\s*\|/.test(raw)) {
+          started = true;
+          var body = raw.replace(/^\s*\|+/, "").trim();
+          if (body) {
+            items.push({ node: cur, kind: "text", text: body });
+            hasToken = true;
+          } else {
+            items.push({ node: cur, kind: "sep" });
+          }
+          cur = cur.nextSibling;
+          continue;
+        }
+        break;
+      }
+      if (cur.nodeType === 1 && cur.tagName === "BR") {
+        var nx = cur.nextSibling;
+        while (nx && nx.nodeType === 3 && !(nx.nodeValue || "").trim()) { nx = nx.nextSibling; }
+        if (nx && beginsOptionEffect(nx)) { cur = cur.nextSibling; continue; }
+        break;
+      }
+      if (isEffectSpan(cur)) {
+        if (!started) { break; }
+        var last = items.length ? items[items.length - 1] : null;
+        var afterPipe = !!(last && last.kind === "sep");
+        var colored = EFFECT_COLOR_RE.test((cur.className || "").toString());
+        if (afterPipe || colored) {
+          items.push({ node: cur, kind: "span" });
+          hasToken = true;
+          cur = cur.nextSibling;
+          continue;
+        }
+        break;
+      }
+      break;
+    }
+    if (!hasToken) { return null; }
+    return items;
+  }
+  function packOptionEffects(passage, blocked) {
+    function frozen(node) {
+      if (!blocked || !node) { return false; }
+      return node === blocked || !!(blocked.contains && blocked.contains(node));
+    }
+    var links = passage.querySelectorAll('a[data-ml-option="1"]');
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      if (frozen(link) || inOverlayHost(link)) { continue; }
+      /* 衣柜行里的 ♀/颜色/品位标签是衣物元数据，不是选项加成提示；
+         衣柜有自己的行卡排版，不能在这里再包一层选项卡。 */
+      if (link.closest && link.closest(".wardrobeItem, #wardrobeList, #clothes-list, #wardrobes")) { continue; }
+      var group = link.closest ? link.closest(".ml-option-group") : null;
+      if (group) {
+        if (group.querySelector('[data-ml-option-effects="1"]')) { continue; }
+        if (frozen(group)) { continue; }
+      }
+      var anchor = group || link;
+      var items = collectOptionEffects(anchor.nextSibling);
+      if (!items) { continue; }
+      var box = doc.createElement("span");
+      box.className = "ml-option-effects";
+      box.setAttribute("data-ml-option-effects", "1");
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k];
+        if (it.kind === "sep") {
+          if (it.node.parentNode) { it.node.parentNode.removeChild(it.node); }
+          continue;
+        }
+        if (it.kind === "span") {
+          box.appendChild(it.node);
+          continue;
+        }
+        var txt = doc.createElement("span");
+        txt.className = "ml-option-effect-text";
+        txt.textContent = it.text;
+        box.appendChild(txt);
+        if (it.node.parentNode) { it.node.parentNode.removeChild(it.node); }
+      }
+      if (!box.firstChild) {
+        if (box.parentNode) { box.parentNode.removeChild(box); }
+        continue;
+      }
+      if (group) {
+        group.appendChild(box);
+      } else {
+        var wrap = doc.createElement("div");
+        wrap.className = "ml-option-group ml-option-plain";
+        wrap.setAttribute("data-ml-option-group", "1");
+        wrap.setAttribute("data-ml-option-plain", "1");
+        link.parentNode.insertBefore(wrap, link);
+        wrap.appendChild(link);
+        wrap.appendChild(box);
+      }
     }
   }
 
@@ -1841,6 +2225,15 @@
           var child = group.firstChild;
           if (child.nodeType === 1 && child.getAttribute &&
               child.getAttribute("data-ml-option-icon") === "1") {
+            while (child.firstChild) {
+              if (before) { target.insertBefore(child.firstChild, before); }
+              else { target.appendChild(child.firstChild); }
+            }
+            group.removeChild(child);
+            continue;
+          }
+          if (child.nodeType === 1 && child.getAttribute &&
+              child.getAttribute("data-ml-option-effects") === "1") {
             while (child.firstChild) {
               if (before) { target.insertBefore(child.firstChild, before); }
               else { target.appendChild(child.firstChild); }
@@ -3409,6 +3802,9 @@
     unpackWardrobeSort(doc);
     setModuleAttrs(null);
     doc.documentElement.style.removeProperty("--ml-caption-top");
+    clearCombatNextMarks(null);
+    state.nextTarget = null;
+    state.nextDrag = null;
     var marked = doc.querySelectorAll("[data-ml-chip], [data-ml-stat-card], [data-ml-option], [data-ml-statmeters], [data-ml-dialog], [data-ml-overlay], [data-ml-save-empty], [data-ml-thirdparty], [data-ml-money-base]");
     for (var i = 0; i < marked.length; i++) {
       var baseMoney = marked[i].getAttribute("data-ml-money-base");
@@ -3501,6 +3897,7 @@
     markStatmeters();
     markRailMeters();
     markPassages();
+    markCombatNext();
     markOverlay();
     markSaveRows();
     if (state.settings.optSidebar === false) { restoreSidebarLabels(); } else { fitSidebarLabels(); }
@@ -3854,6 +4251,22 @@
     } catch (e) { /* 无 jQuery 时只靠原生事件 */ }
     doc.addEventListener("dol-ui-runtime-ready", schedule);
     doc.addEventListener("click", onClick, true);
+    doc.addEventListener("change", onRadioChange, true);
+    if (window.PointerEvent) {
+      doc.addEventListener("pointerdown", onNextDragStart, true);
+      doc.addEventListener("pointermove", onNextDragMove, { passive: false });
+      doc.addEventListener("pointerup", onNextDragEnd, true);
+      doc.addEventListener("pointercancel", onNextDragEnd, true);
+    } else {
+      doc.addEventListener("mousedown", onNextDragStart, true);
+      doc.addEventListener("mousemove", onNextDragMove);
+      doc.addEventListener("mouseup", onNextDragEnd, true);
+      doc.addEventListener("touchstart", onNextDragStart, { passive: true, capture: true });
+      doc.addEventListener("touchmove", onNextDragMove, { passive: false });
+      doc.addEventListener("touchend", onNextDragEnd, true);
+      doc.addEventListener("touchcancel", onNextDragEnd, true);
+    }
+    window.addEventListener("click", onNextClickCapture, true);
     window.addEventListener("resize", onResize, { passive: true });
     try {
       if (window.jQuery) { window.jQuery(doc).on(":passageend", onPassage); }
@@ -3883,6 +4296,24 @@
     } catch (e) { /* 无 jQuery */ }
     doc.removeEventListener("dol-ui-runtime-ready", schedule);
     doc.removeEventListener("click", onClick, true);
+    doc.removeEventListener("change", onRadioChange, true);
+    if (window.PointerEvent) {
+      doc.removeEventListener("pointerdown", onNextDragStart, true);
+      doc.removeEventListener("pointermove", onNextDragMove);
+      doc.removeEventListener("pointerup", onNextDragEnd, true);
+      doc.removeEventListener("pointercancel", onNextDragEnd, true);
+    } else {
+      doc.removeEventListener("mousedown", onNextDragStart, true);
+      doc.removeEventListener("mousemove", onNextDragMove);
+      doc.removeEventListener("mouseup", onNextDragEnd, true);
+      doc.removeEventListener("touchstart", onNextDragStart, true);
+      doc.removeEventListener("touchmove", onNextDragMove);
+      doc.removeEventListener("touchend", onNextDragEnd, true);
+      doc.removeEventListener("touchcancel", onNextDragEnd, true);
+    }
+    window.removeEventListener("click", onNextClickCapture, true);
+    state.nextDrag = null;
+    state.nextTarget = null;
     window.removeEventListener("resize", onResize);
     try {
       if (window.jQuery) { window.jQuery(doc).off(":passageend", onPassage); }

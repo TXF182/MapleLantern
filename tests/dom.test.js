@@ -776,7 +776,7 @@ test("按压涟漪优先用「矩形宽 ÷ 布局宽」实测缩放，兼容祖�
   assert.match(ring.getAttribute("style"), /top: 320px/, "400 / 1.25 = 320");
 });
 
-test("「开关」页：9 个原生模块独立开关，点一项只撤对应根属性", async () => {
+test("「开关」页：9 个原生模块独立开关 + 战斗继续按钮拖动开关，点一项只撤对应根属性", async () => {
   const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false } });
   const money = w.document.querySelector("#stats .true");
   money.textContent = "£1,234";
@@ -787,7 +787,11 @@ test("「开关」页：9 个原生模块独立开关，点一项只撤对应根
   w.MapleLantern.open();
   w.document.querySelector('[data-tab="switches"]').click();
   assert.equal(w.document.querySelector('[data-tab="switches"] .ml-tab-label').textContent, "开关");
-  assert.equal(w.document.querySelectorAll("#ml-panel .ml-field--opt").length, 9);
+  assert.equal(w.document.querySelectorAll("#ml-panel .ml-field--opt").length, 10);
+  const floatSwitch = w.document.querySelector('[data-opt-key="optFloatNext"] .ml-switch');
+  assert.ok(floatSwitch, "战斗继续按钮可拖动开关必须出现在开关页");
+  assert.equal(floatSwitch.getAttribute("aria-checked"), "false", "自由移动继续按钮默认关闭");
+  assert.ok(w.document.querySelector('[data-opt-key="optFloatNext"] .ml-next-reset'), "拖动开关旁要有复位位置按钮");
 
   const row = w.document.querySelector('[data-opt-key="optMoney"] .ml-switch');
   row.click();

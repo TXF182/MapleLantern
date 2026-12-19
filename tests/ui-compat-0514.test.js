@@ -38,16 +38,16 @@ function satisfiesGameRange(version) {
 
 const tick = (w, ms = 120) => new Promise((r) => w.setTimeout(r, ms));
 
-test("0.5.14 适配版本：六源同步 2.0.3，图库保持 1.9.11，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
-  assert.equal(boot.version, "2.0.3");
-  assert.match(core, /var VERSION = "2\.0\.3"/);
-  assert.match(dossier, /var VERSION = "2\.0\.3"/);
-  assert.match(deco, /var VERSION = "2\.0\.3"/);
+test("0.5.14 适配版本：六源同步 2.0.4，图库保持 1.9.11，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
+  assert.equal(boot.version, "2.0.4");
+  assert.match(core, /var VERSION = "2\.0\.4"/);
+  assert.match(dossier, /var VERSION = "2\.0\.4"/);
+  assert.match(deco, /var VERSION = "2\.0\.4"/);
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-  assert.equal(pkg.version, "2.0.3");
+  assert.equal(pkg.version, "2.0.4");
   const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));
-  assert.equal(lock.version, "2.0.3");
-  assert.equal(lock.packages[""].version, "2.0.3");
+  assert.equal(lock.version, "2.0.4");
+  assert.equal(lock.packages[""].version, "2.0.4");
   assert.equal(packBoot.version, "1.9.11", "图库包不改图只升本体，保持 1.9.11");
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");

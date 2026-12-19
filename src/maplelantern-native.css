@@ -1901,6 +1901,82 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
   background: transparent !important;
 }
 
+/* 选项加成提示：DoL 把属性/好感/露出癖提示写在选项链接后面，原先散落在卡外。
+   JS 收进 .ml-option-effects 后作为卡片底部第二行，组内横向并列、自动换行。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects {
+  grid-column: 1 / -1;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  min-width: 0;
+  margin: 0 0 calc(2px + 2px * var(--mlc-font-scale, 1));
+  padding: 0;
+  font-size: calc(11.5px * var(--mlc-font-scale, 1));
+  line-height: 1.35;
+  color: var(--mln-muted);
+  white-space: normal;
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--mln-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 4%);
+  color: var(--mln-muted);
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.green,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.teal {
+  color: var(--mln-jade);
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.red {
+  color: var(--mln-danger);
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.pink,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.purple {
+  color: var(--mln-rose);
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.blue,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.gold {
+  color: var(--mln-accent);
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.red,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.green,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.pink {
+  background: rgb(255 255 255 / 6%);
+}
+/* 无图标的纯文本选项被收进组时保持单列（不占 28px 图标列）。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch;
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] > a.link-internal,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] > a.link-internal.macro-link,
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] > a.macro-link {
+  display: flex !important;
+  align-items: center;
+  width: 100% !important;
+  min-height: calc(17px + 25px * var(--mlc-font-scale, 1)) !important;
+  margin: 0 !important;
+  padding: calc(1px + 1px * var(--mlc-font-scale, 1)) 0 !important;
+  box-sizing: border-box;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  color: var(--mln-text) !important;
+  font-size: calc(14px * var(--mlc-font-scale, 1));
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none !important;
+}
+
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.link-internal.macro-link > img,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.macro-link > img {
   width: 22px;
@@ -7064,6 +7140,101 @@ html[data-ml-native="on"] #passages .passage #listContainer [data-ml-radio-grid=
   min-height: calc(19px + 25px * var(--mlc-font-scale, 1)) !important;
   font-size: calc(13px * var(--mlc-font-scale, 1));
   overflow-wrap: anywhere;
+}
+
+/* 选项加成后的战斗动作名：允许长动作名正常换行，且只占文字列，不把难度挤成竖排。 */
+html[data-ml-native="on"] #passages .passage #listContainer [data-ml-radio-grid="1"] label[data-ml-radio-row="1"] > span:first-of-type {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-ml-native="on"] #passages .passage #listContainer [data-ml-radio-grid="1"] label[data-ml-radio-row="1"] > span:not(:first-of-type) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+html[data-ml-native="on"] #passages .passage #listContainer label[data-ml-radio-row="1"][data-ml-radio-checked="1"] {
+  border-color: var(--mln-accent) !important;
+  background: var(--mln-surface-2) !important;
+  box-shadow: inset 0 0 0 1px var(--mln-accent), 0 4px 14px -10px var(--mln-glow) !important;
+}
+
+/* 战斗页「继续」：原版是裸按钮/小方框，灯台此前没有 #next 规则。
+   JS 把命中项标成 data-ml-combat-next，整行主按钮化；旁边框架注入的
+   「自由 / 战斗菜单」不会被吞并，只在父容器独占时才整行。 */
+html[data-ml-native="on"] #passages .passage [data-ml-combat-next-wrap="1"] {
+  display: block !important;
+  width: 100% !important;
+  margin: 12px 0 4px !important;
+  text-align: center;
+}
+html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"],
+html[data-ml-native="on"] [data-ml-combat-next="1"] {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 0 100%;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  min-height: calc(31px + 21px * var(--mlc-font-scale, 1)) !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  box-sizing: border-box;
+  border: 1px solid var(--mln-accent) !important;
+  border-radius: 12px !important;
+  background: var(--mln-accent) !important;
+  color: var(--mln-bg) !important;
+  font-family: var(--mln-font);
+  font-size: calc(15px * var(--mlc-font-scale, 1)) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  box-shadow: 0 6px 18px -10px var(--mln-glow), inset 0 1px 0 rgb(255 255 255 / 28%) !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"]:active {
+  transform: scale(.985);
+  filter: brightness(1.06);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"]:hover {
+    filter: brightness(1.08);
+  }
+}
+/* 自由移动继续按钮（设置页开关 optFloatNext）：固定悬浮、可拖拽、位置记忆。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.macro-link[data-ml-option][data-ml-combat-next="1"][data-ml-next-float="1"],
+html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"][data-ml-next-float="1"],
+html[data-ml-native="on"] [data-ml-combat-next="1"][data-ml-next-float="1"] {
+  position: fixed !important;
+  left: var(--ml-next-x, auto) !important;
+  top: var(--ml-next-y, auto) !important;
+  right: var(--ml-next-r, calc(14px + var(--ml-safe-r, 0px))) !important;
+  bottom: var(--ml-next-b, calc(96px + env(safe-area-inset-bottom, 0px))) !important;
+  flex: none !important;
+  width: auto !important;
+  min-width: min(220px, 62vw) !important;
+  max-width: calc(100vw - 24px) !important;
+  min-height: calc(30px + 22px * var(--mlc-font-scale, 1)) !important;
+  margin: 0 !important;
+  padding: 8px 18px !important;
+  z-index: 88000;
+  transform: none !important;
+  cursor: grab !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 10px 26px -10px rgb(0 0 0 / 55%), 0 2px 8px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 28%) !important;
+}
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.macro-link[data-ml-option][data-ml-combat-next="1"][data-ml-next-float="1"][data-ml-next-dragging="1"],
+html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"][data-ml-next-float="1"][data-ml-next-dragging="1"],
+html[data-ml-native="on"] [data-ml-combat-next="1"][data-ml-next-float="1"][data-ml-next-dragging="1"] {
+  cursor: grabbing !important;
+  opacity: .94;
+  transform: scale(1.03) !important;
 }
 
 /* 窄屏侧栏是抽屉：展开时正文让位。原版 #story 的 margin 在 <=632px 恒为

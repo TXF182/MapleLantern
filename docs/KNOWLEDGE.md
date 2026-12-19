@@ -1056,3 +1056,17 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 
 
 **发布（2026-12-19）**：HEAD `7d23dfd`，tag `v2.0.3`；`verify.ps1` 4/4 PASS（534/534、宿主 PASS、113 文件 / `8d0a586b6665b06a` / stamp `0438d6ada3007ac06f327ef49b44f331d25c3ea8410620d692904c735686dfe9`）；`pack.ps1 -Release` 产物 `MapleLantern-2.0.3.mod.zip` **21 条目 / 321,234 B / sha256 `eece330e9d76ec731bd3391da965425f24fac98937c21ddef7ccd513274e4ad7`**。Release `v2.0.3`（id 489119744）挂双附件：主包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 2.0.2 同包）；两资产服务端 digest 与本地 SHA256 全等，主包下载回读 SHA 一致。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.3>
+
+## 21. 2.0.4 选项加成 / 战斗排版 / 继续按钮 / 移动端贴底（2026-12-20）
+
+**现象与根因**：
+
+| # | 根因 | 修法 |
+|---|---|---|
+| 1 | DoL 把属性/好感/露出癖提示以 `"\|"` + 彩色 span 写在选项链接之后（`statDisplay.statChange`），灯台把链接打包成卡后提示留在卡外 | `packOptionEffects` 只收养以「\|」开头的提示段并放进 `.ml-option-effects`；无图标选项包 `.ml-option-plain`，`unpackOptions` 对称还原；衣柜衣物元数据不参与 |
+| 2 | 战斗动作难度片段在无线电模式追加 `"\|\xa0"`，`stripRadioChrome` 不进 label；选中 radio 无独立高亮 | `tidyCombatLabels` 清 label 文本节点首尾竖线，`syncCombatChecked`/`onRadioChange` 同步互斥组选中态，难度列 nowrap、长动作名换行 |
+| 3 | 战斗「继续」来自框架按钮（如 `(1) 继续`），无 `#next` 样式 | `markCombatNext` 先 `#next` 后按去序号文本匹配继续/continue/next，标 `data-ml-combat-next` 整行主按钮 |
+| 4 | 继续按钮自由移动需求 | 设置新增 `optFloatNext`（默认 false）+ 复位按钮；`.ml-option-effects` 旁同源；拖拽 10px 阈值、视口钳制、`MapleLantern.nextPos.v1` 记忆、450ms 拖后误触屏蔽。悬浮态样式需高优先级覆盖选项卡 `width/margin`（真实 Chromium 探针发现整行 390px 问题并修复） |
+| 5 | 布景地点胶囊在 `(pointer: coarse),(hover:none)` 被 44px 规则撑大；独立外观移动端视口被算宽时走桌面浮窗 `bottom:92px` | `deco.css` 胶囊改 30px/×20px + `::after inset:-10px` 透明触控外扩；`computeSheet` 补 `screen.width<=600` 与粗指针回退，`style.css` `@media(max-width:600px)` 强制面板贴底 88% |
+
+**验证**：`tests/native-204.test.js` 8 条（选项加成/拆组、战斗竖线/选中、继续按钮、拖动/记忆/误触、开关与复位、抽屉回退、CSS 契约）；真实 Chromium 390×844 量测：选项组 342×74、加成一排 21px；长动作名难度列单行 46×18；悬浮继续按钮 220×52 固定右下，拖动位移与指针一致、重渲染恢复位置；窄屏兜底 `bottom:0`、高 742.72px；触屏胶囊 30px、× 20px。全量 **542/542 PASS**，版本门禁 2.0.4 通过；图库保持 1.9.11，不发布 Release。
