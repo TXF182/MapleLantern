@@ -2132,7 +2132,12 @@
       if (cur.nodeType === 1 && cur.tagName === "BR") {
         var nx = cur.nextSibling;
         while (nx && nx.nodeType === 3 && !(nx.nodeValue || "").trim()) { nx = nx.nextSibling; }
-        if (nx && beginsOptionEffect(nx)) { cur = cur.nextSibling; continue; }
+        if (nx && beginsOptionEffect(nx)) {
+          /* 选项与加成之间若插了换行，收进卡片时连这个 BR 一起摘掉，避免卡外留空行。 */
+          items.push({ node: cur, kind: "break" });
+          cur = cur.nextSibling;
+          continue;
+        }
         break;
       }
       if (isEffectSpan(cur)) {
@@ -2178,7 +2183,7 @@
       box.setAttribute("data-ml-option-effects", "1");
       for (var k = 0; k < items.length; k++) {
         var it = items[k];
-        if (it.kind === "sep") {
+        if (it.kind === "sep" || it.kind === "break") {
           if (it.node.parentNode) { it.node.parentNode.removeChild(it.node); }
           continue;
         }
@@ -2235,8 +2240,15 @@
           if (child.nodeType === 1 && child.getAttribute &&
               child.getAttribute("data-ml-option-effects") === "1") {
             while (child.firstChild) {
-              if (before) { target.insertBefore(child.firstChild, before); }
-              else { target.appendChild(child.firstChild); }
+              /* 卡片内用间隙分隔提示；关掉选项卡拆回原版时补回原来的「 | 」分隔符。 */
+              var pipe = doc.createTextNode(" | ");
+              if (before) {
+                target.insertBefore(pipe, before);
+                target.insertBefore(child.firstChild, before);
+              } else {
+                target.appendChild(pipe);
+                target.appendChild(child.firstChild);
+              }
             }
             group.removeChild(child);
             continue;

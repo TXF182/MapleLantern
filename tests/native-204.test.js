@@ -58,6 +58,16 @@ test("普通 passage 选项后的加成提示收进同张卡片，不留在卡�
   assert.equal(p.textContent.includes("露出癖 5"), true);
   const b = p.querySelector('a[data-passage="B"]');
   assert.ok(b && !b.closest("[data-ml-option-group]"), "没有加成的兄弟选项不应被误并进这一张卡");
+
+  /* 加成前夹了 <br> 的写法：BR 随加成一起收走，不能在卡外留下空行。 */
+  p.innerHTML = '<a class="link-internal macro-link" data-passage="C">Rest</a><br> | ' +
+    '<span class="blue">+露出癖</span>';
+  w.MapleLanternNative.refresh();
+  await tick(w);
+  const groupC = p.querySelector('.ml-option-group[data-ml-option-plain="1"]');
+  assert.ok(groupC && groupC.querySelector('[data-ml-option-effects="1"]'), "BR 后的加成也要并进同一张卡");
+  assert.equal(groupC.querySelector(".blue").textContent, "+露出癖");
+  assert.equal(p.querySelectorAll("br").length, 0, "被收走的 BR 不能在卡外残留");
 });
 
 test("带图标选项的加成提示并入原卡片；关闭选项卡片后提示节点仍保留", async () => {
@@ -83,6 +93,7 @@ test("带图标选项的加成提示并入原卡片；关闭选项卡片后提�
   assert.equal(p.querySelectorAll(".ml-option-group").length, 0, "关闭后应拆回原版");
   assert.ok(p.querySelector('span.pink'), "拆组不能弄丢彩色加成提示");
   assert.equal(p.querySelector('a[data-passage="A"]').textContent, "Wardrobe");
+  assert.equal(p.textContent.includes("Wardrobe | 露出癖 5 | +爱意"), true, "拆组后要补回原版「|」分隔符");
 });
 
 test("战斗动作卡尾部孤立「|」清理，选中态随互斥组切换", async () => {
