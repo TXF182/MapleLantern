@@ -1054,3 +1054,5 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 
 **jsdom 24 兼容**：云电脑侧（jsdom 24.1.3）`getElementById` 在同 id 新旧节点并存时不跟树序、一直返回旧节点（`tests/cheat-panel.test.js` 第 1 条在干净 3ee1707 上同样失败）。弹层相关 id 读取统一收敛到 `overlayEl(id)`：先 `doc.querySelector("#" + id)` 按树序取第一个（与真实浏览器 `getElementById` 语义一致），异常时退回 `getElementById`，真实浏览器行为不变。
 
+
+**发布（2026-12-19）**：HEAD `7d23dfd`，tag `v2.0.3`；`verify.ps1` 4/4 PASS（534/534、宿主 PASS、113 文件 / `8d0a586b6665b06a` / stamp `0438d6ada3007ac06f327ef49b44f331d25c3ea8410620d692904c735686dfe9`）；`pack.ps1 -Release` 产物 `MapleLantern-2.0.3.mod.zip` **21 条目 / 321,234 B / sha256 `eece330e9d76ec731bd3391da965425f24fac98937c21ddef7ccd513274e4ad7`**。Release `v2.0.3`（id 489119744）挂双附件：主包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`，与 2.0.2 同包）；两资产服务端 digest 与本地 SHA256 全等，主包下载回读 SHA 一致。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.3>
