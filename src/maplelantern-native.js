@@ -1879,11 +1879,11 @@
     /* 原版六页签面板的页签容器是 #overlayTabs（CE 才是 #cheat_extended_options）。
        没有它就返回空串会让签名恒等、dirty 永不置位 —— 换页签后面板不重排。 */
     if (!tabs) {
-      var host = doc.getElementById("customOverlay");
+      var host = overlayEl("customOverlay");
       tabs = host ? host.querySelector("#overlayTabs") : null;
     }
     if (!tabs) { return ""; }
-    var content = doc.getElementById("customOverlayContent");
+    var content = overlayEl("customOverlayContent");
     var selected = findCeSelectedTab(tabs);
     /* CE 1.20.5 把关闭按钮追加在 #customOverlayTitle，不在 content/tabs。
        把“按钮是否存在、是否已被灯台接管”纳入结构签名，标题重渲染后才会
@@ -1941,8 +1941,8 @@
 
   function rememberCeStyle() {
     if (state.ceStyleHome) { return; }
-    var overlay = doc.getElementById("customOverlay");
-    var content = doc.getElementById("customOverlayContent");
+    var overlay = overlayEl("customOverlay");
+    var content = overlayEl("customOverlayContent");
     state.ceStyleHome = {
       overlay: overlay ? { el: overlay, style: overlay.getAttribute("style") } : null,
       content: content ? { el: content, style: content.getAttribute("style") } : null
@@ -1955,12 +1955,12 @@
       try { state.ceHost.removeAttribute("data-mln-ce-host"); } catch (e) { /* 已移除 */ }
       state.ceHost = null;
     }
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     if (overlay) {
       overlay.removeAttribute("data-mln-ce");
       overlay.removeAttribute("data-mln-ce-seen");
       overlay.removeAttribute("data-mln-ce-content");
-      var content = doc.getElementById("customOverlayContent");
+      var content = overlayEl("customOverlayContent");
       if (content) { content.removeAttribute("data-mln-ce-content"); }
     }
     var home = state.ceStyleHome;
@@ -2119,7 +2119,7 @@
      只在「目标确实落在侧栏」时，按当前弹层关闭键的真实矩形补一次命中；不改
      pointer-events，也不接管普通正文点击。MEE 随身衣物页要保留左侧图标，排除。 */
   function closeControlAtPoint(x, y) {
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     if (!overlay || overlay.classList.contains("hidden")) { return null; }
     try {
       if (getComputedStyle(overlay).display === "none") { return null; }
@@ -2147,7 +2147,7 @@
       /* 关闭键被任何一层截走时，target 都不在关闭键上：侧栏、遮罩、悬浮入口、
          或 CE 抬层残留的容器都算。只要落点仍压在当前可见关闭键的矩形里，
          就按矩形兜底；点正文/内容区不会命中这块矩形，正常点击原样放过。 */
-      var overlay = doc.getElementById("customOverlay");
+      var overlay = overlayEl("customOverlay");
       if (!overlay || overlayKey(overlay) === "carriedclothes") { return null; }
       /* 只放过内容区。标题栏/页签条上的 ✕（桌面 div 与手机 button 两种）必须继续走
          坐标兜底，否则「点了没反应」就再也没有第二道网。 */
@@ -2167,8 +2167,8 @@
       for (var i = 0; i < list.length; i++) { if (out.indexOf(list[i]) === -1) { out.push(list[i]); } }
     } catch (e) { /* 旧内核退回 id 取第一份 */ }
     if (!out.length) {
-      var o = doc.getElementById("customOverlay"); if (o) { out.push(o); }
-      var h = doc.getElementById("customOverlayContainer"); if (h) { out.push(h); }
+      var o = overlayEl("customOverlay"); if (o) { out.push(o); }
+      var h = overlayEl("customOverlayContainer"); if (h) { out.push(h); }
     }
     return out;
   }
@@ -2179,7 +2179,7 @@
       var list = doc.querySelectorAll("#customOverlay");
       for (var i = 0; i < list.length; i++) { out.push(list[i]); }
     } catch (e) { /* ignore */ }
-    if (!out.length) { var o = doc.getElementById("customOverlay"); if (o) { out.push(o); } }
+    if (!out.length) { var o = overlayEl("customOverlay"); if (o) { out.push(o); } }
     return out;
   }
 
@@ -2236,8 +2236,8 @@
      面板收起的同时把底下的原生浮层一并收掉，玩家点一下就能退出（1.8.0 反馈①：
      「属性打不开/关不掉」在面板开着时的那条路径）。 */
   function dismissNativeOverlay() {
-    var overlay = doc.getElementById("customOverlay");
-    var host = doc.getElementById("customOverlayContainer");
+    var overlay = overlayEl("customOverlay");
+    var host = overlayEl("customOverlayContainer");
     /* 收回后 hideCeLayers 只打 .hidden，不改 inline display；旧 WebView 的
        getComputedStyle 可能仍报 flex，所以类名先判一次，避免重复触发关闭。 */
     var isOpen = function (el) {
@@ -2252,7 +2252,7 @@
 
   function settleCeClose() {
     var panels = overlayPanels();
-    var host = doc.getElementById("customOverlayContainer");
+    var host = overlayEl("customOverlayContainer");
     var menu = doc.getElementById("cheat_extended_options");
     var stuck = layerStillVisible(menu) || layerStillVisible(host);
     for (var i = 0; i < panels.length; i++) {
@@ -2361,7 +2361,7 @@
       var list = doc.querySelectorAll("#customOverlayContainer");
       for (var j = 0; j < list.length; j++) { hosts.push(list[j]); }
     } catch (e) { /* ignore */ }
-    if (!hosts.length) { var h = doc.getElementById("customOverlayContainer"); if (h) { hosts.push(h); } }
+    if (!hosts.length) { var h = overlayEl("customOverlayContainer"); if (h) { hosts.push(h); } }
     for (var k = 0; k < hosts.length; k++) {
       if (hosts[k] === t || hosts[k].contains(t)) { return true; }
     }
@@ -2404,7 +2404,7 @@
      的约定：进新 passage 就把「模组作弊」页收掉，页签不会再留下死状态。 */
   function closeCheatOverlayOnPassage() {
     var overlay = null;
-    try { overlay = doc.getElementById("customOverlay"); } catch (e) { overlay = null; }
+    try { overlay = overlayEl("customOverlay"); } catch (e) { overlay = null; }
     if (!overlay) { return; }
     var isCheat = false;
     try {
@@ -2438,7 +2438,7 @@
      不 preventDefault、不 stopPropagation，关闭仍由原生 handler 先跑。 */
   function onCePointerCapture(ev) {
     reviveOverlayTab(ev);
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     var open = !!overlay && !overlay.classList.contains("hidden");
     if (!open && doc.documentElement.hasAttribute("data-mln-ce-open")) { restoreCeStyle(); }
   }
@@ -2701,11 +2701,11 @@
        页面里可能有两个同名节点，按 id 取会把手标打到另一个浮层上。 */
     var content = null;
     try { content = overlay.querySelector("#customOverlayContent"); } catch (e) { content = null; }
-    if (!content) { content = doc.getElementById("customOverlayContent"); }
+    if (!content) { content = overlayEl("customOverlayContent"); }
     if (!content) { return; }
     var host = overlay.parentNode;
     if (!host || !host.classList || !host.classList.contains("customOverlayContainer")) {
-      host = doc.getElementById("customOverlayContainer");
+      host = overlayEl("customOverlayContainer");
     }
     if (host) { host.setAttribute("data-mln-cheat", "1"); }
     overlay.setAttribute("data-mln-cheat", "1");
@@ -2726,7 +2726,7 @@
     var tabs = doc.getElementById("cheat_extended_options");
     var overlay = null;
     try { overlay = tabs ? tabs.closest("#customOverlay") : null; } catch (e) { overlay = null; }
-    if (!overlay) { overlay = doc.getElementById("customOverlay"); }
+    if (!overlay) { overlay = overlayEl("customOverlay"); }
     /* 同名节点不止一个时，优先挑真正标着 cheats 的那个。 */
     if (!isCheatPanelOverlay(overlay)) {
       var cheatEl = null;
@@ -2745,7 +2745,7 @@
         var plainOverlay = overlay;
         var plain = null;
         try { plain = plainOverlay.querySelector("#customOverlayContent"); } catch (e) { plain = null; }
-        if (!plain) { plain = doc.getElementById("customOverlayContent"); }
+        if (!plain) { plain = overlayEl("customOverlayContent"); }
         if (plainOverlay && plainOverlay.classList && plainOverlay.classList.contains("hidden")) {
           clearCheatPanelLayout();
           return;
@@ -2769,10 +2769,10 @@
        所以这里不能再要求 data-overlay="cheats"；是否该清标记由上面的
        isCheatPanelOverlay 分支负责。 */
     rememberCeStyle();
-    var content = doc.getElementById("customOverlayContent");
+    var content = overlayEl("customOverlayContent");
     /* 用属性而不是只靠 :has()：部分 Android WebView 会把整条 :has() 选择器
        判无效，容器全屏规则就会漏套到 CE 上。 */
-    var ceHost = doc.getElementById("customOverlayContainer");
+    var ceHost = overlayEl("customOverlayContainer");
     if (ceHost) {
       ceHost.setAttribute("data-mln-ce-host", "1");
       state.ceHost = ceHost;
@@ -2990,7 +2990,7 @@
     }
     var key = (overlay.getAttribute("data-overlay") || "").trim();
     if (key) { return key; }
-    var title = doc.getElementById("customOverlayTitle");
+    var title = overlayEl("customOverlayTitle");
     var text = title ? (title.textContent || "").trim() : "";
     if (!text) { return "unknown"; }
     if (/options|选项|设置/i.test(text)) { return "options"; }
@@ -3078,7 +3078,7 @@
       state.entry = existing;
       return;
     }
-    var body = doc.getElementById("customOverlayContent");
+    var body = overlayEl("customOverlayContent");
     if (!body) { return; }
     var wrap = doc.createElement("div");
     wrap.className = "ml-native-entry-wrap";
@@ -3106,14 +3106,14 @@
   }
 
   function markEntry() {
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     if (!overlay || overlay.classList.contains("hidden")) { return; }
     if (overlayKey(overlay) !== "options") { return; }
     addEntry(overlay);
   }
 
   function markFeatsIntro() {
-    var body = doc.getElementById("customOverlayContent");
+    var body = overlayEl("customOverlayContent");
     if (!body || !body.querySelector("#featTypes")) { return false; }
     if (body.querySelector("[data-ml-feats-intro]")) { return true; }
     var stop = body.querySelector("#featTypes");
@@ -3259,7 +3259,7 @@
 
   function markOverlay() {
     clearHardHidden();
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     if (!overlay) { return; }
     /* 弹层重新开着就代表这一次关闭已经结束，旧的失败原因不该留到下一轮。 */
     if (!overlay.classList.contains("hidden")) { state.closeError = null; }
@@ -3275,7 +3275,7 @@
     /* 灯台把 #customOverlayContainer 撑成全屏；MEE 随身衣物页需要左侧
        #ui-bar 的衣物图标继续可点，由 CSS 按宿主容器标记只在这一页放行
        指针事件。标记跟着当前叠层走，切页即更新，不依赖 :has()。 */
-    var host = doc.getElementById("customOverlayContainer");
+    var host = overlayEl("customOverlayContainer");
     if (host) { setAttr(host, "data-ml-overlay-host", key); }
     /* 旧包/CE 残留会让宿主暂时留在 passage 里，此时 fixed 弹层被侧栏的层叠
        上下文压住，手机上左侧 Close 会被侧栏截走。正常路径已把宿主抬到 body；
@@ -3308,26 +3308,56 @@
 
   /* --------------------------------------------------------- 应用 / 调度 */
 
+  /* 弹层相关 id 一律按树序取第一个（querySelector），不用 getElementById：
+     jsdom 24（云电脑测试环境）的 getElementById 缓存不随 innerHTML 换代更新，
+     新旧宿主同 id 并存时会一直返回 body 末尾的旧壳，把测试结果带偏。真实
+     浏览器里 getElementById 本就返回树序第一个，与这里等价。 */
+  function overlayEl(id) {
+    try {
+      var el = doc.querySelector("#" + id);
+      if (el) { return el; }
+    } catch (e) { /* 选择器异常时退回 getElementById */ }
+    return doc.getElementById(id);
+  }
+
+  /* body 上只该留一份宿主：换 passage 后 SugarCube 的 PassageFooter 会在新
+     passage 里再生成一份同 id 的 #customOverlayContainer，被它顶掉的前一份
+     还挂在 body 里成了空壳——不清就随换页无限累积（实测 0.5.14.4 翻 4 页
+     body 上 5 份），getElementById 还总拿到排最前的旧壳。 */
+  function purgeOverlayHosts(keep) {
+    var list = null;
+    try { list = doc.querySelectorAll("body > #customOverlayContainer"); } catch (e) { list = null; }
+    if (!list) { return; }
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] !== keep && list[i].parentNode) { list[i].parentNode.removeChild(list[i]); }
+    }
+  }
+
   function liftOverlay() {
-    var container = doc.getElementById("customOverlayContainer");
+    var container = overlayEl("customOverlayContainer");
     if (!container) { return; }
-    /* 关掉「原生弹层/属性卡」就回到 1.7.0 的宿主位置：容器留在原版
-       PassageFooter 的子树里，外壳和关闭键都不再由本包接管。 */
-    if (state.settings.optOverlay === false) { restoreOverlay(); return; }
+    /* 「原生弹层/属性卡」只管换不换皮，不管宿主放哪：关掉它也把宿主留在
+       body。退回 passage 会被 passage 上 z-index:1 的边饰层叠上下文锁住，
+       fixed 弹层压到侧栏 z-index:30 之下——卡片开着时侧栏看得见却点不动
+       （2026-12-19 反馈）。1.8.1 的注释本就是这个原因，1.9.0 改回 passage
+       后重新踩中，这里恢复成「只撤换皮、不撤宿主位置」。 */
     /* CE 依赖它原本所在的 #passages 子树定位；搬去 body 再取消本包容器样式
        会把一级菜单裁成不可滚动。CE 打开时先还原，关闭后下一拍再搬。 */
-    if (overlayHasCe(doc.getElementById("customOverlay"))) { restoreOverlay(); return; }
-    if (container.parentNode === doc.body) { return; }
+    if (overlayHasCe(overlayEl("customOverlay"))) { restoreOverlay(); return; }
+    if (container.parentNode === doc.body) { purgeOverlayHosts(container); return; }
     state.overlayHome = { parent: container.parentNode, next: container.nextSibling };
+    purgeOverlayHosts(container);
     doc.body.appendChild(container);
   }
 
   function restoreOverlay() {
-    var container = doc.getElementById("customOverlayContainer");
+    var container = overlayEl("customOverlayContainer");
     if (!container || !state.overlayHome) { return; }
     var home = state.overlayHome;
     state.overlayHome = null;
-    if (home.parent) { home.parent.insertBefore(container, home.next || null); }
+    /* 旧宿主可能已随 passage 换代脱离文档：别把容器搬进死树，留在原地。 */
+    if (!home.parent || !doc.contains(home.parent)) { return; }
+    home.parent.insertBefore(container, home.next && home.next.parentNode === home.parent ? home.next : null);
   }
 
   function fitSidebarLabels() {
@@ -3440,7 +3470,7 @@
        且它当前可见时才让位；没有检测到时按 native 开关立即挂载，不受第三方开关影响。
        让位时默认只插入口，不把灯台的卡片样式套到别人的设置页；玩家可显式启用。
        收起后原生层必须恢复。 */
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     var third = thirdPartyOverlay(overlay);
     var skipThird = !!third && state.settings.thirdPartyNative !== true && nativeLayerVisible(overlay);
     var effective = on && !skipThird;
@@ -3628,7 +3658,7 @@
          从原生「灯台」入口反开浮卡时跳过，避免刚开就关。 */
       if (!(t.closest && t.closest("[data-ml-entry]"))) {
         setTimeout(function () {
-          var ov = doc.getElementById("customOverlay");
+          var ov = overlayEl("customOverlay");
           var root = doc.getElementById("ml-root");
           if (!ov || !root || root.getAttribute("data-open") !== "1") { return; }
           if (nativeLayerVisible(ov)) {
@@ -3715,14 +3745,14 @@
     if (state.overlayFinder || typeof window.MutationObserver !== "function" || !doc.body) { return; }
     state.overlayFinder = new window.MutationObserver(function () {
       if (state.disposed) { return; }
-      if (doc.getElementById("customOverlay") !== state.overlayEl) { watchOverlay(); }
+      if (overlayEl("customOverlay") !== state.overlayEl) { watchOverlay(); }
     });
     state.overlayFinder.observe(doc.documentElement, { childList: true, subtree: true });
   }
 
   function watchOverlay() {
     if (state.disposed || typeof window.MutationObserver !== "function") { return; }
-    var overlay = doc.getElementById("customOverlay");
+    var overlay = overlayEl("customOverlay");
     if (!overlay) { ensureOverlayFinder(); return; }
     /* SugarCube 自举时会重建开始页的 #customOverlay；旧观察器会盯在一个
        已经脱离文档的节点上，之后原生菜单再打开也不会回调。按当前节点重挂。 */
@@ -3760,7 +3790,7 @@
         return;
       }
       var tabs = doc.getElementById("cheat_extended_options");
-      var overlayNow = doc.getElementById("customOverlay");
+      var overlayNow = overlayEl("customOverlay");
       var active = isCePanelActive(tabs, overlayNow);
       if (!active) {
         if (state.ceStyleHome || state.ceReady) { restoreCeStyle(); }

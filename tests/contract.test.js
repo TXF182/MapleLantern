@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "2.0.2");
+  assert.equal(boot.version, "2.0.3");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1858,4 +1858,16 @@ test("1.9.8 + 2.0.2：作弊面板纵向 flex，内容区独占滚动，不再�
   const contentRule = nativeCss.slice(nativeCss.indexOf("html[data-ml-native=\"on\"] #customOverlay[data-mln-cheat=\"1\"] #customOverlayContent"), nativeCss.indexOf("/* ===", nativeCss.indexOf("html[data-ml-native=\"on\"] #customOverlay[data-mln-cheat=\"1\"] #customOverlayContent")));
   assert.doesNotMatch(contentRule, /#cheat_extended_options\s*[,{][\s\S]{0,200}overflow-y:\s*auto/,
     "CE 页签条不能自己纵向滚动");
+});
+
+test("2026-12-19 反馈：页面背景层必须压在原版负 z 内容之下（恩典条 .meter 等）", () => {
+  const clean = strip(customCss);
+  const block = (clean.match(/html\[data-mlc="on"\] #mlc-bg\s*\{[^}]*\}/) || [""])[0];
+  assert.ok(block, "缺少 #mlc-bg 背景层规则");
+  const z = Number((block.match(/z-index:\s*(-?\d+)/) || [])[1]);
+  /* 原版最低负 z 是 -100（.layer-behind）；状态条 .meter / .rightMeter 是 -10。
+     背景层停在 -1 会把它们整条盖没：开页面背景后神殿恩典条消失。 */
+  assert.ok(z <= -101, "#mlc-bg 的 z-index 必须低于原版全部负 z 内容（当前 " + z + "）");
+  const zs = [...clean.matchAll(/z-index:\s*(-\d+)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(zs, [z], "#mlc-bg 是灯台唯一的负 z 层，不得再新增其他负层");
 });

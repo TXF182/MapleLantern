@@ -22,7 +22,7 @@ html[data-mlc="on"] {
  * 8. 玩家自定义外观（v1.4.0）
  *
  * 三层：
- *   8a 页面背景层（#mlc-bg，fixed，z-index:-1）——图片 + 不透明度 + 模糊
+ *   8a 页面背景层（#mlc-bg，fixed，z-index:-101）——图片 + 不透明度 + 模糊
  *   8b 按钮底纹（正文选项 / 灯台按钮）——用“纸面遮罩渐变”压出不透明度，
  *      因为 background-image 的 url 没法单独降 alpha，遮罩色取 --mlc-surface，
  *      换个皮肤它自己跟着变，不用两套皮肤各写一遍
@@ -36,12 +36,15 @@ html[data-mlc="on"] {
 
 /* 8a 页面背景层（#mlc-bg）——图片 + 不透明度 + 模糊
    实测真机 DoL：html 背景 none、body 底色 rgb(17,17,17) 不透明、#story 是 static（z-index 不生效），
-   所以 z-index:-1 的 fixed 层画在 body 底色之上、所有内容之下，这条路是通的。
+   所以 fixed 负 z 层画在 body 底色之上、正常内容之下，这条路是通的。
+   负 z 必须压过原版所有负 z 内容：原版最低用到 -100（.layer-behind），
+   状态条 .meter / .rightMeter 是 -10（开页面背景后神殿恩典条消失，2026-12-19 反馈），
+   灯台布景背景层在 -30…-15。停在 -1 会把这些整条盖没，所以取 -101。
    玩家「导入了但没变」不是被遮挡，是 bgOpacity 默认 60（旧包 45）把暗色图洗没了 —— 默认改 100。 */
 html[data-mlc="on"] #mlc-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -101;
   pointer-events: none;
   background-color: transparent;
   background-image: var(--mlc-bg-img, none);

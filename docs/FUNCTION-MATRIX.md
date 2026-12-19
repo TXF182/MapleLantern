@@ -1,8 +1,9 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-18 / 版本 **2.0.2**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-19 / 版本 **2.0.3**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **2.0.3 增量**：页面背景层 z-index 压回原版负 z 内容之下（神殿恩典条不再被盖）；关闭「原生弹层/属性卡」只撤换皮、宿主留在 body（侧栏可点）；换页清理旧弹层宿主只留一份；弹层 id 读取统一走树序 `overlayEl`（兼容旧 jsdom）；新增 `tests/feedback-overlay-leak.test.js` 2 条，全量 **534/534 PASS**。
 > **2.0.2 增量**：七页签作弊面板排版回归原版（转化行逐行独立、动作分隔竖线保留、`numberStepper` 回到 32px 分段控件），主题显示名 青瓷→翡翠 / 星空→紫夜（标识与存档零迁移），详见 `docs/KNOWLEDGE.md` §19；全量 **531/531 PASS**。
 > **2.0.1 增量**：八套既有主题重调色与对比度收尾，清理赛博朋克/琥珀/旧校舍/自动预览残留旧色，详见 `docs/KNOWLEDGE.md` §18；全量 **529/529 PASS**。
 > **2.0.0 增量**：0.5.14 适配——`scopedNodes` 支持祖先脏根展开为目标容器全扫；`markWardrobeMessage` 隐藏纯空白 `#wardrobeMessage`；`packWardrobeRows/unpackWardrobeRows` 维护 `data-ml-ward-has-menu`；`markRadioRows` 跳过 `.clothingFilter*` 与发型容器；`maplelantern-native.css` 追加 0.5.14 商店/衣柜/筛选/分页/衣物套主题块；`tests/ui-compat-0514.test.js` 7 条新契约；全量 **529/529 PASS**。

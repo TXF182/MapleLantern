@@ -1,7 +1,9 @@
 /* 灯台 1.8.4 审查回归：P0–P3
    覆盖：
-     P0  关闭「原生弹层/属性卡」后宿主按 1.7.0 回到 .passage，
-         由让位标记关掉侧栏指针事件，关闭键仍可点；
+     P0  关闭「原生弹层/属性卡」只撤换皮，宿主留在 body（2026-12-19 修正：
+         1.9.0 起退回 passage 会被 .passage 的 z-index:1 层叠上下文压到侧栏
+         z-index:30 之下，卡片开着时侧栏看得见却点不动）；只有真实 CE 面板
+         才留在 passage，由让位标记关掉侧栏指针事件；
      P1b 关闭整层原生样式、销毁实例时，折叠掉的分隔 <br> 必须还原；
      P2  独立装饰图标与选项之间的 <br> 是硬边界，不能被 underlayIcons 吞进选项卡；
      P3  只有 afterEl 的段末 <br> 记录不能在 refresh 时被过滤掉。
@@ -44,7 +46,7 @@ function shell(html) {
     "<div id='overlayButtons'><button>OPTIONS</button></div>";
 }
 
-test("P0 关闭原生弹层美化后，宿主回 1.7.0 的 passage 子树，让位标记保住关闭键", async () => {
+test("P0 关闭原生弹层美化后，宿主仍留在 body，不再被 passage 层叠上下文压到侧栏之下", async () => {
   const { w } = createEnv({
     html: overlayShell(),
     seed: { v: 1, lang: "zh", motion: false, optOverlay: true }
@@ -60,18 +62,21 @@ test("P0 关闭原生弹层美化后，宿主回 1.7.0 的 passage 子树，让�
   w.MapleLanternNative.apply();
   await tick(w, 160);
 
-  assert.equal(host.parentElement, passage, "关闭美化后宿主必须回到 1.7.0 的原版子树");
-  assert.equal(passage.contains(host), true);
-  /* 宿主回到 passage 后会被其层叠上下文压住，靠让位标记关掉侧栏指针事件。 */
+  assert.equal(doc.documentElement.getAttribute("data-ml-opt-overlay"), null,
+    "前置：属性卡美化开关已撤掉根属性");
+  assert.equal(host.parentElement, doc.body, "关闭美化只撤换皮，宿主必须留在 body");
+  assert.equal(passage.contains(host), false);
+  /* 宿主在 body 就不会被 passage 的层叠上下文压住，侧栏不该再被让位。
+     2026-12-19 反馈：退回 passage 后卡片开着时侧栏看得见却点不动。 */
   host.classList.remove("hidden");
   doc.getElementById("customOverlay").classList.remove("hidden");
   w.MapleLanternNative.apply();
   await tick(w, 160);
-  assert.equal(doc.documentElement.getAttribute("data-ml-overlay-covered"), "1",
-    "弹层可见且宿主在 passage 时，侧栏必须停止截获关闭键的点击");
+  assert.equal(doc.documentElement.getAttribute("data-ml-overlay-covered"), null,
+    "宿主在 body 时不得再关侧栏指针事件");
 });
 
-test("P0 关闭 CE 后残留的 hidden 节点不能把普通弹层顶到 body，也不丢让位标记", async () => {
+test("P0 关闭 CE 后残留的 hidden 节点不能把普通弹层拦在 passage，也不该再挂让位标记", async () => {
   const html = overlayShell().replace(
     "<div id='customOverlayContent'><p>存档</p></div>",
     "<div id='customOverlayContent'><p>存档</p><div id='cheat_extended_options' class='hidden'></div></div>"
@@ -83,16 +88,15 @@ test("P0 关闭 CE 后残留的 hidden 节点不能把普通弹层顶到 body，
   await tick(w, 240);
   const doc = w.document;
   const host = doc.getElementById("customOverlayContainer");
-  const passage = doc.querySelector("#passages .passage");
 
-  assert.equal(host.parentElement, passage,
-    "hidden 的 CE 残留不是当前面板，宿主应留在 1.7.0 的原版子树");
+  assert.equal(host.parentElement, doc.body,
+    "hidden 的 CE 残留不是当前面板，宿主仍应抬到 body，不能被误判成 CE 拦下");
   host.classList.remove("hidden");
   doc.getElementById("customOverlay").classList.remove("hidden");
   w.MapleLanternNative.apply();
   await tick(w, 160);
-  assert.equal(doc.documentElement.getAttribute("data-ml-overlay-covered"), "1",
-    "弹层可见时必须关掉侧栏指针事件，否则手机上 Close 会被侧栏截走");
+  assert.equal(doc.documentElement.getAttribute("data-ml-overlay-covered"), null,
+    "宿主在 body 时无需关侧栏指针事件");
 });
 
 test("P0 真实 CE 节点仍不搬宿主，并给侧栏让位标记", async () => {

@@ -401,7 +401,8 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 ```
 
 - 设置持久化：`localStorage` 键 `MapleLanternDossier.settings.v1`；图库在 IndexedDB，两者分开，**恢复出厂不动图库**。
-- 承载：背景 `#mlc-bg`（`position:fixed; inset:0; z-index:-1`）画在 `body` 底色之上、内容之下；底纹挂 `#passages .passage a.link-internal:not(.macro-link)`。
+- 承载：背景 `#mlc-bg`（`position:fixed; inset:0; z-index:-101`）画在 `body` 底色之上、内容之下；底纹挂 `#passages .passage a.link-internal:not(.macro-link)`。
+  - 负 z 取 -101：原版最低负 z 是 -100（`.layer-behind`），状态条 `.meter` / `.rightMeter` 是 -10，灯台布景背景层在 -30…-15。停在 -1 会把它们盖没（2026-12-19 反馈：开页面背景后神殿恩典条消失；`ornament` 关时 `.passage` 不是层叠上下文才会暴露）。
 - 舞台：`paintStage()` 用 `cap=min(max(240, vh*0.46), 420)` 定高，比例取当前视口，**与真实页面同构**（预览通过 ≠ 真机通过，见 LRN-20261117-009）。
 
 ### 7.2 硬约束：DoL 的 CSP 只认 `'self'` 与 `data:`
@@ -1036,3 +1037,20 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 **验证**：`node tools/version-check.js` PASS 2.0.2；`tools\verify.ps1` 4/4 PASS；作弊面板探针 440/393/360/320 四档全绿（原版基线 4、灯台 16、纸灯 4）。
 
 **发布（2026-12-18）**：HEAD `2ee35e5`，tag `v2.0.2`；`verify.ps1` 4/4 PASS（531/531、宿主 PASS、112 文件 / `fd2e3b50c7f5f7fd` / stamp `a79f8ce76416d98f2efb663f775fcb96148f701ba6d8a329c2c0299eed20bcb4`）；`pack.ps1 -Release` 产物 `MapleLantern-2.0.2.mod.zip` **21 条目 / 320,185 B / sha256 `77b8b3db262f4b911dbe4f17eb8447252e1913f6b6a9ae25b69510b0d01c41e3`**。Release `v2.0.2`（id 487809785）挂双附件：主包 + `MapleLantern-ImagePack-1.9.11.mod.zip`（14,627,027 B / `26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`）；两资产服务端 digest 与本地 SHA256 全等。**注**：本机 hosts 曾把 `api.github.com` / `codeload.github.com` 一起指向 `20.27.177.113`，该 IP 对两者都回 301 到网页，API 直接调用必 404/406。发布时先用 `--resolve api.github.com:443:20.205.243.168` 固定正确 IP 完成；随后已改 hosts：api → `20.205.243.168`、codeload → `20.247.166.65`，改前备份 `hosts.bak-20261218-195049`，刷 DNS 后直连实测两者均 200。CDN `release-assets.githubusercontent.com` 当前网络仍不可达，下载回读未完成，以服务端 digest 为准。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.2>
+
+## 20. 2.0.3 三条玩家反馈（2026-12-19）
+
+**现象（贴吧 57 楼）**：① 设置了页面背景后，神殿的恩典条会消失；② 关闭「原生弹层/属性卡」时，侧栏有时候点不动。
+
+**根因与修法**：
+
+| # | 根因 | 修法 |
+|---|---|---|
+| 1 | `#mlc-bg` 页面背景层 `z-index:-1`，比原版负 z 内容（`.layer-behind` -100、`.meter/.rightMeter` -10、灯台布景背景层 -30…-15）更高，把恩典条等条状读数盖住；只有「主题边饰」关闭（`data-ml-orn="0"`，`.passage` 不再是层叠上下文）时才暴露 | `src/custom.css` 的 `#mlc-bg` `z-index` 改为 `-101`，压在原版所有负 z 内容之下 |
+| 2 | 1.9.0 给 `liftOverlay()` 加了「关原生弹层/属性卡就 restoreOverlay 退回 passage」分支；退回后宿主被 `.passage` 上 `z-index:1` 的边饰层叠上下文锁住，fixed 弹层压到 `#ui-bar`（z 30）之下，卡片开着时侧栏看得见却点不动 | 删掉 `optOverlay===false` 分支：该开关只管换不换皮，宿主始终留在 body；`data-ml-overlay-covered` 随之不再置 1 |
+| 3 | 换 passage 时 SugarCube 的 PassageFooter 在新的 `.passage` 里再生成一份同 id 的 `#customOverlayContainer`，被抬到 body 的旧壳无人清理：真机连翻 4 页 body 上累积 5 份同 id 容器，`getElementById` 命中排在最前的旧壳，点属性/社交亮的是最初那份 | 新增 `purgeOverlayHosts(keep)`：每次 `liftOverlay()` 把 `body > #customOverlayContainer` 中非当前的一份清掉；`restoreOverlay()` 先校验 `overlayHome.parent` 仍在文档内（旧 passage 已被换掉时不再把容器搬进死树），`insertBefore` 的参照节点也须同父 |
+
+**测试**：`tests/regression-p0-p3.test.js` P0 前两条改为「关掉原生弹层/属性卡，宿主仍在 body、covered 为 null」；`tests/feedback-186.test.js` ③ 改为「只撤换皮、容器留 body」；`tests/contract.test.js` 增「页面背景层必须压在原版负 z 内容之下」；新增 `tests/feedback-overlay-leak.test.js`（换页只留一份宿主；旧 home 脱链不搬死树）。全量 **534/534 PASS**（Windows 与云电脑双端）。
+
+**jsdom 24 兼容**：云电脑侧（jsdom 24.1.3）`getElementById` 在同 id 新旧节点并存时不跟树序、一直返回旧节点（`tests/cheat-panel.test.js` 第 1 条在干净 3ee1707 上同样失败）。弹层相关 id 读取统一收敛到 `overlayEl(id)`：先 `doc.querySelector("#" + id)` 按树序取第一个（与真实浏览器 `getElementById` 语义一致），异常时退回 `getElementById`，真实浏览器行为不变。
+

@@ -5,7 +5,8 @@
      ① 关闭键被别的层截走时，落点命中关闭键矩形也要能收层（不再只认 #ui-bar）；
      ② data-mln-ce 残留会让 :not([data-mln-ce="1"]) 整批外壳/关闭键规则失效，
         ✕ 塌成 0 高 —— 每次 apply 必须按真实内容清掉残留标记；
-     ③ 关掉「原生弹层」要回到 1.7.0 的宿主位置（容器回 #passages，不留在 body）；
+     ③ 关掉「原生弹层/属性卡」只撤换皮，宿主留在 body（2.0.2 及以前退回
+        passage 会被层叠上下文压到侧栏之下，卡片开着时侧栏点不动，2026-12-19 改回）；
      ④ 侧栏开合箭头不再由本包换皮，交还原版几何。
    jsdom 无布局：几何用 mock 矩形，只断言 DOM 状态与样式表文本。 */
 "use strict";
@@ -99,19 +100,22 @@ test("② 非 CE 内容上残留的 data-mln-ce 会被清掉，关闭键规则�
   assert.equal(host.getAttribute("data-mln-ce-host"), null, "宿主抬层标记一并清掉");
 });
 
-/* ③ 关闭「原生弹层/属性卡」后，宿主回 1.7.0 位置 */
-test("③ 关掉原生弹层后容器回到原版子树，不再挂在 body", async () => {
+/* ③ 关闭「原生弹层/属性卡」后，宿主仍留在 body（只撤换皮，不撤宿主位置） */
+test("③ 关掉原生弹层只撤换皮，容器仍留在 body", async () => {
   const { w } = createEnv({ html: SHELL, seed: { v: 1, lang: "zh", motion: false, optOverlay: true } });
   await tick(w, 120);
   const passage = w.document.querySelector("#passages .passage");
   const host = mountOverlay(w);
-  await tick(w, 260);
-  assert.notEqual(host.parentElement, w.document.body, "前置：开启时宿主应被抬起");
+  w.MapleLanternNative.apply();
+  await tick(w, 160);
+  assert.equal(host.parentElement, w.document.body, "前置：开启时宿主已被抬起");
 
   settings(w, { optOverlay: false });
   w.document.getElementById("ui-bar-btn").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
   await tick(w, 320);
-  assert.equal(host.parentElement, passage, "关闭后必须回到原版子树");
+  assert.equal(w.document.documentElement.getAttribute("data-ml-opt-overlay"), null, "前置：换皮开关已撤");
+  assert.equal(host.parentElement, w.document.body, "关闭美化只撤换皮，宿主不能退回 passage");
+  assert.equal(passage.contains(host), false);
 });
 
 /* ④ 样式契约：箭头交还原版；关闭键规则要带 CE 残留兜底 */
