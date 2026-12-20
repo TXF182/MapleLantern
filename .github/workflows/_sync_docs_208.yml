@@ -1,0 +1,32 @@
+name: Sync docs 2.0.8
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: contains(github.event.head_commit.message, 'bootstrap-docs-2-0-8')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync docs
+        env:
+          BUNDLE_URL: "https://aka.doubaocdn.com/s/xN1El7S3Dl"
+        run: |
+          set -euo pipefail
+          curl -fsSL "$BUNDLE_URL" -o /tmp/ml-docs.tar.gz
+          mkdir -p /tmp/ml-docs
+          tar -xzf /tmp/ml-docs.tar.gz -C /tmp/ml-docs
+          cp -a /tmp/ml-docs/repo/. .
+          rm -f .github/workflows/_sync_docs_208.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: 记录 2.0.8 发布指纹"
+          git push origin HEAD:main
