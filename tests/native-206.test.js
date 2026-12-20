@@ -30,7 +30,7 @@ async function boot(w) {
 const ON = { v: 1, lang: "zh", motion: false, optFloatNext: true, optQuickNext: true };
 
 test("2.0.6 核心设置：两类悬浮按钮默认开启，关键词与黑名单逐项清洗", () => {
-  assert.equal(C.VERSION, "2.0.7");
+  assert.equal(C.VERSION, "2.0.8");
   assert.equal(C.DEFAULTS.optFloatNext, true);
   assert.equal(C.DEFAULTS.optQuickNext, true);
   assert.ok(Array.isArray(C.DEFAULTS.quickNextRules));

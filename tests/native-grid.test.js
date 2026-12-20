@@ -70,22 +70,27 @@ test("长文本单选组保持整行：中文背景说明不铺 grid、不写 ce
     "选项仍然保留单选行标记");
 });
 
-test("单选组双列：同一容器内两组不同名 radio 视为 mixed，不铺 grid", async () => {
+test("passage 级直接挂着的单选组不铺半宽 grid：保持整行单列、不删正文换行", async () => {
   const { w } = createEnv();
   await tick(w);
   const p = w.document.querySelector("#passages .passage");
   p.innerHTML =
-    '<label id="m-a"><input type="radio" name="skin" checked>浅</label>' +
-    '<label id="m-b"><input type="radio" name="skin">深</label>' +
-    '<label id="m-c"><input type="radio" name="tone" checked>冷</label>' +
+    '正文开头<br>第二行<br>' +
+    '<label id="m-a"><input type="radio" name="skin" checked>浅</label> | ' +
+    '<label id="m-b"><input type="radio" name="skin">深</label> | ' +
+    '<label id="m-c"><input type="radio" name="tone" checked>冷</label> | ' +
     '<label id="m-d"><input type="radio" name="tone">暖</label>';
   w.MapleLanternNative.refresh();
   await tick(w);
 
   assert.equal(p.hasAttribute("data-ml-radio-grid"), false,
-    "同容器混两组 radio 时不得铺 grid，否则会把另一组一起卷进两列");
-  assert.equal(p.querySelectorAll("[data-ml-radio-cell='1']").length, 4,
-    "mixed 场景仍要逐 label 写 cell，让 50% 宽度自然换行");
+    "passage 自身不能写 grid，否则子项会被 50% 半宽卡片挤成一长串");
+  assert.equal(p.querySelectorAll("[data-ml-radio-cell='1']").length, 0,
+    "passage 级单选组不写 cell，让原版单选行保持 100% 整行宽度");
+  assert.equal(p.querySelectorAll("label[data-ml-radio-row='1']").length, 4);
+  const directBreaks = Array.from(p.childNodes).filter((n) => n.nodeType === 1 && n.tagName === "BR");
+  assert.equal(directBreaks.length, 2, "正文开头的段落换行不能被单选清理误删");
+  assert.equal(p.querySelectorAll("label > input").length, 4);
 });
 
 test("战斗动作按部位铺两列：1.8.11 起 #listContainer 每个部位各自成网格", async () => {

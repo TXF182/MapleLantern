@@ -39,11 +39,11 @@ function satisfiesGameRange(version) {
   return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
 }
 
-test("0.5.13/0.5.14 适配版本：六源同步 2.0.7，图库 2.0.0，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
-  assert.equal(boot.version, "2.0.7");
-  assert.match(core, /var VERSION = "2\.0\.7"/);
-  assert.match(dossier, /var VERSION = "2\.0\.7"/);
-  assert.match(deco, /var VERSION = "2\.0\.7"/);
+test("0.5.13/0.5.14 适配版本：六源同步 2.0.8，图库 2.0.0，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
+  assert.equal(boot.version, "2.0.8");
+  assert.match(core, /var VERSION = "2\.0\.8"/);
+  assert.match(dossier, /var VERSION = "2\.0\.8"/);
+  assert.match(deco, /var VERSION = "2\.0\.8"/);
   assert.equal(packBoot.version, "2.0.0", "图库包：19 张越界前景收进内容矩形");
   assert.match(fs.readFileSync(path.join(PACK, "README.md"), "utf8"), /MapleLantern-ImagePack 2\.0\.0/);
 

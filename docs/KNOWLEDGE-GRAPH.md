@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-20 / 版本 **2.0.7**。
+> 生成：2026-12-21 / 版本 **2.0.8**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -8,6 +8,7 @@
 > 3. 想找「为什么这么设计/踩过什么坑」→ 节点类型 PIT/CST 指向 `docs/KNOWLEDGE.md` 章节或 `.learnings/ERRORS.md`。
 > 4. 维护：新增功能/约束/坑位时，在 §2 加一条边，必要时在 §3 加 tag；行号改了就顺手更新 FUNCTION-MATRIX。
 
+> **2.0.8 增量（2026-12-21）**：选项后加成的多节点提示/扩展语义色完整收进选项卡，提示改为标题同行内流并在关闭时还原；选项文字垂直居中；passage 级单选组恢复整行单列；侧栏状态恢复原版语义色；新增 `tests/native-208.test.js` 7 条，全量 **563/563 PASS**；图库包保持 2.0.0。
 > **2.0.7 增量（2026-12-20）**：本体 2.0.7 发布 2.0.6 工作区修复（中文关键词 10 词、旧默认迁移、软键盘编辑不失焦）；图库独立升 **2.0.0**（即 1.9.12 的 19 张越界前景收口版）；全量 **556/556 PASS**。
 > **图库 1.9.12 增量**：`docs/foreground-style/validate_foreground.py` 把背景的 `CONTENT_X0=32/CONTENT_X1=248/CONTENT_Y1=194` 内容矩形门禁同步到前景；19 张旧左带前景（barb/bus_station/cliff/cliff_dock/connudatus/danube/domus/elk/farmroad1/harvest/high/hotel/mer/mer_pier/orphanage/oxford/police_back_office/underground_dance/wolf）经 `tools/fit-foreground.py` 按 alpha bbox 等比收进 `x=32..85,y=0..193`；前景 121/121、背景 121/121、单测 10/10 PASS；图库包 1.9.12（244 条目 / 242 图 / 14,524,483 B / `a5fbb497…e7d9`）；全量 553/553 PASS。
 > **2.0.6 工作区修复（2026-12-20）**：`QUICK_NEXT_RULES` 的中文 10 词经 `tools/check-quick-rules.js` 对 ModI18N 1.0.1a 的 `i18n.json` 核验全部有链接标签命中；英文 6 词命中 0 已去掉并由中文等价词覆盖，`sanitizeSettings` 对旧 16 项默认整表迁移；`render.js#panelEditing` 阻止 `onResize` 在输入框聚焦时调用 `renderActive(false)`，从而保留 textarea 节点与软键盘；`mount()` 对 `state.repaired` 先 `saveSettings()`；新增 `native-quick-edit.test.js`，全量 **556/556 PASS**。

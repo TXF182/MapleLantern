@@ -51,7 +51,8 @@ test("普通 passage 选项后的加成提示收进同张卡片，不留在卡�
   assert.equal(group.querySelector('a[data-passage="A"]') !== null, true);
   const fx = group.querySelector('[data-ml-option-effects="1"]');
   assert.ok(fx, "加成提示必须和选项在同一张卡片内");
-  assert.equal(fx.querySelectorAll("span").length, 4, "四个彩色提示都要保留");
+  assert.equal(fx.querySelectorAll(".ml-option-effect-item").length, 4, "四个提示分段都要保留");
+  assert.equal(fx.querySelectorAll(".pink, .green, .red").length, 4, "四个原版彩色提示 span 都要保留");
   assert.equal(fx.querySelector(".pink").textContent, "露出癖 5");
   assert.equal(fx.querySelector(".green").textContent, "+爱意");
   assert.equal(/[|]/.test(p.textContent), false, "卡外不能再残留孤立竖线");
@@ -83,7 +84,8 @@ test("带图标选项的加成提示并入原卡片；关闭选项卡片后提�
 
   const first = p.querySelector('.ml-option-group a[data-passage="A"]').closest(".ml-option-group");
   assert.ok(first.querySelector('[data-ml-option-effects="1"]'), "加成提示要在原有图标卡片内");
-  assert.equal(first.querySelectorAll(".ml-option-effects > span").length, 2);
+  assert.equal(first.querySelectorAll(".ml-option-effects > .ml-option-effect-item").length, 2);
+  assert.equal(first.querySelectorAll(".ml-option-effects .pink, .ml-option-effects .green").length, 2, "提示颜色 span 必须保留");
 
   const saved = JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1"));
   saved.optOptions = false;
@@ -234,7 +236,9 @@ test("独立外观移动端：物理屏宽或粗指针下也走抽屉贴底，�
 });
 
 test("2.0.4 CSS 契约：加成卡片/战斗主按钮/移动端贴底/布景胶囊紧凑", () => {
-  assert.match(CSS, /\.ml-option-effects \{[^}]*grid-column: 1 \/ -1/);
+  assert.match(CSS, /\.ml-option-effects \{[^}]*display: inline !important/);
+  assert.equal(/\.ml-option-effects \{[^}]*grid-column: 1 \/ -1/.test(CSS), false, "加成提示不能独占第二行");
+  assert.match(CSS, /\.ml-option-effect-item \+ \.ml-option-effect-item::before/);
   assert.match(CSS, /\.ml-option-group\[data-ml-option-plain="1"\] \{[^}]*grid-template-columns: minmax\(0, 1fr\) !important/);
   assert.match(CSS, /\[data-ml-combat-next="1"\][^{]*\{[^}]*min-height: calc\(31px \+ 21px \* var\(--mlc-font-scale, 1\)\)/);
   assert.match(CSS, /\[data-ml-next-float="1"\] \{[^}]*position: fixed !important/);

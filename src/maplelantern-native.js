@@ -886,14 +886,27 @@
     return (clone.textContent || "").replace(/\s+/g, " ").trim();
   }
 
+  function isPassageRadioRoot(container, root) {
+    if (!container || container.nodeType !== 1) { return true; }
+    if (container === root || container === doc.body) { return true; }
+    if (container.id === "passages") { return true; }
+    if (container.classList && container.classList.contains("passage")) { return true; }
+    return false;
+  }
+
   function radioGroupContainer(labels, root) {
     if (labels.length === 1) {
       var onlyItem = radioItemOf(labels[0]);
       var only = onlyItem && onlyItem !== root ? onlyItem : labels[0].parentElement;
-      return only ? { node: only, mixed: false } : null;
+      if (!only || isPassageRadioRoot(only, root)) { return null; }
+      /* .dance_box 这类单选项包装 div 不是双列组容器；铺 grid 会把唯一选项挤成半宽。 */
+      var onlyParent = only.parentElement;
+      if (only === labels[0].parentElement && onlyParent && onlyParent.classList &&
+          onlyParent.classList.contains("passage")) { return null; }
+      return { node: only, mixed: false };
     }
     var container = commonAncestor(labels, root);
-    if (!container || container === root || container === doc.body) { return null; }
+    if (!container || isPassageRadioRoot(container, root)) { return null; }
     /* 同一个 .settingsToggleItem 里可能并排放两组 radio（基础肤色 / 肤色明暗）。
        这种容器不能再铺 grid，但可以只给 label 写 50% 宽度让它们自然流成两列。 */
     var mixed = false;
@@ -965,13 +978,105 @@
     if (!info.mixed) { setAttr(container, "data-ml-radio-grid", "1"); }
   }
 
+  function cleanRadioLabelPipes(label) {
+    if (!label || (label.textContent || "").indexOf("|") < 0) { return; }
+    var walker = doc.createTreeWalker(label, 4, null);
+    var texts = [];
+    while (walker.nextNode()) { texts.push(walker.currentNode); }
+    for (var j = 0; j < texts.length; j++) {
+      var node = texts[j];
+      var parent = node.parentElement;
+      if (parent && parent.closest && parent.closest("mouse, .tooltip, .small-description, script, style")) { continue; }
+      var raw = node.nodeValue || "";
+      if (!raw.trim()) { continue; }
+      if (/^[\s|\u00a0]+$/.test(raw) && raw.indexOf("|") >= 0) {
+        node.nodeValue = "";
+        continue;
+      }
+      var clean = raw;
+      if (/^[\s\u00a0]*\|/.test(clean)) {
+        clean = clean.replace(/^[\s\u00a0]*\|+[\s\u00a0]*/, " ");
+      }
+      if (/\|[\s\u00a0]*$/.test(clean)) {
+        clean = clean.replace(/[\s\u00a0]*\|+[\s\u00a0]*$/, " ");
+      }
+      if (clean !== raw) { node.nodeValue = clean; }
+    }
+  }
+
+  function tidyPassageRadioGroup(labels) {
+    if (!labels || !labels.length) { return; }
+    var cells = [];
+    var passage = null;
+    for (var i = 0; i < labels.length; i++) {
+      var label = labels[i];
+      cleanRadioLabelPipes(label);
+      if (!passage && label.closest) { passage = label.closest(".passage"); }
+      var cell = label;
+      var parent = label.parentElement;
+      if (parent && parent !== passage && parent.nodeType === 1 &&
+          parent.querySelectorAll('label[data-ml-radio-row="1"]').length === 1 &&
+          (parent.textContent || "").replace(/\s+/g, " ").trim() ===
+            (label.textContent || "").replace(/\s+/g, " ").trim()) {
+        cell = parent;
+        setAttr(parent, "data-ml-radio-fullrow", "1");
+      }
+      if (cells.indexOf(cell) < 0) { cells.push(cell); }
+    }
+    var parents = [];
+    for (var c = 0; c < cells.length; c++) {
+      var p = cells[c].parentElement;
+      if (p && parents.indexOf(p) < 0) { parents.push(p); }
+    }
+    function nearestContent(node, dir) {
+      var n = dir < 0 ? node.previousSibling : node.nextSibling;
+      while (n) {
+        if (n.nodeType === 3 && !(n.nodeValue || "").trim()) {
+          n = dir < 0 ? n.previousSibling : n.nextSibling;
+          continue;
+        }
+        if (n.nodeType === 1 && n.tagName === "BR") {
+          n = dir < 0 ? n.previousSibling : n.nextSibling;
+          continue;
+        }
+        return n;
+      }
+      return null;
+    }
+    for (var pi = 0; pi < parents.length; pi++) {
+      var host = parents[pi];
+      if (!host) { continue; }
+      var child = host.firstChild;
+      while (child) {
+        var next = child.nextSibling;
+        if (child.nodeType === 3 && /^\s*\|\s*$/.test(child.nodeValue || "")) {
+          var left = nearestContent(child, -1);
+          var right = nearestContent(child, 1);
+          if (cells.indexOf(left) >= 0 || cells.indexOf(right) >= 0) { host.removeChild(child); }
+        }
+        child = next;
+      }
+      child = host.firstChild;
+      while (child) {
+        next = child.nextSibling;
+        if (child.nodeType === 1 && child.tagName === "BR") {
+          var before = nearestContent(child, -1);
+          var after = nearestContent(child, 1);
+          if (cells.indexOf(before) >= 0 && cells.indexOf(after) >= 0) { host.removeChild(child); }
+        }
+        child = next;
+      }
+    }
+  }
+
   function markRadioGroups(root) {
-    var stale = root.querySelectorAll("[data-ml-radio-cell], [data-ml-radio-grid], [data-ml-radio-wide]");
+    var stale = root.querySelectorAll("[data-ml-radio-cell], [data-ml-radio-grid], [data-ml-radio-wide], [data-ml-radio-fullrow]");
     for (var s = 0; s < stale.length; s++) {
       stale[s].removeAttribute("data-ml-radio-cell");
       stale[s].removeAttribute("data-ml-radio-col");
       stale[s].removeAttribute("data-ml-radio-wide");
       stale[s].removeAttribute("data-ml-radio-grid");
+      stale[s].removeAttribute("data-ml-radio-fullrow");
     }
     var labels = root.querySelectorAll('.passage label[data-ml-radio-row="1"]');
     var named = {};
@@ -1000,7 +1105,13 @@
         }
         continue;
       }
-      markRadioGroup(group, radioGroupContainer(group, root));
+      var info = radioGroupContainer(group, root);
+      if (!info) {
+        /* passage 级 radio 组：不铺半宽 grid，整行单列，只清组内分隔符。 */
+        tidyPassageRadioGroup(group);
+        continue;
+      }
+      markRadioGroup(group, info);
     }
     /* name 缺失的扩展组：仍按 .settingsToggleItem 聚合。 */
     for (var j = 0; j < byItem.length; j++) {
@@ -1035,23 +1146,7 @@
   function tidyCombatLabels(root) {
     var labels = root.querySelectorAll("#listContainer label[data-ml-radio-row=\"1\"]");
     for (var i = 0; i < labels.length; i++) {
-      var label = labels[i];
-      var walker = doc.createTreeWalker(label, 4, null);
-      var texts = [];
-      while (walker.nextNode()) { texts.push(walker.currentNode); }
-      for (var j = 0; j < texts.length; j++) {
-        var node = texts[j];
-        var parent = node.parentElement;
-        if (parent && parent.closest && parent.closest("mouse, .tooltip, .small-description, script, style")) { continue; }
-        var raw = node.nodeValue || "";
-        if (!raw.trim()) { continue; }
-        if (/^[\s|\u00a0]+$/.test(raw) && raw.indexOf("|") >= 0) {
-          node.nodeValue = "";
-          continue;
-        }
-        var clean = raw.replace(/[\s\u00a0]*\|[\s\u00a0]*$/g, "").replace(/^[\s\u00a0]*\|[\s\u00a0]*/g, "");
-        if (clean !== raw) { node.nodeValue = clean; }
-      }
+      cleanRadioLabelPipes(labels[i]);
     }
     syncCombatChecked(root);
   }
@@ -2352,9 +2447,9 @@
 
   /* DoL 选项后面的属性/好感/露出癖提示（<<note>>、<<ltrauma>>、<<glove>> 等）
      是链接之后的兄弟文本与彩色 span（形如「 | <span class="pink">露出癖 5</span>」）。
-     灯台把链接做成卡片后它们仍留在卡外，看起来像选项之间飘着的孤立字。
-     这里把紧跟选项、由「|」引导的整段提示收进同张卡片底部；遇到正文或下一个选项立即收手。 */
-  var EFFECT_COLOR_RE = /(^|\s)(red|green|teal|blue|pink|purple|gold|orange|yellow|white|grey|gray)(\s|$)/;
+     灯台把链接做成卡片后把它们收进同张卡片、并入选项标题行内；解析按「|」分段，
+     段内保留冒号、空格、普通文本和多个彩色 span，遇到正文或下一个选项立即收手。 */
+  var EFFECT_COLOR_RE = /(^|\s)(red|green|teal|blue|lblue|lewd|def|sub|meek|pink|purple|gold|orange|yellow|white|grey|gray|black|silver|brown|anxious|brat|relaxed|lime|lime-green|light-blue|light-green|light-pink|pale-tangerine|pale-yellow|tangerine|rose-gold|hospital-pink)(\s|$)/;
   function isEffectSpan(node) {
     if (!node || node.nodeType !== 1) { return false; }
     if (!/^(SPAN|B|EM|STRONG|FONT|SMALL)$/.test(node.tagName)) { return false; }
@@ -2377,41 +2472,73 @@
        不能让没有竖线的普通彩色标签把后面的正文误吞进选项卡。 */
     return false;
   }
+  function nextSignificantSibling(node) {
+    var n = node ? node.nextSibling : null;
+    while (n && n.nodeType === 3 && !(n.nodeValue || "").trim()) { n = n.nextSibling; }
+    return n;
+  }
+  function isEffectContinuationText(node) {
+    var raw = node && node.nodeType === 3 ? (node.nodeValue || "") : "";
+    var t = raw.replace(/\s+/g, " ").trim();
+    if (!t) { return true; }
+    if (t.length > 40 || /[。！？!?，,;；]/.test(t) || /\n/.test(raw)) { return false; }
+    if (/\|/.test(t)) { return false; }
+    var next = nextSignificantSibling(node);
+    if (next && next.nodeType === 1 && isEffectSpan(next)) { return true; }
+    return /^[\s:：\-–—()（）\[\]\/0-9.%+~=×]+$/.test(t);
+  }
   function collectOptionEffects(start) {
-    var items = [];
+    var segments = [];
+    var curSeg = null;
+    var removeNodes = [];
     var cur = start;
-    var hasToken = false;
     var started = false;
+    var hasToken = false;
+    function ensureSeg() {
+      if (!curSeg) { curSeg = []; segments.push(curSeg); }
+      return curSeg;
+    }
     while (cur) {
       if (cur.nodeType === 3) {
         var raw = cur.nodeValue || "";
-        if (!raw.trim()) { cur = cur.nextSibling; continue; }
+        if (!raw.trim()) {
+          if (curSeg && curSeg.length) { curSeg.push({ kind: "node", node: cur }); }
+          cur = cur.nextSibling;
+          continue;
+        }
         if (isEffectPipeText(cur)) {
           started = true;
-          items.push({ node: cur, kind: "sep" });
+          curSeg = null;
+          removeNodes.push(cur);
           cur = cur.nextSibling;
           continue;
         }
         if (/^\s*\|/.test(raw)) {
           started = true;
-          var body = raw.replace(/^\s*\|+/, "").trim();
+          var bodyRaw = raw.replace(/^\s*\|+/, "").replace(/^\s+/, "");
+          var body = bodyRaw.trim();
+          curSeg = null;
+          removeNodes.push(cur);
           if (body) {
-            items.push({ node: cur, kind: "text", text: body });
+            if (body.length > 80 || /[。！？!?]/.test(body)) { break; }
+            ensureSeg().push({ kind: "text", text: /\s$/.test(bodyRaw) ? body + " " : body });
             hasToken = true;
-          } else {
-            items.push({ node: cur, kind: "sep" });
           }
           cur = cur.nextSibling;
           continue;
         }
-        break;
+        if (!started) { break; }
+        if (!isEffectContinuationText(cur)) { break; }
+        ensureSeg().push({ kind: "node", node: cur });
+        if ((raw || "").trim()) { hasToken = true; }
+        cur = cur.nextSibling;
+        continue;
       }
       if (cur.nodeType === 1 && cur.tagName === "BR") {
-        var nx = cur.nextSibling;
-        while (nx && nx.nodeType === 3 && !(nx.nodeValue || "").trim()) { nx = nx.nextSibling; }
+        var nx = nextSignificantSibling(cur);
         if (nx && beginsOptionEffect(nx)) {
           /* 选项与加成之间若插了换行，收进卡片时连这个 BR 一起摘掉，避免卡外留空行。 */
-          items.push({ node: cur, kind: "break" });
+          removeNodes.push(cur);
           cur = cur.nextSibling;
           continue;
         }
@@ -2419,11 +2546,10 @@
       }
       if (isEffectSpan(cur)) {
         if (!started) { break; }
-        var last = items.length ? items[items.length - 1] : null;
-        var afterPipe = !!(last && last.kind === "sep");
+        var seg = ensureSeg();
         var colored = EFFECT_COLOR_RE.test((cur.className || "").toString());
-        if (afterPipe || colored) {
-          items.push({ node: cur, kind: "span" });
+        if (!seg.length || colored) {
+          seg.push({ kind: "node", node: cur });
           hasToken = true;
           cur = cur.nextSibling;
           continue;
@@ -2433,7 +2559,12 @@
       break;
     }
     if (!hasToken) { return null; }
-    return items;
+    var kept = [];
+    for (var i = 0; i < segments.length; i++) {
+      if (segments[i].length) { kept.push(segments[i]); }
+    }
+    if (!kept.length) { return null; }
+    return { segments: kept, removeNodes: removeNodes };
   }
   function packOptionEffects(passage, blocked) {
     function frozen(node) {
@@ -2453,47 +2584,89 @@
         if (frozen(group)) { continue; }
       }
       var anchor = group || link;
-      var items = collectOptionEffects(anchor.nextSibling);
-      if (!items) { continue; }
+      var collected = collectOptionEffects(anchor.nextSibling);
+      if (!collected) { continue; }
       var box = doc.createElement("span");
       box.className = "ml-option-effects";
       box.setAttribute("data-ml-option-effects", "1");
-      for (var k = 0; k < items.length; k++) {
-        var it = items[k];
-        if (it.kind === "sep" || it.kind === "break") {
-          if (it.node.parentNode) { it.node.parentNode.removeChild(it.node); }
-          continue;
+      var segments = collected.segments;
+      for (var sg = 0; sg < segments.length; sg++) {
+        var seg = segments[sg];
+        var item = doc.createElement("span");
+        item.className = "ml-option-effect-item";
+        item.setAttribute("data-ml-option-effect-item", "1");
+        for (var tk = 0; tk < seg.length; tk++) {
+          var token = seg[tk];
+          if (token.kind === "node") {
+            item.appendChild(token.node);
+          } else {
+            var txt = doc.createElement("span");
+            txt.className = "ml-option-effect-text";
+            txt.textContent = token.text;
+            item.appendChild(txt);
+          }
         }
-        if (it.kind === "span") {
-          box.appendChild(it.node);
-          continue;
-        }
-        var txt = doc.createElement("span");
-        txt.className = "ml-option-effect-text";
-        txt.textContent = it.text;
-        box.appendChild(txt);
-        if (it.node.parentNode) { it.node.parentNode.removeChild(it.node); }
+        if (item.firstChild) { box.appendChild(item); }
       }
-      if (!box.firstChild) {
-        if (box.parentNode) { box.parentNode.removeChild(box); }
-        continue;
+      if (!box.firstChild) { continue; }
+      for (var rn = 0; rn < collected.removeNodes.length; rn++) {
+        var dead = collected.removeNodes[rn];
+        if (dead && dead.parentNode) { dead.parentNode.removeChild(dead); }
       }
-      if (group) {
-        group.appendChild(box);
-      } else {
+      /* 提示并入标题行内流：挂到链接末尾，卡片保持一行高度，超出宽度自然换行。 */
+      link.appendChild(box);
+      if (!group) {
         var wrap = doc.createElement("div");
         wrap.className = "ml-option-group ml-option-plain";
         wrap.setAttribute("data-ml-option-group", "1");
         wrap.setAttribute("data-ml-option-plain", "1");
         link.parentNode.insertBefore(wrap, link);
         wrap.appendChild(link);
-        wrap.appendChild(box);
       }
     }
   }
 
   function unpackOptions() {
     var groups = doc.querySelectorAll("[data-ml-option-group]");
+    function unpackEffectBox(box, target, before) {
+      var itemNodes = box.querySelectorAll('[data-ml-option-effect-item="1"]');
+      var items = [];
+      var k;
+      if (itemNodes.length) {
+        for (k = 0; k < itemNodes.length; k++) { items.push(itemNodes[k]); }
+      } else {
+        /* 兼容旧版直接子节点结构。 */
+        for (var n = box.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3 && !(n.nodeValue || "").trim()) { continue; }
+          items.push(n);
+        }
+      }
+      for (k = 0; k < items.length; k++) {
+        var pipe = doc.createTextNode(" | ");
+        if (before) { target.insertBefore(pipe, before); }
+        else { target.appendChild(pipe); }
+        var item = items[k];
+        if (item.nodeType === 1 && item.getAttribute &&
+            item.getAttribute("data-ml-option-effect-item") === "1") {
+          while (item.firstChild) {
+            var piece = item.firstChild;
+            if (piece.nodeType === 1 && piece.classList &&
+                piece.classList.contains("ml-option-effect-text")) {
+              var plain = piece.textContent || "";
+              item.removeChild(piece);
+              piece = doc.createTextNode(plain);
+            }
+            if (before) { target.insertBefore(piece, before); }
+            else { target.appendChild(piece); }
+          }
+        } else if (before) {
+          target.insertBefore(item, before);
+        } else {
+          target.appendChild(item);
+        }
+      }
+      if (box.parentNode) { box.parentNode.removeChild(box); }
+    }
     for (var i = 0; i < groups.length; i++) {
       var group = groups[i];
       var parent = group.parentNode;
@@ -2516,18 +2689,18 @@
           }
           if (child.nodeType === 1 && child.getAttribute &&
               child.getAttribute("data-ml-option-effects") === "1") {
-            while (child.firstChild) {
-              /* 卡片内用间隙分隔提示；关掉选项卡拆回原版时补回原来的「 | 」分隔符。 */
-              var pipe = doc.createTextNode(" | ");
-              if (before) {
-                target.insertBefore(pipe, before);
-                target.insertBefore(child.firstChild, before);
-              } else {
-                target.appendChild(pipe);
-                target.appendChild(child.firstChild);
-              }
+            unpackEffectBox(child, target, before);
+            continue;
+          }
+          if (child.nodeType === 1 && child.querySelector &&
+              child.querySelector('[data-ml-option-effects="1"]')) {
+            /* 新结构：效果提示挂在链接内部，先放回链接，再把提示节点按序放回链接后。 */
+            if (before) { target.insertBefore(child, before); }
+            else { target.appendChild(child); }
+            var embedded = child.querySelectorAll('[data-ml-option-effects="1"]');
+            for (var eb = 0; eb < embedded.length; eb++) {
+              unpackEffectBox(embedded[eb], target, before);
             }
-            group.removeChild(child);
             continue;
           }
           if (before) { target.insertBefore(child, before); }

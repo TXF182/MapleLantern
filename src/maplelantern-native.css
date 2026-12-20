@@ -1278,61 +1278,13 @@ html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat {
   border-left: 2px solid currentColor;
   border-radius: 5px;
   background: linear-gradient(180deg, rgb(255 255 255 / 6%), transparent), var(--mln-surface);
-  color: var(--mln-text);
+  /* 状态色回到 DoL 原版 .green/.teal/... 语义类，不再用固定粉彩色覆盖。 */
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
   text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 0 0 1px rgb(0 0 0 / 12%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.green {
-  color: #8BE8A8;
-  border-color: rgb(139 232 168 / 50%);
-  background: linear-gradient(180deg, rgb(139 232 168 / 8%), transparent), rgb(139 232 168 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.teal {
-  color: #64DECC;
-  border-color: rgb(100 222 204 / 48%);
-  background: linear-gradient(180deg, rgb(100 222 204 / 8%), transparent), rgb(100 222 204 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.blue {
-  color: #A3B8FF;
-  border-color: rgb(163 184 255 / 48%);
-  background: linear-gradient(180deg, rgb(163 184 255 / 8%), transparent), rgb(163 184 255 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.lblue {
-  color: #BDE8FF;
-  border-color: rgb(189 232 255 / 48%);
-  background: linear-gradient(180deg, rgb(189 232 255 / 8%), transparent), rgb(189 232 255 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.pink {
-  color: #F2A7DA;
-  border-color: rgb(242 167 218 / 46%);
-  background: linear-gradient(180deg, rgb(242 167 218 / 8%), transparent), rgb(242 167 218 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.purple {
-  color: #C7A8FF;
-  border-color: rgb(199 168 255 / 46%);
-  background: linear-gradient(180deg, rgb(199 168 255 / 8%), transparent), rgb(199 168 255 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.red {
-  color: #FF8E8E;
-  border-color: rgb(255 142 142 / 46%);
-  background: linear-gradient(180deg, rgb(255 142 142 / 8%), transparent), rgb(255 142 142 / 14%);
-}
-
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.orange {
-  color: #E8C27A;
-  border-color: rgb(232 194 122 / 46%);
-  background: linear-gradient(180deg, rgb(232 194 122 / 8%), transparent), rgb(232 194 122 / 14%);
 }
 
 html[data-ml-native="on"][data-ml-opt-rail-skin="1"] #mobileStats .stat.time {
@@ -1882,8 +1834,9 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
 
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > a.link-internal.macro-link,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > a.macro-link {
-  display: flex !important;
-  align-items: center;
+  /* block 保持标题与行内提示自然混排；align-content 在保留整卡点击热区的同时垂直居中。 */
+  display: block !important;
+  align-content: center;
   width: 100% !important;
   min-height: calc(17px + 25px * var(--mlc-font-scale, 1)) !important;
   margin: 0 !important;
@@ -1894,6 +1847,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
   background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
+  line-height: 1.45;
 }
 
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > a.link-internal.macro-link:hover,
@@ -1902,53 +1856,31 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
 }
 
 /* 选项加成提示：DoL 把属性/好感/露出癖提示写在选项链接后面，原先散落在卡外。
-   JS 收进 .ml-option-effects 后作为卡片底部第二行，组内横向并列、自动换行。 */
+   JS 收进 .ml-option-effects 并挂到链接末尾，作为标题行内流的一部分；
+   保留原版语义类颜色，不做胶囊、不占第二行。 */
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects {
-  grid-column: 1 / -1;
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px 5px;
-  min-width: 0;
-  margin: 0 0 calc(2px + 2px * var(--mlc-font-scale, 1));
+  display: inline !important;
+  margin: 0 0 0 .35em;
   padding: 0;
-  font-size: calc(11.5px * var(--mlc-font-scale, 1));
-  line-height: 1.35;
+  min-width: 0;
+  font-size: calc(12px * var(--mlc-font-scale, 1));
+  font-weight: 500;
+  line-height: inherit;
   color: var(--mln-muted);
   white-space: normal;
-}
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  padding: 1px 7px;
-  border: 1px solid var(--mln-border);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 4%);
-  color: var(--mln-muted);
-  font-weight: 500;
-  line-height: 1.45;
   overflow-wrap: anywhere;
 }
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.green,
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.teal {
-  color: var(--mln-jade);
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effect-item {
+  display: inline;
+  max-width: 100%;
 }
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.red {
-  color: var(--mln-danger);
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effect-item + .ml-option-effect-item::before {
+  content: " | ";
+  color: var(--mln-muted);
+  white-space: pre;
 }
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.pink,
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.purple {
-  color: var(--mln-rose);
-}
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.blue,
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.gold {
-  color: var(--mln-accent);
-}
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.red,
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.green,
-html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects > span.pink {
-  background: rgb(255 255 255 / 6%);
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effect-text {
+  color: inherit;
 }
 /* 无图标的纯文本选项被收进组时保持单列（不占 28px 图标列）。 */
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] {
@@ -1958,8 +1890,8 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] > a.link-internal,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] > a.link-internal.macro-link,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] > a.macro-link {
-  display: flex !important;
-  align-items: center;
+  display: block !important;
+  align-content: center;
   width: 100% !important;
   min-height: calc(17px + 25px * var(--mlc-font-scale, 1)) !important;
   margin: 0 !important;
@@ -5416,7 +5348,7 @@ html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] 
   border-color: rgb(91 141 239 / 26%);
   background: linear-gradient(180deg, rgb(91 141 239 / 6%), transparent 58%), var(--mln-surface);
   font-family: var(--mln-mono);
-  text-shadow: 0 0 6px currentColor;
+  text-shadow: none;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 0 8px rgb(91 141 239 / 5%);
 }
 
@@ -5426,14 +5358,6 @@ html[data-ml-native="on"][data-ml-opt-rail-pct="1"][data-ml-theme="cyberpunk"] #
   box-shadow: 0 0 7px currentColor, inset 0 0 0 1px rgb(91 141 239 / 24%);
 }
 
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.green { color: #5B8DEF; border-color: rgb(91 141 239 / 45%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.teal { color: #5FD4D0; border-color: rgb(95 212 208 / 42%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.blue { color: #7FAEFF; border-color: rgb(127 174 255 / 42%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.lblue { color: #9FC4FF; border-color: rgb(159 196 255 / 42%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.pink { color: #E3A3B9; border-color: rgb(227 163 185 / 42%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.purple { color: #B9A2FF; border-color: rgb(185 162 255 / 42%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.red { color: #E07C80; border-color: rgb(224 124 128 / 42%); }
-html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.orange { color: #E8C27A; border-color: rgb(232 194 122 / 42%); }
 
 html[data-ml-native="on"][data-ml-opt-rail-skin="1"][data-ml-theme="cyberpunk"] #mobileStats .stat.time {
   color: #F1CBDA;
@@ -6329,6 +6253,21 @@ html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] {
   color: var(--mln-text);
   line-height: 1.35;
   cursor: pointer;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-fullrow="1"] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: .3em 0 !important;
+  box-sizing: border-box;
+}
+
+html[data-ml-native="on"] #passages .passage [data-ml-radio-fullrow="1"] > label[data-ml-radio-row="1"] {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
 }
 
 html[data-ml-native="on"] #passages .passage label[data-ml-radio-row="1"] input[type="radio"] {
