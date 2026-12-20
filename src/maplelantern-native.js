@@ -55,6 +55,13 @@
     nextDrag: null,
     nextSuppressEl: null,
     nextSuppressUntil: 0,
+    quickWrap: null,
+    quickTarget: null,
+    quickLabel: "",
+    quickPageKey: null,
+    quickHiddenKey: null,
+    quickClosed: [],
+    quickToastTimer: null,
     perf: { applies: 0, sweeps: 0, ceNorm: 0, packs: 0, writes: 0, writesSaved: 0 }
   };
 
@@ -1084,6 +1091,29 @@
       else { window.localStorage.removeItem(NEXT_POS_KEY); }
     } catch (e) { /* 只读存储时本次拖动仍生效 */ }
   }
+  function clearNextPosStyle(el) {
+    if (!el || !el.style || !el.style.removeProperty) { return; }
+    el.style.removeProperty("--ml-next-x");
+    el.style.removeProperty("--ml-next-y");
+    el.style.removeProperty("--ml-next-r");
+    el.style.removeProperty("--ml-next-b");
+  }
+  function applyFloatPosition(el, fallbackW, fallbackH) {
+    if (!el) { return; }
+    var pos = readNextPos();
+    if (!pos) { clearNextPosStyle(el); return; }
+    var vp = C.viewportSize ? C.viewportSize(doc) : { width: window.innerWidth || 1024, height: window.innerHeight || 768 };
+    var w = el.offsetWidth || fallbackW || 190;
+    var h = el.offsetHeight || fallbackH || 48;
+    var maxX = Math.max(4, vp.width - w - 4);
+    var maxY = Math.max(4, vp.height - h - 4);
+    var x = Math.max(4, Math.min(maxX, pos.x));
+    var y = Math.max(4, Math.min(maxY, pos.y));
+    el.style.setProperty("--ml-next-x", Math.round(x) + "px");
+    el.style.setProperty("--ml-next-y", Math.round(y) + "px");
+    el.style.setProperty("--ml-next-r", "auto");
+    el.style.setProperty("--ml-next-b", "auto");
+  }
   function isContinueLabel(el) {
     if (!el) { return false; }
     var t = (el.textContent || "").replace(/\s+/g, " ").trim();
@@ -1163,34 +1193,11 @@
     if (!floatOn) {
       target.removeAttribute("data-ml-next-float");
       target.removeAttribute("data-ml-next-dragging");
-      if (target.style && target.style.removeProperty) {
-        target.style.removeProperty("--ml-next-x");
-        target.style.removeProperty("--ml-next-y");
-        target.style.removeProperty("--ml-next-r");
-        target.style.removeProperty("--ml-next-b");
-      }
+      clearNextPosStyle(target);
       return;
     }
     setAttr(target, "data-ml-next-float", "1");
-    var pos = readNextPos();
-    if (pos) {
-      var vp = C.viewportSize ? C.viewportSize(doc) : { width: window.innerWidth || 1024, height: window.innerHeight || 768 };
-      var w = target.offsetWidth || 190;
-      var h = target.offsetHeight || 48;
-      var maxX = Math.max(4, vp.width - w - 4);
-      var maxY = Math.max(4, vp.height - h - 4);
-      var x = Math.max(4, Math.min(maxX, pos.x));
-      var y = Math.max(4, Math.min(maxY, pos.y));
-      target.style.setProperty("--ml-next-x", Math.round(x) + "px");
-      target.style.setProperty("--ml-next-y", Math.round(y) + "px");
-      target.style.setProperty("--ml-next-r", "auto");
-      target.style.setProperty("--ml-next-b", "auto");
-    } else if (target.style && target.style.removeProperty) {
-      target.style.removeProperty("--ml-next-x");
-      target.style.removeProperty("--ml-next-y");
-      target.style.removeProperty("--ml-next-r");
-      target.style.removeProperty("--ml-next-b");
-    }
+    applyFloatPosition(target, 190, 48);
   }
 
   function nextPoint(ev) {
@@ -1200,7 +1207,11 @@
   }
   function onNextDragStart(ev) {
     var el = ev && ev.target && ev.target.closest ? ev.target.closest('[data-ml-next-float="1"]') : null;
-    if (!el || el.getAttribute("data-ml-combat-next") !== "1") { return; }
+    if (!el) { return; }
+    var isCombat = el.getAttribute("data-ml-combat-next") === "1";
+    var isQuick = el.getAttribute("data-ml-quick-next") === "1";
+    if (!isCombat && !isQuick) { return; }
+    if (ev.target && ev.target.closest && ev.target.closest(".ml-quick-next-close")) { return; }
     if (ev.type === "mousedown" && ev.button !== 0 && ev.button !== undefined) { return; }
     var p = nextPoint(ev);
     if (!p) { return; }
@@ -1211,7 +1222,7 @@
     /* getBoundingClientRect 是乘过 body zoom 的视觉坐标；位置存储与
        fixed 的 --ml-next-x/y 走本地像素，先除 zoom 再参与拖动计算。 */
     var w = ((rect && rect.width) || el.offsetWidth || 190) / z;
-    var h = ((rect && rect.height) || el.offsetHeight || 48) / z;
+    var h = ((rect && rect.height) || el.offsetHeight || (isQuick ? 52 : 48)) / z;
     var savedX = parseFloat(el.style.getPropertyValue("--ml-next-x"));
     var savedY = parseFloat(el.style.getPropertyValue("--ml-next-y"));
     var left = isFinite(savedX) ? savedX : ((rect && rect.width) ? rect.left / z : vp.width - w - 14);
@@ -1256,11 +1267,277 @@
   function onNextClickCapture(ev) {
     if (!state.nextSuppressEl || Date.now() > state.nextSuppressUntil) { return; }
     var t = ev && ev.target;
-    if (t && t.closest && t.closest('[data-ml-combat-next="1"]') === state.nextSuppressEl) {
+    if (t && t.closest && t.closest('[data-ml-next-float="1"]') === state.nextSuppressEl) {
       ev.preventDefault();
       if (ev.stopImmediatePropagation) { ev.stopImmediatePropagation(); }
       ev.stopPropagation();
     }
+  }
+
+  /* ---- 2.0.6 日常快速按钮：扫描普通 passage 的内联高频选项 ----
+     取原版优化 OPT「快速继续」的思路：只在没有 #next 的普通页面生成一个
+     镜像悬浮按钮，按关键词表顺序取第一个可见链接，点击时转发 source.click()
+     复用原版条件判断；灯台额外提供拖拽、共用尺寸/位置、黑名单与设置页编辑。 */
+  function currentPassageKey() {
+    try {
+      var sc = window.SugarCube;
+      if (sc && sc.State && sc.State.passage) { return String(sc.State.passage); }
+      if (window.State && window.State.passage) { return String(window.State.passage); }
+    } catch (e) { /* 宿主状态不可读时按无 passage 名处理 */ }
+    return "";
+  }
+  function currentQuickRules() {
+    var rules = state.settings && state.settings.quickNextRules;
+    if (!Array.isArray(rules)) { rules = C.QUICK_NEXT_RULES || []; }
+    return rules;
+  }
+  function currentQuickBlacklist() {
+    var list = state.settings && state.settings.quickNextBlacklist;
+    return Array.isArray(list) ? list : [];
+  }
+  function normalizeQuickOptionText(raw) {
+    var t = String(raw || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    t = t.replace(/^[（(]\s*\d+\s*[)）]\s*/, "");
+    t = t.replace(/^\[\s*\d+\s*\]\s*/, "");
+    t = t.replace(/^\d+\s*[.、:：]\s*/, "");
+    t = t.replace(/\s*[（(]\s*\d+\s*[:：]\s*\d+\s*[)）]\s*$/, "");
+    t = t.replace(/\s*\[\s*\d+\s*[:：]\s*\d+\s*\]\s*$/, "");
+    return t.trim();
+  }
+  function isNegatedQuickOption(text, keyword) {
+    var t = text.toLowerCase();
+    var k = String(keyword || "").toLowerCase();
+    if (!k) { return false; }
+    var pos = t.indexOf(k);
+    if (pos < 0) { return false; }
+    var before = t.slice(Math.max(0, pos - 10), pos);
+    if (/(不|不能|无法|別|别|不要|不准|禁止|拒绝)\s*$/.test(before)) { return true; }
+    if (/(?:^|\b)(?:not|don't|do not|cannot|can't|unable to|won't)\s+$/.test(before)) { return true; }
+    return false;
+  }
+  function isHiddenQuickNode(el, stop) {
+    var n = el;
+    while (n && n.nodeType === 1) {
+      if (n.hidden) { return true; }
+      if (n.getAttribute && (n.getAttribute("aria-hidden") === "true" || n.getAttribute("data-ml-hidden") === "1")) { return true; }
+      if (n.classList && n.classList.contains("hidden")) { return true; }
+      if (n.style && (n.style.display === "none" || n.style.visibility === "hidden")) { return true; }
+      if (n === stop) { break; }
+      n = n.parentElement;
+    }
+    return false;
+  }
+  function usableQuickLink(link, passage) {
+    if (!link || link.nodeType !== 1 || !passage.contains(link)) { return false; }
+    if (link.disabled || (link.getAttribute && link.getAttribute("aria-disabled") === "true")) { return false; }
+    if (link.closest && link.closest("#listContainer, #replaceAction, #customOverlayContainer, #customOverlay, #ml-root, #ui-bar, #next, #nextButton, #storyCaptionDiv, .ml-quick-next")) { return false; }
+    if (isHiddenQuickNode(link, passage)) { return false; }
+    var href = link.getAttribute && link.getAttribute("href");
+    if (href && !/^\s*#/.test(href)) { return false; }
+    return true;
+  }
+  function findActivePassage() {
+    var all = doc.querySelectorAll("#passages .passage");
+    if (all && all.length) { return all[all.length - 1]; }
+    return doc.querySelector(".passage");
+  }
+  function findDailyQuickCandidate(passage) {
+    if (!passage) { return null; }
+    var rules = currentQuickRules();
+    if (!rules.length) { return null; }
+    var links = passage.querySelectorAll('a[role="link"], a.link-internal, a.macro-link');
+    var items = [];
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      if (!usableQuickLink(link, passage)) { continue; }
+      var label = normalizeQuickOptionText(link.textContent || "");
+      if (!label || label.length > 24) { continue; }
+      items.push({ el: link, text: label, low: label.toLowerCase() });
+    }
+    if (!items.length) { return null; }
+    for (var r = 0; r < rules.length; r++) {
+      var kw = String(rules[r] || "").trim();
+      if (!kw) { continue; }
+      var kwLow = kw.toLowerCase();
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].low.indexOf(kwLow) < 0) { continue; }
+        if (isNegatedQuickOption(items[j].text, kw)) { continue; }
+        return { source: items[j].el, text: items[j].text, keyword: kw };
+      }
+    }
+    return null;
+  }
+  function optQuickContinueActive() {
+    if (doc.getElementById("nextButton")) { return true; }
+    var opt = window.DolOptimization;
+    if (!opt) { return false; }
+    try {
+      if (opt.data && opt.data.NextButton === false) { return false; }
+      var v = window.V;
+      if (!v && window.SugarCube && window.SugarCube.State) { v = window.SugarCube.State.variables; }
+      if (v && v.options && v.options.opt && v.options.opt.NextButton === false) { return false; }
+    } catch (e) { /* 检测异常时宁可让位 */ }
+    return true;
+  }
+  function dailyQuickPageEligible() {
+    if (!state.nativeOn || !state.settings) { return false; }
+    if (state.settings.optFloatNext !== true || state.settings.optQuickNext !== true) { return false; }
+    if (doc.getElementById("next") || doc.getElementById("nextButton")) { return false; }
+    if (doc.querySelector("#listContainer, #replaceAction")) { return false; }
+    if (optQuickContinueActive()) { return false; }
+    return true;
+  }
+  function clearDailyQuick() {
+    if (state.quickWrap && state.quickWrap.parentNode) { state.quickWrap.parentNode.removeChild(state.quickWrap); }
+    state.quickWrap = null;
+    state.quickTarget = null;
+    state.quickLabel = "";
+    var stale = doc.querySelectorAll('[data-ml-quick-next="1"]');
+    for (var i = 0; i < stale.length; i++) {
+      if (stale[i] && stale[i].parentNode) { stale[i].parentNode.removeChild(stale[i]); }
+    }
+  }
+  function removeQuickToast() {
+    if (state.quickToastTimer) { clearTimeout(state.quickToastTimer); state.quickToastTimer = null; }
+    var olds = doc.querySelectorAll(".ml-quick-toast");
+    for (var i = 0; i < olds.length; i++) {
+      if (olds[i] && olds[i].parentNode) { olds[i].parentNode.removeChild(olds[i]); }
+    }
+  }
+  function showQuickToast(message) {
+    removeQuickToast();
+    if (!doc.body || !message) { return; }
+    var t = doc.createElement("div");
+    t.className = "ml-quick-toast";
+    t.setAttribute("role", "status");
+    t.setAttribute("aria-live", "polite");
+    t.textContent = String(message);
+    doc.body.appendChild(t);
+    state.quickToastTimer = setTimeout(function () {
+      state.quickToastTimer = null;
+      if (t.parentNode) { t.parentNode.removeChild(t); }
+    }, 2200);
+  }
+  function persistQuickBlacklist(list) {
+    state.settings.quickNextBlacklist = list;
+    var api = window.MapleLantern;
+    if (api && typeof api.updateSetting === "function") {
+      try { api.updateSetting("quickNextBlacklist", list); return; } catch (e) { /* 退回直写 */ }
+    }
+    try {
+      var raw = window.localStorage.getItem(C.STORAGE_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      if (!obj || typeof obj !== "object") { obj = {}; }
+      obj.quickNextBlacklist = list;
+      window.localStorage.setItem(C.STORAGE_KEY, JSON.stringify(obj));
+    } catch (e) { /* 只读存储时黑名单仅本次生效 */ }
+  }
+  function onQuickClose(wrap) {
+    if (!wrap || wrap !== state.quickWrap) { return; }
+    var key = currentPassageKey();
+    var strings = C.strings(state.lang);
+    var closed = state.quickClosed || (state.quickClosed = []);
+    if (!key) {
+      clearDailyQuick();
+      showQuickToast(strings["quick.toastTemp"]);
+      return;
+    }
+    var idx = closed.indexOf(key);
+    if (idx >= 0) {
+      closed.splice(idx, 1);
+      var list = currentQuickBlacklist().slice();
+      if (list.indexOf(key) < 0) { list.push(key); }
+      list = C.cleanQuickBlacklist ? C.cleanQuickBlacklist(list) : list.slice(0, 100);
+      persistQuickBlacklist(list);
+      clearDailyQuick();
+      showQuickToast(strings["quick.toastBlacklist"]);
+      return;
+    }
+    closed.unshift(key);
+    state.quickClosed = closed.slice(0, 3);
+    state.quickHiddenKey = key;
+    clearDailyQuick();
+    showQuickToast(strings["quick.toastTemp"]);
+  }
+  function markDailyQuick() {
+    if (!dailyQuickPageEligible()) { clearDailyQuick(); return; }
+    var passage = findActivePassage();
+    if (!passage) { clearDailyQuick(); return; }
+    var key = currentPassageKey();
+    if (key !== state.quickPageKey) {
+      state.quickPageKey = key;
+      state.quickHiddenKey = null;
+    }
+    if (key && state.quickHiddenKey === key) { clearDailyQuick(); return; }
+    if (key && currentQuickBlacklist().indexOf(key) >= 0) { clearDailyQuick(); return; }
+    var cand = findDailyQuickCandidate(passage);
+    if (!cand) { clearDailyQuick(); return; }
+    if (state.quickWrap && state.quickWrap.parentNode === passage &&
+        state.quickTarget === cand.source && state.quickLabel === cand.text) {
+      applyFloatPosition(state.quickWrap, 190, 52);
+      return;
+    }
+    clearDailyQuick();
+    var strings = C.strings(state.lang);
+    var wrap = doc.createElement("div");
+    wrap.className = "ml-quick-next";
+    setAttr(wrap, "data-ml-quick-next", "1");
+    setAttr(wrap, "data-ml-next-float", "1");
+    setAttr(wrap, "data-ml-quick-label", cand.text);
+    /* 不用 <button>：原生层把正文直系子级的 button 统一撑到 44px（含关闭角标），
+       悬浮壳内部需要按自身几何显示；用 role=button 的 span 保留语义与键盘激活。 */
+    var btn = doc.createElement("span");
+    btn.setAttribute("role", "button");
+    btn.setAttribute("tabindex", "0");
+    btn.className = "ml-quick-next-btn";
+    setAttr(btn, "data-ml-quick-action", "1");
+    btn.setAttribute("aria-label", C.fmt(strings["quick.buttonLabel"] || "快捷选项：{name}", { name: cand.text }));
+    btn.textContent = cand.text;
+    var close = doc.createElement("span");
+    close.setAttribute("role", "button");
+    close.setAttribute("tabindex", "0");
+    close.className = "ml-quick-next-close";
+    setAttr(close, "data-ml-quick-close", "1");
+    close.setAttribute("aria-label", strings["quick.closeLabel"] || "隐藏当前页快速按钮");
+    close.title = strings["quick.closeLabel"] || "隐藏当前页快速按钮";
+    close.textContent = "×";
+    close.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onQuickClose(wrap);
+    });
+    close.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+        ev.preventDefault();
+        close.click();
+      }
+    });
+    btn.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+        ev.preventDefault();
+        btn.click();
+      }
+    });
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      if (state.nextSuppressEl === wrap && Date.now() <= state.nextSuppressUntil) { return; }
+      var source = wrap.__mlSource;
+      if (source && doc.documentElement && doc.documentElement.contains(source) && source.isConnected !== false) {
+        source.click();
+        return;
+      }
+      var again = findDailyQuickCandidate(findActivePassage());
+      if (again && again.text === cand.text) { again.source.click(); return; }
+      clearDailyQuick();
+    });
+    wrap.__mlSource = cand.source;
+    wrap.appendChild(btn);
+    wrap.appendChild(close);
+    passage.appendChild(wrap);
+    state.quickWrap = wrap;
+    state.quickTarget = cand.source;
+    state.quickLabel = cand.text;
+    applyFloatPosition(wrap, 190, 52);
   }
 
   /* 角色创建顶部的模式按钮：窄屏固定两列，避免不同宽度下自动排成三列。 */
@@ -3815,8 +4092,13 @@
     setModuleAttrs(null);
     doc.documentElement.style.removeProperty("--ml-caption-top");
     clearCombatNextMarks(null);
+    clearDailyQuick();
+    removeQuickToast();
     state.nextTarget = null;
     state.nextDrag = null;
+    state.quickPageKey = null;
+    state.quickHiddenKey = null;
+    state.quickClosed = [];
     var marked = doc.querySelectorAll("[data-ml-chip], [data-ml-stat-card], [data-ml-option], [data-ml-statmeters], [data-ml-dialog], [data-ml-overlay], [data-ml-save-empty], [data-ml-thirdparty], [data-ml-money-base]");
     for (var i = 0; i < marked.length; i++) {
       var baseMoney = marked[i].getAttribute("data-ml-money-base");
@@ -3910,6 +4192,7 @@
     markRailMeters();
     markPassages();
     markCombatNext();
+    markDailyQuick();
     markOverlay();
     markSaveRows();
     if (state.settings.optSidebar === false) { restoreSidebarLabels(); } else { fitSidebarLabels(); }
@@ -4326,6 +4609,10 @@
     window.removeEventListener("click", onNextClickCapture, true);
     state.nextDrag = null;
     state.nextTarget = null;
+    state.quickPageKey = null;
+    state.quickHiddenKey = null;
+    state.quickClosed = [];
+    removeQuickToast();
     window.removeEventListener("resize", onResize);
     try {
       if (window.jQuery) { window.jQuery(doc).off(":passageend", onPassage); }

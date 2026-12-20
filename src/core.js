@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.0.5";
+  var VERSION = "2.0.6";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -181,7 +181,14 @@
       "opt.options": "正文选项卡片", "opt.optionsHint": "整行卡片、图标分组与按压反馈；关闭回原版文字链接",
       "opt.sidebar": "侧栏按钮卡片", "opt.sidebarHint": "两列卡片与紧凑字号；关闭回原版纵向按钮",
       "opt.overlay": "原生弹层/属性卡", "opt.overlayHint": "圆角、留白、滚动、关闭按钮与属性页卡片；关闭回原版弹层与属性页",
-      "opt.floatNext": "战斗继续按钮可拖动", "opt.floatNextHint": "开启后战斗页的「继续」悬浮可拖动并记住位置；下方可调宽高，关闭保持固定整行主按钮",
+      "opt.floatNext": "悬浮继续按钮可拖动", "opt.floatNextHint": "开启后战斗页「继续」与日常页快捷按钮都可拖动并记住位置；下方可调宽高，日常快捷按钮可单独设置",
+      "quick.title": "日常快速按钮", "quick.hint": "扫描普通页面里的「离开」「继续」等内联选项，生成可拖动的悬浮按钮；与战斗按钮共用尺寸和位置",
+      "quick.rules": "匹配关键词（每行一个，靠前优先）", "quick.rulesHint": "去掉空白后按包含匹配；清空后不生成日常快捷按钮",
+      "quick.resetRules": "恢复默认关键词",
+      "quick.blacklist": "不显示的页面（黑名单，每行一个 passage 名）", "quick.blacklistHint": "清空后立即恢复；当前页关闭两次会加入这里",
+      "quick.clearBlacklist": "清空黑名单",
+      "quick.closeLabel": "隐藏当前页快速按钮", "quick.buttonLabel": "快捷选项：{name}",
+      "quick.toastTemp": "本页本次已隐藏，再次关闭会加入黑名单", "quick.toastBlacklist": "已加入黑名单，可在开关页移除",
       "next.resetPos": "复位位置",
       "next.width": "按钮宽度", "next.height": "按钮高度", "next.sizeHint": "100% 为原尺寸，最小只能到原尺寸，可往上调大",
       "native.entry": "灯台",
@@ -286,7 +293,14 @@
       "opt.options": "Passage option cards", "opt.optionsHint": "Full-row cards, icon grouping and press feedback; off restores text links",
       "opt.sidebar": "Sidebar button cards", "opt.sidebarHint": "Two-column cards and compact labels; off restores vertical buttons",
       "opt.overlay": "Overlay / attribute cards", "opt.overlayHint": "Radius, padding, scrolling, close button and attribute cards; off restores the native overlay and attribute page",
-      "opt.floatNext": "Draggable combat Continue", "opt.floatNextHint": "The combat Continue button floats and remembers where you drag it; adjust width and height below; off keeps a fixed full-row primary button",
+      "opt.floatNext": "Draggable floating Continue", "opt.floatNextHint": "Combat Continue and the daily quick button both float, drag and remember their position; adjust width and height below and configure the daily button separately",
+      "quick.title": "Daily quick button", "quick.hint": "Scans ordinary passages for inline options such as Leave or Continue and shows a draggable floating button sharing size and position with the combat button",
+      "quick.rules": "Match keywords (one per line, earlier wins)", "quick.rulesHint": "Trimmed substring match; empty list disables the daily quick button",
+      "quick.resetRules": "Reset keywords",
+      "quick.blacklist": "Hidden passages (blacklist, one passage name per line)", "quick.blacklistHint": "Clear to restore immediately; closing the button twice on one passage adds it here",
+      "quick.clearBlacklist": "Clear blacklist",
+      "quick.closeLabel": "Hide quick button on this page", "quick.buttonLabel": "Quick option: {name}",
+      "quick.toastTemp": "Hidden for this visit; close again to blacklist this page", "quick.toastBlacklist": "Added to blacklist; remove it in Switches",
       "next.resetPos": "Reset position",
       "next.width": "Button width", "next.height": "Button height", "next.sizeHint": "100% is the original size (minimum); enlarge as needed",
       "native.entry": "Lantern",
@@ -324,6 +338,11 @@
     }
   };
 
+  var QUICK_NEXT_RULES = Object.freeze([
+    "离开", "继续", "返回", "出去", "大厅", "拒绝", "关上衣柜", "专注课程", "去上", "加入",
+    "Leave", "Continue", "Back", "Return", "Exit", "Hall"
+  ]);
+
   var DEFAULTS = Object.freeze({
     v: 1,
     theme: "cyberpunk",
@@ -351,10 +370,34 @@
     optOptions: true,
     optSidebar: true,
     optOverlay: true,
-    optFloatNext: false,
+    optFloatNext: true,
+    optQuickNext: true,
+    quickNextRules: QUICK_NEXT_RULES,
+    quickNextBlacklist: Object.freeze([]),
     nextWidth: 100,
     nextHeight: 100
   });
+
+  function cleanStringList(raw, maxItems, maxLen, caseInsensitive) {
+    if (!Array.isArray(raw)) { return { value: [], repaired: true }; }
+    var out = [], seen = {}, repaired = false;
+    for (var i = 0; i < raw.length; i++) {
+      var item = raw[i];
+      if (typeof item !== "string") { repaired = true; continue; }
+      var t = item.replace(/[\u00a0\s]+/g, " ").trim();
+      if (!t) { if (item.trim()) { repaired = true; } continue; }
+      if (t.length > maxLen) { t = t.slice(0, maxLen).trim(); repaired = true; }
+      if (t !== item.trim()) { repaired = true; }
+      var key = caseInsensitive ? t.toLowerCase() : t;
+      if (seen[key]) { repaired = true; continue; }
+      if (out.length >= maxItems) { repaired = true; continue; }
+      seen[key] = true;
+      out.push(t);
+    }
+    return { value: out, repaired: repaired };
+  }
+  function cleanQuickRules(raw) { return cleanStringList(raw, 30, 20, true).value; }
+  function cleanQuickBlacklist(raw) { return cleanStringList(raw, 100, 80, false).value; }
 
   function isObj(x) { return !!x && typeof x === "object"; }
   function num(x) { return (typeof x === "number" && isFinite(x)) ? x : null; }
@@ -381,6 +424,8 @@
       optMeterSkin: DEFAULTS.optMeterSkin, optMeterValue: DEFAULTS.optMeterValue,
       optOptions: DEFAULTS.optOptions, optSidebar: DEFAULTS.optSidebar,
       optOverlay: DEFAULTS.optOverlay, optFloatNext: DEFAULTS.optFloatNext,
+      optQuickNext: DEFAULTS.optQuickNext,
+      quickNextRules: QUICK_NEXT_RULES.slice(), quickNextBlacklist: [],
       nextWidth: DEFAULTS.nextWidth, nextHeight: DEFAULTS.nextHeight
     };
     var repaired = false;
@@ -471,8 +516,22 @@
       }
     }
     if (raw.optFloatNext !== undefined) {
-      out.optFloatNext = raw.optFloatNext === true;
+      out.optFloatNext = raw.optFloatNext !== false;
       if (typeof raw.optFloatNext !== "boolean") { repaired = true; }
+    }
+    if (raw.optQuickNext !== undefined) {
+      out.optQuickNext = raw.optQuickNext !== false;
+      if (typeof raw.optQuickNext !== "boolean") { repaired = true; }
+    }
+    if (raw.quickNextRules !== undefined) {
+      var qr = cleanStringList(raw.quickNextRules, 30, 20, true);
+      out.quickNextRules = qr.value;
+      if (qr.repaired) { repaired = true; }
+    }
+    if (raw.quickNextBlacklist !== undefined) {
+      var qb = cleanStringList(raw.quickNextBlacklist, 100, 80, false);
+      out.quickNextBlacklist = qb.value;
+      if (qb.repaired) { repaired = true; }
     }
     var nextSizeKeys = [["nextWidth", 100, 240], ["nextHeight", 100, 200]];
     for (var ni = 0; ni < nextSizeKeys.length; ni++) {
@@ -881,6 +940,9 @@
     SLOT_LABELS: SLOT_LABELS,
     PALETTES: PALETTES,
     DEFAULTS: DEFAULTS,
+    QUICK_NEXT_RULES: QUICK_NEXT_RULES,
+    cleanQuickRules: cleanQuickRules,
+    cleanQuickBlacklist: cleanQuickBlacklist,
     sanitizeSettings: sanitizeSettings,
     pickLang: pickLang,
     strings: strings,

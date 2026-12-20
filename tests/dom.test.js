@@ -790,7 +790,7 @@ test("「开关」页：9 个原生模块独立开关 + 战斗继续按钮拖动
   assert.equal(w.document.querySelectorAll("#ml-panel .ml-field--opt").length, 10);
   const floatSwitch = w.document.querySelector('[data-opt-key="optFloatNext"] .ml-switch');
   assert.ok(floatSwitch, "战斗继续按钮可拖动开关必须出现在开关页");
-  assert.equal(floatSwitch.getAttribute("aria-checked"), "false", "自由移动继续按钮默认关闭");
+  assert.equal(floatSwitch.getAttribute("aria-checked"), "true", "悬浮继续按钮默认开启");
   assert.ok(w.document.querySelector('[data-opt-key="optFloatNext"] .ml-next-reset'), "拖动开关旁要有复位位置按钮");
 
   const row = w.document.querySelector('[data-opt-key="optMoney"] .ml-switch');

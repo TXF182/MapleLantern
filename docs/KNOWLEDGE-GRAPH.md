@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-20 / 版本 **2.0.5**。
+> 生成：2026-12-20 / 版本 **2.0.6**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -8,6 +8,7 @@
 > 3. 想找「为什么这么设计/踩过什么坑」→ 节点类型 PIT/CST 指向 `docs/KNOWLEDGE.md` 章节或 `.learnings/ERRORS.md`。
 > 4. 维护：新增功能/约束/坑位时，在 §2 加一条边，必要时在 §3 加 tag；行号改了就顺手更新 FUNCTION-MATRIX。
 
+> **2.0.6 增量**：`optFloatNext` 升级为两类悬浮按钮共用总开关，两类开关默认开启；`optQuickNext` 开启时 `markDailyQuick` 仅在无 `#next/#listContainer/#replaceAction`、OPT 快速继续未启用且当前 passage 不在黑名单时扫描 `a[role=link]/a.link-internal/a.macro-link`，按 `quickNextRules` 行序优先取一个候选生成 `.ml-quick-next`，点击 `source.click()` 转发；关闭角标首次记内存 `quickClosed` 并临时隐藏，再次关闭写 `quickNextBlacklist` 经 `MapleLantern.updateSetting` 持久化；拖拽与战斗继续共用 `onNextDragStart/Move/End`、`onNextClickCapture` 450ms 防误触、`MapleLantern.nextPos.v1`；CSS 宽高 `min(calc(...), calc(100vw/100vh - 24px))` 防 320+140% 溢出，通用 `#passages .passage > ... button` 排除 `.ml-quick-next` 防止 44px 通用最小高度撑坏关闭角标；真实 Chromium 390/320 验证，全量 **553/553 PASS**。
 > **2.0.5 增量**：`optFloatNext` 置顶开关页；其下 `.ml-next-size` 按开关显隐，公共 `makeRangeControl` 渲染 `nextWidth`/`nextHeight` 两个滑杆（100% 原尺寸起，5% 步进），`applySettings` 写 `--ml-next-w/--ml-next-h` 到 `documentElement`；悬浮继续 CSS 由 `6.5em * var(--ml-next-w)` 控最小宽、`(30px + 22px*font-scale) * var(--ml-next-h)` 控最小高，默认 97.5×52（原 220×52），设置 key 经 sanitize 夹到 100–240 / 100–200；真实 Chromium 390×844 验证 100%=97.5×52、150%=146.25×78、240×200%=234×104；全量 **544/544 PASS**。
 > **2.0.4 增量**：`packOptionEffects` 把选项后以「|」引导的加成 span 收进 `.ml-option-effects`，无图标时包 `.ml-option-plain`，`unpackOptions` 对称还原；`tidyCombatLabels/syncCombatChecked` 清竖线并同步 radio 选中态；`markCombatNext` 按文本识别战斗继续按钮（兼容 `(1)` 前缀与框架多按钮），`optFloatNext=true` 时标 `data-ml-next-float` 并套用 `MapleLantern.nextPos.v1`；`computeSheet` 补 `screen.width<=600` 与 `(pointer: coarse)` 回退；CSS 关键坑：悬浮态需 `a.macro-link[data-ml-option][data-ml-combat-next][data-ml-next-float]` 高优先级覆盖选项卡 `width:100%/margin`，否则会被拉成整行（真实 Chromium 探针发现）；全量 **542/542 PASS**。
 > **2.0.3 增量**：`liftOverlay` 不再因 `optOverlay=false` 退回 passage（只撤换皮、宿主留 body）；新增 `purgeOverlayHosts` 换页清旧宿主，`restoreOverlay` 不搬进脱链旧 passage；`#mlc-bg` `z-index:-101` 压在原版负 z 内容之下；弹层 id 读取走 `overlayEl`（querySelector 树序优先）；全量 **534/534 PASS**。

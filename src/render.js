@@ -1526,7 +1526,7 @@
     pane.appendChild(note);
 
     var items = [
-      { key: "optFloatNext", label: s["opt.floatNext"], hint: s["opt.floatNextHint"], defaultOn: false },
+      { key: "optFloatNext", label: s["opt.floatNext"], hint: s["opt.floatNextHint"] },
       { key: "optStats", label: s["opt.stats"], hint: s["opt.statsHint"] },
       { key: "optMoney", label: s["opt.money"], hint: s["opt.moneyHint"] },
       { key: "optRailSkin", label: s["opt.railSkin"], hint: s["opt.railSkinHint"] },
@@ -1554,6 +1554,8 @@
         ? state.settings[item.key] === true
         : state.settings[item.key] !== false;
       var sizeBox = null;
+      var quickBox = null;
+      var quickDetail = null;
       if (item.key === "optFloatNext") {
         box.classList.add("ml-field--float");
         sizeBox = el("div", "ml-next-size", { "data-next-size": "1" });
@@ -1570,6 +1572,88 @@
           row.appendChild(ctl.node);
           sizeBox.appendChild(row);
         });
+
+        quickBox = el("div", "ml-quick-settings", { "data-quick-next-settings": "1" });
+        quickBox.hidden = !isOn;
+        var quickOn = state.settings.optQuickNext === true;
+        var qField = el("div", "ml-quick-field", { "data-opt-key": "optQuickNext" });
+        var qK = el("div", "ml-field-k");
+        var qLabel = el("span", "ml-field-label");
+        qLabel.textContent = s["quick.title"];
+        var qHint = el("p", "ml-note is-faint");
+        qHint.textContent = s["quick.hint"];
+        qK.appendChild(qLabel); qK.appendChild(qHint);
+        var qWrap = el("div", "ml-switch-wrap");
+        var qSw = el("button", "ml-switch", {
+          type: "button", role: "switch",
+          "aria-checked": quickOn ? "true" : "false",
+          "aria-label": s["quick.title"]
+        });
+        qSw.appendChild(el("span", "ml-knob", { "aria-hidden": "true" }));
+        qWrap.appendChild(qSw);
+        qField.appendChild(qK); qField.appendChild(qWrap);
+        quickBox.appendChild(qField);
+
+        quickDetail = el("div", "ml-quick-detail", { "data-quick-detail": "1" });
+        quickDetail.hidden = !quickOn;
+        function addQuickText(def) {
+          var field = el("div", "ml-quick-textfield");
+          var lab = el("p", "ml-field-label");
+          lab.textContent = def.label;
+          var hintEl = el("p", "ml-note is-faint");
+          hintEl.textContent = def.hint;
+          var ta = el("textarea", "ml-textarea", {
+            "data-quick-text": def.kind, rows: String(def.rows), spellcheck: "false",
+            "aria-label": def.label
+          });
+          ta.value = (state.settings[def.key] || []).join("\n");
+          var actions = el("div", "ml-quick-actions");
+          var resetBtn = el("button", "ml-btn ml-btn-sm", { type: "button", "data-quick-action": def.action });
+          resetBtn.textContent = def.actionLabel;
+          if (def.kind === "rules") {
+            ta.addEventListener("change", function () {
+              var list = C.cleanQuickRules(String(ta.value || "").split(/\r?\n/));
+              ta.value = list.join("\n");
+              setSetting("quickNextRules", list, false);
+            });
+            resetBtn.addEventListener("click", function () {
+              var list = C.QUICK_NEXT_RULES.slice();
+              ta.value = list.join("\n");
+              setSetting("quickNextRules", list, false);
+            });
+          } else {
+            ta.addEventListener("change", function () {
+              var list = C.cleanQuickBlacklist(String(ta.value || "").split(/\r?\n/));
+              ta.value = list.join("\n");
+              setSetting("quickNextBlacklist", list, false);
+            });
+            resetBtn.addEventListener("click", function () {
+              ta.value = "";
+              setSetting("quickNextBlacklist", [], false);
+            });
+          }
+          actions.appendChild(resetBtn);
+          field.appendChild(lab); field.appendChild(hintEl); field.appendChild(ta); field.appendChild(actions);
+          return field;
+        }
+        quickDetail.appendChild(addQuickText({
+          kind: "rules", key: "quickNextRules", rows: 5,
+          label: s["quick.rules"], hint: s["quick.rulesHint"],
+          action: "reset-rules", actionLabel: s["quick.resetRules"]
+        }));
+        quickDetail.appendChild(addQuickText({
+          kind: "blacklist", key: "quickNextBlacklist", rows: 3,
+          label: s["quick.blacklist"], hint: s["quick.blacklistHint"],
+          action: "clear-blacklist", actionLabel: s["quick.clearBlacklist"]
+        }));
+        quickBox.appendChild(quickDetail);
+        qSw.addEventListener("click", function () {
+          var nextQuick = state.settings.optQuickNext !== true;
+          state.settings.optQuickNext = nextQuick;
+          qSw.setAttribute("aria-checked", nextQuick ? "true" : "false");
+          if (quickDetail) { quickDetail.hidden = !nextQuick; }
+          setSetting("optQuickNext", nextQuick, false);
+        });
       }
       var sw = el("button", "ml-switch", {
         type: "button", role: "switch",
@@ -1584,10 +1668,11 @@
         state.settings[item.key] = next;
         sw.setAttribute("aria-checked", next ? "true" : "false");
         if (sizeBox) { sizeBox.hidden = !next; }
+        if (quickBox) { quickBox.hidden = !next; }
         setSetting(item.key, next, false);
       });
       wrap.appendChild(sw);
-      if (item.defaultOn === false) {
+      if (item.key === "optFloatNext") {
         var reset = el("button", "ml-btn ml-btn-sm ml-next-reset", { type: "button" });
         reset.textContent = s["next.resetPos"];
         reset.addEventListener("click", function () {
@@ -1598,6 +1683,7 @@
       }
       box.appendChild(k); box.appendChild(wrap);
       if (sizeBox) { box.appendChild(sizeBox); }
+      if (quickBox) { box.appendChild(quickBox); }
       pane.appendChild(box);
     });
   }
@@ -2628,6 +2714,7 @@
     toggle: togglePanel,
     destroy: destroy,
     _fitTabs: fitTabs,
+    updateSetting: function (key, value) { setSetting(key, value, false); },
     _exportConfigText: exportConfigText,
     _importConfigText: importConfigText,
     _reloadInsights: function () { state.insights = readInsights(); if (state.open) { renderActive(false); } },

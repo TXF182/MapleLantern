@@ -1229,6 +1229,74 @@
   letter-spacing: .05em;
 }
 #ml-root .ml-next-size-row > .ml-scale { flex: 1 1 auto; min-width: 0; gap: 10px; }
+/* 2.0.6 日常快速按钮：挂在首卡尺寸区下方，子开关展开关键词与黑名单编辑。 */
+#ml-root .ml-quick-settings {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ml-line);
+}
+#ml-root .ml-quick-settings[hidden],
+#ml-root .ml-quick-detail[hidden] { display: none; }
+#ml-root .ml-quick-field {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+#ml-root .ml-quick-field .ml-field-k { flex: 1 1 auto; min-width: 0; }
+#ml-root .ml-quick-field .ml-field-label {
+  color: var(--ml-text);
+  font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  letter-spacing: 0;
+}
+#ml-root .ml-quick-field .ml-note {
+  margin: 2px 0 0;
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  line-height: 1.4;
+}
+#ml-root .ml-quick-field .ml-switch-wrap { flex: 0 0 auto; }
+#ml-root .ml-quick-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+#ml-root .ml-quick-textfield { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#ml-root .ml-quick-textfield .ml-field-label {
+  margin: 0;
+  color: var(--ml-text);
+  font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  letter-spacing: 0;
+}
+#ml-root .ml-quick-textfield .ml-note {
+  margin: 0;
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  line-height: 1.4;
+}
+#ml-root .ml-quick-textfield .ml-textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid var(--ml-line);
+  border-radius: 10px;
+  background: var(--ml-surface-2, var(--ml-bg-soft, transparent));
+  color: var(--ml-text);
+  font-family: var(--ml-font, inherit);
+  font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  line-height: 1.55;
+}
+#ml-root .ml-quick-textfield .ml-textarea:focus-visible {
+  outline: 2px solid var(--mln-accent, var(--ml-accent));
+  outline-offset: 1px;
+}
+#ml-root .ml-quick-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 #ml-root .ml-field-k { font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-muted); letter-spacing: .1em; }
 #ml-root .ml-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 #ml-root .ml-seg--themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

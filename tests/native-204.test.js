@@ -119,27 +119,27 @@ test("战斗动作卡尾部孤立「|」清理，选中态随互斥组切换", a
   assert.equal(labels[1].getAttribute("data-ml-radio-checked"), "1", "改选后新动作要获得选中态");
 });
 
-test("战斗「继续」按钮：带序号文本也能识别成整行主按钮，默认不悬浮", async () => {
+test("战斗「继续」按钮：带序号文本也能识别成整行主按钮，关闭悬浮时不悬浮", async () => {
   const extra = "<div class='ml-extra-buttons'><button type='button'>(1) 自由</button>" +
     "<button type='button' class='ml-continue'>(1) 继续</button>" +
     "<button type='button'>(1) 战斗菜单</button></div>";
-  const { w } = createEnv({ html: combatHtml(extra) });
+  const { w } = createEnv({ html: combatHtml(extra), seed: { v: 1, lang: "zh", motion: false, optFloatNext: false } });
   await tick(w, 80);
   w.MapleLanternNative.refresh();
   await tick(w, 250);
   const doc = w.document;
   const btn = doc.querySelector("button.ml-continue");
   assert.equal(btn.getAttribute("data-ml-combat-next"), "1");
-  assert.equal(btn.getAttribute("data-ml-next-float"), null, "开关默认关闭时不能悬浮");
+  assert.equal(btn.getAttribute("data-ml-next-float"), null, "关闭开关时不能悬浮");
   assert.equal(doc.querySelector("button[data-ml-combat-next]").textContent.trim(), "(1) 继续");
   assert.equal(doc.querySelectorAll("[data-ml-combat-next='1']").length, 1, "自由/战斗菜单不能被误标成继续");
 });
 
-test("开启自由移动继续按钮：可拖动并记住位置，误触点击被拦截，刷新后恢复位置", async () => {
+test("自由移动继续按钮默认开启：可拖动并记住位置，误触点击被拦截，刷新后恢复位置", async () => {
   const extra = "<div id='next'><a class='macro-link' data-passage='Next'>(1) 继续</a></div>";
   const { w } = createEnv({
     html: combatHtml(extra),
-    seed: { v: 1, lang: "zh", motion: false, optFloatNext: true }
+    seed: { v: 1, lang: "zh", motion: false }
   });
   w.localStorage.removeItem("MapleLantern.nextPos.v1");
   await tick(w, 80);
@@ -178,7 +178,7 @@ test("开启自由移动继续按钮：可拖动并记住位置，误触点击�
   assert.equal(fresh.style.getPropertyValue("--ml-next-y"), Math.round(pos.y) + "px", "重渲染后要回到保存的 y");
 });
 
-test("开关页：战斗继续按钮拖动默认关闭；打开后持久化；复位位置清空存储并恢复默认落点", async () => {
+test("开关页：战斗继续按钮拖动默认开启；关闭后撤销并持久化；复位位置清空存储", async () => {
   const extra = "<div id='next'><a class='macro-link' data-passage='Next'>(1) 继续</a></div>";
   const { w } = createEnv({ html: combatHtml(extra) });
   await tick(w, 80);
@@ -186,18 +186,23 @@ test("开关页：战斗继续按钮拖动默认关闭；打开后持久化；�
   w.MapleLanternNative.refresh();
   await tick(w, 120);
   const doc = w.document;
-  assert.equal(doc.querySelector("#next a").getAttribute("data-ml-next-float"), null);
+  assert.equal(doc.querySelector("#next a").getAttribute("data-ml-next-float"), "1", "默认开启时立即悬浮");
+  assert.equal(doc.querySelector("#next a").style.getPropertyValue("--ml-next-x"), "40px");
 
   w.MapleLantern.open();
   doc.querySelector('[data-tab="switches"]').click();
   const sw = doc.querySelector('[data-opt-key="optFloatNext"] .ml-switch');
+  assert.equal(sw.getAttribute("aria-checked"), "true");
+  sw.click();
+  await tick(w, 160);
   assert.equal(sw.getAttribute("aria-checked"), "false");
+  assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).optFloatNext, false);
+  assert.equal(doc.querySelector("#next a").getAttribute("data-ml-next-float"), null, "关闭开关后当前战斗页立即撤销悬浮");
   sw.click();
   await tick(w, 160);
   assert.equal(sw.getAttribute("aria-checked"), "true");
-  assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).optFloatNext, true);
   const floated = doc.querySelector("#next a");
-  assert.equal(floated.getAttribute("data-ml-next-float"), "1", "打开开关后当前战斗页立即生效");
+  assert.equal(floated.getAttribute("data-ml-next-float"), "1", "重新打开后当前战斗页立即生效");
   assert.equal(floated.style.getPropertyValue("--ml-next-x"), "40px");
 
   doc.querySelector('[data-opt-key="optFloatNext"] .ml-next-reset').click();

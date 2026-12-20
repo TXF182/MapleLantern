@@ -1086,3 +1086,25 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 | 5 | 测试/文档 | 新增 `tests/native-205.test.js` 2 条；版本六源与 README/矩阵/图谱/上游矩阵同步到 2.0.5；图库保持 1.9.11 不升版 |
 
 **验证**：`node tools/version-check.js` PASS 2.0.5；全量 `node tools/run-tests.js` **544/544 PASS**（43 文件）。真实 Chromium 390×844 探针（`/usr/local/bin/chromium`）：默认悬浮按钮 **97.5×52**（原 220×52），150%/150% → **146.25×78**，240%/200% → **234×104**，`pageerror` 0。确定性 Python 重建 `dist/MapleLantern-2.0.5.mod.zip` **21 条目 / 324,132 B / sha256 `3fc706f59085c8b974e8fe02eab0dc40a1b03594bada06526d645c7b768041e2`**（双次构建哈希一致、逐条目回读全等），`dist/SHA256.txt` 顶部已更新；不发布 Release。
+
+
+## 23. 2.0.6 日常快捷按钮 + 两类悬浮按钮共用拖拽/尺寸/关闭角标（2026-12-20）
+
+**需求与参考**：战斗悬浮「继续」只覆盖战斗页；普通 passage 的高频内联选项（离开/继续/返回等）需要同样可点击的悬浮快捷入口。参考「原版优化 OPT」v1.1.2.1 的快速继续逻辑（只在没有 `#next` 的普通 passage 扫描 `.passage` 内 `a[role=link]`，右侧镜像按钮并 `source.click()` 转发，带关键词/黑名单/关闭隐藏），按已确认清单扩大到两类按钮共用拖拽、尺寸记忆与防误触。
+
+**改动**：
+
+| # | 点 | 说明 |
+|---|---|---|
+| 1 | 设置与词表 | `core.js` 把 `optFloatNext`/`optQuickNext` 默认设为 true（非布尔值回退 true，复位按钮仍挂在总开关卡），并新增 `optQuickNext`、`quickNextRules`（默认「离开/继续/返回/出去/大厅/拒绝/关上衣柜/专注课程/去上/加入/Leave/Continue/Back/Return/Exit/Hall」，行序优先、最多 30 条/20 字、忽略大小写去重）与 `quickNextBlacklist`（最多 100 条/80 字）；`cleanQuickRules/cleanQuickBlacklist` 允许显式空数组；中英文 `STRINGS` 与配置导入导出覆盖新字段 |
+| 2 | 开关页 UI | `render.js` 顶部 `optFloatNext` 卡内新增日常子开关、关键词/黑名单 textarea、恢复默认/清空黑名单按钮；总开关关闭时整块随尺寸区收起；公共 API 增 `MapleLantern.updateSetting(key,value)` |
+| 3 | 日常按钮生成 | `maplelantern-native.js` 新增 `currentPassageKey/findDailyQuickCandidate/optQuickContinueActive/markDailyQuick` 等：仅 `nativeOn && optFloatNext && optQuickNext`、无 `#next/#nextButton/#listContainer/#replaceAction`、OPT 快速继续未启用时扫描当前 passage 的 `a[role=link], a.link-internal, a.macro-link`；过滤隐藏/禁用/外链/弹层/侧栏/自身/否定前缀（不离开/无法离开等），文本去序号与时长，按规则行序取一个候选生成 `.ml-quick-next[data-ml-quick-next="1"]`；点击转发 `source.click()`，源链接重建时同文字重扫，否则移除 |
+| 4 | 共用拖拽与关闭 | 日常壳带 `data-ml-next-float="1"`，与战斗继续共用 `onNextDragStart/Move/End`、450ms 防误触、`MapleLantern.nextPos.v1` 位置记忆与 `--ml-next-w/--ml-next-h` 尺寸变量；`ml-quick-next-close` 不触发拖动，首次仅本页本次临时隐藏并 toast，再次关闭写入 `quickNextBlacklist` 持久化并 toast，清空黑名单即时恢复 |
+| 5 | CSS 与尺寸封顶 | 新增日常壳/关闭角标/toast 规则；关闭角标默认 26×26、粗指针 30×30。通用正文 `#passages .passage > :not(#phone-wrapper) button` 会把壳内 `<button>` 一并套上 44px 最小高，因此壳内动作与角标改用 `role="button"` 的 `span`（保留键盘 Enter/Space 激活），不修改既有通用按钮规则；战斗与日常悬浮按钮宽高用 `min(calc(...), calc(100vw/100vh - 24px))` 覆盖封顶，320 窄屏 + 140% 字号 + 240%×200% 时 296×121.6 仍留在屏内 |
+| 6 | 测试/文档 | 新增 `tests/native-206.test.js` 9 条（设置/清洗、开关页编辑、配置导入导出、候选优先级、否定词与排除、幂等/源重扫、拖拽防误触/关闭角标、两次关闭进黑名单、CSS 契约）；版本六源与 README/功能矩阵/知识图谱/上游矩阵同步 2.0.6；图库保持 1.9.11 不升版 |
+
+**默认开启调整**：`optFloatNext` 与 `optQuickNext` 默认值改为 true；`sanitizeSettings` 非布尔值回退 true；`renderSwitches` 移除 `defaultOn:false` 分支、复位按钮仍挂在 `optFloatNext` 卡。核心/开关页/2.0.4/2.0.5/2.0.6 相关测试同步断言默认开启，并保留显式关闭后不悬浮/不生成、关闭总开关收起设置区、关闭子开关收起详情的回归。
+
+**验证**：`node tools/version-check.js` PASS 2.0.6；全量 `node tools/run-tests.js` **553/553 PASS**（44 文件）。真实 Chromium 探针（`/usr/local/bin/chromium`）：390×844 默认日常按钮 **97.5×52**、关闭角标 30×30、拖动位置写入 `{x:189,y:576}`、点击转发 1 次、首次关闭 toast「本页本次已隐藏」且无横向溢出；200%×150% → **195×78**；320×568 + 140% 字号 + 240%×200% → **296×121.6**（x=10/right=306，`scrollWidth=320`，角标 30×30）；战斗页仅生成战斗继续按钮、日常按钮不生成，320 最大尺寸同样封顶 296×121.6；`pageerror` 0。确定性 Python 重建 `dist/MapleLantern-2.0.6.mod.zip` **21 条目 / 330,995 B / sha256 `75196fdd076438fbb39b8b335b6a1180f6cfe7204a80f1137c8b3503e5bec367`**（与 2.0.5 同法：ASCII 排序、`date_time=(1980,1,1,0,0,0)`、`ZIP_DEFLATED` 默认 6、`create_system=0`、`external_attr=0o600<<16`；双次构建哈希一致、逐条目回读全等），`dist/SHA256.txt` 顶部已更新。
+
+**发布（2026-12-20）**：tag `v2.0.6`；挂本体包与未改动的图库 `MapleLantern-ImagePack-1.9.11.mod.zip`（`26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`）。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.6>

@@ -7237,6 +7237,147 @@ html[data-ml-native="on"] [data-ml-combat-next="1"][data-ml-next-float="1"][data
   transform: scale(1.03) !important;
 }
 
+/* 2.0.6：战斗悬浮按钮保持既有规则，同时在窄屏/高字号下用 min() 封顶视口；
+   否则 min-width 大于 max-width 时 min-width 获胜，会把按钮挤出屏外。 */
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.macro-link[data-ml-option][data-ml-combat-next="1"][data-ml-next-float="1"],
+html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"][data-ml-next-float="1"],
+html[data-ml-native="on"] [data-ml-combat-next="1"][data-ml-next-float="1"] {
+  min-width: min(calc(6.5em * var(--ml-next-w, 1)), calc(100vw - 24px)) !important;
+  min-height: min(calc((30px + 22px * var(--mlc-font-scale, 1)) * var(--ml-next-h, 1)), calc(100vh - 24px)) !important;
+}
+/* 日常快速按钮（2.0.6）：普通 passage 内联选项的镜像悬浮按钮。
+   与战斗悬浮「继续」共用宽高变量、位置记忆和拖拽状态机；外层是壳层，
+   内层 role=button 的 span 负责点击转发到原选项，右上角 × 负责临时隐藏/黑名单。 */
+html[data-ml-native="on"] #passages .passage .ml-quick-next[data-ml-quick-next="1"],
+html[data-ml-native="on"] .ml-quick-next[data-ml-quick-next="1"] {
+  position: fixed !important;
+  left: var(--ml-next-x, auto) !important;
+  top: var(--ml-next-y, auto) !important;
+  right: var(--ml-next-r, calc(14px + var(--ml-safe-r, 0px))) !important;
+  bottom: var(--ml-next-b, calc(96px + env(safe-area-inset-bottom, 0px))) !important;
+  display: flex !important;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: min(calc(6.5em * var(--ml-next-w, 1)), calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  min-height: min(calc((30px + 22px * var(--mlc-font-scale, 1)) * var(--ml-next-h, 1)), calc(100vh - 24px)) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--mln-accent) !important;
+  border-radius: 12px !important;
+  background: var(--mln-accent) !important;
+  color: var(--mln-bg) !important;
+  font-family: var(--mln-font);
+  font-size: calc(15px * var(--mlc-font-scale, 1)) !important;
+  box-shadow: 0 10px 26px -10px rgb(0 0 0 / 55%), 0 2px 8px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 28%) !important;
+  z-index: 88000;
+  cursor: grab !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-ml-native="on"] #passages .passage .ml-quick-next[data-ml-quick-next="1"][data-ml-next-dragging="1"],
+html[data-ml-native="on"] .ml-quick-next[data-ml-quick-next="1"][data-ml-next-dragging="1"] {
+  cursor: grabbing !important;
+  opacity: .94;
+  transform: scale(1.03) !important;
+}
+html[data-ml-native="on"] #passages .passage .ml-quick-next[data-ml-quick-next="1"]:active,
+html[data-ml-native="on"] .ml-quick-next[data-ml-quick-next="1"]:active {
+  transform: scale(.985);
+  filter: brightness(1.06);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ml-native="on"] #passages .passage .ml-quick-next[data-ml-quick-next="1"]:hover,
+  html[data-ml-native="on"] .ml-quick-next[data-ml-quick-next="1"]:hover {
+    filter: brightness(1.08);
+  }
+}
+html[data-ml-native="on"] .ml-quick-next .ml-quick-next-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 8px 18px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: calc(15px * var(--mlc-font-scale, 1));
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: inherit;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-ml-native="on"] .ml-quick-next .ml-quick-next-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--mln-accent);
+  border-radius: 50%;
+  background: var(--mln-bg);
+  color: var(--mln-text);
+  font: 700 16px/1 var(--mln-font);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 35%);
+  cursor: pointer;
+  z-index: 2;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) {
+  html[data-ml-native="on"] .ml-quick-next .ml-quick-next-close {
+    top: -10px;
+    right: -10px;
+    width: 30px;
+    height: 30px;
+  }
+}
+html[data-ml-native="on"] .ml-quick-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 99000;
+  max-width: min(86vw, 360px);
+  padding: 8px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--mln-accent);
+  border-radius: 999px;
+  background: var(--mln-bg);
+  color: var(--mln-text);
+  font-family: var(--mln-font);
+  font-size: calc(13px * var(--mlc-font-scale, 1));
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 55%);
+  pointer-events: none;
+  opacity: .96;
+}
+
 /* 窄屏侧栏是抽屉：展开时正文让位。原版 #story 的 margin 在 <=632px 恒为
    3em，立刻切 visibility 会在侧栏还没滑到位时就把正文整块抹掉，观感是
    「点开侧栏正文先白一下」。把隐藏延后到滑入结束（200ms），收起仍即时恢复。 */
