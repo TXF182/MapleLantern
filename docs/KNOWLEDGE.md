@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-20 / 本体 **2.0.7**、图库 **2.0.0**：本体版本六源与包内版本同步到 2.0.7，图库独立升 2.0.0（内容为 1.9.12 的 19 张越界前景收口版）；`version-check` PASS 2.0.7；全量 **556/556 PASS**（44 文件，362,381 ms）；确定性双包 `MapleLantern-2.0.7.mod.zip`（21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`）与 `MapleLantern-ImagePack-2.0.0.mod.zip`（244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`）；未推送/未发布。
+> 最近核对：2026-12-20 / 本体 **2.0.7**、图库 **2.0.0**：本体版本六源与包内版本同步到 2.0.7，图库独立升 2.0.0（内容为 1.9.12 的 19 张越界前景收口版）；`version-check` PASS 2.0.7；全量 **556/556 PASS**（44 文件，362,381 ms）；确定性双包 `MapleLantern-2.0.7.mod.zip`（21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`）与 `MapleLantern-ImagePack-2.0.0.mod.zip`（244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`）；已发布 Release v2.0.7（commit `7484b63` / tag `v2.0.7`），双附件下载回读 sha256 与本地全等。
 
 > 最近核对：2026-12-20 / 图库 **1.9.12**：19 张越界前景按 `tools/fit-foreground.py` 收进左侧可见带 `x=32..85,y=0..193`；`validate_foreground.py` 新增内容矩形门禁（单测 10/10），前景 121/121、背景 121/121 PASS；图库包 14,524,483 B / 244 条目 / 242 图 / sha256 `a5fbb497ae6f213274dc2f466008e4f022e9add9462943c0b8fd37a17ed7e7d9`；全量 553/553 PASS；本体 2.0.6 不变，未发布 Release。
 
@@ -1167,7 +1167,7 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 
 ## 26. 2.0.7 / 图库 2.0.0：升版与确定性双包（2026-12-20）
 
-**需求**：用户要求本体升 **2.0.7**、布景图库升 **2.0.0**，并提到「然后我发布」；本轮完成升版、文档、全量验证与本地双包，未执行 GitHub 推送、打 tag 或发 Release。
+**需求**：用户要求本体升 **2.0.7**、布景图库升 **2.0.0** 并发布；已完成升版、文档、全量验证、确定性双包与 GitHub Release 发布（commit `7484b63` / tag `v2.0.7`）。
 
 **改动**：
 1. 本体版本六源（`package.json`、`package-lock.json`、`src/boot.json`、`src/core.js`、`src/dossier-core.js`、`src/deco-core.js`）由 2.0.6 升到 **2.0.7**；`README.md`、`src/README.md`、`docs/FUNCTION-MATRIX.md`、`docs/KNOWLEDGE-GRAPH.md`、`docs/UPSTREAM-MATRIX.md` 当前版本头同步，测试内版本断言（含正则转义形式）同步到 2.0.7 / 图库 2.0.0。
@@ -1183,3 +1183,4 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 **产物**：
 - `dist/MapleLantern-2.0.7.mod.zip`：21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`。
 - `dist/MapleLantern-ImagePack-2.0.0.mod.zip`：244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`。
+- **发布**：tag `v2.0.7` 指向 commit `7484b63`，Release 挂上述双附件；从 GitHub 下载回读 sha256 与本地全等。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.7>
