@@ -2500,6 +2500,15 @@
     else { setTimeout(run, 0); }
   }
 
+  /* 手机软键盘弹出/收起在 Android WebView 上会触发 window.resize。
+     此时若重建当前页签，正在编辑的 textarea/input 会被替换，焦点丢失，系统随即
+     收起键盘，表现为“一点输入框键盘就闪退”。编辑期间只重算布局，不重渲染 DOM。 */
+  function panelEditing() {
+    var ae = doc.activeElement;
+    if (!ae || !els.body || !els.body.contains(ae)) { return false; }
+    return ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable === true;
+  }
+
   function onResize() {
     clearTimeout(moveTimer);
     moveTimer = setTimeout(function () {
@@ -2507,9 +2516,9 @@
       applySettings();
       applyLayout();
       if (state.open) {
-        renderActive(false);
-        fitTabs();
+        if (!panelEditing()) { renderActive(false); }
         syncPanelOrigin();
+        fitTabs();
         syncTabGlint();
       }
     }, 150);
@@ -2690,7 +2699,11 @@
     state.mounted = true;
     if (!state.settings.seen) { state.coachTimer = setTimeout(showCoach, 900); }
 
-    if (state.repaired) { toast(text("toast.repaired")); }
+    if (state.repaired) {
+      /* 修复/迁移后的值要写回，否则旧设置会每次启动重复修复并反复弹提示。 */
+      saveSettings();
+      toast(text("toast.repaired"));
+    }
     else if (!state.storageOK) { toast(text("toast.storage")); }
   }
 

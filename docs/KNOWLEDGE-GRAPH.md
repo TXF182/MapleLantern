@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-20 / 版本 **2.0.6**。
+> 生成：2026-12-20 / 版本 **2.0.7**。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -8,6 +8,9 @@
 > 3. 想找「为什么这么设计/踩过什么坑」→ 节点类型 PIT/CST 指向 `docs/KNOWLEDGE.md` 章节或 `.learnings/ERRORS.md`。
 > 4. 维护：新增功能/约束/坑位时，在 §2 加一条边，必要时在 §3 加 tag；行号改了就顺手更新 FUNCTION-MATRIX。
 
+> **2.0.7 增量（2026-12-20）**：本体 2.0.7 发布 2.0.6 工作区修复（中文关键词 10 词、旧默认迁移、软键盘编辑不失焦）；图库独立升 **2.0.0**（即 1.9.12 的 19 张越界前景收口版）；全量 **556/556 PASS**。
+> **图库 1.9.12 增量**：`docs/foreground-style/validate_foreground.py` 把背景的 `CONTENT_X0=32/CONTENT_X1=248/CONTENT_Y1=194` 内容矩形门禁同步到前景；19 张旧左带前景（barb/bus_station/cliff/cliff_dock/connudatus/danube/domus/elk/farmroad1/harvest/high/hotel/mer/mer_pier/orphanage/oxford/police_back_office/underground_dance/wolf）经 `tools/fit-foreground.py` 按 alpha bbox 等比收进 `x=32..85,y=0..193`；前景 121/121、背景 121/121、单测 10/10 PASS；图库包 1.9.12（244 条目 / 242 图 / 14,524,483 B / `a5fbb497…e7d9`）；全量 553/553 PASS。
+> **2.0.6 工作区修复（2026-12-20）**：`QUICK_NEXT_RULES` 的中文 10 词经 `tools/check-quick-rules.js` 对 ModI18N 1.0.1a 的 `i18n.json` 核验全部有链接标签命中；英文 6 词命中 0 已去掉并由中文等价词覆盖，`sanitizeSettings` 对旧 16 项默认整表迁移；`render.js#panelEditing` 阻止 `onResize` 在输入框聚焦时调用 `renderActive(false)`，从而保留 textarea 节点与软键盘；`mount()` 对 `state.repaired` 先 `saveSettings()`；新增 `native-quick-edit.test.js`，全量 **556/556 PASS**。
 > **2.0.6 增量**：`optFloatNext` 升级为两类悬浮按钮共用总开关，两类开关默认开启；`optQuickNext` 开启时 `markDailyQuick` 仅在无 `#next/#listContainer/#replaceAction`、OPT 快速继续未启用且当前 passage 不在黑名单时扫描 `a[role=link]/a.link-internal/a.macro-link`，按 `quickNextRules` 行序优先取一个候选生成 `.ml-quick-next`，点击 `source.click()` 转发；关闭角标首次记内存 `quickClosed` 并临时隐藏，再次关闭写 `quickNextBlacklist` 经 `MapleLantern.updateSetting` 持久化；拖拽与战斗继续共用 `onNextDragStart/Move/End`、`onNextClickCapture` 450ms 防误触、`MapleLantern.nextPos.v1`；CSS 宽高 `min(calc(...), calc(100vw/100vh - 24px))` 防 320+140% 溢出，通用 `#passages .passage > ... button` 排除 `.ml-quick-next` 防止 44px 通用最小高度撑坏关闭角标；真实 Chromium 390/320 验证，全量 **553/553 PASS**。
 > **2.0.5 增量**：`optFloatNext` 置顶开关页；其下 `.ml-next-size` 按开关显隐，公共 `makeRangeControl` 渲染 `nextWidth`/`nextHeight` 两个滑杆（100% 原尺寸起，5% 步进），`applySettings` 写 `--ml-next-w/--ml-next-h` 到 `documentElement`；悬浮继续 CSS 由 `6.5em * var(--ml-next-w)` 控最小宽、`(30px + 22px*font-scale) * var(--ml-next-h)` 控最小高，默认 97.5×52（原 220×52），设置 key 经 sanitize 夹到 100–240 / 100–200；真实 Chromium 390×844 验证 100%=97.5×52、150%=146.25×78、240×200%=234×104；全量 **544/544 PASS**。
 > **2.0.4 增量**：`packOptionEffects` 把选项后以「|」引导的加成 span 收进 `.ml-option-effects`，无图标时包 `.ml-option-plain`，`unpackOptions` 对称还原；`tidyCombatLabels/syncCombatChecked` 清竖线并同步 radio 选中态；`markCombatNext` 按文本识别战斗继续按钮（兼容 `(1)` 前缀与框架多按钮），`optFloatNext=true` 时标 `data-ml-next-float` 并套用 `MapleLantern.nextPos.v1`；`computeSheet` 补 `screen.width<=600` 与 `(pointer: coarse)` 回退；CSS 关键坑：悬浮态需 `a.macro-link[data-ml-option][data-ml-combat-next][data-ml-next-float]` 高优先级覆盖选项卡 `width:100%/margin`，否则会被拉成整行（真实 Chromium 探针发现）；全量 **542/542 PASS**。
@@ -287,3 +290,6 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-180-COLLECT | 1.8.0 · 1.7.9–1.7.14 六轮补丁收口 | 不引入新功能、不改存档与数据格式；图库包仍 1.7.0，`dependenceInfo` 仍是 `>=1.7.0`，老玩家不用重装图库。六个补丁的根因、取证与验证见 KNOWLEDGE.md 第 16 节与 KG-VER-179 ~ KG-VER-1714。收口时顺手修 `core.js` 里 1.7.11 插入 `numText` 时把 `function phaseKey(state) {` 与 `if (...)` 挤到同一行的格式问题。410/410（20 文件）；verify 版本六源 1.8.0 / 宿主探针 PASS |
 | KG-VER-191-NEO | 1.9.1 · DoL 0.5.13.8 / ModLoader Neo v1.0.7 共存 | 加载器管理器 `#MyConfig` 与 44px 悬浮球（z 2147482600）自成一套；手机 390×844 下抽屉右下与球相交。灯台只读球位置，抽屉预留球高 + 8px，自家球撞上时上移；管理器与 `.neo-*` 零改写。真机 Chromium 146 装 1.9.1 包验证 76px 安全带、底栏不重叠、桌面不留白；`loader-neo-107` 4/4 |
 | KG-VER-201-PALETTE | 2.0.1 · 主题调色与发布 | 八套既有主题按宝石蓝/樱花粉/橄榄绿/薄荷青/椰奶白/天湖金/葡萄紫重调；全 token 对底色 ≥4.5:1；补青瓷/星空 line/track，去分段选中硬编码琥珀，赛博荧光青洋红降饱和；面板/原生/边饰/环境光/预览卡同步；清理残留旧色并补调纸灯强调色；已发 Release 487453439 / tag v2.0.1（529/529 PASS，主包 318,398 B / `bcebce43…1b19`，图库 1.9.11 不重打） |
+| KG-VER-1912-DECO | 1.9.12 · 图库前景内容区收口 | 19 张旧左带前景按 `x=32..247,y=0..193` 内容矩形收进 `x=32..85`；`validate_foreground.py` 新增 content rect 门禁（固定拒收 x<32、x>=248、y>=194）与 10 条单测；前景 121/121、背景 121/121；图库包 244 条目 / 242 图 / 14,524,483 B / `a5fbb497…e7d9`；本体 2.0.6 不变 |
+| KG-VER-206-QUICK | 2.0.6 工作区修复 | 日常默认关键词去英文占位并核对汉化版 10 词命中；旧默认整表迁移；`panelEditing()` 修复软键盘 resize 重渲染导致 textarea 失焦/键盘收起；`check-quick-rules.js`；556/556 PASS；未改版本/未打包 |
+| KG-VER-207-RELEASE | 2.0.7 / 图库 2.0.0 · 升版与双包 | 本体六源与包内版本升 2.0.7；图库独立升 2.0.0（内容仍为 19 张前景内容矩形收口版）；版本断言含正则转义形式同步；全量 556/556 PASS；本体包 21 条目 / 332,118 B / `4c280c9e…2e06`；图库包 244 条目 / 242 图 / 14,524,582 B / `8a5f469a…afc1`；未推送/未发布 |

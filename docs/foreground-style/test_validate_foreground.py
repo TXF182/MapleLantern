@@ -14,35 +14,39 @@ from PIL import Image
 from validate_foreground import validate
 
 
-def make_sheet(center_px: bool = False, frame_diff: bool = False) -> Image.Image:
+def make_sheet(center_px: bool = False, frame_diff: bool = False, outside_xy=None) -> Image.Image:
     a = np.zeros((256, 512, 4), dtype=np.uint8)
-    # left and right bands, both frames
+    # valid content-rect bands, both frames: left 32..85, right 238..247, y 0..193
     for offset in (0, 256):
-        a[:, offset + 0 : offset + 64, :] = (80, 60, 40, 255)
-        a[:, offset + 244 : offset + 256, :] = (40, 60, 50, 255)
+        a[0:194, offset + 32 : offset + 86, :] = (80, 60, 40, 255)
+        a[0:194, offset + 238 : offset + 248, :] = (40, 60, 50, 255)
     if center_px:
         a[100, 100, :] = (255, 0, 0, 255)
     if frame_diff:
-        a[10, 256 + 10, :] = (255, 255, 255, 255)
+        a[10, 256 + 40, :] = (255, 255, 255, 255)
+    if outside_xy is not None:
+        x, y = outside_xy
+        for offset in (0, 256):
+            a[y, offset + x, :] = (255, 0, 0, 255)
     return Image.fromarray(a, "RGBA")
 
 
 def make_animated_sheet(delta: int = 6, center: bool = False, alpha_change: bool = False) -> Image.Image:
     a = np.zeros((256, 512, 4), dtype=np.uint8)
     for offset in (0, 256):
-        a[:, offset + 0 : offset + 64, :] = (80, 60, 40, 255)
-        a[:, offset + 244 : offset + 256, :] = (40, 60, 50, 255)
+        a[0:194, offset + 32 : offset + 86, :] = (80, 60, 40, 255)
+        a[0:194, offset + 238 : offset + 248, :] = (40, 60, 50, 255)
     base = a[:, :256, :].copy()
     f1 = base.copy()
-    for x0, x1 in ((0, 86), (238, 256)):
-        band = base[:, x0:x1, :]
+    for x0, x1 in ((32, 86), (238, 248)):
+        band = base[0:194, x0:x1, :]
         rgb = np.clip(band[:, :, :3].astype(np.int16) + delta, 0, 255).astype(np.uint8)
         lit = band[:, :, 3] > 0
-        f1[:, x0:x1, :3] = np.where(lit[:, :, None], rgb, 0)
+        f1[0:194, x0:x1, :3] = np.where(lit[:, :, None], rgb, 0)
     if center:
         f1[100, 100, :] = (255, 0, 0, 255)
     if alpha_change:
-        f1[10, 250, :] = (0, 0, 0, 0)
+        f1[10, 240, :] = (0, 0, 0, 0)
     a[:, 256:, :] = f1
     return Image.fromarray(a, "RGBA")
 
@@ -133,9 +137,9 @@ class ValidateForegroundTests(unittest.TestCase):
     def test_white_matte_fails(self):
         a = np.zeros((256, 512, 4), dtype=np.uint8)
         for offset in (0, 256):
-            a[:, offset + 0 : offset + 64, :] = (80, 60, 40, 255)
-            a[:, offset + 244 : offset + 256, :] = (40, 60, 50, 255)
-        a[10, 250] = (255, 255, 255, 0)  # transparent hole in right band, white RGB
+            a[0:194, offset + 32 : offset + 86, :] = (80, 60, 40, 255)
+            a[0:194, offset + 238 : offset + 248, :] = (40, 60, 50, 255)
+        a[10, 240] = (255, 255, 255, 0)  # transparent hole in right band, white RGB
         path = self._write(Image.fromarray(a, "RGBA"))
         try:
             r = validate(path)
@@ -144,17 +148,15 @@ class ValidateForegroundTests(unittest.TestCase):
         finally:
             os.remove(path)
 
-    def test_opaque_ratio_cap(self):
-        a = np.zeros((256, 512, 4), dtype=np.uint8)
-        for offset in (0, 256):
-            a[:, offset + 0 : offset + 100, :] = (80, 60, 40, 255)  # intrudes safe zone + >30%
-        path = self._write(Image.fromarray(a, "RGBA"))
-        try:
-            r = validate(path)
-            self.assertFalse(r.ok)
-            self.assertTrue(any("opaque ratio" in e for e in r.errors))
-        finally:
-            os.remove(path)
+    def test_outside_content_rect_rejected(self):
+        for xy in ((31, 100), (248, 100), (40, 194), (40, 255), (0, 0), (255, 0)):
+            path = self._write(make_sheet(outside_xy=xy))
+            try:
+                r = validate(path)
+                self.assertFalse(r.ok, f"pixel at {xy} must fail")
+                self.assertTrue(any("content rect" in e for e in r.errors), r.errors)
+            finally:
+                os.remove(path)
 
 
 if __name__ == "__main__":

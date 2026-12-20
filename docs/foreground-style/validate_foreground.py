@@ -3,10 +3,10 @@
 """Validate MapleLantern foreground assets.
 
 Canonical pack asset: 512x256 RGBA, two 256x256 frames.
-Per-frame character safe zone: x=86..237, full height, alpha must be exactly 0.
-Only the left band (0..85) and right band (238..255) may carry pixels.
-The 152px center is the common denominator of the shipped edge-frame pack
-(left band 32..85, right band 238..247) and the generated sample sheets.
+Content rectangle (same as background1): x=32..247, y=0..193; alpha must be 0
+outside it. Per-frame character safe zone: x=86..237, full height, alpha must
+be exactly 0. Foreground pixels may only live in the left main band
+(x=32..85) or right side band (x=238..247), within y=0..193.
 
 Frames are duplicate by default (host plays `idle`, which is 2 frames x 1000 ms).
 Pass --animated-allow <basenames> to permit a two-frame micro difference for
@@ -34,6 +34,10 @@ from PIL import Image
 
 FRAME_W = 256
 FRAME_H = 256
+CONTENT_X0 = 32
+CONTENT_X1 = 248  # exclusive
+CONTENT_Y0 = 0
+CONTENT_Y1 = 194  # exclusive
 SAFE_X0 = 86
 SAFE_X1 = 238  # exclusive
 MAX_OPAQUE_RATIO = 0.30
@@ -57,15 +61,26 @@ class Result:
 
 
 def _check_frame(a: np.ndarray, offset: int, r: Result, label: str) -> None:
-    frame_alpha = a[:, offset : offset + FRAME_W, 3]
+    frame_rgba = a[:, offset : offset + FRAME_W, :]
+    frame_alpha = frame_rgba[:, :, 3]
+
+    # Same content rectangle as background1: nothing may live in the transparent margin.
+    outside_content = np.ones_like(frame_alpha, dtype=bool)
+    outside_content[CONTENT_Y0:CONTENT_Y1, CONTENT_X0:CONTENT_X1] = False
+    outside_px = outside_content & (frame_alpha > 0)
+    if outside_px.any():
+        r.fail(
+            f"{label}: content rect x={CONTENT_X0}..{CONTENT_X1 - 1} y={CONTENT_Y0}..{CONTENT_Y1 - 1} "
+            f"has {int(outside_px.sum())} non-transparent px outside"
+        )
+
     safe = frame_alpha[:, SAFE_X0:SAFE_X1]
     if int(safe.max()) != 0:
         bad = int((safe > 0).sum())
         r.fail(f"{label}: character safe zone x={SAFE_X0}..{SAFE_X1 - 1} has {bad} non-transparent px (max alpha {int(safe.max())})")
 
     # RGB under alpha=0 must be zero, otherwise some engines can show a white matte.
-    frame_rgba = a[:, offset : offset + FRAME_W, :]
-    transparent = frame_rgba[:, :, 3] == 0
+    transparent = frame_alpha == 0
     if transparent.any() and np.any(frame_rgba[:, :, :3][transparent] != 0):
         r.fail(f"{label}: transparent px carry non-zero RGB (white matte risk)")
 
@@ -74,13 +89,13 @@ def _check_frame(a: np.ndarray, offset: int, r: Result, label: str) -> None:
     if opaque_ratio > MAX_OPAQUE_RATIO:
         r.fail(f"{label}: opaque ratio {opaque_ratio:.1%} > {MAX_OPAQUE_RATIO:.0%}")
 
-    # Slot semantics: left main band 0..85, right optional side band 238..255.
-    left = frame_alpha[:, :SAFE_X0]
-    right = frame_alpha[:, SAFE_X1:]
+    # Slot semantics inside the content rect: left main band 32..85, right narrow band 238..247.
+    left = frame_alpha[CONTENT_Y0:CONTENT_Y1, CONTENT_X0:SAFE_X0]
+    right = frame_alpha[CONTENT_Y0:CONTENT_Y1, SAFE_X1:CONTENT_X1]
     left_px = int((left == 255).sum())
     right_px = int((right == 255).sum())
-    r.meta[f"{label}_left_ratio"] = round(float((left == 255).mean()), 4)
-    r.meta[f"{label}_right_ratio"] = round(float((right == 255).mean()), 4)
+    r.meta[f"{label}_left_ratio"] = round(float((left == 255).sum()) / float(FRAME_W * FRAME_H), 4)
+    r.meta[f"{label}_right_ratio"] = round(float((right == 255).sum()) / float(FRAME_W * FRAME_H), 4)
     if left_px == 0:
         r.warn(f"{label}: left main band empty (most foregrounds anchor on the left)")
 

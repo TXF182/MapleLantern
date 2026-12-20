@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.0.6";
+  var VERSION = "2.0.7";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -183,7 +183,7 @@
       "opt.overlay": "原生弹层/属性卡", "opt.overlayHint": "圆角、留白、滚动、关闭按钮与属性页卡片；关闭回原版弹层与属性页",
       "opt.floatNext": "悬浮继续按钮可拖动", "opt.floatNextHint": "开启后战斗页「继续」与日常页快捷按钮都可拖动并记住位置；下方可调宽高，日常快捷按钮可单独设置",
       "quick.title": "日常快速按钮", "quick.hint": "扫描普通页面里的「离开」「继续」等内联选项，生成可拖动的悬浮按钮；与战斗按钮共用尺寸和位置",
-      "quick.rules": "匹配关键词（每行一个，靠前优先）", "quick.rulesHint": "去掉空白后按包含匹配；清空后不生成日常快捷按钮",
+      "quick.rules": "匹配关键词（每行一个，靠前优先）", "quick.rulesHint": "去掉空白后按包含匹配，可写选项名的一部分（如「去上」匹配「去上历史课」）；清空后不生成日常快捷按钮",
       "quick.resetRules": "恢复默认关键词",
       "quick.blacklist": "不显示的页面（黑名单，每行一个 passage 名）", "quick.blacklistHint": "清空后立即恢复；当前页关闭两次会加入这里",
       "quick.clearBlacklist": "清空黑名单",
@@ -295,7 +295,7 @@
       "opt.overlay": "Overlay / attribute cards", "opt.overlayHint": "Radius, padding, scrolling, close button and attribute cards; off restores the native overlay and attribute page",
       "opt.floatNext": "Draggable floating Continue", "opt.floatNextHint": "Combat Continue and the daily quick button both float, drag and remember their position; adjust width and height below and configure the daily button separately",
       "quick.title": "Daily quick button", "quick.hint": "Scans ordinary passages for inline options such as Leave or Continue and shows a draggable floating button sharing size and position with the combat button",
-      "quick.rules": "Match keywords (one per line, earlier wins)", "quick.rulesHint": "Trimmed substring match; empty list disables the daily quick button",
+      "quick.rules": "Match keywords (one per line, earlier wins)", "quick.rulesHint": "Trimmed substring match; a partial option label works too (e.g. 去上 matches 去上历史课); empty list disables the daily quick button",
       "quick.resetRules": "Reset keywords",
       "quick.blacklist": "Hidden passages (blacklist, one passage name per line)", "quick.blacklistHint": "Clear to restore immediately; closing the button twice on one passage adds it here",
       "quick.clearBlacklist": "Clear blacklist",
@@ -338,7 +338,14 @@
     }
   };
 
+  /* 中文默认词表已逐项核对 ModI18N 1.0.1a 的 0.5.12.13 汉化脚本：10 项均命中
+     汉化版链接选项；英文原始词 Leave/Continue/Back/Return/Exit/Hall 在汉化版
+     链接标签中命中为 0，已按「离开/继续/返回/出去/大厅」翻译合并，不再重复列出。
+     「去上」是有意的包含匹配前缀，命中「去上历史课 / 去上科学课」等课程选项。 */
   var QUICK_NEXT_RULES = Object.freeze([
+    "离开", "继续", "返回", "出去", "大厅", "拒绝", "关上衣柜", "专注课程", "去上", "加入"
+  ]);
+  var LEGACY_QUICK_NEXT_RULES = Object.freeze([
     "离开", "继续", "返回", "出去", "大厅", "拒绝", "关上衣柜", "专注课程", "去上", "加入",
     "Leave", "Continue", "Back", "Return", "Exit", "Hall"
   ]);
@@ -377,6 +384,14 @@
     nextWidth: 100,
     nextHeight: 100
   });
+
+  function sameStringList(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) { return false; }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) { return false; }
+    }
+    return true;
+  }
 
   function cleanStringList(raw, maxItems, maxLen, caseInsensitive) {
     if (!Array.isArray(raw)) { return { value: [], repaired: true }; }
@@ -527,6 +542,10 @@
       var qr = cleanStringList(raw.quickNextRules, 30, 20, true);
       out.quickNextRules = qr.value;
       if (qr.repaired) { repaired = true; }
+      if (sameStringList(qr.value, LEGACY_QUICK_NEXT_RULES)) {
+        out.quickNextRules = QUICK_NEXT_RULES.slice();
+        repaired = true;
+      }
     }
     if (raw.quickNextBlacklist !== undefined) {
       var qb = cleanStringList(raw.quickNextBlacklist, 100, 80, false);

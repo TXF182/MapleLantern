@@ -1,4 +1,4 @@
-# 上游兼容矩阵（MapleLantern 2.0.6）
+# 上游兼容矩阵（MapleLantern 2.0.7）
 
 > 目的：把“支持 0.5.12.13–0.5.14.x”拆成可复查的证据，而不是一句版本区间。
 > 更新：2026-12-20。结论只认本机实际文件、实际测试与探针输出；没有页面/设备的一律标 NOT TESTED。
@@ -67,7 +67,7 @@ pwsh .\pack.ps1 -Force
 
 - 0.5.13.7 只有文本抽取，没有可运行全量页；0.5.13.8 已用官方 66.8MB 单文件在 Chromium 实测，但没有真机 WebView。
 - 0.5.14.4 本机只有官方无 ModLoader 单文件 HTML，已用 CDP 注入源码验证；没有 0.5.14 的 ModLoader Neo 构建，未做真实安装器装载验证。
-- 图库保持 1.9.11；0.5.14 新增 1,178 个 passage 均沿用现有地点图链（`location-coverage` 统计 `addedMapped=0`、`noImageReachable=0`），未新增图库键。
+- 图库 2.0.0（19 张越界前景收进内容矩形，版本随 2.0.x 对齐）；0.5.14 新增 1,178 个 passage 均沿用现有地点图链（`location-coverage` 统计 `addedMapped=0`、`noImageReachable=0`），未新增图库键。
 - 真 Android/iOS WebView 未测；320/390 只是 Chromium 视口模拟。
 - 本地图导入只在 Edge `file://` 探针验证，未在真实手机 WebView 验证 IndexedDB 配额与 Canvas 解码。
 - 单文件 HTML 缺旁挂图片时，天气 `bannerOvercastClouds` / `location` 会刷 `drawImage` 错误；1.9.0 与 1.9.1 同型（294 / 301 条），不是灯台引入。

@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Pull a foreground prop that sits outside the visible frame back into it.
+"""Pull a foreground prop that sits outside the content rectangle back into it.
 
-Four shipped foregrounds carry their artwork at y=194..255 or x=0..31, i.e.
-outside the 216x194 viewport the game actually shows, so nothing was ever
-visible in game.  The prop is cropped to its alpha bbox, scaled uniformly to fit
-the left band and re-anchored to the bottom of the band.  Nothing is stretched
-non-uniformly and the silhouette itself is preserved.
+Legacy left-band foregrounds may carry artwork at x=0..31 or y=194..255, i.e.
+outside the 216x194 content rectangle the game actually shows (x=32..247,
+y=0..193).  The prop is cropped to its alpha bbox, scaled uniformly to fit the
+left band (x=32..85, height 194) and re-anchored to the bottom of the band.
+Nothing is stretched non-uniformly and the silhouette itself is preserved.
 """
 from __future__ import annotations
 

@@ -27,7 +27,7 @@ expect("src/deco-core.js", matchVersion("src/deco-core.js", /var VERSION = "([^"
 
 /* 图库包独立版本：未改图库时保持当前版本，不随本体升版。
    依赖下限写「图库真正需要的最低本体版本」，不能拿图库自己的版本去要求本体——
-   图库 1.9.11 只需要带 pixelated 补丁的 1.9.10，硬写成 >=1.9.11 会让只装了
+   图库 1.9.12 只需要带 pixelated 补丁的 1.9.10，硬写成 >=1.9.12 会让只装了
    1.9.10 本体的玩家装不上图库。因此这里校验：下限必须 <= 本体版本。 */
 const pack = JSON.parse(read("imagepack/boot.json"));
 const packVersion = String(pack.version);

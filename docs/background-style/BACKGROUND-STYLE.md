@@ -119,4 +119,4 @@ python -m unittest -v docs/background-style/test_validate_background.py
 - 重绘不等于裁剪：原图只作为构图与内容参照，画面按 216:194 重新生成后落到 `(32,0)`，不缩放整帧、不量化色板（全彩 1×，`colors` 上万属预期，`--strict-palette` 仅作提示）。
 - 生成管线：`tools/redraw-content.py`（裁留白 → 比例裁切 → LANCZOS 216×194 → 饱和 1.08 / 对比 1.05 → 贴帧 → 双帧）；一致性报警：`tools/check-redraw.py`（`corr ≥ 0.15`、`hue < 0.13`、`luma < 0.12`）。
 - 数值只报警，发布前必须逐批拼对照图肉眼复核：室内/室外、水面上下、主体地标缺失这类变景，相关系数抓不住。
-- 前景层维持边缘带口径（左 `32..85`、右 `238..247`），与背景同一 `y` 轴；`tools/fit-foreground.py` 用于把落在可见区之外的前景等比收进左带。
+- 前景层维持与背景同一内容矩形：只允许左 `32..85` / 右 `238..247`、`y=0..193`，内容矩形外 alpha 必须为 0；`tools/fit-foreground.py` 用于把落在可见区之外的前景等比收进左带。

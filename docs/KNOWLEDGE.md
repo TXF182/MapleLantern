@@ -1,5 +1,9 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
+> 最近核对：2026-12-20 / 本体 **2.0.7**、图库 **2.0.0**：本体版本六源与包内版本同步到 2.0.7，图库独立升 2.0.0（内容为 1.9.12 的 19 张越界前景收口版）；`version-check` PASS 2.0.7；全量 **556/556 PASS**（44 文件，362,381 ms）；确定性双包 `MapleLantern-2.0.7.mod.zip`（21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`）与 `MapleLantern-ImagePack-2.0.0.mod.zip`（244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`）；未推送/未发布。
+
+> 最近核对：2026-12-20 / 图库 **1.9.12**：19 张越界前景按 `tools/fit-foreground.py` 收进左侧可见带 `x=32..85,y=0..193`；`validate_foreground.py` 新增内容矩形门禁（单测 10/10），前景 121/121、背景 121/121 PASS；图库包 14,524,483 B / 244 条目 / 242 图 / sha256 `a5fbb497ae6f213274dc2f466008e4f022e9add9462943c0b8fd37a17ed7e7d9`；全量 553/553 PASS；本体 2.0.6 不变，未发布 Release。
+
 > 最近核对：2026-12-18 / 本体 **2.0.1 主题调色与收尾**：八套主题参照宝石蓝 / 樱花粉 / 橄榄绿 / 薄荷青 / 椰奶白 / 天湖金 / 葡萄紫重调，全主题正文/次要字/强调/语义色对底色 ≥4.5:1；面板、原生层、边饰、环境光与预览卡同步，并清理残留旧色与补调纸灯强调色，详见 §18。
 
 > 最后核对：2026-12-12 / 本体 **1.9.16**、图库 **1.9.11**（本体收四类手机反馈：选项卡/战斗几何随字号、三行状态标签、CE 步进器，见 §17.20；图库仍为 1.9.9 画风 + 饱和 0.92）
@@ -1108,3 +1112,74 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 **验证**：`node tools/version-check.js` PASS 2.0.6；全量 `node tools/run-tests.js` **553/553 PASS**（44 文件）。真实 Chromium 探针（`/usr/local/bin/chromium`）：390×844 默认日常按钮 **97.5×52**、关闭角标 30×30、拖动位置写入 `{x:189,y:576}`、点击转发 1 次、首次关闭 toast「本页本次已隐藏」且无横向溢出；200%×150% → **195×78**；320×568 + 140% 字号 + 240%×200% → **296×121.6**（x=10/right=306，`scrollWidth=320`，角标 30×30）；战斗页仅生成战斗继续按钮、日常按钮不生成，320 最大尺寸同样封顶 296×121.6；`pageerror` 0。确定性 Python 重建 `dist/MapleLantern-2.0.6.mod.zip` **21 条目 / 330,995 B / sha256 `75196fdd076438fbb39b8b335b6a1180f6cfe7204a80f1137c8b3503e5bec367`**（与 2.0.5 同法：ASCII 排序、`date_time=(1980,1,1,0,0,0)`、`ZIP_DEFLATED` 默认 6、`create_system=0`、`external_attr=0o600<<16`；双次构建哈希一致、逐条目回读全等），`dist/SHA256.txt` 顶部已更新。
 
 **发布（2026-12-20）**：tag `v2.0.6`；挂本体包与未改动的图库 `MapleLantern-ImagePack-1.9.11.mod.zip`（`26f99869bc60e2d9990ac4766796fa57fc1e41a0c7444be0839c342ff8f916c1`）。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.6>
+
+
+## 24. 图库 1.9.12：前景统一收进内容矩形（2026-12-20）
+
+**现象**：用户指出 121 张背景都只画在内容矩形 `x=32..247 / y=0..193`，但部分前景仍有像素落在这个矩形之外（`x=0..31`、`y=194..255`）；旧 `validate_foreground.py` 只检查中央安全区 `x=86..237` 与透明占比，没检查内容矩形，边缘带口径仍写着 `x=0..85` / `x=238..255`，因此漏检。
+
+**取证（1.9.11 现场，逐帧 alpha>0 与内容矩形求交）**：
+- 背景 121 张：alpha bbox 全部为 `(32,0,247,193)`，内容矩形口径一致。
+- 前景 121 张：102 张已完全落在内容矩形内；19 张存在矩形外像素，其中 4 张完全在矩形外（`barb` 3004px、`bus_station` 6403px、`cliff` 3786px、`high` 1352px，左帧计数），其余 15 张部分越界。19 张全部仅占左侧带、两帧完全一致：`barb`、`bus_station`、`cliff`、`cliff_dock`、`connudatus`、`danube`、`domus`、`elk`、`farmroad1`、`harvest`、`high`、`hotel`、`mer`、`mer_pier`、`orphanage`、`oxford`、`police_back_office`、`underground_dance`、`wolf`。
+- 说明：§17.13 当时只人工发现 4 张完全不可见（`lake_rock`、`nightingale`、`soup_kitchen`、`starfish`）并修掉，旧校验器未覆盖内容矩形，因此这 19 张部分越界一直未被拦截；本轮补全门禁。
+
+**改动**：
+1. 对 19 张越界前景运行 `tools/fit-foreground.py`：按 alpha bbox 裁出本体，等比缩放（不放大）至左侧可见带 `x=32..85`、高 194，底部对齐 `y=193`，清除 `alpha<8` 与透明区 RGB，再复制为两帧 512×256 RGBA。全部 19 张输出 bbox 均落在 `(32,*,*,193)` 内，无越界像素。
+2. `docs/foreground-style/validate_foreground.py` 新增 `CONTENT_X0=32 / CONTENT_X1=248 / CONTENT_Y0=0 / CONTENT_Y1=194` 内容矩形门禁：任一行/列若有 `alpha>0` 落在 `x=0..31`、`x=248..255`、`y=194..255`，直接 FAIL；左右带统计改为只统计内容矩形内 `x=32..85` / `x=238..247`。`test_validate_foreground.py` 测试夹具同步到新口径，新增 6 个越界点拒收断言，单测 10/10 PASS。
+3. 文档：`docs/FOREGROUND-STYLE.md` 重写区域表与槽位允许区域（内容矩形 `x=32..247,y=0..193`、左带 `32..85`、右带 `238..247`、底部 `146..193`）；`docs/background-style/BACKGROUND-STYLE.md` 将前景收口改为与背景同一内容矩形；`imagepack/README.md` 记录 1.9.12 修复；`tools/fit-foreground.py` 注释改为 19 张旧前景场景。
+4. 版本与包：图库 `imagepack/boot.json` 从 `1.9.11` 升到 `1.9.12`，依赖 `MapleLantern >=1.9.10` 不变；本体 2.0.6 不改、不升版。`node tools/pack-imagepack.js` 重建 `dist/MapleLantern-ImagePack-1.9.12.mod.zip`：244 条目 / 242 图 / 14,524,483 B，sha256 `a5fbb497ae6f213274dc2f466008e4f022e9add9462943c0b8fd37a17ed7e7d9`，`dist/SHA256-decor.txt` 已更新。
+
+**验证**：
+- 前景校验 `python3 docs/foreground-style/validate_foreground.py --animated-allow ... imagepack/.../foreground1/*.png` → **121/121 PASS**；逐张 bbox 极值 `minx=32, miny=0, maxx=247, maxy=193`。
+- 背景校验 → **121/121 PASS**。
+- 校验器单测 → **10/10 PASS**。
+- 版本门禁 `node tools/version-check.js` → PASS 2.0.6（图库版本独立，依赖下限 1.9.10 ≤ 2.0.6）。
+- 全量测试 `node tools/run-tests.js` → **553/553 PASS**（44 文件，355,048 ms）。
+- 图库 1.9.12 包二次强制重建 sha256 一致，`zipfile.testzip()` 无坏条目，244 条目逐字节回读与 `imagepack/` 源文件全等，背景 121 / 前景 121。
+
+**相合度复核（2026-12-20，未再改图）**：
+- 方法：Pillow 按 1:1 将 121 张背景与同名前景叠合（内容矩形 216×194），生成 5 张全量总览、4 张 19 张修正图三列对照（背景 / 前景 / 叠合）与 10 张 2× 放大图逐张目检；另用 CIELAB 16-bin 直方图重合度与均值色差做辅助筛查。
+- 结论：121 组文件名一一对应、无缺图；全部 121 组叠图主题、透视、色温与前景边缘位置协调，19 张收边图未出现悬空、错位、遮挡中央安全区或画风跳脱；`cliff` / `connudatus` 等仅露画框边缘的棚角属前景框景元素，`farmroad1` / `mer_pier` / `barb` 等体量小但位置自然，无需再改。
+- CIELAB 低重合项（如 `island` 0.11/ΔE 50.2、`dilapidated_shop` 0.06/ΔE 14.6、`moor` 44.0）来自深色前景树干/岩石与明亮背景整体色板的正常反差，目检未发现颜色冲突，不作为改图依据。
+- 复核后复跑：前景 121/121 PASS、背景 121/121 PASS、版本门禁 PASS 2.0.6；`dist/MapleLantern-ImagePack-1.9.12.mod.zip` sha256 仍为 `a5fbb497ae6f213274dc2f466008e4f022e9add9462943c0b8fd37a17ed7e7d9`，与 `dist/SHA256-decor.txt` 一致。
+
+## 25. 2.0.6 工作区修复：日常关键词汉化核对与软键盘编辑失焦（2026-12-20）
+
+**现象（用户截图）**：手机端 0.5.13.8 + 灯台 2.0.6，「开关」页日常快速按钮关键词列表出现 `去上 / 加入 / Leave / Continue / Back / Return`；用户询问关键词是否正确、游戏里是否存在、部分未翻译；同时点输入框唤起软键盘后面板立即关闭，无法编辑。
+
+**取证**：
+- 游戏原生/汉化数据：本机 `ModI18N-0.5.12.13-chs-1.0.1b` 的 `work/i18n/i18n.json`（`boot.json` 名 ModI18N 1.0.1a），`typeB.TypeBInputStoryScript` 共 190,234 条脚本、解析出 8,942 个不同链接标签、37,842 个链接；用 `tools/check-quick-rules.js` 逐词统计默认词表。
+- 原 10 个中文词均有命中：`离开` 158 标签/1,427 链接、`继续` 175/16,968、`返回` 32/192、`出去` 27/83、`大厅` 12/79、`拒绝` 61/984、`关上衣柜` 1/2、`专注课程` 1/7、`去上` 11/60（均为 `去上历史课 (0:01)` / `去上科学课` 等前缀，不是错字）、`加入` 33/56。
+- 原 6 个英文词 `Leave / Continue / Back / Return / Exit / Hall` 在汉化版链接标签中命中均为 **0**（它们只对应原版英文，中文界面里属于未翻译且永远匹配不到的占位）；对应中文已由 `离开 / 继续 / 返回 / 出去 / 大厅` 覆盖。
+- 软键盘根因：`render.js` 的 `window.resize` 走 `onResize()` 150ms 防抖 → `applySettings/applyLayout` 后无条件 `renderActive(false)`；设置页整块重建把正在聚焦的 `textarea` 从 DOM 移除，Android WebView 随即将输入法收起，所以表现为“点输入框键盘闪退”。jsdom 复现：`resize` 后原 textarea `isConnected=false`、activeElement 丢失。
+
+**改动**：
+1. `src/core.js`：`QUICK_NEXT_RULES` 收敛为 10 个汉化版实有中文选项（保留原有顺序：`离开 / 继续 / 返回 / 出去 / 大厅 / 拒绝 / 关上衣柜 / 专注课程 / 去上 / 加入`）；新增 `LEGACY_QUICK_NEXT_RULES` 与 `sameStringList`，`sanitizeSettings` 遇到与旧 16 项默认完全一致的词表自动迁移到新默认，用户自定义词表原样保留；中英文 `quick.rulesHint` 补充「可写选项名的一部分（如『去上』匹配『去上历史课』）」。
+2. `src/render.js`：新增 `panelEditing()`（焦点在面板内 `INPUT/TEXTAREA/SELECT/contentEditable` 时返回 true）；`onResize` 只在非编辑态调用 `renderActive(false)`，编辑态仍重算 `applyLayout/syncPanelOrigin/fitTabs/syncTabGlint`，不替换 DOM；`mount()` 检测到 `state.repaired` 时先 `saveSettings()` 写回修复/迁移结果，避免旧默认词表每次启动重复迁移与重复弹修复提示。
+3. `tests/native-quick-edit.test.js`：新增 3 条回归（新默认词表 + 旧默认自动迁移/自定义保留；`resize` 后 textarea 仍是同一节点、保持焦点与未提交内容、面板保持打开；迁移结果写回且第二次启动不重复弹修复提示）。
+4. `tools/check-quick-rules.js`：从 `i18n.json` 解析 `<<link/linkreplace/button>>` 标签并逐个核对 `QUICK_NEXT_RULES`，0 命中退出码 1。
+
+**验证**：
+- `node tools/check-quick-rules.js .../work/i18n/i18n.json` → 10/10 PASS（数字见上）。
+- `node --test tests/contract.test.js tests/native-quick-edit.test.js` → **105/105 PASS**。
+- 全量 `node tools/run-tests.js` → **556/556 PASS**（367,667 ms）。
+- 未改版本号（仍 2.0.6）、未重新打包/未发布；图库 1.9.12 未受影响。
+
+## 26. 2.0.7 / 图库 2.0.0：升版与确定性双包（2026-12-20）
+
+**需求**：用户要求本体升 **2.0.7**、布景图库升 **2.0.0**，并提到「然后我发布」；本轮完成升版、文档、全量验证与本地双包，未执行 GitHub 推送、打 tag 或发 Release。
+
+**改动**：
+1. 本体版本六源（`package.json`、`package-lock.json`、`src/boot.json`、`src/core.js`、`src/dossier-core.js`、`src/deco-core.js`）由 2.0.6 升到 **2.0.7**；`README.md`、`src/README.md`、`docs/FUNCTION-MATRIX.md`、`docs/KNOWLEDGE-GRAPH.md`、`docs/UPSTREAM-MATRIX.md` 当前版本头同步，测试内版本断言（含正则转义形式）同步到 2.0.7 / 图库 2.0.0。
+2. 图库 `imagepack/boot.json` 从 1.9.12 升到 **2.0.0**；`imagepack/README.md` 标题与 2.0.0 说明同步；`MapleLantern` 依赖下限保持 `>=1.9.10`（图库实际不依赖 2.0.7 新 API，不抬高安装门槛）。
+3. 本体用同口径 Python 确定性重打（`src/` 21 条目，README.md 在根，mtime 1980-01-01，正斜杠，`ZIP_DEFLATED` 默认 6，`create_system=0`，`external_attr=0o600<<16`）；图库用 `node tools/pack-imagepack.js --force` 重建。`dist/SHA256.txt` 记录本体 2.0.7，`dist/SHA256-decor.txt` 记录图库 2.0.0。
+
+**验证**：
+- `node tools/version-check.js` → PASS 2.0.7（六源 + 图库依赖 + 文档）。
+- 全量 `node tools/run-tests.js` → **556/556 PASS**（44 文件，362,381 ms，fail 0 / cancelled 0 / skipped 0）。
+- 前景校验 121/121 PASS、背景校验 121/121 PASS、校验器单测 10/10 PASS。
+- 本体包二次构建 sha256 一致，zip 回读 21 条目与 `src/` 逐字节一致；图库包 244 条目与 `imagepack/` 逐字节一致，242 图（121 背景 + 121 前景）。
+
+**产物**：
+- `dist/MapleLantern-2.0.7.mod.zip`：21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`。
+- `dist/MapleLantern-ImagePack-2.0.0.mod.zip`：244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`。

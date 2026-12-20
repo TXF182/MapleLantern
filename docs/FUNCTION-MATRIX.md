@@ -1,8 +1,11 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-20 / 版本 **2.0.6**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-20 / 版本 **2.0.7**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **2.0.7 增量（2026-12-20）**：本体 2.0.7 收口关键词汉化核对/旧默认迁移与软键盘编辑失焦修复（实现细节见下条 2.0.6 工作区修复记录）；图库独立升 **2.0.0**（内容为 1.9.12 的 19 张越界前景收口版）；全量 **556/556 PASS**。
+> **图库 1.9.12 增量**：`docs/foreground-style/validate_foreground.py` 新增内容矩形门禁（每帧只允许 `x=32..247,y=0..193` 内为不透明，矩形外 alpha 必须为 0）；19 张旧左带前景经 `tools/fit-foreground.py` 收进 `x=32..85`；单测 10/10、前景 121/121、背景 121/121 PASS；图库包 1.9.12（244 条目 / 242 图 / 14,524,483 B / `a5fbb497…e7d9`）；全量 553/553 PASS；本体 2.0.6 不变。
+> **2.0.6 工作区修复（2026-12-20）**：`core.js` 默认 `QUICK_NEXT_RULES` 收敛为 10 个汉化版实有中文选项（移除 6 个在 0.5.12.13 汉化脚本链接标签中 0 命中的英文占位；旧 16 项默认整表自动迁移，自定义保留），`quick.rulesHint` 补充包含匹配示例；`render.js` 新增 `panelEditing()`，软键盘 `window.resize` 时编辑态只重算布局不重渲染，修复 textarea 被替换导致的收起键盘；`mount()` 对 `state.repaired` 先写回设置避免重复迁移提示；新增 `tests/native-quick-edit.test.js` 3 条与 `tools/check-quick-rules.js`，全量 **556/556 PASS**。
 > **2.0.6 增量**：`core.js` 新增 `optQuickNext` 并把 `optFloatNext`/`optQuickNext` 两类开关默认设为 true、`quickNextRules`（默认词表，最多 30 条/单条 20 字、忽略大小写去重）、`quickNextBlacklist`（最多 100 条/单条 80 字）与 `cleanQuickRules/cleanQuickBlacklist`；`render.js` 开关页顶部 `optFloatNext` 卡内嵌日常子开关、关键词/黑名单编辑与恢复默认，并导出 `MapleLantern.updateSetting`；`maplelantern-native.js` 新增 `currentPassageKey/findDailyQuickCandidate/optQuickContinueActive/markDailyQuick/onQuickClose` 等，日常壳 `.ml-quick-next[data-ml-quick-next="1"]` 与战斗按钮共用 `data-ml-next-float` 拖拽状态机和 `MapleLantern.nextPos.v1`；`maplelantern-native.css` 追加日常壳/关闭角标/toast 规则，通用正文按钮选择器排除 `.ml-quick-next`，宽高用 `min()` 封顶视口；新增 `tests/native-206.test.js` 9 条，全量 **553/553 PASS**。
 > **2.0.5 增量**：`renderSwitches` 把 `optFloatNext` 移到开关页首项，开启后在紧邻尺寸区用公共 `makeRangeControl` 渲染宽度（`nextWidth` 100–240%）/高度（`nextHeight` 100–200%）滑杆；`applySettings` 把比例写到根节点 `--ml-next-w/--ml-next-h`；`maplelantern-native.css` 悬浮继续默认最小宽度由 220px 收紧为 `6.5em`（约 97.5px），宽高分别随比例变量放大；`core.js` `DEFAULTS`/`sanitizeSettings` 新增两字段（最小 100%，5% 步进）；新增 `tests/native-205.test.js` 2 条，全量 **544/544 PASS**。
 > **2.0.4 增量**：`maplelantern-native.js` 新增 `packOptionEffects/collectOptionEffects/unpackOptions` 加成提示收养（需以 `|` 开头，跳过衣柜行）；新增 `tidyCombatLabels/syncCombatChecked/findContinueControl/markCombatNext` 与拖拽 `onNextDragStart/Move/End/onNextClickCapture`（位置存 `MapleLantern.nextPos.v1`）；`render.js` `computeSheet` 补粗指针/物理屏宽回退，开关页新增 `optFloatNext` 与复位按钮；`style.css` 窄屏面板贴底兜底，`deco.css` 胶囊紧凑；新增 `tests/native-204.test.js` 8 条，全量 **542/542 PASS**。
@@ -397,7 +400,7 @@
 | 动效库分区 | KNOWLEDGE.md §4「动效库分区」 |
 | 自定义外观四道判据 + CSP | KNOWLEDGE.md §7.2/7.3 |
 | 布景九层 / 地点链 / `$bus` 三档 / PASSAGE_MAP | KNOWLEDGE.md 顶部 1.5.11–1.5.14 记录；`docs/COVERAGE.md` |
-| 布景图库 121+121 / 前景安全区 `x=86–237` | `docs/FOREGROUND-STYLE.md` |
+| 布景图库 121+121 / 前景内容矩形 `x=32–247,y=0–193` + 安全区 `x=86–237` | `docs/FOREGROUND-STYLE.md`；`docs/foreground-style/validate_foreground.py` |
 | 背景规格校验 / 写实图程序像素化 | `docs/background-style/validate_background.py`；`tools/pixelize-backgrounds.py`（默认 216×194/64 色）；规范 `docs/background-style/BACKGROUND-STYLE.md` |
 | 图库包三态（ready/partial/missing）与重试门控 | `src/deco-panel.js:659/733`；`tools/deco-pack-probe.js` |
 | 原生层开关 + CE 共存 | KNOWLEDGE.md §8 / ERR-20261115-002/003 |
