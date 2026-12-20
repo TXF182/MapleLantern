@@ -1,0 +1,37 @@
+name: Publish 2.0.7
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, 'bootstrap-release-2-0-7')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync files and publish release
+        env:
+          BUNDLE_URL: "https://aka.doubaocdn.com/s/N6QK8lxcbQ"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "$BUNDLE_URL" -o /tmp/ml-bundle.tar.gz
+          mkdir -p /tmp/ml-bundle /tmp/ml-assets
+          tar -xzf /tmp/ml-bundle.tar.gz -C /tmp/ml-bundle
+          cp -a /tmp/ml-bundle/repo/. .
+          cp /tmp/ml-bundle/assets/*.zip /tmp/ml-assets/
+          rm -f .github/workflows/_bootstrap_release_207.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "2.0.7：修复设置页编辑与关键词并更新图库 2.0.0"
+          git push origin HEAD:main
+          git tag v2.0.7
+          git push origin v2.0.7
+          gh release create v2.0.7 /tmp/ml-assets/MapleLantern-2.0.7.mod.zip /tmp/ml-assets/MapleLantern-ImagePack-2.0.0.mod.zip --verify-tag --title "v2.0.7" --latest --notes "修复手机软键盘弹出导致设置输入框失焦收起的问题；日常快捷按钮默认关键词收敛为汉化版实有中文词，旧默认自动迁移；图库包升至 2.0.0，19 张越界前景修正，121 张前景统一收进内容矩形并与背景对齐。"
