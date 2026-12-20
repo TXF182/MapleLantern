@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-20 / 本体 **2.0.7**、图库 **2.0.0**：本体版本六源与包内版本同步到 2.0.7，图库独立升 2.0.0（内容为 1.9.12 的 19 张越界前景收口版）；`version-check` PASS 2.0.7；全量 **556/556 PASS**（44 文件，362,381 ms）；确定性双包 `MapleLantern-2.0.7.mod.zip`（21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`）与 `MapleLantern-ImagePack-2.0.0.mod.zip`（244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`）；已发布 Release v2.0.7（commit `7484b63` / tag `v2.0.7`），双附件下载回读 sha256 与本地全等。
+> 最近核对：2026-12-21 / 本体 **2.0.8**、图库 **2.0.0**：本体版本六源与包内版本同步到 2.0.8，图库保持 2.0.0 未改动；`version-check` PASS 2.0.8；全量 **563/563 PASS**（46 文件，383s）；确定性本体包 `MapleLantern-2.0.8.mod.zip`（21 条目 / 333,570 B / sha256 `23da8393a89be5acc046335052880c03fef9389120afc54b871d58040ad43f29`）；已发布 Release v2.0.8（commit `169cda4` / tag `v2.0.8`），附件下载回读 sha256 与本地全等。
 
 > 最近核对：2026-12-20 / 图库 **1.9.12**：19 张越界前景按 `tools/fit-foreground.py` 收进左侧可见带 `x=32..85,y=0..193`；`validate_foreground.py` 新增内容矩形门禁（单测 10/10），前景 121/121、背景 121/121 PASS；图库包 14,524,483 B / 244 条目 / 242 图 / sha256 `a5fbb497ae6f213274dc2f466008e4f022e9add9462943c0b8fd37a17ed7e7d9`；全量 553/553 PASS；本体 2.0.6 不变，未发布 Release。
 
@@ -1184,3 +1184,23 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 - `dist/MapleLantern-2.0.7.mod.zip`：21 条目 / 332,118 B / sha256 `4c280c9e4c65056bc2997ef13c3d945c900d44066230d3645bf2bf6d7eda2e06`。
 - `dist/MapleLantern-ImagePack-2.0.0.mod.zip`：244 条目 / 242 图 / 14,524,582 B / sha256 `8a5f469a050789bd351edc372b704b977bd3ebbea2e7c106713bf8d399b8afc1`。
 - **发布**：tag `v2.0.7` 指向 commit `7484b63`，Release 挂上述双附件；从 GitHub 下载回读 sha256 与本地全等。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.7>
+
+## 27. 2.0.8：贴吧反馈修复与升版发布（2026-12-21）
+
+**需求**：收 dol吧 反馈（选项加成 / 难度提示漏出卡片、跳舞单选组半宽过长、加成与侧栏恢复原版语义色、提示与选项同行）；修复并增强后按用户指令升 **2.0.8** 并发布；图库未改保持 **2.0.0**。
+
+**改动**：
+1. `src/maplelantern-native.js`：选项后 `技能：难度` 多节点提示与 `Success Chance: N%` 完整收进选项卡；扩展 `lewd/lblue/brown/anxious/light-pink/lime-green/pale-tangerine/pale-yellow/tangerine/rose-gold/hospital-pink` 等原版颜色类并移除无效 `secondary`；`unpackOptions` 按 ` | ` 完整还原；`cleanRadioLabelPipes` 把竖线替换为空格而非整段删除；passage 级单选组（`.dance_box` 等）恢复整行单列。
+2. `src/maplelantern-native.css`：选项提示改为标题行内流，去掉独占第二行网格与胶囊边框；选项链接补 `align-content:center` 保持整卡热区且垂直居中；侧栏 `#mobileStats .stat` 恢复 DoL 原版 `.green/.teal/.lblue/.pink/.red/...` 语义色，删除暗色 / cyberpunk 主题固定粉彩覆盖，保留 paper / grass 亮底深墨映射。
+3. 新增 `tests/native-208.test.js` 7 条，更新 `tests/native-204.test.js`、`tests/native-grid.test.js` 与版本断言；全量 **563/563 PASS**（46 文件，383s）。
+4. 本体版本六源（`package.json`、`package-lock.json`、`src/boot.json`、`src/core.js`、`src/dossier-core.js`、`src/deco-core.js`）由 2.0.7 升到 **2.0.8**；README、src/README、FUNCTION-MATRIX、KNOWLEDGE-GRAPH、UPSTREAM-MATRIX、tests/README 与 imagepack/README 配套包名同步；图库 `imagepack/boot.json` 保持 2.0.0，不重打图库包。
+
+**验证**：
+- 真实 Chromium 页面复核：选项卡片 44px，标题 / 提示中线与卡片中心偏差 ≤0.7px；`.dance_box` 宽 294 与 passage 内容同宽，选项标签句子已正常分隔；侧栏计算色 `green rgb(56,178,10)`、`lblue rgb(85,155,192)` 与 DoL 原版 CSS 变量一致。
+- `node tools/version-check.js` → PASS 2.0.8（六源 + 图库依赖 + 文档）。
+- 全量 `node tools/run-tests.js` → **563/563 PASS**（46 文件，383s，fail 0 / cancelled 0 / skipped 0）；定向回归 194/194 PASS。
+- 本体包按 2.0.7 同口径 Python 确定性重打（`src/` 21 条目、mtime 1980-01-01、正斜杠、`ZIP_DEFLATED` 默认 6、`create_system=0`、`external_attr=0o600<<16`），二次构建 sha256 一致，zip 回读 21 条目与 `src/` 逐字节一致。
+
+**产物**：
+- `dist/MapleLantern-2.0.8.mod.zip`：21 条目 / 333,570 B / sha256 `23da8393a89be5acc046335052880c03fef9389120afc54b871d58040ad43f29`。
+- **发布**：tag `v2.0.8` 指向 commit `169cda4`，Release 挂本体附件；从 GitHub 下载回读 sha256 `23da8393a89be5acc046335052880c03fef9389120afc54b871d58040ad43f29` 与本地全等。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.8>
