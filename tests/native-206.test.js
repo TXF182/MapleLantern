@@ -30,7 +30,7 @@ async function boot(w) {
 const ON = { v: 1, lang: "zh", motion: false, optFloatNext: true, optQuickNext: true };
 
 test("2.0.6 核心设置：两类悬浮按钮默认开启，关键词与黑名单逐项清洗", () => {
-  assert.equal(C.VERSION, "2.0.8");
+  assert.equal(C.VERSION, "2.1.0");
   assert.equal(C.DEFAULTS.optFloatNext, true);
   assert.equal(C.DEFAULTS.optQuickNext, true);
   assert.ok(Array.isArray(C.DEFAULTS.quickNextRules));
@@ -65,7 +65,7 @@ test("开关页：两类按钮默认开启；日常快速按钮挂在首卡尺�
   const doc = w.document;
   doc.querySelector('[data-tab="switches"]').click();
   const fields = doc.querySelectorAll(".ml-field--opt");
-  assert.equal(fields.length, 10, "子设置不能多占一个主开关卡");
+  assert.equal(fields.length, 11, "子设置不能多占一个主开关卡");
   const card = doc.querySelector('[data-opt-key="optFloatNext"]');
   const quickBox = card.querySelector('[data-quick-next-settings="1"]');
   assert.ok(quickBox, "首卡必须包含日常快速按钮设置区");

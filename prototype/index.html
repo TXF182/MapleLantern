@@ -190,6 +190,8 @@
     var seed = { v: 1 };
     if (qs.get("scale")) { seed.scale = parseInt(qs.get("scale"), 10); }
     if (qs.get("lang")) { seed.lang = qs.get("lang"); }
+    /* 演示页默认中文：不带语言/量测参数时按 zh 起，避免中文用户打开先看到英文界面 */
+    else if (!qs.get("scale") && !qs.get("theme") && !qs.get("tab")) { seed.lang = "zh"; }
     if (qs.get("theme")) { seed.theme = qs.get("theme"); }
     if (qs.get("tab")) { seed.tab = qs.get("tab"); }
     if (Object.keys(seed).length > 1) {

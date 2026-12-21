@@ -40,8 +40,53 @@
     disposed: false,
     failed: false,
     coachTimer: 0,
-    insights: null
+    insights: null,
+    deltas: [],
+    lastVitalsAll: null,
+    lastAlerts: {},
+    perfOpen: false,
+    boot: null,
+    longTasks: { n: 0, max: 0 },
+    phase: "unknown",
+    orbSize: 0,
+    longTaskBound: false
   };
+
+  /* 启动分段与长任务观测：只记数字，不做任何 DOM 操作。
+     perfSnapshot 归原生层；这里记的是模组自己首帧的账，关掉原生层也能看。 */
+  var BOOT_STEPS = ["settings", "root", "chrome", "apply", "layout", "passage", "bind", "native"];
+
+  function nowMs() {
+    return (window.performance && typeof performance.now === "function") ? performance.now() : Date.now();
+  }
+
+  /* 每次调用返回「距上一次调用」的毫秒数，所以分段可相加成 total。 */
+  function bootClock() {
+    var last = nowMs();
+    return function () {
+      var t = nowMs();
+      var d = Math.round((t - last) * 10) / 10;
+      last = t;
+      return d;
+    };
+  }
+
+  function recordLongTask(ms) {
+    var d = Math.round(Number(ms) || 0);
+    state.longTasks.n++;
+    if (d > state.longTasks.max) { state.longTasks.max = d; }
+  }
+
+  function watchLongTasks() {
+    if (state.longTaskBound || typeof window.PerformanceObserver !== "function") { return; }
+    try {
+      new window.PerformanceObserver(function (list) {
+        var entries = list.getEntries ? list.getEntries() : [];
+        for (var i = 0; i < entries.length; i++) { recordLongTask(entries[i].duration); }
+      }).observe({ entryTypes: ["longtask"] });
+      state.longTaskBound = true;
+    } catch (e) { /* 不支持 longtask 的宿主直接跳过 */ }
+  }
 
   var els = {};
   var moveTimer = 0;
@@ -217,18 +262,25 @@
 
   function observeInsights(model) {
     if (!state.insights) { state.insights = readInsights(); }
-    if (!model || !Array.isArray(model.vitals)) { return; }
+    if (!model || !Array.isArray(model.vitals)) { return []; }
     var values = {};
+    var allNow = {};
     model.vitals.forEach(function (v) {
-      if (INSIGHT_KEYS.indexOf(v.key) >= 0 && isFinite(v.pct)) {
-        values[v.key] = Math.max(0, Math.min(100, Math.round(v.pct)));
-      }
+      if (!isFinite(v.pct)) { return; }
+      var pct = Math.max(0, Math.min(100, Math.round(v.pct)));
+      /* 意志不在趋势里（它不按 0–100 语义刷存在感），但玩家最在意它，
+         所以“本步变化”覆盖全部可见项，趋势点仍只留 5 项。 */
+      allNow[v.key] = pct;
+      if (INSIGHT_KEYS.indexOf(v.key) >= 0) { values[v.key] = pct; }
     });
-    if (!Object.keys(values).length) { return; }
+    if (!Object.keys(values).length) { return []; }
+    var prevAll = state.lastVitalsAll ? Object.assign({}, state.lastVitalsAll) : null;
+    state.lastVitalsAll = Object.assign({}, allNow);
     var clock = model.clock;
     var t = clock ? clock.date + " " + C.formatClock(clock.hour, clock.minute) : "";
     var passage = getPassage() || "";
     var last = state.insights.points[state.insights.points.length - 1];
+    var prev = last && last.values ? Object.assign({}, last.values) : null;
     if (last && last.t === t && last.passage === passage) {
       last.values = values;
     } else {
@@ -236,22 +288,47 @@
       if (state.insights.points.length > INSIGHT_LIMIT) { state.insights.points.shift(); }
     }
     saveInsights();
+    /* 返回“上一步 → 这一步”的差分，供“此刻”页与身心行内浮签使用。 */
+    return prevAll ? C.diffVitals(prevAll, allNow) : [];
   }
 
-  function sparkline(values) {
-    var svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgNode(tag, attrs, cls) {
+    var node = doc.createElementNS(SVGNS, tag);
+    if (cls) { node.setAttribute("class", cls); }
+    if (attrs) { Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); }); }
+    return node;
+  }
+
+  /* 折线 + 阈值虚线 + 峰值/谷值点 + 当前点。
+     阈值线用短虚线，和真实数据线区分；峰谷只标点不标字，避免 72 个点挤成一团。 */
+  function sparkline(values, opts) {
+    opts = opts || {};
+    var svg = doc.createElementNS(SVGNS, "svg");
     svg.setAttribute("class", "ml-spark");
     svg.setAttribute("viewBox", "0 0 100 24");
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
-    var pts = values.map(function (v, i) {
-      var x = values.length === 1 ? 50 : (i / (values.length - 1)) * 100;
-      var y = 22 - (Math.max(0, Math.min(100, v)) / 100) * 20;
-      return x.toFixed(1) + "," + y.toFixed(1);
-    }).join(" ");
-    var poly = doc.createElementNS("http://www.w3.org/2000/svg", "polyline");
-    poly.setAttribute("points", pts);
-    svg.appendChild(poly);
+    function yOf(v) { return 22 - (Math.max(0, Math.min(100, v)) / 100) * 20; }
+    function xOf(i) { return values.length === 1 ? 50 : (i / (values.length - 1)) * 100; }
+    if (typeof opts.threshold === "number" && opts.threshold > 0 && opts.threshold < 100) {
+      var ty = yOf(opts.threshold).toFixed(1);
+      svg.appendChild(svgNode("line", {
+        x1: "0", y1: ty, x2: "100", y2: ty,
+        "stroke-dasharray": "2 2", "vector-effect": "non-scaling-stroke"
+      }, "ml-spark-th"));
+    }
+    var pts = values.map(function (v, i) { return xOf(i).toFixed(1) + "," + yOf(v).toFixed(1); }).join(" ");
+    svg.appendChild(svgNode("polyline", { points: pts }, "ml-spark-line"));
+    var maxI = 0, minI = 0;
+    values.forEach(function (v, i) {
+      if (v > values[maxI]) { maxI = i; }
+      if (v < values[minI]) { minI = i; }
+    });
+    svg.appendChild(svgNode("circle", { cx: xOf(maxI).toFixed(1), cy: yOf(values[maxI]).toFixed(1), r: "1.6" }, "ml-spark-peak"));
+    svg.appendChild(svgNode("circle", { cx: xOf(minI).toFixed(1), cy: yOf(values[minI]).toFixed(1), r: "1.6" }, "ml-spark-low"));
+    var lastI = values.length - 1;
+    svg.appendChild(svgNode("circle", { cx: xOf(lastI).toFixed(1), cy: yOf(values[lastI]).toFixed(1), r: "2" }, "ml-spark-now"));
     return svg;
   }
 
@@ -344,10 +421,26 @@
     if (!state.settings) { return; }
     var fromTheme = state.settings.theme;
     state.settings[key] = value;
+    /* 动效布尔与三档互为派生：任一入口改动后两边保持一致。 */
+    if (key === "motionLevel") {
+      state.settings.motionLevel = C.MOTION_LEVELS.indexOf(value) >= 0 ? value : "subtle";
+      state.settings.motion = state.settings.motionLevel !== "calm";
+    } else if (key === "motion") {
+      state.settings.motionLevel = value
+        ? (state.settings.motionLevel === "calm" ? "subtle" : state.settings.motionLevel)
+        : "calm";
+      state.settings.motion = state.settings.motionLevel !== "calm";
+    }
     if (key === "tab") { state.tab = value; }
     if (key === "lang") { state.lang = C.pickLang(value, navigator.language || "zh"); }
     /* 换主题时自定义正文色可能在新底色上不达标：保留玩家原值不覆盖，
        只让正文临时回落主题色；切回兼容主题会自动恢复。 */
+    /* 玩家在主题网格上手动点了一个主题，就是“我要这个”：时段联动自动让位，
+       否则下次 passageend 会把它换掉，看起来像设置不生效。 */
+    if (key === "theme" && fromTheme !== value && state.settings.themeMode === "phase") {
+      state.settings.themeMode = "fixed";
+      toast(text("toast.themeModeOff"));
+    }
     if (key === "theme" && fromTheme !== value && state.settings.textColor !== "auto" &&
         !C.textColorFor(state.settings.textColor, value)) {
       toast(text("toast.colorInactive"));
@@ -481,32 +574,37 @@
 
   function applySettings() {
     if (!els.root) { return; }
-    els.root.setAttribute("data-theme", state.settings.theme);
+    els.root.setAttribute("data-theme", C.themedFor(state.settings, state.phase));
+    els.root.setAttribute("data-theme-mode", state.settings.themeMode === "phase" ? "phase" : "fixed");
     els.root.setAttribute("data-density", state.settings.density);
+    var level = C.motionLevelOf(state.settings);
+    /* 系统开了“减少动态效果”就以静默为准：玩家选择仍留在设置里，
+       但真正生效的档位写进根属性，UI 与实际不打架。 */
+    var effective = prefersReduced() ? "calm" : level;
     els.root.setAttribute("data-motion", state.settings.motion ? "on" : "off");
+    els.root.setAttribute("data-motion-level", effective);
+    els.root.setAttribute("data-contrast", state.settings.contrast === "high" ? "high" : "auto");
+    els.root.setAttribute("data-cb", state.settings.colorBlind ? "1" : "0");
     els.root.setAttribute("data-panel", state.settings.panel ? "on" : "off");
     if (els.orb) { els.orb.hidden = !state.settings.panel; }
     if (els.coach) { els.coach.hidden = state.settings.seen || state.open; }
     if (els.ambient) { els.ambient.hidden = !state.settings.motion; }
     try {
       doc.documentElement.setAttribute("data-ml-motion", state.settings.motion ? "on" : "off");
+      doc.documentElement.setAttribute("data-ml-motion-level", effective);
+      doc.documentElement.setAttribute("data-ml-contrast", state.settings.contrast === "high" ? "high" : "auto");
+      doc.documentElement.setAttribute("data-ml-cb", state.settings.colorBlind ? "1" : "0");
       doc.documentElement.setAttribute("data-ml-lang", state.lang);
       doc.documentElement.setAttribute("data-ml-orn", state.settings.ornament ? "1" : "0");
-      var optAttrs = {
-        optStats: "data-ml-opt-stats", optMoney: "data-ml-opt-money",
-        optRailSkin: "data-ml-opt-rail-skin", optRailPct: "data-ml-opt-rail-pct",
-        optMeterSkin: "data-ml-opt-meter-skin", optMeterValue: "data-ml-opt-meter-value",
-        optOptions: "data-ml-opt-options", optSidebar: "data-ml-opt-sidebar",
-        optOverlay: "data-ml-opt-overlay"
-      };
-      Object.keys(optAttrs).forEach(function (key) {
-        if (state.settings[key] === false) { doc.documentElement.removeAttribute(optAttrs[key]); }
-        else { doc.documentElement.setAttribute(optAttrs[key], "1"); }
+      Object.keys(C.OPT_ATTRS).forEach(function (key) {
+        if (!C.optionEnabled(state.settings, key)) { doc.documentElement.removeAttribute(C.OPT_ATTRS[key]); }
+        else { doc.documentElement.setAttribute(C.OPT_ATTRS[key], "1"); }
       });
       doc.documentElement.style.setProperty("--ml-next-w", String((Number(state.settings.nextWidth) || 100) / 100));
       doc.documentElement.style.setProperty("--ml-next-h", String((Number(state.settings.nextHeight) || 100) / 100));
     } catch (e) { /* documentElement 不可写时忽略 */ }
     els.root.style.setProperty("--ml-scale", String(state.settings.scale / 100));
+    state.orbSize = 0;   /* 缩放可能改变球的实际宽度：下次落位重新测一次 */
     var glass = Math.max(0, Math.min(100, Number(state.settings.glass)));
     if (!isFinite(glass)) { glass = 60; }
     var alpha = glass <= 60 ? 1 - glass * 0.001333 : .92 - (glass - 60) * .005;
@@ -515,10 +613,15 @@
     if (tier === "Smooth") { blur = Math.min(blur, 10); }
     else if (tier === "Balanced") { blur = Math.min(blur, 16); }
     if (window.innerWidth > 0 && window.innerWidth <= 899) { blur = Math.min(blur, 12); }
+    var solid = state.settings.solid === true;
+    /* 实底模式压过玻璃滑杆：不透明、无模糊、去纹理，内联值优先于主题里写的半透明底。 */
+    if (solid) { alpha = 1; blur = 0; }
     els.root.style.setProperty("--ml-surface-alpha", String(Math.max(.72, Math.min(1, alpha)).toFixed(3)));
     els.root.style.setProperty("--ml-blur", String(Math.round(blur)) + "px");
-    els.root.style.setProperty("--ml-edge", String(.06 + glass * .0005));
-    els.root.setAttribute("data-glass", glass <= 0 ? "0" : "1");
+    els.root.style.setProperty("--ml-edge", String(solid ? .18 : .06 + glass * .0005));
+    els.root.setAttribute("data-glass", (solid || glass <= 0) ? "0" : "1");
+    els.root.setAttribute("data-solid", solid ? "1" : "0");
+    try { doc.documentElement.setAttribute("data-ml-solid", solid ? "1" : "0"); } catch (e) { /* 忽略 */ }
     var caps = state.host && state.host.caps;
     els.root.setAttribute("data-blur", caps && caps.backdropFilter === false ? "off" : "on");
     els.root.style.removeProperty("--ml-accent");
@@ -638,24 +741,42 @@
     else { els.root.removeAttribute("data-ml-foreign-orb"); }
   }
 
+  /* 布局读取缓存：safeInset/leftSafe 每次都要 getComputedStyle + getBoundingClientRect，
+     而一次 applyLayout 里左侧安全带会被问三次（算 left、写 --ml-left-safe、算右边距）。
+     这些值在一次布局内不会变，缓存起来——每步 passageend 少 6~8 次强制样式计算。 */
+  var layoutReads = null;
+
+  function beginLayoutFrame() { layoutReads = { l: null, r: null, left: null }; }
+  function endLayoutFrame() { layoutReads = null; }
+
   function applyLayout() {
     if (!els.root) { return; }
-    state.sheet = computeSheet();
-    els.root.setAttribute("data-sheet", state.sheet ? "1" : "0");
-    els.root.setAttribute("data-orb-zone", state.settings.y < 0.5 ? "top" : "bottom");
-    placeOrb();
-    reserveForeignOrb();
+    beginLayoutFrame();
+    try {
+      state.sheet = computeSheet();
+      els.root.setAttribute("data-sheet", state.sheet ? "1" : "0");
+      els.root.setAttribute("data-orb-zone", state.settings.y < 0.5 ? "top" : "bottom");
+      placeOrb();
+      reserveForeignOrb();
+    } finally {
+      endLayoutFrame();
+    }
   }
 
   function safeInset(side) {
+    if (layoutReads && layoutReads[side] !== null) { return layoutReads[side]; }
+    var v = 0;
     try {
       var raw = window.getComputedStyle(els.root).getPropertyValue("--ml-safe-" + side);
-      var v = parseFloat(raw);
-      return v > 0 ? v : 0;
-    } catch (e) { return 0; }
+      var p = parseFloat(raw);
+      v = p > 0 ? p : 0;
+    } catch (e) { v = 0; }
+    if (layoutReads) { layoutReads[side] = v; }
+    return v;
   }
 
   function leftSafe() {
+    if (layoutReads && layoutReads.left !== null) { return layoutReads.left; }
     var bar = doc.getElementById("ui-bar");
     var physical = window.innerWidth || 1024;
     var vp = viewport();
@@ -669,7 +790,16 @@
         }
       } catch (e) { /* 侧栏读不到就用默认边距 */ }
     }
-    return base + safeInset("l");
+    var out = base + safeInset("l");
+    if (layoutReads) { layoutReads.left = out; }
+    return out;
+  }
+
+  /* 球宽在 CSS 里固定 56px，offsetWidth 却是一次强制布局；
+     读一次存起来，改设置（缩放可能改实际宽度）时由 applySettings 清空重测。 */
+  function orbSize() {
+    if (!state.orbSize) { state.orbSize = (els.orb && els.orb.offsetWidth) || 56; }
+    return state.orbSize;
   }
 
   function placeOrb() {
@@ -678,7 +808,7 @@
     var w = vp.width;
     var h = vp.height;
     publishViewport(vp);
-    var size = els.orb.offsetWidth || 56;
+    var size = orbSize();
     var margin = ((window.innerWidth || 1024) <= 560 ? 12 : 16) +
       (state.settings.side === "right" ? safeInset("r") : 0);
     var y = state.settings.y;
@@ -1007,6 +1137,17 @@
     var s = C.strings(state.lang);
     var phase = clock && clock.phase ? clock.phase : "unknown";
     els.root.setAttribute("data-phase", phase);
+    /* 时段联动只看“时段有没有变”，不每帧重算：同一个 passage 里反复 passageend 不抖。
+       玩家手动选主题时 setSetting 会把 themeMode 拨回 fixed，这里也就自然停手。 */
+    var phaseChanged = state.phase !== phase;
+    state.phase = phase;
+    if (phaseChanged && state.settings && state.settings.themeMode === "phase") {
+      var want = C.themedFor(state.settings, phase);
+      if (els.root.getAttribute("data-theme") !== want) {
+        els.root.setAttribute("data-theme", want);
+        pulseTheme();
+      }
+    }
     if (!clock) {
       els.root.style.setProperty("--ml-day-pct", "0%");
       els.orb.setAttribute("data-degraded", "1");
@@ -1029,6 +1170,59 @@
     var v = el("strong", "ml-stat-v"); v.textContent = value;
     card.appendChild(k); card.appendChild(v);
     return card;
+  }
+
+  function deltaFor(key) {
+    var list = state.deltas || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].key === key) { return list[i]; }
+    }
+    return null;
+  }
+
+  /* 本步变化：只列真正改变的项，方向和数值同时给出（不只靠颜色）。
+     最多 3 条，其余收成“另有 N 项”，避免一屏数字刷屏。 */
+  function renderDeltaStrip(pane) {
+    var s = C.strings(state.lang);
+    var list = state.deltas || [];
+    var strip = el("div", "ml-delta", { "aria-live": "polite", "data-ml-delta": "1" });
+    var head = el("div", "ml-delta-h");
+    head.textContent = s["now.delta"];
+    strip.appendChild(head);
+    var go = el("button", "ml-delta-go", { type: "button", "aria-label": s["now.deltaGo"] });
+    go.textContent = s["now.deltaGo"] + " ›";
+    go.addEventListener("click", function () { setSetting("tab", "vitals", true); });
+    if (!list.length) {
+      var calm = el("span", "ml-delta-none");
+      calm.textContent = s["now.deltaNone"];
+      strip.appendChild(calm);
+      strip.appendChild(go);
+      pane.appendChild(strip);
+      return;
+    }
+    var shown = list.slice(0, 3);
+    shown.forEach(function (d) {
+      var up = d.delta > 0;
+      var chip = el("span", "ml-delta-chip " + barTone(d.key) + (up ? " is-up" : " is-down"), {
+        "data-key": d.key,
+        title: s["vital." + d.key] + " " + d.from + "% → " + d.to + "%"
+      });
+      var arrow = el("i", "ml-delta-arrow");
+      arrow.textContent = up ? "↑" : "↓";
+      var name = el("span", "ml-delta-k");
+      name.textContent = s["vital." + d.key];
+      var num = el("strong", "ml-delta-v");
+      num.textContent = (up ? "+" : "−") + Math.abs(d.delta);
+      chip.appendChild(arrow); chip.appendChild(name); chip.appendChild(num);
+      strip.appendChild(chip);
+    });
+    if (list.length > shown.length) {
+      var more = el("span", "ml-delta-more");
+      more.textContent = C.fmt(s["delta.more"], { n: list.length - shown.length });
+      strip.appendChild(more);
+    }
+    strip.appendChild(go);
+    pane.appendChild(strip);
   }
 
   function renderNow(pane, model) {
@@ -1059,6 +1253,7 @@
     meta.appendChild(date); meta.appendChild(chip); meta.appendChild(hint);
     hero.appendChild(meta);
     pane.appendChild(hero);
+    renderDeltaStrip(pane);
 
     var cards = el("div", "ml-cards");
     cards.appendChild(statCard(s["now.money"], C.formatMoney(model.money), "accent"));
@@ -1291,16 +1486,28 @@
       if (v.pct >= limit) { hits.push({ key: key, v: v, limit: limit }); }
     });
     if (hits.length) {
-      var alerts = el("div", "ml-trend-alerts");
+      var alerts = el("div", "ml-trend-alerts", { role: "status", "aria-live": "polite" });
+      var nextAlerts = {};
       hits.forEach(function (hit) {
-        var chip = el("span", "ml-trend-alert is-" + hit.key);
-        chip.textContent = C.fmt(s["vitals.alert"], {
+        var isNew = !state.lastAlerts[hit.key];
+        nextAlerts[hit.key] = true;
+        var chip = el("span", "ml-trend-alert is-" + hit.key + (isNew ? " is-new" : ""), {
+          "data-key": hit.key
+        });
+        /* 颜色 + 符号 + 文字三重冗余：色弱或灰度下仍能读出“超阈值”。 */
+        var mark = el("i", "ml-trend-alert-mark", { "aria-hidden": "true" });
+        mark.textContent = "!";
+        var label = el("span", "ml-trend-alert-text");
+        label.textContent = C.fmt(s["vitals.alert"], {
           name: s["vital." + hit.key], pct: Math.round(hit.v.pct), limit: hit.limit
         });
+        chip.appendChild(mark); chip.appendChild(label);
         alerts.appendChild(chip);
       });
+      state.lastAlerts = nextAlerts;
       wrap.appendChild(alerts);
     } else {
+      state.lastAlerts = {};
       var calm = el("p", "ml-note is-faint ml-trend-calm");
       calm.textContent = s["vitals.alertNone"];
       wrap.appendChild(calm);
@@ -1322,11 +1529,14 @@
       var row = el("div", "ml-trend-row", { "data-key": key });
       var label = el("span", "ml-trend-k");
       label.textContent = s["vital." + key];
-      var line = sparkline(values);
+      var line = sparkline(values, { threshold: thresholds[key] });
       line.setAttribute("aria-label", s["vital." + key] + " " + Math.round(values[values.length - 1]) + "%");
       var value = el("span", "ml-trend-v");
       value.textContent = Math.round(values[values.length - 1]) + "%";
-      row.appendChild(label); row.appendChild(line); row.appendChild(value);
+      var marks = el("span", "ml-trend-marks");
+      marks.textContent = "▲" + Math.round(Math.max.apply(null, values)) + " ▼" + Math.round(Math.min.apply(null, values));
+      marks.setAttribute("title", s["trend.peakHigh"] + " / " + s["trend.peakLow"]);
+      row.appendChild(label); row.appendChild(line); row.appendChild(marks); row.appendChild(value);
       chart.appendChild(row);
     });
     wrap.appendChild(chart);
@@ -1343,7 +1553,7 @@
     var shown = 0;
     (model.vitals || []).forEach(function (v) {
       shown++;
-      var row = el("div", "ml-vrow");
+      var row = el("div", "ml-vrow", { "data-key": v.key });
       ui(row, "row", v.over ? "danger" : "normal");
       var k = el("span", "ml-vrow-k");
       k.textContent = s["vital." + v.key];
@@ -1359,6 +1569,14 @@
         val.appendChild(small);
       }
       row.appendChild(k); row.appendChild(bar); row.appendChild(val);
+      var d = deltaFor(v.key);
+      if (d) {
+        var chip = el("span", "ml-vdelta " + barTone(v.key) + (d.delta > 0 ? " is-up" : " is-down"), {
+          "data-key": v.key, title: d.from + "% → " + d.to + "%"
+        });
+        chip.textContent = (d.delta > 0 ? "↑" : "↓") + Math.abs(d.delta);
+        row.appendChild(chip);
+      }
       list.appendChild(row);
     });
     if (!shown) {
@@ -1425,9 +1643,17 @@
     dl.appendChild(dlRow(s["sys.game"], getGameVersion() || "—"));
     dl.appendChild(dlRow(s["sys.sugar"], getSugarVersion() || "—"));
     dl.appendChild(dlRow(s["sys.host"], state.host ? s["host.on"].replace("{ver}", String(state.host.apiVersion)) : s["host.none"]));
-    dl.appendChild(dlRow(s["sys.layout"], viewportLabel() + (state.sheet ? " · sheet" : " · float")));
+    dl.appendChild(dlRow(s["sys.layout"], viewportLabel() + " · " + (state.sheet ? s["sys.sheet"] : s["sys.float"])));
     dl.appendChild(dlRow(s["sys.storage"], state.storageOK ? s["storage.ok"] : s["storage.no"]));
-    dl.appendChild(dlRow(s["sys.motion"], state.settings.motion ? s["motion.system"] : s["motion.off"]));
+    var configured = C.motionLevelOf(state.settings);
+    var motionText = s["motion." + configured];
+    if (prefersReduced() && configured !== "calm") {
+      motionText = s["motion.reducedShort"];
+      dl.appendChild(dlRow(s["sys.motion"], motionText));
+      dl.appendChild(dlRow("", s["motion.reducedNote"]));
+    } else {
+      dl.appendChild(dlRow(s["sys.motion"], motionText));
+    }
     dl.appendChild(dlRow(s["sys.mode"], state.settings.theme === "auto" ? s["mode.auto"] : s["mode.manual"]));
     var canary = C.selectorCanary(doc);
     dl.appendChild(dlRow(s["system.canary"], canary.ok ? (s["system.canaryOk"] + " · " + canary.hit + "/" + canary.total) : (s["system.canaryBad"] + ": " + canary.requiredMissing.join(", "))));
@@ -1453,6 +1679,53 @@
       });
     }
     pane.appendChild(compatBox);
+
+    var perf = el("section", "ml-perf", { "data-ml-perf": "1" });
+    perf.appendChild(nodeText("h4", s["system.perf"], "ml-perf-title"));
+    perf.appendChild(nodeText("p", s["system.perfHint"], "ml-note is-faint"));
+    var table = el("dl", "ml-dl ml-perf-dl");
+    function perfRow(key, value) { table.appendChild(dlRow(s[key], value)); }
+    var snap = null;
+    try {
+      var napi = window.MapleLanternNative;
+      snap = napi && typeof napi.perfSnapshot === "function" ? napi.perfSnapshot() : null;
+    } catch (e) { snap = null; }
+    if (snap) {
+      var saved = Number(snap.writesSaved) || 0;
+      var wrote = Number(snap.writes) || 0;
+      var ratio = wrote + saved > 0 ? Math.round(saved / (wrote + saved) * 100) : 0;
+      perfRow("perf.applies", String(snap.applies));
+      perfRow("perf.writes", String(wrote));
+      perfRow("perf.saved", saved + " · " + ratio + "%");
+      perfRow("perf.sweeps", String(snap.sweeps));
+      perfRow("perf.packs", String(snap.packs));
+      perfRow("perf.ce", String(snap.ceNorm));
+    }
+    perfRow("perf.render", state.lastRenderMs ? state.lastRenderMs + " ms" : "—");
+    if (state.boot) {
+      var worst = BOOT_STEPS.reduce(function (acc, k) {
+        return state.boot[k] > state.boot[acc] ? k : acc;
+      }, BOOT_STEPS[0]);
+      perfRow("perf.boot", state.boot.total + " ms · " + s["perf." + worst] + " " + state.boot[worst]);
+    }
+    perfRow("perf.longTask", state.longTasks.n + " · " + state.longTasks.max + " ms");
+    perf.appendChild(table);
+    var perfActions = el("div", "ml-set-actions");
+    var resetPerf = el("button", "ml-btn ml-btn-quiet ml-btn-sm", { type: "button" });
+    resetPerf.textContent = s["perf.reset"];
+    resetPerf.addEventListener("click", function () {
+      try {
+        var api = window.MapleLanternNative;
+        if (api && typeof api.resetPerf === "function") { api.resetPerf(); }
+      } catch (e) { /* 原生层不可用只影响计数 */ }
+      state.lastRenderMs = 0;
+      state.boot = null;
+      state.longTasks = { n: 0, max: 0 };
+      renderActive();
+    });
+    perfActions.appendChild(resetPerf);
+    perf.appendChild(perfActions);
+    pane.appendChild(perf);
 
     var copy = el("button", "ml-btn ml-btn-wide", { type: "button" });
     ui(copy, "action", "normal");
@@ -1525,18 +1798,14 @@
     note.textContent = s["switches.note"];
     pane.appendChild(note);
 
-    var items = [
-      { key: "optFloatNext", label: s["opt.floatNext"], hint: s["opt.floatNextHint"] },
-      { key: "optStats", label: s["opt.stats"], hint: s["opt.statsHint"] },
-      { key: "optMoney", label: s["opt.money"], hint: s["opt.moneyHint"] },
-      { key: "optRailSkin", label: s["opt.railSkin"], hint: s["opt.railSkinHint"] },
-      { key: "optRailPct", label: s["opt.railPct"], hint: s["opt.railPctHint"] },
-      { key: "optMeterSkin", label: s["opt.meterSkin"], hint: s["opt.meterSkinHint"] },
-      { key: "optMeterValue", label: s["opt.meterValue"], hint: s["opt.meterValueHint"] },
-      { key: "optOptions", label: s["opt.options"], hint: s["opt.optionsHint"] },
-      { key: "optSidebar", label: s["opt.sidebar"], hint: s["opt.sidebarHint"] },
-      { key: "optOverlay", label: s["opt.overlay"], hint: s["opt.overlayHint"] }
-    ];
+    var items = C.OPTION_SWITCHES.filter(function (def) { return !def.nested; }).map(function (def) {
+      return {
+        key: def.key,
+        label: s[def.labelKey],
+        hint: s[def.hintKey],
+        defaultOn: def.defaultOn !== false
+      };
+    });
 
     items.forEach(function (item) {
       var box = el("div", "ml-field ml-field--opt", { "data-opt-key": item.key });
@@ -1550,9 +1819,7 @@
       k.appendChild(hint);
       var wrap = el("div", "ml-switch-wrap");
       ui(wrap, "row", "normal");
-      var isOn = item.defaultOn === false
-        ? state.settings[item.key] === true
-        : state.settings[item.key] !== false;
+      var isOn = C.optionEnabled(state.settings, item.key);
       var sizeBox = null;
       var quickBox = null;
       var quickDetail = null;
@@ -1818,6 +2085,41 @@
     generalHead.textContent = s["settings.generalTitle"];
     pane.appendChild(generalHead);
 
+    /* 视觉预设：一键改一组现有设置项；不新增存档格式，套用后仍可逐项微调。 */
+    var presetBox = el("div", "ml-field ml-field--presets", { "data-ml-presets": "1" });
+    ui(presetBox, "section", "normal");
+    var presetK = el("div", "ml-field-k");
+    presetK.textContent = s["settings.preset"];
+    var presetHint = el("p", "ml-note is-faint");
+    presetHint.textContent = s["settings.presetHint"];
+    presetK.appendChild(presetHint);
+    presetBox.appendChild(presetK);
+    var presetRow = el("div", "ml-presets", { role: "group", "aria-label": s["settings.preset"] });
+    C.PRESETS.forEach(function (preset) {
+      var btn = el("button", "ml-preset", { type: "button", "data-preset": preset.id });
+      btn.textContent = s[preset.labelKey];
+      btn.addEventListener("click", function () {
+        var patch = C.presetPatch(preset.id);
+        if (!patch) { return; }
+        Object.keys(patch).forEach(function (key) { state.settings[key] = patch[key]; });
+        state.settings.motion = C.motionLevelOf(state.settings) !== "calm";
+        applySettings();
+        saveSettings();
+        syncNative();
+        renderChrome();
+        /* 整页重建会跳回顶部并丢焦点：预设是“原地套用”，
+           保持滚动位置，再把焦点还给刚按的那颗按钮。 */
+        renderActive(false);
+        /* 重建后旧 pane 已脱离文档，必须从常驻的 body 里找新按钮 */
+        var again = els.body.querySelector('[data-preset="' + preset.id + '"]');
+        if (again && typeof again.focus === "function") { again.focus({ preventScroll: true }); }
+        toast(text("preset.applied", { name: s[preset.labelKey] }));
+      });
+      presetRow.appendChild(btn);
+    });
+    presetBox.appendChild(presetRow);
+    pane.appendChild(presetBox);
+
     function field(title, control) {
       var box = el("div", "ml-field");
       ui(box, "section", "normal");
@@ -1977,6 +2279,16 @@
     var glassHint = el("p", "ml-note is-faint");
     glassHint.textContent = s["settings.glassHint"];
     pane.appendChild(glassHint);
+    /* 实底模式：与玻璃滑杆并列的一键实底，滑杆调到 0 也只是“不透明但仍带纹理”。 */
+    switchControl("solid", s["settings.solid"], s["settings.solidHint"]);
+    /* 主题跟随时段：默认固定；开启后按 Time.dayState 换主题，手动选主题会自动关掉。 */
+    pane.appendChild(field(s["settings.themeMode"], segmented([
+      { value: "fixed", label: s["themeMode.fixed"] },
+      { value: "phase", label: s["themeMode.phase"] }
+    ], state.settings.themeMode === "phase" ? "phase" : "fixed", function (v) { setSetting("themeMode", v, false); })));
+    var themeModeHint = el("p", "ml-note is-faint");
+    themeModeHint.textContent = s["settings.themeModeHint"];
+    pane.appendChild(themeModeHint);
 
     var alertHead = el("div", "ml-setsec-h");
     alertHead.textContent = s["settings.alerts"];
@@ -2024,7 +2336,24 @@
       return sw;
     }
 
-    switchControl("motion", s["settings.motion"], s["settings.motionHint"]);
+    pane.appendChild(field(s["settings.motion"], segmented(C.MOTION_LEVELS.map(function (lv) {
+      return { value: lv, label: s["motion." + lv] };
+    }), C.motionLevelOf(state.settings), function (v) { setSetting("motionLevel", v, false); })));
+    var motionHint = el("p", "ml-note is-faint");
+    motionHint.textContent = s["settings.motionHint"];
+    pane.appendChild(motionHint);
+    if (prefersReduced() && C.motionLevelOf(state.settings) !== "calm") {
+      pane.appendChild(nodeText("p", s["motion.reducedNote"], "ml-note is-warn"));
+    }
+
+    pane.appendChild(field(s["settings.contrast"], segmented(C.CONTRAST_MODES.map(function (mode) {
+      return { value: mode, label: s["contrast." + mode] };
+    }), state.settings.contrast, function (v) { setSetting("contrast", v, false); })));
+    var contrastHint = el("p", "ml-note is-faint");
+    contrastHint.textContent = s["settings.contrastHint"];
+    pane.appendChild(contrastHint);
+
+    switchControl("colorBlind", s["settings.colorBlind"], s["settings.colorBlindHint"]);
 
     pane.appendChild(field(s["settings.lang"], segmented([
       { value: "auto", label: s["lang.auto"] },
@@ -2342,7 +2671,7 @@
     var startY = startClientY / viewport().zoom;
     var moved = false;
     state.orbDrag = "pending";
-    var size = els.orb.offsetWidth || 56;
+    var size = orbSize();
     var baseLeft = parseFloat(els.orb.style.left) || 0;
     var baseTop = parseFloat(els.orb.style.top) || 0;
     var last = { left: baseLeft, top: baseTop };
@@ -2481,7 +2810,8 @@
         passage: getPassage(), lang: state.lang
       });
       var clock = model.clock;
-      observeInsights(model);
+      var deltas = observeInsights(model);
+      state.deltas = Array.isArray(deltas) ? deltas : [];
       updateOrb(clock);
       /* 行动模式切换/战斗重绘走 passageend，不保证触发 resize；
          这里补一次落位，避免旧宽视口留下的 left 把球卡在屏外。 */
@@ -2686,16 +3016,29 @@
   function mount() {
     if (state.mounted) { return; }
     if (!doc.body) { setTimeout(mount, 30); return; }
+    var tick = bootClock();
+    var boot = {};
     loadSettings();
+    boot.settings = tick();
     state.canary = C.selectorCanary(doc);
     buildRoot();
+    boot.root = tick();
     renderChrome();
+    boot.chrome = tick();
     applySettings();
+    boot.apply = tick();
     syncHost();
     applyLayout();
+    boot.layout = tick();
     applyPassage();
+    boot.passage = tick();
     bind();
+    boot.bind = tick();
     syncNative();
+    boot.native = tick();
+    boot.total = Math.round((boot.settings + boot.root + boot.chrome + boot.apply + boot.layout + boot.passage + boot.bind + boot.native) * 10) / 10;
+    state.boot = boot;
+    watchLongTasks();
     state.mounted = true;
     if (!state.settings.seen) { state.coachTimer = setTimeout(showCoach, 900); }
 
@@ -2730,6 +3073,15 @@
     updateSetting: function (key, value) { setSetting(key, value, false); },
     _exportConfigText: exportConfigText,
     _importConfigText: importConfigText,
+    /* 诊断与测试两用：首帧分段、长任务账、最近渲染耗时。 */
+    perf: function () {
+      return {
+        boot: state.boot ? Object.assign({}, state.boot) : null,
+        longTasks: { n: state.longTasks.n, max: state.longTasks.max },
+        lastRenderMs: state.lastRenderMs
+      };
+    },
+    _recordLongTask: recordLongTask,
     _reloadInsights: function () { state.insights = readInsights(); if (state.open) { renderActive(false); } },
     reset: function () {
       try { window.localStorage.removeItem(C.STORAGE_KEY); } catch (e) { /* ignore */ }

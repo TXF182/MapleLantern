@@ -878,3 +878,14 @@ html[data-dol-midnight]:not([data-dgu-visualMotion]) #ml-root .ml-head::after {
 #ml-root .ml-fx-hairline { animation: ml-hairline var(--ml-fx-dur-hairline) ease-in-out infinite; }
 #ml-root .ml-fx-breathe { animation: ml-ring-breathe var(--ml-fx-dur-ring) ease-in-out infinite; }
 #ml-root .ml-fx-drift { animation: mln-bar-drift var(--mln-bar-speed, 28s) ease-in-out infinite alternate; }
+
+/* ---- 2.1.0 状态变化：浮签入场与超阈值脉冲 ---- */
+@keyframes ml-chip-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ml-alert-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ml-danger) 55%, transparent); }
+  100% { box-shadow: 0 0 0 9px transparent; }
+}

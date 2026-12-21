@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.0.8";
+  var VERSION = "2.1.0";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -43,6 +43,16 @@
   ];
 
   /* 主题色板：用于对比度计算与「非 auto」时的字面色。 */
+  /* 时段联动主题只做“映射”，不改写设置：关掉 phase 模式就完全回到玩家选的固定主题。
+     dawn/day/dusk/night 取自宿主 Time.dayState，未知时段一律回落固定主题。 */
+  var PHASE_THEMES = Object.freeze({ dawn: "paper", day: "grass", dusk: "amber", night: "star" });
+
+  function themedFor(settings, phase) {
+    var base = (settings && typeof settings.theme === "string") ? settings.theme : "cyberpunk";
+    if (!settings || settings.themeMode !== "phase") { return base; }
+    return PHASE_THEMES[phase] || base;
+  }
+
   var PALETTES = {
     cyberpunk: {
       bg: "#07111F", bgSoft: "#0C1B2E", bgRaise: "#12263F",
@@ -132,11 +142,25 @@
       "system.copyFail": "复制失败，请手动选择文本",
       "system.compat": "第三方兼容", "system.compatHint": "只读检测；命中项显示选择器与让位方式。", "system.compatNone": "未检测到第三方模组", "system.canary": "启动锚点", "system.canaryOk": "必需锚点齐全", "system.canaryBad": "缺少必需锚点", "system.degraded": "降级原因", "system.selectors": "选择器", "system.hits": "命中",
       "sys.version": "模组版本", "sys.game": "游戏版本", "sys.host": "主 UI",
-      "sys.layout": "视口", "sys.storage": "设置存储", "sys.motion": "动效",
+      "sys.layout": "视口", "sys.sheet": "全屏面板", "sys.float": "浮层", "sys.storage": "设置存储", "sys.motion": "动效",
       "sys.mode": "外观来源", "sys.sugar": "SugarCube",
       "host.none": "独立外观", "host.on": "已连接 v{ver}",
       "storage.ok": "可用", "storage.no": "不可用（本次生效）",
       "motion.system": "跟随系统", "motion.off": "已关闭",
+      "motion.calm": "静默", "motion.subtle": "克制", "motion.full": "完整", "motion.reducedNote": "系统已要求减少动效，当前按静默运行",
+      "motion.reducedShort": "静默（系统）",
+      "settings.preset": "视觉预设", "settings.presetHint": "一键套用一组外观开关；套用后仍可逐项微调",
+      "preset.saver": "流畅省电", "preset.default": "默认观感", "preset.readable": "高可读", "preset.showcase": "截图展示",
+      "preset.applied": "已套用「{name}」预设",
+      "settings.contrast": "对比度", "contrast.auto": "跟随主题", "contrast.high": "高对比",
+      "settings.contrastHint": "高对比会加深描边与文字、压低玻璃反光；不影响布局",
+      "settings.colorBlind": "色弱辅助", "settings.colorBlindHint": "状态条加纹理和符号，不只靠颜色区分高低",
+      "now.delta": "本步变化", "now.deltaNone": "本步状态平稳",
+      "delta.more": "另有 {n} 项",
+      "system.perf": "本地性能", "system.perfHint": "只统计本次会话的渲染写入，不上传任何数据",
+      "perf.applies": "原生刷新", "perf.writes": "真实写入", "perf.saved": "省去同值写入", "perf.sweeps": "页面扫描", "perf.boot": "启动分段", "perf.longTask": "长任务", "perf.settings": "读设置", "perf.root": "建壳", "perf.chrome": "页签", "perf.apply": "应用设置", "perf.layout": "布局", "perf.passage": "页面同步", "perf.bind": "绑定事件", "perf.native": "原生层",
+      "perf.packs": "选项卡片化", "perf.ce": "面板规整", "perf.render": "上次渲染", "perf.reset": "清零", "now.deltaGo": "看趋势",
+      "trend.threshold": "阈值", "trend.peakHigh": "峰", "trend.peakLow": "谷",
       "mode.auto": "自动 / 跟随宿主", "mode.manual": "手动主题",
       "settings.title": "设置", "settings.theme": "主题", "settings.scale": "字号",
       "settings.nav.general": "常规", "settings.nav.look": "外观", "settings.nav.backup": "备份", "settings.nav.reset": "复位",
@@ -169,8 +193,10 @@
       "settings.nativeHint": "把原版侧栏、状态、正文选项和弹层统一换成卡片；关闭后恢复原版外观",
       "settings.panelHint": "关闭后不常驻悬浮球；仍可从选项里的「灯台」入口打开",
       "settings.thirdPartyNativeHint": "只有检测到第三方美化页时才让位；普通页面仍按「原生卡片」开关立即生效。打开后才会把灯台卡片套到美化页",
-      "settings.glassHint": "0 更沉稳 / 100 更通透；只改表面与模糊，不改文字和按钮",
-      "settings.motionHint": "关闭后不播任何过渡与动画，操作仍完整",
+      "settings.glassHint": "0 更沉稳 / 100 更通透；只改表面与模糊，不改文字和按钮","settings.solid": "实底模式", "settings.solidHint": "面板与卡片改成不透明实底，关掉背景纹理与模糊；字最清楚，也不吃性能。",
+      "settings.themeMode": "主题跟随时段", "settings.themeModeHint": "开启后按游戏内时间（清晨/白昼/黄昏/深夜）自动换主题；你手动选主题时会自动关掉这一项。",
+      "themeMode.fixed": "固定", "themeMode.phase": "跟时段", "toast.themeModeOff": "已固定为你选的这个主题",
+      "settings.motionHint": "静默不播任何过渡；克制只保留状态变化反馈；完整启用环境与装饰动效",
       "switches.note": "逐项控制原生 UI 优化。关掉某一项，只让该模块恢复原版显示，其他模块继续使用灯台样式。",
       "opt.stats": "顶部四格", "opt.statsHint": "金钱、时间、日期、开关四格卡片化；关闭回原版横排",
       "opt.money": "金额两位小数", "opt.moneyHint": "整数金额补 .00；关闭恢复原金额",
@@ -179,13 +205,14 @@
       "opt.meterSkin": "状态大卡外观", "opt.meterSkinHint": "七行收进一张大卡，带颜色、发光、圆角；关闭回原版细条",
       "opt.meterValue": "状态卡数值", "opt.meterValueHint": "右侧「当前/上限 · 百分比」；关闭只留标签和条",
       "opt.options": "正文选项卡片", "opt.optionsHint": "整行卡片、图标分组与按压反馈；关闭回原版文字链接",
+      "opt.optionPills": "选项加成胶囊", "opt.optionPillsHint": "把选项后的加成 / 难度提示显示为圆角胶囊标签；关闭后恢复与标题同行的原版语义色文字",
       "opt.sidebar": "侧栏按钮卡片", "opt.sidebarHint": "两列卡片与紧凑字号；关闭回原版纵向按钮",
       "opt.overlay": "原生弹层/属性卡", "opt.overlayHint": "圆角、留白、滚动、关闭按钮与属性页卡片；关闭回原版弹层与属性页",
       "opt.floatNext": "悬浮继续按钮可拖动", "opt.floatNextHint": "开启后战斗页「继续」与日常页快捷按钮都可拖动并记住位置；下方可调宽高，日常快捷按钮可单独设置",
       "quick.title": "日常快速按钮", "quick.hint": "扫描普通页面里的「离开」「继续」等内联选项，生成可拖动的悬浮按钮；与战斗按钮共用尺寸和位置",
       "quick.rules": "匹配关键词（每行一个，靠前优先）", "quick.rulesHint": "去掉空白后按包含匹配，可写选项名的一部分（如「去上」匹配「去上历史课」）；清空后不生成日常快捷按钮",
       "quick.resetRules": "恢复默认关键词",
-      "quick.blacklist": "不显示的页面（黑名单，每行一个 passage 名）", "quick.blacklistHint": "清空后立即恢复；当前页关闭两次会加入这里",
+      "quick.blacklist": "不显示的页面（黑名单，每行一个剧情页名）", "quick.blacklistHint": "清空后立即恢复；当前页关闭两次会加入这里",
       "quick.clearBlacklist": "清空黑名单",
       "quick.closeLabel": "隐藏当前页快速按钮", "quick.buttonLabel": "快捷选项：{name}",
       "quick.toastTemp": "本页本次已隐藏，再次关闭会加入黑名单", "quick.toastBlacklist": "已加入黑名单，可在开关页移除",
@@ -244,11 +271,25 @@
       "system.copyFail": "Copy failed; select the text manually",
       "system.compat": "Third-party compatibility", "system.compatHint": "Read-only detection; matched selectors and yield behavior are shown.", "system.compatNone": "No third-party mod detected", "system.canary": "Startup anchors", "system.canaryOk": "Required anchors present", "system.canaryBad": "Required anchors missing", "system.degraded": "Degraded reason", "system.selectors": "Selectors", "system.hits": "Hits",
       "sys.version": "Mod version", "sys.game": "Game version", "sys.host": "Main UI",
-      "sys.layout": "Viewport", "sys.storage": "Settings storage", "sys.motion": "Motion",
+      "sys.layout": "Viewport", "sys.sheet": "Sheet", "sys.float": "Float", "sys.storage": "Settings storage", "sys.motion": "Motion",
       "sys.mode": "Appearance source", "sys.sugar": "SugarCube",
       "host.none": "Standalone look", "host.on": "Connected v{ver}",
       "storage.ok": "Available", "storage.no": "Unavailable (session only)",
       "motion.system": "Follow system", "motion.off": "Off",
+      "motion.calm": "Calm", "motion.subtle": "Subtle", "motion.full": "Full", "motion.reducedNote": "Your system asks for reduced motion; running Calm",
+      "motion.reducedShort": "Calm (system)",
+      "settings.preset": "Visual presets", "settings.presetHint": "Applies a group of look switches at once; every item stays adjustable",
+      "preset.saver": "Power saver", "preset.default": "Default", "preset.readable": "High readability", "preset.showcase": "Showcase",
+      "preset.applied": "Preset applied: {name}",
+      "settings.contrast": "Contrast", "contrast.auto": "Follow theme", "contrast.high": "High",
+      "settings.contrastHint": "High contrast deepens borders and text and tones down glass gloss; layout is unchanged",
+      "settings.colorBlind": "Color-vision aid", "settings.colorBlindHint": "Adds stripes and glyphs to state bars so level is not color-only",
+      "now.delta": "This step", "now.deltaNone": "No vitals change this step",
+      "delta.more": "{n} more",
+      "system.perf": "Local performance", "system.perfHint": "Counts render writes for this session only; nothing is uploaded",
+      "perf.applies": "Native refreshes", "perf.writes": "Real writes", "perf.saved": "Same-value writes saved", "perf.sweeps": "Sweeps", "perf.boot": "Boot steps", "perf.longTask": "Long tasks", "perf.settings": "Settings", "perf.root": "Shell", "perf.chrome": "Tabs", "perf.apply": "Apply settings", "perf.layout": "Layout", "perf.passage": "Passage sync", "perf.bind": "Bind events", "perf.native": "Native layer",
+      "perf.packs": "Option passes", "perf.ce": "Panel normalizations", "perf.render": "Last render", "perf.reset": "Reset", "now.deltaGo": "Trend",
+      "trend.threshold": "Threshold", "trend.peakHigh": "peak", "trend.peakLow": "low",
       "mode.auto": "Auto / follow host", "mode.manual": "Manual theme",
       "settings.title": "Settings", "settings.theme": "Theme", "settings.scale": "Text size",
       "settings.nav.general": "General", "settings.nav.look": "Look", "settings.nav.backup": "Backup", "settings.nav.reset": "Reset",
@@ -281,8 +322,10 @@
       "settings.nativeHint": "Cards for the vanilla sidebar, status, passage options and overlays; off restores the original look",
       "settings.panelHint": "When off, no persistent orb; open it from the Lantern entry in Options",
       "settings.thirdPartyNativeHint": "Only steps aside when a third-party beauty page is detected; normal pages still follow the Native cards switch immediately. Turn on to apply Lantern cards there",
-      "settings.glassHint": "0 calmer / 100 clearer; surface and blur only, text and buttons unchanged",
-      "settings.motionHint": "When off, no transitions play; every action still works",
+      "settings.glassHint": "0 calmer / 100 clearer; surface and blur only, text and buttons unchanged","settings.solid": "Solid surfaces", "settings.solidHint": "Opaque panel and cards, no texture or blur; easiest to read and cheapest to paint.",
+      "settings.themeMode": "Theme by time of day", "settings.themeModeHint": "Swap theme with in-game time (dawn/day/dusk/night); picking a theme manually turns this off.",
+      "themeMode.fixed": "Fixed", "themeMode.phase": "Follow clock", "toast.themeModeOff": "Locked to the theme you picked",
+      "settings.motionHint": "Calm stops all transitions; Subtle keeps state-change feedback; Full adds ambient and decorative motion",
       "switches.note": "Control each native-UI upgrade independently. Turning one off restores only that module; the rest keep the Lantern look.",
       "opt.stats": "Top four cards", "opt.statsHint": "Money, time, date and toggle as four cards; off restores the original row",
       "opt.money": "Two-decimal money", "opt.moneyHint": "Whole amounts get .00; off keeps the original amount",
@@ -291,6 +334,7 @@
       "opt.meterSkin": "Status card skin", "opt.meterSkinHint": "Seven rows in one card with color, glow and radius; off restores thin bars",
       "opt.meterValue": "Status values", "opt.meterValueHint": "Current/max · percent on the right; off leaves label and bar only",
       "opt.options": "Passage option cards", "opt.optionsHint": "Full-row cards, icon grouping and press feedback; off restores text links",
+      "opt.optionPills": "Option effect pills", "opt.optionPillsHint": "Show stat and difficulty notes as rounded pills after the option; off restores inline original-color text",
       "opt.sidebar": "Sidebar button cards", "opt.sidebarHint": "Two-column cards and compact labels; off restores vertical buttons",
       "opt.overlay": "Overlay / attribute cards", "opt.overlayHint": "Radius, padding, scrolling, close button and attribute cards; off restores the native overlay and attribute page",
       "opt.floatNext": "Draggable floating Continue", "opt.floatNextHint": "Combat Continue and the daily quick button both float, drag and remember their position; adjust width and height below and configure the daily button separately",
@@ -350,14 +394,86 @@
     "Leave", "Continue", "Back", "Return", "Exit", "Hall"
   ]);
 
-  var DEFAULTS = Object.freeze({
+  /* 动效三档：静默不播、克制只留状态反馈、完整启用环境与装饰动效。
+     motion 布尔继续保留为派生值（= 非静默），旧档与既有 CSS 契约不受影响。 */
+  var MOTION_LEVELS = Object.freeze(["calm", "subtle", "full"]);
+  var CONTRAST_MODES = Object.freeze(["auto", "high"]);
+
+  /* 视觉预设只批量写入既有设置项，不引入新的存档格式。 */
+  var PRESETS = Object.freeze([
+    {
+      id: "saver", labelKey: "preset.saver",
+      patch: { motionLevel: "calm", motion: false, glass: 0, ornament: false, density: "compact", colorBlind: false, contrast: "auto" }
+    },
+    {
+      id: "default", labelKey: "preset.default",
+      patch: { motionLevel: "subtle", motion: true, glass: 60, ornament: true, density: "cozy", scale: 100, contrast: "auto", colorBlind: false }
+    },
+    {
+      id: "readable", labelKey: "preset.readable",
+      patch: { motionLevel: "subtle", motion: true, glass: 0, ornament: false, density: "cozy", scale: 110, contrast: "high", colorBlind: true }
+    },
+    {
+      id: "showcase", labelKey: "preset.showcase",
+      patch: { motionLevel: "full", motion: true, glass: 75, ornament: true, scale: 100, contrast: "auto", colorBlind: false }
+    }
+  ]);
+
+  function presetPatch(id) {
+    for (var i = 0; i < PRESETS.length; i++) {
+      if (PRESETS[i].id === id) { return Object.assign({}, PRESETS[i].patch); }
+    }
+    return null;
+  }
+
+  /* 开关唯一真源：默认值、净化白名单、根属性与开关页都由这张表派生。
+     attr 为空表示只影响 JS 行为、不写根属性；nested 表示收在上一项展开区里。 */
+  var OPTION_SWITCHES = Object.freeze([
+    { key: "optFloatNext", attr: null, defaultOn: true, nested: false, labelKey: "opt.floatNext", hintKey: "opt.floatNextHint" },
+    { key: "optQuickNext", attr: null, defaultOn: true, nested: true, labelKey: "quick.title", hintKey: "quick.hint" },
+    { key: "optStats", attr: "data-ml-opt-stats", defaultOn: true, nested: false, labelKey: "opt.stats", hintKey: "opt.statsHint" },
+    { key: "optMoney", attr: "data-ml-opt-money", defaultOn: true, nested: false, labelKey: "opt.money", hintKey: "opt.moneyHint" },
+    { key: "optRailSkin", attr: "data-ml-opt-rail-skin", defaultOn: true, nested: false, labelKey: "opt.railSkin", hintKey: "opt.railSkinHint" },
+    { key: "optRailPct", attr: "data-ml-opt-rail-pct", defaultOn: true, nested: false, labelKey: "opt.railPct", hintKey: "opt.railPctHint" },
+    { key: "optMeterSkin", attr: "data-ml-opt-meter-skin", defaultOn: true, nested: false, labelKey: "opt.meterSkin", hintKey: "opt.meterSkinHint" },
+    { key: "optMeterValue", attr: "data-ml-opt-meter-value", defaultOn: true, nested: false, labelKey: "opt.meterValue", hintKey: "opt.meterValueHint" },
+    { key: "optOptions", attr: "data-ml-opt-options", defaultOn: true, nested: false, labelKey: "opt.options", hintKey: "opt.optionsHint" },
+    { key: "optOptionPills", attr: "data-ml-opt-option-pills", defaultOn: true, nested: false, labelKey: "opt.optionPills", hintKey: "opt.optionPillsHint" },
+    { key: "optSidebar", attr: "data-ml-opt-sidebar", defaultOn: true, nested: false, labelKey: "opt.sidebar", hintKey: "opt.sidebarHint" },
+    { key: "optOverlay", attr: "data-ml-opt-overlay", defaultOn: true, nested: false, labelKey: "opt.overlay", hintKey: "opt.overlayHint" }
+  ]);
+  var OPT_ATTRS = {};
+  (function () {
+    for (var i = 0; i < OPTION_SWITCHES.length; i++) {
+      if (OPTION_SWITCHES[i].attr) { OPT_ATTRS[OPTION_SWITCHES[i].key] = OPTION_SWITCHES[i].attr; }
+    }
+  })();
+
+  function optionDefault(key) {
+    for (var i = 0; i < OPTION_SWITCHES.length; i++) {
+      if (OPTION_SWITCHES[i].key === key) { return OPTION_SWITCHES[i].defaultOn !== false; }
+    }
+    return true;
+  }
+
+  function optionEnabled(settings, key) {
+    var defOn = optionDefault(key);
+    return defOn ? (!settings || settings[key] !== false) : !!(settings && settings[key] === true);
+  }
+
+  var DEFAULTS = {
     v: 1,
     theme: "cyberpunk",
+    themeMode: "fixed",
     textColor: "auto",
     scale: 100,
     glass: 60,
+    solid: false,
     density: "cozy",
     motion: true,
+    motionLevel: "subtle",
+    contrast: "auto",
+    colorBlind: false,
     lang: "auto",
     tab: "now",
     side: "right",
@@ -368,22 +484,17 @@
     panel: false,
     ornament: true,
     thirdPartyNative: false,
-    optStats: true,
-    optMoney: true,
-    optRailSkin: true,
-    optRailPct: true,
-    optMeterSkin: true,
-    optMeterValue: true,
-    optOptions: true,
-    optSidebar: true,
-    optOverlay: true,
-    optFloatNext: true,
-    optQuickNext: true,
     quickNextRules: QUICK_NEXT_RULES,
     quickNextBlacklist: Object.freeze([]),
     nextWidth: 100,
     nextHeight: 100
-  });
+  };
+  (function () {
+    for (var i = 0; i < OPTION_SWITCHES.length; i++) {
+      DEFAULTS[OPTION_SWITCHES[i].key] = OPTION_SWITCHES[i].defaultOn !== false;
+    }
+    Object.freeze(DEFAULTS);
+  })();
 
   function sameStringList(a, b) {
     if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) { return false; }
@@ -426,7 +537,9 @@
       v: 1, theme: DEFAULTS.theme, textColor: DEFAULTS.textColor,
       scale: DEFAULTS.scale, glass: DEFAULTS.glass,
       density: DEFAULTS.density,
-      motion: DEFAULTS.motion, lang: DEFAULTS.lang, tab: DEFAULTS.tab,
+      motion: DEFAULTS.motion, motionLevel: DEFAULTS.motionLevel,
+      contrast: DEFAULTS.contrast, colorBlind: DEFAULTS.colorBlind,
+      lang: DEFAULTS.lang, tab: DEFAULTS.tab,
       side: DEFAULTS.side, y: DEFAULTS.y, seen: DEFAULTS.seen,
       alertStress: DEFAULTS.alertStress, alertTrauma: DEFAULTS.alertTrauma,
       alertTired: DEFAULTS.alertTired, alertArousal: DEFAULTS.alertArousal,
@@ -434,15 +547,12 @@
       native: DEFAULTS.native, panel: DEFAULTS.panel,
       ornament: DEFAULTS.ornament,
       thirdPartyNative: DEFAULTS.thirdPartyNative,
-      optStats: DEFAULTS.optStats, optMoney: DEFAULTS.optMoney,
-      optRailSkin: DEFAULTS.optRailSkin, optRailPct: DEFAULTS.optRailPct,
-      optMeterSkin: DEFAULTS.optMeterSkin, optMeterValue: DEFAULTS.optMeterValue,
-      optOptions: DEFAULTS.optOptions, optSidebar: DEFAULTS.optSidebar,
-      optOverlay: DEFAULTS.optOverlay, optFloatNext: DEFAULTS.optFloatNext,
-      optQuickNext: DEFAULTS.optQuickNext,
       quickNextRules: QUICK_NEXT_RULES.slice(), quickNextBlacklist: [],
       nextWidth: DEFAULTS.nextWidth, nextHeight: DEFAULTS.nextHeight
     };
+    for (var oi = 0; oi < OPTION_SWITCHES.length; oi++) {
+      out[OPTION_SWITCHES[oi].key] = DEFAULTS[OPTION_SWITCHES[oi].key];
+    }
     var repaired = false;
     if (!isObj(raw)) { return { value: out, repaired: true, migrated: false, empty: true }; }
 
@@ -476,9 +586,25 @@
     if (raw.density !== undefined) {
       if (DENSITIES.indexOf(raw.density) >= 0) { out.density = raw.density; } else { repaired = true; }
     }
-    if (raw.motion !== undefined) {
-      out.motion = raw.motion !== false;
-      if (typeof raw.motion !== "boolean") { repaired = true; }
+    /* 动效：新档优先；只有旧布尔时把 false 迁成静默、true 迁成克制。
+       motion 始终由档位派生，保证旧 CSS 契约（data-motion on/off）继续成立。 */
+    if (raw.motionLevel !== undefined) {
+      if (MOTION_LEVELS.indexOf(raw.motionLevel) >= 0) { out.motionLevel = raw.motionLevel; }
+      else { repaired = true; }
+    } else if (raw.motion === false) {
+      out.motionLevel = "calm";
+    } else if (raw.motion === true) {
+      out.motionLevel = "subtle";
+    }
+    if (raw.motion !== undefined && typeof raw.motion !== "boolean") { repaired = true; }
+    out.motion = out.motionLevel !== "calm";
+    if (raw.contrast !== undefined) {
+      if (CONTRAST_MODES.indexOf(raw.contrast) >= 0) { out.contrast = raw.contrast; }
+      else { repaired = true; }
+    }
+    if (raw.colorBlind !== undefined) {
+      if (typeof raw.colorBlind === "boolean") { out.colorBlind = raw.colorBlind; }
+      else { repaired = true; }
     }
     if (raw.lang !== undefined) {
       if (LANGS.indexOf(raw.lang) >= 0) { out.lang = raw.lang; } else { repaired = true; }
@@ -521,22 +647,19 @@
       out.thirdPartyNative = raw.thirdPartyNative === true;
       if (typeof raw.thirdPartyNative !== "boolean") { repaired = true; }
     }
-    var optKeys = ["optStats", "optMoney", "optRailSkin", "optRailPct",
-      "optMeterSkin", "optMeterValue", "optOptions", "optSidebar", "optOverlay"];
-    for (var i = 0; i < optKeys.length; i++) {
-      var optKey = optKeys[i];
-      if (raw[optKey] !== undefined) {
-        out[optKey] = raw[optKey] !== false;
-        if (typeof raw[optKey] !== "boolean") { repaired = true; }
-      }
+    if (raw.themeMode !== undefined) {
+      out.themeMode = raw.themeMode === "phase" ? "phase" : "fixed";
+      if (raw.themeMode !== "phase" && raw.themeMode !== "fixed") { repaired = true; }
     }
-    if (raw.optFloatNext !== undefined) {
-      out.optFloatNext = raw.optFloatNext !== false;
-      if (typeof raw.optFloatNext !== "boolean") { repaired = true; }
+    if (raw.solid !== undefined) {
+      out.solid = raw.solid === true;
+      if (typeof raw.solid !== "boolean") { repaired = true; }
     }
-    if (raw.optQuickNext !== undefined) {
-      out.optQuickNext = raw.optQuickNext !== false;
-      if (typeof raw.optQuickNext !== "boolean") { repaired = true; }
+    for (var i = 0; i < OPTION_SWITCHES.length; i++) {
+      var optKey = OPTION_SWITCHES[i].key;
+      if (raw[optKey] === undefined) { continue; }
+      if (typeof raw[optKey] !== "boolean") { repaired = true; continue; }
+      out[optKey] = OPTION_SWITCHES[i].defaultOn !== false ? raw[optKey] !== false : raw[optKey] === true;
     }
     if (raw.quickNextRules !== undefined) {
       var qr = cleanStringList(raw.quickNextRules, 30, 20, true);
@@ -635,6 +758,27 @@
     var h = num(hour); var m = num(minute);
     if (h === null) { return null; }
     return clamp(((clamp(h, 0, 23) * 60) + clamp(m === null ? 0 : m, 0, 59)) / 1440 * 100, 0, 100);
+  }
+
+  /* 状态差分：只返回跨页后真正改变的项，按变化幅度降序。
+     两侧都是 0–100 百分比；浮点尾巴先四舍五入，避免 +0 噪音。 */
+  function diffVitals(prev, next) {
+    var out = [];
+    if (!isObj(prev) || !isObj(next)) { return out; }
+    Object.keys(next).forEach(function (key) {
+      var a = num(prev[key]); var b = num(next[key]);
+      if (a === null || b === null) { return; }
+      var delta = Math.round(b) - Math.round(a);
+      if (delta === 0) { return; }
+      out.push({ key: key, delta: delta, from: Math.round(a), to: Math.round(b) });
+    });
+    out.sort(function (x, y) { return Math.abs(y.delta) - Math.abs(x.delta); });
+    return out;
+  }
+
+  function motionLevelOf(settings) {
+    if (!settings) { return DEFAULTS.motionLevel; }
+    return MOTION_LEVELS.indexOf(settings.motionLevel) >= 0 ? settings.motionLevel : (settings.motion === false ? "calm" : DEFAULTS.motionLevel);
   }
 
   function ratio(value, max) {
@@ -951,6 +1095,8 @@
     STORAGE_KEY: STORAGE_KEY,
     TAB_KEYS: TAB_KEYS,
     THEME_META: THEME_META,
+    PHASE_THEMES: PHASE_THEMES,
+    themedFor: themedFor,
     THEMES: THEMES,
     DENSITIES: DENSITIES,
     LANGS: LANGS,
@@ -959,6 +1105,16 @@
     SLOT_LABELS: SLOT_LABELS,
     PALETTES: PALETTES,
     DEFAULTS: DEFAULTS,
+    MOTION_LEVELS: MOTION_LEVELS,
+    CONTRAST_MODES: CONTRAST_MODES,
+    PRESETS: PRESETS,
+    presetPatch: presetPatch,
+    motionLevelOf: motionLevelOf,
+    diffVitals: diffVitals,
+    OPTION_SWITCHES: OPTION_SWITCHES,
+    OPT_ATTRS: OPT_ATTRS,
+    optionDefault: optionDefault,
+    optionEnabled: optionEnabled,
     QUICK_NEXT_RULES: QUICK_NEXT_RULES,
     cleanQuickRules: cleanQuickRules,
     cleanQuickBlacklist: cleanQuickBlacklist,

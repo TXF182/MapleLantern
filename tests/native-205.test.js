@@ -19,7 +19,7 @@ test("2.0.5 开关页：悬浮继续开关置顶，关闭时尺寸区收起，�
   w.document.querySelector('[data-tab="switches"]').click();
 
   const fields = w.document.querySelectorAll("#ml-panel .ml-field--opt");
-  assert.equal(fields.length, 10);
+  assert.equal(fields.length, 11);
   assert.equal(fields[0].getAttribute("data-opt-key"), "optFloatNext", "悬浮继续开关必须排在开关页最上面");
 
   const box = w.document.querySelector('[data-opt-key="optFloatNext"] [data-next-size="1"]');

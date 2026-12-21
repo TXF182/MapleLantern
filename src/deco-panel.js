@@ -37,7 +37,7 @@
       local: "本地图",
       importLocal: "导入本地图",
       clearLocal: "移除本地图",
-      localHint: "PNG 512×256，保留透明通道；只存本机 IndexedDB，不进存档。",
+      localHint: "用带透明通道的 PNG，512×256 最合适；只存在本机浏览器里，不写进存档。",
       localBad: "导入失败：请换一张 PNG/WebP/JPEG（≤15 MB）",
       localSaved: "本地图已导入",
       localRemoved: "已移除本地图",
@@ -111,7 +111,7 @@
       modeNative: "灯台原生",
       modeExternal: "原模组接管",
       modeUnavailable: "未接入",
-      unavailable: "宿主 Renderer 尚未就绪；进入游戏后会自动重试。",
+      unavailable: "还没读到游戏的渲染接口；进入游戏后会自动重试。",
       externalTitle: "已让位给前景背景模组",
       externalHint: "检测到「前景背景模组」或外部九层：灯台不注册布景层、不写自动背景变量，避免覆盖原模组。移除原模组后重进游戏即可恢复灯台布景。",
       filterNote: "原模组接管时，滤镜颜色仍会写入；亮度由灯台原生模式消费。",
@@ -125,8 +125,8 @@
       packMissing: "图库包未加载：背景与前景都无图可读",
       packPartial: "图库不完整",
       packProbe: "图库检测中…",
-      packHint: "请安装与本体同版本的 MapleLantern ImagePack，并确认 GameVersion 0.5.12.13–0.5.14.x 与 ImageLoaderHook 2.3+，再刷新游戏或点“重新检测”。",
-      packPartialHint: "背景/前景只读到一侧或部分图片：请重装与本体同版本的 ImagePack，再点“重新检测”。",
+      packHint: "请安装与本体同版本的 MapleLantern 图库包（游戏需 0.5.12.13–0.5.14.x，图库加载插件需 2.3 以上），再刷新游戏或点“重新检测”。",
+      packPartialHint: "背景/前景只读到一侧或部分图片：请重装与本体同版本的图库包，再点“重新检测”。",
       packFolderMissing: "该图库文件夹未加载",
       packRetry: "重新检测",
       noCatalogImage: "图库无此图",
@@ -141,7 +141,7 @@
       overwriteConfirm: "覆盖这个预设？",
       deleteConfirm: "确定删除这个预设？",
       presetNamePrompt: "输入预设名称",
-      locationPlaceholder: "地点名称（V.location）",
+      locationPlaceholder: "地点名称（用游戏里显示的地点名）",
       applyCurrent: "按当前地点套用",
       restorePlayer: "恢复玩家背景",
       autoReset: "关闭自动并清空名单",
@@ -1064,7 +1064,8 @@
     var card = el("div", "ml-deco-card", { "data-layer": layer.id, "data-deco-folder": folderOf(layer) });
     var head = el("div", "ml-deco-card-head");
     head.appendChild(text("span", (layer.kind === "background" ? t("layerBg") : t("layerFg")) + " " + layer.index, "ml-deco-card-title"));
-    head.appendChild(text("code", D.normalizeName(v[layer.varKey]) || "none", "ml-deco-name"));
+    var curName = D.normalizeName(v[layer.varKey]);
+    head.appendChild(text("code", (!curName || curName === "none") ? t("none") : curName, "ml-deco-name"));
     card.appendChild(head);
 
     var thumbWrap = el("div", "ml-deco-thumb");

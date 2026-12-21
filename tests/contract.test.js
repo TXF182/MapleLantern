@@ -34,7 +34,7 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "2.0.8");
+  assert.equal(boot.version, "2.1.0");
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -1876,4 +1876,27 @@ test("2026-12-19 反馈：页面背景层必须压在原版负 z 内容之下（
   assert.ok(z <= -101, "#mlc-bg 的 z-index 必须低于原版全部负 z 内容（当前 " + z + "）");
   const zs = [...clean.matchAll(/z-index:\s*(-\d+)/g)].map((m) => Number(m[1]));
   assert.deepEqual(zs, [z], "#mlc-bg 是灯台唯一的负 z 层，不得再新增其他负层");
+});
+
+/* ---- 2.1.0 窄屏边界：280px 下的速览、差分与预设都要能读全 ---- */
+test("窄屏 280px：速览改两列、预设两列、身心行标签独占一行", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8");
+  const i = css.indexOf("@media (max-width: 300px)");
+  assert.ok(i >= 0, "缺少 280px 媒体查询");
+  const block = css.slice(i, css.indexOf("\n}", i));
+  assert.match(block, /\.ml-quick-grid\s*\{[^}]*repeat\(2, minmax\(0, 1fr\)\)/, "280 下速览应两列，避免标签被省略号截断");
+  assert.match(block, /\.ml-presets\s*\{[^}]*repeat\(2, minmax\(0, 1fr\)\)/, "280 下预设应两列");
+  assert.match(block, /\.ml-vrow-k\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/, "280 下身心行标签应独占一行");
+});
+
+/* 2026-12-21 巡检：触摸端两个实测不足 44px 的控件。
+   「看趋势」是 14px 高的文字链，视觉不撑大（会挤高差分条），用透明 ::after 外扩热区；
+   视觉预设按钮 38px，触摸端抬到 44px —— 这条必须写在基础规则之后，否则被同特异性覆盖。 */
+test("触控热区：文字链用 ::after 外扩，预设按钮触摸端 44px", () => {
+  assert.match(css, /\.ml-delta-go::after\s*\{[\s\S]{0,120}?inset:\s*-15px -8px;/, "缺「看趋势」的热区外扩");
+  assert.match(css, /\.ml-delta-go\s*\{[^}]*position:\s*relative/, "热区外扩需要 position:relative 作为定位基准");
+  const base = css.indexOf("#ml-root .ml-preset {");
+  const coarse = css.indexOf("#ml-root .ml-preset { min-height: 44px; }");
+  assert.ok(base > 0, "缺 .ml-preset 基础规则");
+  assert.ok(coarse > base, "预设按钮的触摸端规则必须写在基础规则之后（同特异性后写者胜）");
 });

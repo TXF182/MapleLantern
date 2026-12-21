@@ -504,3 +504,16 @@ test("1.7.0 布景页：逐层透明度/混合、场景预设开关、本地图�
   assert.ok(page.querySelector('[data-deco-local-import="background1"]'), "本地图导入入口");
   assert.ok(page.querySelector('[data-deco-preset-locations="1"]'), "预设显示地点绑定");
 });
+
+test("独立布景页：图层未选图时显示“无”，不把内部值 none 丢给玩家", async () => {
+  const { w } = await openDeco({
+    mutable: true,
+    seed: { v: 1, lang: "zh", motion: false },
+    setup: setupTown(),
+    renderer: fakeRenderer()
+  });
+  const names = [...w.document.querySelectorAll("[data-deco-page] .ml-deco-name")].map((n) => n.textContent.trim());
+  assert.ok(names.length >= 9, "九层都要有图层名");
+  assert.ok(!names.includes("none"), "未选图的图层应显示本地化占位，实际：" + names.join(" | "));
+  assert.ok(names.filter((n) => n === "无").length >= 1, "中文界面应显示“无”");
+});

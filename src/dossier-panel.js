@@ -722,7 +722,7 @@
       }));
       });
     }).catch(function (e) {
-      setNote((e && e.message) || t("note.importFail"));
+      setNote(t("note.importFail") + (e && e.message ? "（" + e.message + "）" : ""));
     });
   }
 
@@ -790,7 +790,7 @@
       paintPicks();
       paintPos();
     }).then(null, function (e) {
-      setNote((e && e.message) || t("note.applyFail"));
+      setNote(t("note.applyFail") + (e && e.message ? "（" + e.message + "）" : ""));
     });
   }
 

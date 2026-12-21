@@ -96,23 +96,38 @@
     return result.value;
   }
 
-  /* 9 个原生模块开关统一写在根节点：CSS 以 html[data-ml-native="on"]
-     + 对应 data-ml-opt-* 为前导，关掉一个模块不会波及其它模块。 */
-  var OPT_ATTRS = {
-    optStats: "data-ml-opt-stats", optMoney: "data-ml-opt-money",
-    optRailSkin: "data-ml-opt-rail-skin", optRailPct: "data-ml-opt-rail-pct",
-    optMeterSkin: "data-ml-opt-meter-skin", optMeterValue: "data-ml-opt-meter-value",
-    optOptions: "data-ml-opt-options", optSidebar: "data-ml-opt-sidebar",
-    optOverlay: "data-ml-opt-overlay"
-  };
+  /* 原生模块开关统一走 core 的 OPTION_SWITCHES / OPT_ATTRS 真源：
+     CSS 以 html[data-ml-native="on"] + 对应 data-ml-opt-* 为前导，
+     关掉一个模块不会波及其它模块，新增开关不再需要在这里补第二份映射。 */
+  /* 性能快照：只读本会话计数，供系统页展示与“复制诊断”。 */
+  function perfSnapshot() {
+    var perf = state.perf || {};
+    return {
+      applies: perf.applies || 0,
+      sweeps: perf.sweeps || 0,
+      ceNorm: perf.ceNorm || 0,
+      packs: perf.packs || 0,
+      writes: perf.writes || 0,
+      writesSaved: perf.writesSaved || 0,
+      mounted: !!state.mounted,
+      nativeOn: !!state.nativeOn
+    };
+  }
+
+  function resetPerf() {
+    var perf = state.perf;
+    if (!perf) { return; }
+    perf.applies = 0; perf.sweeps = 0; perf.ceNorm = 0;
+    perf.packs = 0; perf.writes = 0; perf.writesSaved = 0;
+  }
 
   function setModuleAttrs(settings) {
     var root = doc.documentElement;
     if (!root) { return; }
-    var keys = Object.keys(OPT_ATTRS);
+    var keys = Object.keys(C.OPT_ATTRS);
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
-      setAttr(root, OPT_ATTRS[key], settings && settings[key] !== false ? "1" : null);
+      setAttr(root, C.OPT_ATTRS[key], settings && C.optionEnabled(settings, key) ? "1" : null);
     }
   }
 
@@ -404,6 +419,9 @@
     willpower: 1000,
     allure: 8000,
     innocence: 200,
+    drunk: 500,
+    drugged: 500,
+    hallucinogen: 500,
     lewdity: 10000,
     /* 露出拓展（MyExhibitionism 1.0.4）在 #statmeters 追加四行，宿主固定上限 1000；
        不给这四项，读数会退化成「当前 · 百分比」，与原版「当前/上限」不一致。 */
@@ -432,6 +450,10 @@
       if (key === "tiredness") {
         var c = window.Constants && window.Constants.tiredness;
         return Number(c && c.max) || fallback;
+      }
+      if (key === "drunk") {
+        var cs = window.Constants && window.Constants.stats;
+        return Number(cs && cs.drunk && cs.drunk.effectLimit) || fallback;
       }
     } catch (e) {}
     return fallback;
@@ -497,8 +519,56 @@
   }
 
   /* 32px 左轨：原版每格只有字母/圆点；补一条只读百分比小条。
-     顺序即原版 #mobileStats 的固定 7 项；不写变量、不换标签。 */
-  var RAIL_KEYS = ["pain", "arousal", "tiredness", "stress", "trauma", "control", "allure"];
+     原版 #mobileStats 会按显示设置与数值条件省略条目（低值隐藏），天真与创伤
+     互斥，末尾还可能追加醉酒/药物/致幻或扩展状态；不能按第 N 个 .stat 固定
+     映射，否则前面的条目一少，创伤等后续条目就会套上别人的百分比而显成满条。
+     这里按条目自身的缩写/提示文本认键，未知扩展条目保持空条。 */
+  var RAIL_CODE = {
+    p: "pain", ar: "arousal", f: "tiredness", s: "stress", i: "innocence",
+    t: "trauma", c: "control", al: "allure",
+    dk: "drunk", dg: "drugged", h: "hallucinogen",
+    "痛": "pain", "欲": "arousal", "疲": "tiredness", "压": "stress", "壓": "stress",
+    "纯": "innocence", "純": "innocence", "童": "innocence", "创": "trauma", "創": "trauma",
+    "控": "control", "诱": "allure", "誘": "allure", "醉": "drunk",
+    "药": "drugged", "藥": "drugged", "幻": "hallucinogen"
+  };
+  var RAIL_LABEL = [
+    [/\bpain\b|疼痛|痛/i, "pain"],
+    [/\barousal\b|性奋|兴奋|欲/i, "arousal"],
+    [/\bfatigue\b|\btiredness\b|疲劳|疲惫|疲/i, "tiredness"],
+    [/\bstress\b|压力|压/i, "stress"],
+    [/\binnocence\b|天真|纯真|童贞|无邪|纯/i, "innocence"],
+    [/\btrauma\b|创伤|创/i, "trauma"],
+    [/\bcontrol\b|控制|控/i, "control"],
+    [/\ballure\b|诱惑|诱/i, "allure"],
+    [/\bdrunk\b|醉酒|醉/i, "drunk"],
+    [/\bdrugged\b|药物|药/i, "drugged"],
+    [/\bhallucinogen\b|致幻|幻觉|幻/i, "hallucinogen"]
+  ];
+
+  function railKeyFor(node) {
+    var host = node.querySelector("mouse") || node;
+    var tip = host.querySelector("span");
+    var tipText = tip ? (tip.textContent || "") : "";
+    var code = "";
+    for (var child = host.firstChild; child; child = child.nextSibling) {
+      if (child.nodeType === 3) { code += child.nodeValue; }
+      else if (child.nodeType === 1 && child !== tip && child.tagName !== "SPAN") {
+        code += child.textContent || "";
+      }
+    }
+    code = code.replace(/\s+/g, "").toLowerCase();
+    if (RAIL_CODE[code]) { return RAIL_CODE[code]; }
+    /* 条目有独立短标签却不是已知状态（如扩展的「惧」或 Fe），按未知条目处理，
+       不再拿说明文字兜底，避免说明里出现「创伤」等词被误认成别的状态。 */
+    if (code && (/^[a-z]{1,2}$/.test(code) || /^[\u4e00-\u9fff]$/.test(code))) { return ""; }
+    var full = ((host.textContent || "") + " " + tipText).trim();
+    if (!full) { return ""; }
+    for (var i = 0; i < RAIL_LABEL.length; i++) {
+      if (RAIL_LABEL[i][0].test(full)) { return RAIL_LABEL[i][1]; }
+    }
+    return "";
+  }
 
   function markRailMeters() {
     var rail = doc.getElementById("mobileStats");
@@ -506,12 +576,10 @@
     var stats = rail.querySelectorAll(".stat");
     var vars = null;
     try { vars = gameVars(); } catch (e) { vars = null; }
-    var index = 0;
     for (var i = 0; i < stats.length; i++) {
       var node = stats[i];
       if (node.classList.contains("time")) { continue; }
-      var key = RAIL_KEYS[index] || "";
-      index++;
+      var key = railKeyFor(node);
       if (!key) {
         setAttr(node, "data-ml-rail-key", null);
         setAttr(node, "data-ml-rail-pct", null);
@@ -521,8 +589,10 @@
         }
         continue;
       }
-      var value = Number(vars && vars[key]);
+      var varName = STAT_VAR[key] || key;
+      var value = Number(vars && vars[varName]);
       if (!isFinite(value)) { value = 0; }
+      if (key === "innocence") { value = Math.abs(value); }
       var max = readStatMax(key) || STAT_MAX[key] || 0;
       var pct = max ? Math.max(0, Math.min(100, Math.round(value / max * 100))) : 0;
       /* 百分比条是独立开关：关闭时只清掉小条数据，左轨胶囊/色条/描边保持。 */
@@ -4831,6 +4901,8 @@
     destroy: destroy,
     closeNativeOverlay: dismissNativeOverlay,
     compatReport: compatReport,
+    perfSnapshot: perfSnapshot,
+    resetPerf: resetPerf,
     adapters: COMPAT_ADAPTERS.map(function (a) { return { id: a.id, name: a.name, selectors: a.selectors.slice() }; }),
     stats: function () {
       var report = compatReport();

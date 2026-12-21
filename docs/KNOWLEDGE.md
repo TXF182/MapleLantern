@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 维护知识与错误台账
 
-> 最近核对：2026-12-21 / 本体 **2.0.8**、图库 **2.0.0**：本体版本六源与包内版本同步到 2.0.8，图库保持 2.0.0 未改动；`version-check` PASS 2.0.8；全量 **563/563 PASS**（46 文件，383s）；确定性本体包 `MapleLantern-2.0.8.mod.zip`（21 条目 / 333,570 B / sha256 `23da8393a89be5acc046335052880c03fef9389120afc54b871d58040ad43f29`）；已发布 Release v2.0.8（commit `169cda4` / tag `v2.0.8`），附件下载回读 sha256 与本地全等。
+> 最近核对：2026-12-21 / 本体 **2.1.0**、图库 **2.0.0**：版本六源与包内版本同步到 2.1.0，图库保持 2.0.0 未改动；`version-check` PASS 2.1.0；全量 **589/589 PASS**（47 文件，373s）；确定性本体包 `MapleLantern-2.1.0.mod.zip`（21 条目 / 343,823 B / sha256 `f6ed0d2d835b7f6fa7d50296427979a05765c253ba0363771e0bf9e957146ad4`）；**未发布**（升版与打包已就绪，等发布指令）。
 
 > 最近核对：2026-12-20 / 图库 **1.9.12**：19 张越界前景按 `tools/fit-foreground.py` 收进左侧可见带 `x=32..85,y=0..193`；`validate_foreground.py` 新增内容矩形门禁（单测 10/10），前景 121/121、背景 121/121 PASS；图库包 14,524,483 B / 244 条目 / 242 图 / sha256 `a5fbb497ae6f213274dc2f466008e4f022e9add9462943c0b8fd37a17ed7e7d9`；全量 553/553 PASS；本体 2.0.6 不变，未发布 Release。
 
@@ -1204,3 +1204,159 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 **产物**：
 - `dist/MapleLantern-2.0.8.mod.zip`：21 条目 / 333,570 B / sha256 `23da8393a89be5acc046335052880c03fef9389120afc54b871d58040ad43f29`。
 - **发布**：tag `v2.0.8` 指向 commit `169cda4`，Release 挂本体附件；从 GitHub 下载回读 sha256 `23da8393a89be5acc046335052880c03fef9389120afc54b871d58040ad43f29` 与本地全等。<https://github.com/TXF182/MapleLantern/releases/tag/v2.0.8>
+
+## 28. 2.0.8 后工作树：选项胶囊、左轨认键与设置单源（2026-12-21，未升版）
+
+**改动**：
+1. `src/core.js`：新增 `OPTION_SWITCHES`（开关唯一声明表，含 `optOptionPills` 与嵌套 `optQuickNext`）、由声明表派生的 `OPT_ATTRS`、`optionDefault()`、`optionEnabled()`；`DEFAULTS`、`sanitizeSettings` 改由声明表生成。
+2. `src/render.js`：`renderSwitches` 的开关顺序/文案 key/默认值改从 `C.OPTION_SWITCHES` 派生；`applySettings` 的 `data-ml-opt-*` 改走 `C.OPT_ATTRS`。
+3. `src/maplelantern-native.js`：`setModuleAttrs` 复用 `C.OPT_ATTRS` / `C.optionEnabled`，原生层关闭时清空全部 `data-ml-opt-*`；左轨百分比改为按条目自身缩写/中文单字/提示文字认键（含天真/创伤分支、醉酒/药物/致幻），未知扩展保持空条，修复低值条目被省略后“创=0 却满条”的错位。
+4. `tests/core.test.js`、`tests/native-208.test.js`：补设置单源、开关页顺序、根属性默认/清空、侧栏错位与语义认键回归。
+5. 新增 `docs/OPTIMIZATION-BACKLOG.md`：汇总外部参考与后续优化清单。
+
+**验证**：`node --check` 三个改动 JS 通过；核心/契约/原生定向回归 **288/288 PASS**；版本六源仍为 2.0.8，未重打包、未发布。
+
+## 29. 2.1.0 内容：状态反馈、可读性、预设与性能面板（2026-12-21，未升版）
+
+**需求**：按“全做了”把 `docs/OPTIMIZATION-BACKLOG.md` 的优化项落地，目标“精美、直观、性能”。
+
+**改动**：
+1. `src/core.js`：`MOTION_LEVELS`（calm/subtle/full）、`CONTRAST_MODES`（auto/high）、`PRESETS` + `presetPatch()`、`motionLevelOf()`、`diffVitals()`；`DEFAULTS` 增 `motionLevel/contrast/colorBlind`；`sanitizeSettings` 做旧布尔 → 档位迁移，`motion` 恒由档位派生；新增 20 余条中英文案键。
+2. `src/render.js`：根节点与 `documentElement` 同步 `data-motion-level` / `data-contrast` / `data-cb`；`observeInsights` 返回上一步差分并写入 `state.deltas`；`sparkline` 增阈值虚线、峰谷点与当前点；“此刻”页加本步变化条（最多 3 条 + 其余收起）；身心行加行内浮签（第 4 列，不换行）；阈值提醒改“过一次脉冲一次”（`state.lastAlerts` + `is-new`）并带 `!` 符号；设置页加视觉预设、动效三档、对比度、色弱；系统页加本地性能面板（可清零）；`lastRenderMs` 记面板渲染耗时。
+3. `src/maplelantern-native.js`：新增 `perfSnapshot()` / `resetPerf()` 并挂到 `window.MapleLanternNative`。
+4. `src/style.css` / `effects.css` / `maplelantern-native.css`：差分条、浮签、阈值线/峰谷、预设、性能面板、高对比 token 覆盖、色弱刻度、动效三档与 280px 边界；keyframes 按契约放 `effects.css`。
+5. `tools/bench-budget.js` + `tests/budget.test.js`：启动负载 gzip 预算门禁（含 early 注入文件），并挡“新增文件漏进 `boot.json`”。
+6. 测试：`tests/core.test.js` +3、`tests/dom.test.js` +7，覆盖差分方向/排序、预设非污染、档位迁移自洽、一次脉冲、阈值虚线与峰谷、280/根属性持久化、性能面板。
+
+**验证**：
+- `node --check` 三个改动 JS 通过；定向回归 core 28/28、dom 63/63、契约 102/102。
+- 真实 Chromium（390×844 与 280×844，DPR 2）：预设 4 列 / 2×2、差分条、性能面板、色弱刻度均正常，量测无横向溢出（panel 内元素 `right` 全部 ≤ 面板右缘），无 pageerror。
+- `node tools/bench-budget.js --check` → PASS 301,090 B（js 202,431 / 217,000；css 98,659 / 107,000）。
+- 版本六源仍 2.0.8（未升版、未重打包、未发布）。
+
+## 30. 2.1.0 巡检补丁：预设不跳顶、系统减动效、意志差分（2026-12-21，未升版）
+
+**检查方法**：`node --check` 全改动 JS → 定向套件 → Playwright（Chromium，390×844 / 280×844，DPR 2）逐项量测 DOM 几何与实际计算样式，不靠肉眼判断。
+
+**查出的三处真问题**：
+1. 点视觉预设后整页重建，`scrollTop` 从任意位置跳回 0、焦点掉到 `body`——手上还按着按钮，页面先跳走了。改为 `renderActive(false)` 保滚动，并从常驻的 `els.body`（而不是已脱离文档的旧 pane）里找回同 `data-preset` 按钮重新聚焦。
+2. 系统开“减少动态效果”时，档位显示仍是玩家选的“完整/克制”，实际动画却已被压掉，界面与实际不一致。改为 `applySettings` 把真实生效档位写进根属性（reduce → `calm`），设置页与系统页各写一行“系统已要求减少动效”，不改写玩家设置值。
+3. 「本步变化」只覆盖五项趋势状态，意志力掉了看不到。改为差分基于全量可见身心项（趋势点仍只存 5 项，控制存档体积），意志变化按幅度参与排序。
+
+**顺带补的两处优化**：
+- 变化条右端加“看趋势 ›”，一键跳身心页（清单原设计里的交互，之前只做了展示）。
+- 系统页性能面板文案由“面板渲染”改为“上次渲染”（该值在渲染结束后才写入，原标签会误导）。
+- 原生层高对比补 `--mln-border` / `--mln-border-strong` / `--mln-muted` / `--mln-faint` 覆盖，只提描边与次级文字，不动布局与语义色。
+
+**验证**：
+- 定向：dom 67/67、contract/native/feedback-187/native-208 共 201/201、budget PASS 301,095 B。
+- Chromium 实测：预设点击后 `scrollTop 320 → 320`、焦点回 `readable`、`data-contrast=high`；系统 reduce 下根档位 `calm`，两页均出现提示文案；意志 `↓35` 排在压力 `↑22` 之前；280px 趋势标签与数据线无重叠（kRight 78 / sLeft 86）。
+- 原生层：`--mln-border` 由 `#223D5C` 变为 `color-mix(... 46% ...)`，左轨刻度背景与 7px 条高均实际生效。
+
+## 31. 2.1.0 二次巡检：280px 速览截断与契约补齐（2026-12-21，未升版）
+
+**查法**：390×844 / 280×844 两档 Chromium 全页走查，逐项量 `scrollWidth > clientWidth` 判截断，不靠肉眼。
+
+**查出**：280px 下「此刻」页身心速览仍是三列，`Willpower` / `Trauma` 被 `text-overflow: ellipsis` 截成 `Willp… / Trau…`——数值看得见、标签认不出，等于三格全废。
+
+**修**：280px 媒体查询内 `.ml-quick-grid` 由三列改两列（2 + 1 排布），`.ml-quick-k` 解除 `nowrap` 与省略号，标签完整显示；能量条不受影响。
+
+**顺带**：`tests/dom.test.js` 归一为 CRLF（此前局部 LF 造成混合行尾），diff 仍为 +223 / −1，未产生整篇假 diff。
+
+**验证**：
+- Chromium 280×844：三格标签 `Willpower / Stress / Trauma` 全部 `clipped=false`，截图复核 2+1 排布整齐。
+- 新增契约断言（280px 媒体查询内速览两列、预设 2×2、身心行标签跨列），contract 103/103。
+- 定向组合 304/304 PASS；全量 `node tools/run-tests.js` 584/584 PASS（372.7s）；budget PASS 302,713 B；版本六源仍 2.0.8。
+
+## 32. 2.1.0 本地化巡检：把引擎黑话换成玩家话（2026-12-21，未升版）
+
+**取证方法**：不用肉眼看截图。先从 core / deco-panel / dossier-panel 三套字典里按 zh、en 两侧求键集与值，比对称性；再用 Chromium 逐页签（now / vitals / worn / deco / system / switches / settings）遍历 `#ml-root` 文本节点与 `aria-label` / `title` / `placeholder`，双向筛：中文界面里的拉丁字母残留、英文界面里的中文残留。
+
+**结论**：三套字典键完全对称（core 249/249、deco 125/125、dossier 88/95 差异全为解析噪声），不是缺条目；漏的是**没走字典、或字典值直接暴露内部标识**的地方。
+
+**修掉五处**：
+1. 系统页视口行 `390 × 844 · sheet`：把 `· sheet` / `· float` 写死在 render.js，中文玩家看到英文模式名。新增 `sys.sheet` / `sys.float`（全屏面板 / 浮层，英文 Sheet / Float），改为取字典。
+2. 开关页黑名单说明里的 `passage`：改为“每行一个剧情页名”，英文侧保留 passage（作者用词）。
+3. 布景页图层名：未选图时直接把内部值 `none` 印成图层名。改为走 `t("none")`（无 / None）。
+4. 布景页“宿主 Renderer 尚未就绪”：改为“还没读到游戏的渲染接口；进入游戏后会自动重试”。
+5. 档案页导入/应用失败回执：原本 `(e && e.message) || 中文`，浏览器英文异常会整句顶掉中文。改为中文主句 + 括号附原始异常。
+
+**顺带**：图库提示里的 `GameVersion 0.5.12.13–0.5.14.x 与 ImageLoaderHook 2.3+` 改写为“游戏需…，图库加载插件需 2.3 以上”；本地图提示去掉 PNG 参数堆砌，改成“带透明通道的 PNG，512×256 最合适”。
+
+**新增门禁**（防回退）：
+- core：中文值去掉 `{占位符}` 后不得出现英文单词（白名单只留品牌/格式/引擎名/语言自名），并单独断言 `sys.sheet` / `sys.float` 无拉丁字母、黑名单说明不含 passage。
+- dom：zh 下系统页不得出现 `· sheet` / `· float`，须有“全屏面板”或“浮层”；en 下须是 `· Sheet` / `· Float`。
+- deco：九层图层名不含 `none`，且中文界面至少一个“无”。
+- 演示页 `prototype/index.html` 默认语言改为 zh（带 `?lang=` / 量测参数时按参数走），避免中文用户打开先看到英文。
+
+**顺带（性能面板）**：`页扫` → `页面扫描`、`选项排版` → `选项卡片化`，计数表读起来是中文短语而不是缩写。
+
+**验证**：core 29/29、dom 69/69、deco+deco-panel 65/65、contract 103/103、全量 589/589 PASS（388s）、budget PASS 302,843 B；Chromium 逐页签复扫后，中文界面只剩品牌 LANTERN、版本号、引擎名 SugarCube、语言自选项 English 与游戏自带数据名（mock 的 School Hallway / knit cap）；英文界面只剩规则示例里的中文选项（有意保留）。
+
+## 33. 2.1.0 升版与打包（2026-12-21，未发布）
+
+**范围**：2.0.8 之后工作树里的全部改动（胶囊/左轨认键、设置单源、视觉预设、动效三档、高对比/色弱、本步变化条、阈值脉冲、趋势标注、性能面板、负载预算门禁、280px 边界、中文文案本地化）一次收口到 **2.1.0**；图库未改，保持 **2.0.0**。
+
+**升版动作**：
+- 六源同改：`package.json`、`package-lock.json`（2 处）、`src/boot.json`、`src/core.js`、`src/dossier-core.js`、`src/deco-core.js` → 2.1.0。
+- 文档同步：`README.md`（顶部版本 + 新增「2.1.0 重点」段）、`src/README.md`（标题 + 2.1.0 条目）、`docs/FUNCTION-MATRIX.md`（头部版本 + 2.1.0 增量行）、`docs/KNOWLEDGE-GRAPH.md`（头部版本 + 2.1.0 新增节点方向）、`docs/UPSTREAM-MATRIX.md`（标题）。
+- 测试断言：`contract` / `core` / `custom` / `native-206` / `ui-compat-0513` / `ui-compat-0514` 里的 `"2.0.8"` 与正则 `2\.0\.8` 全部改 2.1.0；`tests/native-208.test.js` 的 2.0.8 字样是历史回归描述，保留。
+- `node tools/version-check.js` → **PASS 2.1.0**（六源 + 图库依赖 + 文档）。
+
+**检验（Linux，无 pwsh，等价替身）**：
+- `node --check src/*.js` 全绿；`node tools/bench-budget.js --check` → PASS 302,838 B（js 203,327 / 217,000；css 99,511 / 107,000；单文件上限 74,000）。
+- 全量 `node tools/run-tests.js` → **589/589 PASS / 47 文件 / 373s**（fail 0 / cancelled 0 / skipped 0）。
+- 宿主装配探针：用 Chromium 打开 `tests/custom-host.html` 并 evaluate `tools/host-probe.js`（替代 `host-probe.ps1`：版本双源、四个全局、九层布景、图库 121、card/bg 键）；结果 `version=2.1.0`、`bad=[]`、无 pageerror。
+- 页面冒烟：Chromium 390×844 / 280×844（DPR 2）逐页签切 7 次，`v2.1.0` 显示正确、无越界元素、无横向滚动溢出、无 pageerror。
+
+**打包**：新增 `tools/pack.py`（Linux 可用的确定性打包，替代只能在 Windows 跑的 `pack.ps1`）。规则与 2.0.8 产物一致：条目=src 全部 21 文件、扁平正斜杠、按名排序、mtime 固定 1980-01-01、deflate level 9、`external_attr=0o600<<16`、必含根 `boot.json`；同名产物已存在默认拒绝（`--force` 才覆盖）。连打两次哈希一致（`f6ed0d2d…`），产物 `dist/MapleLantern-2.1.0.mod.zip`（343,823 B），`dist/SHA256.txt` 记录 sha256/bytes/entries/verify/built。
+
+**未做**：未 commit、未打 tag、未发布 Release（等用户明确指令）；图库包不重打。
+
+## 34. 六项遗留的取证与三项落地（实底模式 / 两套门禁）
+
+用户点名的六项：主题全量 token 化、拆 CSS/JS + 延迟初始化、运行时耗时门禁、不透明模式、主题瓦片微缩预览、时段/场景联动主题。做法是先取证再动手，结论分三类。
+
+**取证方法**：CSS 用规则级扫描（逐条声明判定，`--xxx:` 是 token 值合法、普通属性里的色值才算漏点，注释先剥），运行时用 Chromium 390×844 DPR2 真渲染。两者都写成可重复跑的脚本，而不是一次性人工数数。
+
+**已落地四项**：
+
+1. **运行时耗时门禁**：`render.js` 八段打点（settings/root/chrome/apply/layout/passage/bind/native）+ 长任务账（`PerformanceObserver` 有则注册，try/catch 兜底），`MapleLantern.perf()` 暴露，系统页性能面板加“启动分段 / 长任务”两行并随清零归零。`tools/bench-runtime.js --check` 判定 boot.total / 单段 / 200 选项 p95 / 长任务次数与最大值，走 2 轮预热再取样（冷启动那两发含 JIT 与首次样式计算，量的是引擎不是模组；不预热时 p95 会从 49 虚高到 107 而误报）。
+2. **主题 token 门禁**：`tools/check-theme-tokens.js` + `tools/theme-token-baseline.json`，基线锁定普通属性硬编码色 **353** 处（style 277 / effects 61 / custom 7 / deco 7 / ui-kit 1），只许减不许增。判定按声明而不是按选择器：天气/环境光/UI 尺寸这些变量块也属于定义，不该算漏点。
+3. **实底模式（solid）**：设置页一键把面板/卡片/弹层收成不透明实底——alpha=1、blur=0、去 `--ml-tex-*`、去凝光、描边加深。变量覆盖必须写在 `html[data-ml-solid="1"] #ml-root`，特异性 (1,2,1) 才压得住 CE 背景段的 `html[data-mlc="on"] #ml-root` (1,1,1)；内联 `--ml-surface-alpha` 用样式表压不过，所以 `applySettings` 在实底时直接把内联值写成 1。实测 200 选项换页中位 **33ms**（玻璃档 44ms）——不透明反而更快，因为省掉 `backdrop-filter`。
+
+**结论化两项（不做）**：
+
+- **拆 CSS/JS**：`boot.json` 全量静态加载，拆文件只多请求不减首帧；而且“延迟初始化”本来就有——`mount()` 不建面板内容，`openPanel→renderActive` 才建。所以不拆，改做首帧分段可观测 + 定点优化。
+- **主题瓦片微缩预览**：现有瓦片已经是“渐变场景 + 三行文字线 + auto 四色斜带与 A 标识 + 选中 ✓”，不是纯色块，不重复造。
+
+4. **主题跟随时段（themeMode: fixed|phase）**：默认 `fixed`，不改变任何人既有观感。开启后按宿主 `Time.dayState`（dawn/day/dusk/night）映射 paper/grass/amber/star；映射是纯函数 `C.themedFor(settings, phase)`，放在 core 便于单测。三条约束：① 只在时段**真的变了**才换（同一 passage 反复 passageend 不抖）；② 未知时段回落玩家选的固定主题，不乱换；③ 玩家手动点主题时 `setSetting` 立刻把 `themeMode` 拨回 `fixed` 并给一句回执——否则会出现“我选的主题被系统换掉”。实现上主题属性写 `themedFor(...)` 的结果，`data-theme-mode` 记录模式便于排错。
+
+**一个实测坑**：面板 `background-color` 带过渡，切换后立刻读 computed 拿到的是中间帧（0.92），要等约 600ms 才是 `rgb(…, 1)`；否则会误判“实底没生效”。
+
+## 35. 布局读取缓存与单步渲染指标（2.1.1 迭代）
+
+**问题**：`applyLayout` 一次要问三次左侧安全带（算 left、写 `--ml-left-safe`、算右边距），`safeInset` 每次都 `getComputedStyle(els.root)`，`leftSafe` 每次还多一次 `getComputedStyle(#ui-bar)` + `getBoundingClientRect`；`placeOrb` 又读 `offsetWidth`。每步 passageend 都在跑这条路径。
+
+**做法**：加「布局读取缓存」——`beginLayoutFrame()` 在 `applyLayout` 开头建 `{l,r,left}` 三个槽，`safeInset`/`leftSafe` 先查槽再读样式，`endLayoutFrame()` 在 `finally` 里清空（异常也不会漏脏缓存）。球宽同理：`orbSize()` 读一次存 `state.orbSize`，`applySettings`（缩放可能改实际宽度）时置 0 重测。
+
+**实测（Chromium 390×844 DPR2，bench-runtime，7 次预热后取样）**：boot.total 42.3 → **16.5ms**，layout 15.9 → **6.6ms**，opt200 p95 49 → **33ms**，宿主最长长任务 145 → **67ms**。阈值同步收紧（boot 80→60、单段 40→30、p95 100→60、长任务 400→250），并加一条测试锁住阈值只许收紧。
+
+**新增指标 `step.p50`**：普通页面（6 选项）刷新一次的纯渲染耗时，取模组自己记的 `lastRenderMs`。**不能用墙钟**——walclock 里含两次 rAF 等待（约 33ms），量到的是帧率不是模组开销；第一版就是踩了这个坑，得到 32ms 的假数据。实测 0.5ms，阈值 8ms。
+
+**一次失败的测试尝试（留档）**：本想用「替换 `window.getComputedStyle` 计数」验证缓存生效，但 jsdom 里 resize 不触发 `applyLayout`（视口没变直接 return），即使把缓存关掉也照样 ≤4 次，测试没有区分力，已删除。缓存收益以 bench-runtime 的实测数字为准，不硬凑断言。
+
+**token 首批收敛**：`--ml-warn` / `--ml-ok` / `--ml-caution` / `--ml-shadow-card` 四个语义色原本根本没有 token（靠 `var(--ml-warn, #c68a2e)` 的硬编码 fallback 活着），提到 `#ml-root` 基础块；`--ml-danger` 各主题早已定义，直接复用不重复声明。基线 353 → **346**。
+
+## §36 巡检：触摸端两处热区不足（2026-12-21）
+
+巡检口径：Chromium 真渲染 `hasTouch:true, isMobile:true`，390×844 与 280×844 两视口逐页签量 DOM 几何与触控尺寸。**用 `pointer:fine` 口径量会误报一堆**——`ml-btn-sm`(30)、`ml-setnav-btn`(36)、`ml-trend-snap`(36) 在 coarse 媒体块里早已抬到 44，非触摸环境读到的是桌面值。
+
+真问题两处，均已修：
+
+- `.ml-delta-go`（「看趋势」文字链）14px 高。它是差分条尾部链接，撑高会把整条挤变形 → 保持视觉 14px，用 `position:relative` + `::after{inset:-15px -8px}` 透明外扩热区。`elementFromPoint` 在中心上下 12/20px 处均命中，热区约 60×44。
+- `.ml-preset`（视觉预设按钮）38px。触摸端抬到 44px。**第一版写进了 2345 行的 coarse 块没生效**——`.ml-preset` 基础规则在 2547 行，同特异性下后写者胜，coarse 规则被 `min-height:38px` 直接盖掉。修法：把 coarse 规则紧跟在基础定义之后。settings 面板高 3215→3221（+6px）符合预期。
+
+契约测试落在 `tests/contract.test.js`：断言 `::after` 外扩存在、`position:relative` 存在、且 preset 的 coarse 规则索引必须大于基础规则索引（这条能防住同类覆盖回归）。
+
+复核数字：全量 **610/610 PASS**、version-check 2.1.0 PASS、token 346/346 PASS、体积 307,134 B PASS、runtime boot.total 15.1ms / step.p50 0.5ms / opt200.p95 35ms 全 PASS。

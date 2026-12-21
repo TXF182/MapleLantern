@@ -2,12 +2,12 @@
 #ml-root .ml-deco-page { display: grid; gap: 12px; min-width: 0; }
 #ml-root .ml-deco-external {
   display: grid; gap: 5px; padding: 10px 12px;
-  border: 1px solid var(--ml-warn, #c68a2e); border-radius: 10px;
+  border: 1px solid var(--ml-warn); border-radius: 10px;
   background: rgba(198, 138, 46, .12);
-  background: color-mix(in srgb, var(--ml-warn, #c68a2e) 10%, var(--ml-bg-soft));
+  background: color-mix(in srgb, var(--ml-warn) 10%, var(--ml-bg-soft));
   color: var(--ml-text);
 }
-#ml-root .ml-deco-external strong { color: var(--ml-warn, #c68a2e); font-size: calc(13px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
+#ml-root .ml-deco-external strong { color: var(--ml-warn); font-size: calc(13px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
 #ml-root .ml-deco-external p { margin: 0; color: var(--ml-muted); font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); line-height: 1.55; }
 #ml-root .ml-deco-status {
   display: grid; gap: 4px; padding: 10px 12px;
@@ -24,7 +24,7 @@
 #ml-root .ml-deco-status .ml-hint.is-warn { color: var(--ml-rose); }
 #ml-root .ml-deco-pack-state { font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-muted); }
 #ml-root .ml-deco-pack-state.is-ready { color: var(--ml-accent); }
-#ml-root .ml-deco-pack-state.is-partial { color: #d6a23a; }
+#ml-root .ml-deco-pack-state.is-partial { color: var(--ml-caution); }
 #ml-root .ml-deco-pack-state.is-missing { color: var(--ml-rose); }
 
 #ml-root .ml-deco-section { margin-top: 2px; }
@@ -126,8 +126,8 @@
 #ml-root .ml-deco-preset { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--ml-line); }
 #ml-root .ml-deco-preset-name { flex: 1 1 110px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ml-text); }
 #ml-root .ml-deco-preset-meta { flex: 1 1 100%; color: var(--ml-faint); font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); overflow-wrap: anywhere; }
-#ml-root .ml-deco-auto-state { margin: 8px 0 4px; font-weight: 600; color: #cc4444; }
-#ml-root .ml-deco-auto-state.is-on { color: #44aa44; }
+#ml-root .ml-deco-auto-state { margin: 8px 0 4px; font-weight: 600; color: var(--ml-danger); }
+#ml-root .ml-deco-auto-state.is-on { color: var(--ml-ok); }
 #ml-root .ml-deco-preset-new { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 #ml-root .ml-deco-input {
   flex: 1; min-width: 0; min-height: 34px; padding: 5px 9px;

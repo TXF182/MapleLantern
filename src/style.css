@@ -20,6 +20,13 @@
   --ml-accent-ink: #1C1405;
   --ml-jade: #6FC7A8;
   --ml-rose: #D58E83;
+  /* 状态语义色：--ml-warn / --ml-ok / --ml-caution 原本没有 token，靠 var() 的
+     硬编码 fallback 生效，换肤时永远是那个橙/绿/黄；这里补成 token（基础值＝旧值）。
+     --ml-danger 各主题早已定义，不在这里重复声明。 */
+  --ml-warn: #c68a2e;
+  --ml-caution: #d6a23a;
+  --ml-ok: #44aa44;
+  --ml-shadow-card: rgba(0, 0, 0, .65);
   --ml-danger: #D06558;
   --ml-track: rgba(232, 194, 122, .08);
   --ml-panel-bg: rgba(16, 14, 10, var(--ml-surface-alpha));
@@ -565,6 +572,33 @@
   }
 }
 
+/* 实底模式：一键把面板/卡片/弹层收成不透明实底——去纹理、去模糊、描边加深。
+   主题里写的 --ml-tex-panel / --ml-surface-alpha 由这里统一覆盖，
+   内联的 --ml-surface-alpha（滑杆算出的值）在 render.js 里同步改成 1。 */
+html[data-ml-solid="1"] #ml-root {
+  --ml-tex-panel: none;
+  --ml-tex-card: none;
+  --ml-surface-alpha: 1;
+  --ml-blur: 0px;
+  --ml-sheen-alpha: 0;
+}
+/* 注：选择器带 html[data-ml-solid]，特异性高于 CE 背景段的 html[data-mlc="on"] #ml-root，
+   玩家显式开实底时不被第三方“面板遮蔽”滑杆拉回半透明。 */
+html[data-ml-solid="1"] #ml-root .ml-panel,
+html[data-ml-solid="1"] #ml-root .ml-card,
+html[data-ml-solid="1"] #ml-root .ml-sheet,
+html[data-ml-solid="1"] #ml-root .ml-tip,
+html[data-ml-solid="1"] #ml-root .ml-picker {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* 部分主题在更高特异性的规则里直接写死 background-image（不走 --ml-tex-panel），
+     实底要的是“彻底没有纹理”，所以这里必须 !important 盖过去；只作用于面板/卡片本体，
+     不动内部进度条与图标的渐变。 */
+  background-image: none !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .42), inset 0 0 0 1px var(--ml-line), inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
+
 #ml-root .ml-panel[hidden] { display: none; }
 #ml-root .ml-panel[data-open="1"] { opacity: 1; transform: translateY(0) scale(1); }
 
@@ -1099,7 +1133,9 @@
 }
 
 #ml-root .ml-note {
-  margin: 10px 0 0;
+  /* 提示是字段的“尾注”：下边距要撑开与下一个字段标题的距离，
+     否则说明文字跟下一项挤在一起，看着像同一组。 */
+  margin: 10px 0 12px;
   font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
   line-height: 1.5;
   color: var(--ml-muted);
@@ -2389,3 +2425,239 @@ html[data-ml-native="on"]:not([data-ml-theme="paper"]) #customOverlayContent .bl
 @media (pointer: coarse), (hover: none) {
   #ml-root .ml-trend-snap { min-height: 44px; }
 }
+
+/* ================================================================
+   2.1.0 状态变化 · 可读性 · 窄屏边界
+   ---------------------------------------------------------------
+   原则：颜色只做辅助，方向用箭头、超限用“!”、等级用刻度；
+   静默档位不播任何过渡，克制档位只留状态反馈，完整档位才上环境动效。
+   ================================================================ */
+
+/* 身心行多一列放行内浮签；列宽固定，没变化的行也留白，
+   否则每行条长会随“这条有没有涨跌”跳来跳去。 */
+#ml-root .ml-vrow { grid-template-columns: 64px minmax(0, 1fr) 58px 38px; }
+
+#ml-root .ml-vdelta {
+  justify-self: end;
+  min-width: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--ml-line);
+  border-radius: 999px;
+  color: var(--ml-muted);
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--ml-bg-raise);
+}
+#ml-root .ml-vdelta.is-jade { color: var(--ml-jade); border-color: color-mix(in srgb, var(--ml-jade) 40%, transparent); }
+#ml-root .ml-vdelta.is-amber { color: var(--ml-accent); border-color: color-mix(in srgb, var(--ml-accent) 40%, transparent); }
+#ml-root .ml-vdelta.is-danger { color: var(--ml-danger); border-color: color-mix(in srgb, var(--ml-danger) 40%, transparent); }
+#ml-root .ml-vdelta.is-rose { color: var(--ml-rose); border-color: color-mix(in srgb, var(--ml-rose) 40%, transparent); }
+#ml-root .ml-vdelta.is-cool { color: #8CA0BE; border-color: rgba(140, 160, 190, .4); }
+
+/* 此刻页：本步变化条 */
+#ml-root .ml-delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-card-radius);
+  background: var(--ml-bg-soft);
+}
+#ml-root .ml-delta-h {
+  color: var(--ml-faint);
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  letter-spacing: .08em;
+}
+#ml-root .ml-delta-none {
+  color: var(--ml-muted);
+  font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+}
+#ml-root .ml-delta-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--ml-line);
+  border-radius: 999px;
+  background: var(--ml-bg-raise);
+  color: var(--ml-text);
+  font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-variant-numeric: tabular-nums;
+  animation: ml-chip-in .18s ease-out both;
+}
+#ml-root .ml-delta-chip .ml-delta-arrow { font-style: normal; font-weight: 700; }
+#ml-root .ml-delta-chip .ml-delta-k { color: var(--ml-muted); }
+#ml-root .ml-delta-chip .ml-delta-v { font-weight: 600; }
+#ml-root .ml-delta-chip.is-jade .ml-delta-arrow,
+#ml-root .ml-delta-chip.is-jade .ml-delta-v { color: var(--ml-jade); }
+#ml-root .ml-delta-chip.is-amber .ml-delta-arrow,
+#ml-root .ml-delta-chip.is-amber .ml-delta-v { color: var(--ml-accent); }
+#ml-root .ml-delta-chip.is-danger .ml-delta-arrow,
+#ml-root .ml-delta-chip.is-danger .ml-delta-v { color: var(--ml-danger); }
+#ml-root .ml-delta-chip.is-rose .ml-delta-arrow,
+#ml-root .ml-delta-chip.is-rose .ml-delta-v { color: var(--ml-rose); }
+#ml-root .ml-delta-chip.is-cool .ml-delta-arrow,
+#ml-root .ml-delta-chip.is-cool .ml-delta-v { color: #8CA0BE; }
+#ml-root .ml-delta-more {
+  color: var(--ml-faint);
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+}
+
+/* 趋势：阈值线、峰谷读数、超限脉冲 */
+#ml-root .ml-trend-row { grid-template-columns: 52px minmax(0, 1fr) auto 38px; }
+#ml-root .ml-trend-marks {
+  color: var(--ml-faint);
+  font-size: calc(9px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+#ml-root .ml-spark-line { fill: none; stroke: var(--ml-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#ml-root .ml-spark-th { fill: none; stroke: var(--ml-danger); stroke-width: 1; stroke-dasharray: 1 3; opacity: .5; vector-effect: non-scaling-stroke; }
+#ml-root .ml-spark-peak { fill: var(--ml-muted); }
+#ml-root .ml-spark-low { fill: var(--ml-faint); }
+#ml-root .ml-spark-now { fill: var(--ml-text); stroke: var(--ml-bg-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#ml-root .ml-trend-row[data-key="trauma"] .ml-spark-line { stroke: var(--ml-danger); }
+#ml-root .ml-trend-row[data-key="tiredness"] .ml-spark-line { stroke: #7FA8D8; }
+#ml-root .ml-trend-row[data-key="arousal"] .ml-spark-line { stroke: var(--ml-rose); }
+#ml-root .ml-trend-row[data-key="pain"] .ml-spark-line { stroke: #C98A6A; }
+
+#ml-root .ml-trend-alert { display: inline-flex; align-items: baseline; gap: 5px; }
+#ml-root .ml-trend-alert-mark {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ml-danger);
+}
+#ml-root .ml-trend-alert.is-arousal .ml-trend-alert-mark { color: var(--ml-rose); }
+#ml-root .ml-trend-alert.is-new { animation: ml-alert-pulse 1.2s ease-out 1; }
+
+/* 预设与性能面板 */
+#ml-root .ml-field--presets .ml-field-k { display: flex; flex-direction: column; gap: 2px; }
+#ml-root .ml-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+#ml-root .ml-preset {
+  min-height: 38px;
+  padding: 0 4px;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-btn-radius, 8px);
+  background: var(--ml-bg-raise);
+  color: var(--ml-text);
+  font: inherit;
+  font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+/* 视觉预设 38px：触摸端抬到 44px。必须写在基础规则之后——同特异性下后出现者胜，
+   写在前面会被 .ml-preset 的 min-height: 38px 直接盖掉（这就是第一版没生效的原因）。 */
+@media (pointer: coarse), (hover: none) {
+  #ml-root .ml-preset { min-height: 44px; }
+}
+#ml-root .ml-preset:hover { border-color: color-mix(in srgb, var(--ml-accent) 55%, transparent); }
+#ml-root .ml-preset:active { background: var(--ml-bg-soft); }
+
+#ml-root .ml-perf {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-card-radius);
+  background: var(--ml-bg-soft);
+}
+#ml-root .ml-perf-title {
+  margin: 0;
+  color: var(--ml-accent);
+  font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-weight: 500;
+  letter-spacing: .08em;
+}
+#ml-root .ml-perf-dl { margin-top: 6px; }
+#ml-root .ml-perf .ml-dl {
+  font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+/* 高对比：只动线与次级文字，不重排、不改字号 */
+#ml-root[data-contrast="high"] {
+  --ml-line: color-mix(in srgb, var(--ml-text) 40%, transparent);
+  --ml-line-strong: color-mix(in srgb, var(--ml-text) 60%, transparent);
+  --ml-muted: color-mix(in srgb, var(--ml-text) 80%, var(--ml-bg));
+  --ml-faint: color-mix(in srgb, var(--ml-text) 68%, var(--ml-bg));
+}
+#ml-root[data-contrast="high"] .ml-panel,
+#ml-root[data-contrast="high"] .ml-sheet { backdrop-filter: none; }
+#ml-root[data-contrast="high"] .ml-bar { height: 6px; }
+#ml-root[data-contrast="high"] .ml-bar-fill { border-radius: 3px; }
+
+/* 色弱：进程条加 10% 刻度，级别可读，不再只靠颜色 */
+#ml-root[data-cb="1"] .ml-bar { background-image: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--ml-line) calc(10% - 1px) 10%); }
+#ml-root[data-cb="1"] .ml-bar-fill { box-shadow: inset -2px 0 0 rgba(255, 255, 255, .55); }
+#ml-root[data-cb="1"] .ml-delta-chip .ml-delta-arrow,
+#ml-root[data-cb="1"] .ml-vdelta { font-weight: 700; }
+
+/* 动效三档 */
+html[data-ml-motion-level="calm"] #ml-root *,
+html[data-ml-motion-level="calm"] #ml-root *::before,
+html[data-ml-motion-level="calm"] #ml-root *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+}
+html[data-ml-motion-level="subtle"] #ml-root .ml-ambient,
+html[data-ml-motion-level="subtle"] #ml-root .ml-head-sheen { display: none !important; }
+
+/* 窄屏：280px 也要能读完整字段 */
+@media (max-width: 300px) {
+  #ml-root .ml-cards { grid-template-columns: 1fr; }
+  /* 280px 下三格速览会把“Willpower/Trauma”截成省略号，改两列留出标签宽度 */
+  #ml-root .ml-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  #ml-root .ml-quick-k { white-space: normal; overflow: visible; text-overflow: clip; }
+  #ml-root .ml-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ml-root .ml-delta { padding: 6px 8px; }
+  /* 280px 下标签放不下 46px，改成“标签独占一行 + 条/数值/浮签一行”，
+     不缩字号也不截断词 */
+  #ml-root .ml-vrow {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto;
+    row-gap: 3px;
+    column-gap: 6px;
+    padding: 6px 0;
+    align-items: center;
+  }
+  #ml-root .ml-vrow-k { grid-column: 1 / -1; }
+  #ml-root .ml-vrow-v { font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
+  #ml-root .ml-vdelta { padding: 1px 4px; font-size: calc(9px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); }
+  #ml-root .ml-trend-row { grid-template-columns: 44px minmax(0, 1fr) 38px; }
+  #ml-root .ml-trend-marks { display: none; }
+}
+
+/* 变化条右侧的“看趋势”入口：轻量文字按钮，不抢浮签的注意力 */
+#ml-root .ml-delta-go {
+  position: relative;
+  margin-left: auto;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ml-accent);
+  font: inherit;
+  font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
+  cursor: pointer;
+  white-space: nowrap;
+}
+/* 文字链只有 14px 高：视觉不撑大（会把差分条挤高），用透明 ::after 把热区补到 44px。 */
+#ml-root .ml-delta-go::after {
+  content: "";
+  position: absolute;
+  inset: -15px -8px;
+  border-radius: 8px;
+}
+#ml-root .ml-delta-go:hover { text-decoration: underline; }
+#ml-root .ml-delta-go:focus-visible { outline: 1px solid var(--ml-accent); outline-offset: 2px; }

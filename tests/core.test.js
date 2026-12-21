@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const C = require("../src/core.js");
 
 test("VERSION / STORAGE_KEY / 页签集合稳定", () => {
-  assert.equal(C.VERSION, "2.0.8");
+  assert.equal(C.VERSION, "2.1.0");
   assert.equal(C.STORAGE_KEY, "MapleLantern.settings.v1");
   assert.deepEqual(C.TAB_KEYS, ["now", "vitals", "worn", "deco", "system", "switches", "settings"]);
   assert.equal(C.THEMES.length, 9);
@@ -55,12 +55,34 @@ test("第三方美化页：默认不套原生层，开关只接受布尔值", ()
   const bad = C.sanitizeSettings({ thirdPartyNative: "yes" });
   assert.equal(bad.value.thirdPartyNative, false, "非布尔值不能被当真值");
   for (const key of ["optStats", "optMoney", "optRailSkin", "optRailPct", "optMeterSkin",
-    "optMeterValue", "optOptions", "optSidebar", "optOverlay", "optFloatNext", "optQuickNext"]) {
+    "optMeterValue", "optOptions", "optOptionPills", "optSidebar", "optOverlay", "optFloatNext", "optQuickNext"]) {
     assert.equal(C.DEFAULTS[key], true, key + " 默认必须开启，升级不能改变现有外观");
     assert.equal(C.sanitizeSettings({ [key]: false }).value[key], false);
     assert.equal(C.sanitizeSettings({ [key]: "yes" }).value[key], true, key + " 非布尔值必须回默认");
   }
   assert.equal(bad.repaired, true, "非布尔值必须让 repaired 可见");
+});
+
+
+test("开关声明表是唯一真源：默认值/净化/根属性/文案键一致", () => {
+  const keys = C.OPTION_SWITCHES.map((d) => d.key);
+  assert.equal(new Set(keys).size, keys.length, "开关 key 不能重复");
+  assert.deepEqual(Object.keys(C.OPT_ATTRS), keys.filter((k) => {
+    const def = C.OPTION_SWITCHES.find((d) => d.key === k);
+    return !!def.attr;
+  }));
+  assert.equal(C.OPT_ATTRS.optOptionPills, "data-ml-opt-option-pills", "胶囊开关必须进入根属性表");
+  assert.equal(C.OPT_ATTRS.optQuickNext, undefined, "嵌套的快速继续开关不写根属性");
+  for (const def of C.OPTION_SWITCHES) {
+    assert.equal(C.DEFAULTS[def.key], def.defaultOn !== false, def.key + " 默认值来自声明表");
+    assert.equal(C.optionEnabled(C.sanitizeSettings({}).value, def.key), def.defaultOn !== false);
+    assert.equal(C.optionEnabled(C.sanitizeSettings({ [def.key]: false }).value, def.key), false);
+    assert.equal(C.optionEnabled(C.sanitizeSettings({ [def.key]: true }).value, def.key), true);
+    assert.ok(String(C.STRINGS.zh[def.labelKey] || "").trim(), "zh 缺 label: " + def.labelKey);
+    assert.ok(String(C.STRINGS.en[def.labelKey] || "").trim(), "en 缺 label: " + def.labelKey);
+    assert.ok(String(C.STRINGS.zh[def.hintKey] || "").trim(), "zh 缺 hint: " + def.hintKey);
+    assert.ok(String(C.STRINGS.en[def.hintKey] || "").trim(), "en 缺 hint: " + def.hintKey);
+  }
 });
 
 test("设置修复：逐字段回退而不是整包丢弃", () => {
@@ -298,7 +320,7 @@ test("panelOrigin：球心换算成面板内坐标，越界夹到 8px，量不�
 test("诊断结构：未连宿主时 present=false，不伪造能力", () => {
   const d = C.buildDiagnostics({ game: "0.5.12.13", host: null, storage: false });
   assert.equal(d.mod, "MapleLantern");
-  assert.equal(d.version, "2.0.8");
+  assert.equal(d.version, "2.1.0");
   assert.deepEqual(d.host, { present: false });
   assert.equal(d.storage, false);
   assert.equal(d.stateReadable, false);
@@ -336,3 +358,69 @@ test("正文文字色：预设逐色过 4.5:1，自定义按主题底校验，�
 
 
 
+
+/* ---------------------------------------------------------------- 2.1.0 差分 / 预设 / 档位 */
+
+test("diffVitals：按幅度降序、零变化丢弃、取整后比较方向", () => {
+  const out = C.diffVitals(
+    { stress: 10, trauma: 40, pain: 0, tiredness: 5 },
+    { stress: 70, trauma: 30, pain: 0, tiredness: 5 }
+  );
+  assert.deepEqual(out.map((d) => d.key), ["stress", "trauma"]);
+  assert.deepEqual(out[0], { key: "stress", delta: 60, from: 10, to: 70 });
+  assert.equal(out[1].delta, -10, "下降用负数表示");
+  /* 10.2 → 10.4 取整后同为 10，不做亚百分点抖动 */
+  assert.deepEqual(C.diffVitals({ stress: 10.2 }, { stress: 10.4 }), []);
+  assert.deepEqual(C.diffVitals(null, { stress: 1 }), []);
+});
+
+test("视觉预设：四个 id 唯一、patch 只改已有设置项、未知 id 返回 null", () => {
+  const ids = C.PRESETS.map((p) => p.id);
+  assert.deepEqual(ids, ["saver", "default", "readable", "showcase"]);
+  const defaults = C.DEFAULTS;
+  C.PRESETS.forEach((p) => {
+    const patch = C.presetPatch(p.id);
+    assert.ok(patch && Object.keys(patch).length, p.id + " 应有 patch");
+    Object.keys(patch).forEach((key) => {
+      assert.ok(key in defaults, p.id + " 的 " + key + " 必须是真实设置项");
+    });
+  });
+  assert.equal(C.presetPatch("nope"), null);
+  /* 返回副本：改回去不会污染常量表 */
+  const a = C.presetPatch("saver");
+  a.motionLevel = "full";
+  assert.notEqual(C.presetPatch("saver").motionLevel, "full");
+});
+
+test("动效档位：省电档一定静默，旧 motion 布尔仍能迁移出档位", () => {
+  assert.equal(C.presetPatch("saver").motionLevel, "calm");
+  assert.equal(C.motionLevelOf({ motionLevel: "calm" }), "calm");
+  assert.equal(C.motionLevelOf({ motion: false }), "calm");
+  assert.equal(C.motionLevelOf({ motion: true }), C.DEFAULTS.motionLevel);
+  assert.equal(C.motionLevelOf(null), C.DEFAULTS.motionLevel);
+  /* sanitize 后 motion 与档位必须自洽 */
+  const calm = C.sanitizeSettings({ motionLevel: "calm", motion: true }).value;
+  assert.equal(calm.motion, false, "calm 档不允许 motion 为 true");
+  const full = C.sanitizeSettings({ motionLevel: "full" }).value;
+  assert.equal(full.motion, true);
+  const legacy = C.sanitizeSettings({ motion: false }).value;
+  assert.equal(legacy.motionLevel, "calm");
+  assert.equal(legacy.motion, false);
+});
+
+/* ---- 2.1.0 文案本地化门禁：引擎术语不得原样进中文界面 ---- */
+test("中文文案不把 sheet/float/passage 这类引擎词直接给玩家", () => {
+  const zh = C.STRINGS.zh;
+  assert.ok(zh["sys.sheet"] && !/[A-Za-z]/.test(zh["sys.sheet"]), "视口模式应有中文名");
+  assert.ok(zh["sys.float"] && !/[A-Za-z]/.test(zh["sys.float"]), "浮层模式应有中文名");
+  assert.ok(!/passage/i.test(zh["quick.blacklist"]), "黑名单说明应写“剧情页名”而不是 passage");
+  // 全量兜底：中文值里除白名单（品牌/格式/引擎名/语言自名/占位符）外不得出现英文单词
+  const allow = /^(app\.sub|lang\.en|sys\.sugar)$/;
+  const weird = Object.keys(zh).filter((k) => !allow.test(k))
+    .filter((k) => {
+      const bare = zh[k].replace(/\{[^}]*\}/g, ""); // 去掉 {name} 这类占位符再判
+      if (!/[A-Za-z]{3,}/.test(bare)) { return false; }
+      return !/JSON|PNG|WebP|JPEG|IndexedDB|SugarCube|ImagePack|GameVersion|ImageLoaderHook|MapleLantern|px|MB|KB|ms|SSR|API|UI/.test(bare);
+    });
+  assert.deepStrictEqual(weird, [], "中文文案里出现疑似未翻译的英文词：" + weird.join(", "));
+});

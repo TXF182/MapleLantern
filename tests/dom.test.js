@@ -787,7 +787,7 @@ test("「开关」页：9 个原生模块独立开关 + 战斗继续按钮拖动
   w.MapleLantern.open();
   w.document.querySelector('[data-tab="switches"]').click();
   assert.equal(w.document.querySelector('[data-tab="switches"] .ml-tab-label').textContent, "开关");
-  assert.equal(w.document.querySelectorAll("#ml-panel .ml-field--opt").length, 10);
+  assert.equal(w.document.querySelectorAll("#ml-panel .ml-field--opt").length, 11);
   const floatSwitch = w.document.querySelector('[data-opt-key="optFloatNext"] .ml-switch');
   assert.ok(floatSwitch, "战斗继续按钮可拖动开关必须出现在开关页");
   assert.equal(floatSwitch.getAttribute("aria-checked"), "true", "悬浮继续按钮默认开启");
@@ -910,4 +910,243 @@ test("布景滤镜：强度滑杆写入存档并即时回显", () => {
   assert.equal(value.textContent, "40%", "拖动时读数要即时更新");
   range.dispatchEvent(new w.Event("change"));
   assert.equal(w.SugarCube.State.variables.decoFilterStrength, 40, "change 后必须落存档");
+});
+
+/* ---------------------------------------------------------------- 2.1.0 状态变化与可读性 */
+
+async function passageEnd(w) {
+  w.document.dispatchEvent(new w.Event("passageend"));
+  /* 过场景走 requestAnimationFrame 合并，等一帧再断言 */
+  await new Promise((r) => w.setTimeout(r, 60));
+}
+
+test("此刻页：本步变化条只列真正改变的项，方向用箭头而非只靠颜色", async () => {
+  const { w } = createEnv({ mutable: true, seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="now"]').click();
+
+  /* 首次渲染没有上一步，给“平稳”而不是空白 */
+  const first = w.document.querySelector("#ml-panel .ml-delta");
+  assert.ok(first, "缺本步变化条");
+  assert.equal(first.querySelectorAll(".ml-delta-chip").length, 0);
+  assert.match(first.textContent, /本步状态平稳/);
+
+  /* 压力 20 → 9000（0.2% → 90%），创伤同时上升到 60% */
+  w.SugarCube.State.variables.stress = 9000;
+  w.SugarCube.State.variables.trauma = 3000;
+  await passageEnd(w);
+
+  const strip = w.document.querySelector("#ml-panel .ml-delta");
+  const chips = strip.querySelectorAll(".ml-delta-chip");
+  assert.ok(chips.length >= 2, "应给出至少两条变化");
+  const stress = strip.querySelector('.ml-delta-chip[data-key="stress"]');
+  assert.ok(stress, "缺压力变化");
+  assert.match(stress.textContent, /压力/);
+  assert.match(stress.textContent, /↑/);
+  assert.match(stress.textContent, /\+90/);
+  /* 回落后方向必须换成下箭头，数字用减号 */
+  w.SugarCube.State.variables.trauma = 0;
+  await passageEnd(w);
+  const down = w.document.querySelector('#ml-panel .ml-delta-chip[data-key="trauma"]');
+  assert.match(down.textContent, /↓/, "下降必须用箭头表示，不能只靠颜色");
+  assert.match(down.textContent, /−60/);
+
+  /* 幅度大的排前面：90 > 60 */
+  assert.equal(chips[0].getAttribute("data-key"), "stress");
+});
+
+test("身心页：行内浮签与条、数字同列，超三项的对比只留最近一步", async () => {
+  const { w } = createEnv({ mutable: true, seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="now"]').click();
+  w.SugarCube.State.variables.stress = 9000;
+  await passageEnd(w);
+  w.document.querySelector('[data-tab="vitals"]').click();
+
+  const row = w.document.querySelector('#ml-panel .ml-vrow[data-key="stress"]');
+  assert.ok(row, "缺压力行");
+  const chip = row.querySelector(".ml-vdelta");
+  assert.ok(chip, "缺行内浮签");
+  assert.match(chip.textContent, /↑/);
+  assert.equal(row.children.length, 4, "键 / 条 / 数值 / 浮签四列，不额外占行");
+});
+
+test("阈值提醒：首次越线打 is-new 脉冲，同一状态再渲染不重复闪；并带非颜色符号", async () => {
+  const { w } = createEnv({ mutable: true, seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="vitals"]').click();
+  /* 先落在阈值下方，再越线，避免“一开始就超” */
+  w.SugarCube.State.variables.stress = 1000;
+  await passageEnd(w);
+  w.SugarCube.State.variables.stress = 9000;
+  await passageEnd(w);
+
+  let alert = w.document.querySelector('#ml-panel .ml-trend-alert[data-key="stress"]');
+  assert.ok(alert, "越线应有提醒");
+  assert.ok(alert.classList.contains("is-new"), "首次越线要脉冲一次");
+  assert.equal(alert.querySelector(".ml-trend-alert-mark").textContent, "!", "超限需有符号冗余");
+
+  /* 同状态重绘：不再脉冲，但提醒本身仍在 */
+  w.document.querySelector('[data-tab="now"]').click();
+  w.document.querySelector('[data-tab="vitals"]').click();
+  alert = w.document.querySelector('#ml-panel .ml-trend-alert[data-key="stress"]');
+  assert.ok(alert, "提醒应保留");
+  assert.equal(alert.classList.contains("is-new"), false, "同一状态不应反复脉冲");
+});
+
+test("趋势图：给了阈值就画虚线，并标出峰谷读数", async () => {
+  const { w } = createEnv({ mutable: true, seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="vitals"]').click();
+  /* 同一个 passage 内的刷新会被合并成一点，换场景才累积趋势 */
+  w.SugarCube.State.passage = "Hall";
+  w.SugarCube.State.variables.stress = 1000;
+  await passageEnd(w);
+  w.SugarCube.State.passage = "Garden";
+  w.SugarCube.State.variables.stress = 9000;
+  await passageEnd(w);
+  w.SugarCube.State.passage = "Street";
+  w.SugarCube.State.variables.stress = 3000;
+  await passageEnd(w);
+
+  const row = w.document.querySelector('#ml-panel .ml-trend-row[data-key="stress"]');
+  assert.ok(row.querySelector(".ml-spark-th"), "缺阈值虚线");
+  assert.ok(row.querySelector(".ml-spark-now"), "缺当前点");
+  assert.match(row.querySelector(".ml-trend-marks").textContent, /▲90/);
+  assert.match(row.querySelector(".ml-trend-marks").textContent, /▼/);
+});
+
+test("设置页：四个视觉预设，套用「流畅省电」落 calm 且不改动存档结构", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+
+  const presets = w.document.querySelectorAll('#ml-panel [data-ml-presets] [data-preset]');
+  assert.equal(presets.length, 4, "应有四个预设");
+  assert.equal(presets[0].textContent, "流畅省电");
+
+  presets[0].click();
+  const root = w.document.getElementById("ml-root");
+  assert.equal(root.getAttribute("data-motion-level"), "calm");
+  assert.equal(root.getAttribute("data-motion"), "off");
+  assert.equal(w.document.documentElement.getAttribute("data-ml-motion-level"), "calm");
+});
+
+test("设置页：动效三档、对比度两档、色弱开关各自落到根属性并持久化", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, motionLevel: "subtle" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const root = w.document.getElementById("ml-root");
+
+  const segs = w.document.querySelectorAll("#ml-panel .ml-seg [data-value]");
+  const motionVals = [].map.call(segs, (n) => n.getAttribute("data-value")).filter((v) => ["calm", "subtle", "full"].indexOf(v) >= 0);
+  assert.deepEqual(motionVals, ["calm", "subtle", "full"], "动效应为三档");
+
+  w.document.querySelector('#ml-panel .ml-seg [data-value="full"]').click();
+  assert.equal(root.getAttribute("data-motion-level"), "full");
+  assert.equal(root.getAttribute("data-motion"), "on");
+
+  w.document.querySelector('#ml-panel .ml-seg [data-value="high"]').click();
+  assert.equal(root.getAttribute("data-contrast"), "high");
+  assert.equal(w.document.documentElement.getAttribute("data-ml-contrast"), "high");
+
+  const cb = w.document.querySelector('#ml-panel .ml-switch[aria-label="色弱辅助"]');
+  assert.ok(cb, "缺色弱开关");
+  cb.click();
+  assert.equal(root.getAttribute("data-cb"), "1");
+  assert.equal(w.document.documentElement.getAttribute("data-ml-cb"), "1");
+});
+
+test("系统页：本地性能面板读出会话计数，可清零且重绘后仍在", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="system"]').click();
+  const perf = w.document.querySelector("#ml-panel [data-ml-perf]");
+  assert.ok(perf, "缺性能面板");
+  assert.match(perf.textContent, /本地性能/);
+  assert.ok(perf.querySelector(".ml-perf-dl"), "缺计数表");
+
+  const reset = perf.querySelector(".ml-btn");
+  assert.ok(reset, "缺清零按钮");
+  reset.click();
+  assert.ok(w.document.querySelector("#ml-panel [data-ml-perf]"), "清零后应重绘仍可见");
+});
+
+test("预设：原地套用不跳顶，焦点留在刚按的按钮上", async () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const body = w.document.querySelector("#ml-panel .ml-body");
+  body.scrollTop = 240;
+
+  const btn = w.document.querySelector('#ml-panel [data-preset="readable"]');
+  btn.focus();
+  btn.click();
+  await new Promise((r) => w.setTimeout(r, 40));
+
+  assert.equal(w.document.querySelector("#ml-panel .ml-body").scrollTop, 240, "套用预设不应把页面拉回顶部");
+  assert.equal(w.document.activeElement.getAttribute("data-preset"), "readable", "焦点应回到同一颗预设按钮");
+  assert.equal(w.document.getElementById("ml-root").getAttribute("data-contrast"), "high", "高可读预设要真的落到根属性");
+});
+
+test("系统减少动效：根属性按静默生效，设置页与系统页都写明原因", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true, motionLevel: "full" } });
+  /* jsdom 默认 matchMedia 恒 false，这里改成“系统要求减少动效” */
+  w.matchMedia = function () {
+    return { matches: true, media: "(prefers-reduced-motion: reduce)", addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} };
+  };
+  w.MapleLantern.updateSetting("contrast", "auto");
+
+  const root = w.document.getElementById("ml-root");
+  assert.equal(root.getAttribute("data-motion-level"), "calm", "系统减动效时实际档位必须是静默");
+  assert.equal(w.document.documentElement.getAttribute("data-ml-motion-level"), "calm");
+
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  assert.match(w.document.querySelector("#ml-panel").textContent, /系统已要求减少动效/);
+
+  w.document.querySelector('[data-tab="system"]').click();
+  assert.match(w.document.querySelector("#ml-panel").textContent, /静默（系统）/);
+});
+
+test("本步变化：意志力变化也要出现，不只是五项趋势状态", async () => {
+  const { w } = createEnv({ mutable: true, seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="now"]').click();
+  w.SugarCube.State.passage = "Hall";
+  w.SugarCube.State.variables.willpower = 800;
+  await passageEnd(w);
+
+  const chip = w.document.querySelector('#ml-panel .ml-delta-chip[data-key="willpower"]');
+  assert.ok(chip, "意志变化应有浮签");
+  assert.match(chip.textContent, /意志/);
+  assert.match(chip.textContent, /↑/);
+});
+
+test("本步变化：右侧“看趋势”一键跳到身心页", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="now"]').click();
+  const go = w.document.querySelector("#ml-panel .ml-delta-go");
+  assert.ok(go, "缺看趋势入口");
+  go.click();
+  assert.equal(w.document.querySelector('#ml-panel .ml-pane').getAttribute("aria-labelledby"), "ml-tab-vitals");
+  assert.equal(w.document.querySelector('[data-tab="vitals"]').getAttribute("aria-selected"), "true");
+});
+
+test("系统页：视口模式显示中文名，不把 sheet/float 原样丢给玩家", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="system"]').click();
+  const text = w.document.querySelector("#ml-panel .ml-pane").textContent;
+  assert.ok(!/·\s*(sheet|float)/.test(text), "中文界面不应出现 · sheet / · float：" + text.slice(0, 120));
+  assert.match(text, /全屏面板|浮层/, "视口行应给出中文模式名");
+});
+
+test("英文界面：视口模式回英文 Sheet / Float", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "en" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="system"]').click();
+  const text = w.document.querySelector("#ml-panel .ml-pane").textContent;
+  assert.match(text, /·\s*(Sheet|Float)/, "英文界面应显示 Sheet / Float");
 });

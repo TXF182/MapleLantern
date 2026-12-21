@@ -38,16 +38,16 @@ function satisfiesGameRange(version) {
 
 const tick = (w, ms = 120) => new Promise((r) => w.setTimeout(r, ms));
 
-test("0.5.14 适配版本：六源同步 2.0.8，图库 2.0.0，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
-  assert.equal(boot.version, "2.0.8");
-  assert.match(core, /var VERSION = "2\.0\.8"/);
-  assert.match(dossier, /var VERSION = "2\.0\.8"/);
-  assert.match(deco, /var VERSION = "2\.0\.8"/);
+test("0.5.14 适配版本：六源同步 2.1.0，图库 2.0.0，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
+  assert.equal(boot.version, "2.1.0");
+  assert.match(core, /var VERSION = "2\.1\.0"/);
+  assert.match(dossier, /var VERSION = "2\.1\.0"/);
+  assert.match(deco, /var VERSION = "2\.1\.0"/);
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-  assert.equal(pkg.version, "2.0.8");
+  assert.equal(pkg.version, "2.1.0");
   const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));
-  assert.equal(lock.version, "2.0.8");
-  assert.equal(lock.packages[""].version, "2.0.8");
+  assert.equal(lock.version, "2.1.0");
+  assert.equal(lock.packages[""].version, "2.1.0");
   assert.equal(packBoot.version, "2.0.0", "图库包：19 张越界前景收进内容矩形");
 
   const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");

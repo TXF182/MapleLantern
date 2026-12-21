@@ -1840,7 +1840,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
   width: 100% !important;
   min-height: calc(17px + 25px * var(--mlc-font-scale, 1)) !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: calc(2px + 2px * var(--mlc-font-scale, 1)) 0 !important;
   box-sizing: border-box;
   border: 0 !important;
   border-radius: 0 !important;
@@ -1857,7 +1857,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
 
 /* 选项加成提示：DoL 把属性/好感/露出癖提示写在选项链接后面，原先散落在卡外。
    JS 收进 .ml-option-effects 并挂到链接末尾，作为标题行内流的一部分；
-   保留原版语义类颜色，不做胶囊、不占第二行。 */
+   默认保留原版语义类颜色、不占第二行；胶囊样式由下方独立开关覆盖。 */
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effects {
   display: inline !important;
   margin: 0 0 0 .35em;
@@ -1881,6 +1881,47 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
 }
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-effect-text {
   color: inherit;
+}
+
+/* 可选加成胶囊：仅当「选项加成胶囊」开启时生效；仍跟随标题行内流，
+   空间不足才折行，不再强制独占第二行。语义色沿用 DoL 原类。 */
+html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-opt-option-pills="1"] #passages .passage .ml-option-effects {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  max-width: calc(100% - .45em);
+  margin: 0 0 0 .45em;
+  vertical-align: middle;
+  font-size: calc(12px * var(--mlc-font-scale, 1));
+  line-height: 1.35;
+}
+html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-opt-option-pills="1"] #passages .passage .ml-option-effect-item {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--mln-border);
+  border-color: color-mix(in srgb, var(--mln-text) 16%, transparent);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 4%);
+  background: color-mix(in srgb, var(--mln-text) 7%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+  color: var(--mln-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+@media (hover: hover) {
+  html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-opt-option-pills="1"] #passages .passage .ml-option-group:hover .ml-option-effect-item {
+    border-color: color-mix(in srgb, var(--mln-accent) 42%, var(--mln-border));
+    background: color-mix(in srgb, var(--mln-accent) 8%, transparent);
+  }
+}
+html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-opt-option-pills="1"] #passages .passage .ml-option-effect-item + .ml-option-effect-item::before {
+  content: none;
+  display: none;
 }
 /* 无图标的纯文本选项被收进组时保持单列（不占 28px 图标列）。 */
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group[data-ml-option-plain="1"] {
@@ -7618,6 +7659,36 @@ html[data-ml-native="on"] #customOverlay[data-mln-ce="1"] #customOverlayContent 
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain;
   touch-action: pan-y;
+}
+
+/* 高对比：只提描边与次级文字，不动布局、字号与配色语义 */
+html[data-ml-native="on"][data-ml-contrast="high"] {
+  --mln-border: color-mix(in srgb, var(--mln-text) 46%, transparent);
+  --mln-border-strong: color-mix(in srgb, var(--mln-text) 66%, transparent);
+  --mln-muted: color-mix(in srgb, var(--mln-text) 80%, var(--mln-bg));
+  --mln-faint: color-mix(in srgb, var(--mln-text) 66%, var(--mln-bg));
+}
+
+/* ---- 2.1.0 原生层：动效档位 / 对比度 / 色弱 ---- */
+html[data-ml-native="on"][data-ml-motion-level="calm"] #mobileStats *,
+html[data-ml-native="on"][data-ml-motion-level="calm"] #mobileStats *::before,
+html[data-ml-native="on"][data-ml-motion-level="calm"] #mobileStats *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-ml-native="on"][data-ml-opt-rail-pct="1"][data-ml-contrast="high"] #mobileStats .stat::before {
+  height: 7px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 58%), inset 0 1px 2px rgb(0 0 0 / 55%);
+}
+
+/* 色弱：保留填充，叠加 25% 刻度，等级可数出来 */
+html[data-ml-native="on"][data-ml-opt-rail-pct="1"][data-ml-cb="1"] #mobileStats .stat::before {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgb(0 0 0 / 55%) 5px 6px),
+    linear-gradient(90deg,
+      currentColor 0 var(--ml-rail-pct, 0%),
+      rgb(255 255 255 / 28%) var(--ml-rail-pct, 0%) 100%);
 }
 
 /* ============================================================================

@@ -1,6 +1,7 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-21 / 版本 **2.0.8**。
+> 生成：2026-12-21 / 版本 **2.1.0**。
+> 2.1.0 新增节点方向：设置单源（`OPTION_SWITCHES` → DEFAULTS / `setModuleAttrs`）、视觉预设（`PRESETS` / `presetPatch` → `renderActive(false)`）、状态反馈（`observeInsights` → `state.lastVitalsAll` → `diffVitals` → 变化条 / 阈值脉冲）、性能观测（`perfSnapshot` / `resetPerf`）、负载门禁（`tools/bench-budget.js` ↔ `tests/budget.test.js`）。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
 > 1. 想找「某功能怎么实现」→ 先 FUNCTION-MATRIX 拿 `FN-*` 与行号，回源码精读。
@@ -295,3 +296,4 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-206-QUICK | 2.0.6 工作区修复 | 日常默认关键词去英文占位并核对汉化版 10 词命中；旧默认整表迁移；`panelEditing()` 修复软键盘 resize 重渲染导致 textarea 失焦/键盘收起；`check-quick-rules.js`；556/556 PASS；未改版本/未打包 |
 | KG-VER-207-RELEASE | 2.0.7 / 图库 2.0.0 · 升版与双包 | 本体六源与包内版本升 2.0.7；图库独立升 2.0.0（内容仍为 19 张前景内容矩形收口版）；版本断言含正则转义形式同步；全量 556/556 PASS；本体包 21 条目 / 332,118 B / `4c280c9e…2e06`；图库包 244 条目 / 242 图 / 14,524,582 B / `8a5f469a…afc1`；已发布 Release v2.0.7（commit `7484b63`） |
 | KG-VER-208-RELEASE | 2.0.8 · 贴吧反馈修复与升版 | 选项卡完整收进加成 / 难度提示与扩展语义色、标题同行内流、关闭完整还原；选项文字垂直居中；passage 级单选组恢复整行单列且保留标签空格；侧栏恢复原版语义色；新增 native-208 7 条；全量 563/563 PASS（46 文件）；本体包 21 条目 / 333,570 B / `23da8393a89b…3f29`；已发布 Release v2.0.8（commit `169cda4`，图库保持 2.0.0） |
+| KG-VER-210-PACK | 2.1.0 · 预设/反馈/本地化收口与打包 | 四套视觉预设（保滚动保焦点）、动效三档与系统减动效一致、高对比/色弱、本步变化条（全量身心差分含意志）、阈值脉冲、趋势阈值/峰谷/当前点、系统页性能面板、`tools/bench-budget.js` 负载门禁、280px 边界、中文文案清掉 sheet/float/passage/none；全量 589/589 PASS（47 文件）；包 21 条目 / 343,823 B / `f6ed0d2d…`；**未发布** |
