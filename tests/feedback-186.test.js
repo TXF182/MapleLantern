@@ -15,12 +15,11 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 80));
-}
+const tick = makeTick(80);
 
 function settings(w, patch) {
   const next = Object.assign({ v: 1, lang: "zh", motion: false }, patch || {});

@@ -15,24 +15,13 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { makeRuleBodies, makeTick, shell } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
-}
-function ruleBodies(sel) {
-  const out = [];
-  const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp("(?:^|\\n)" + escaped + "\\s*(?:,[^{}]*)?\\{([^}]*)\\}", "g");
-  let m;
-  while ((m = re.exec(CSS))) { out.push(m[1]); }
-  return out;
-}
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
+const tick = makeTick(120);
+const ruleBodies = makeRuleBodies(CSS);
+
 function sortAction(text, inverse) {
   return '<div class="wardrobe-action"><a onclick="wikifier(\'wardrobeListReorder\', V.lastWardrobeSlot, \'' +
     text.toLowerCase() + '\'' + (inverse ? ", true" : "") + ');">' + text + "</a></div> |";
@@ -106,17 +95,9 @@ test("③ 关闭整层原生样式：排序容器拆掉，动作与链接回到�
   assert.equal(list.querySelectorAll("a[onclick*='wardrobeListReorder']").length, 10);
 });
 
-test("④ 样式契约：衣物行恢复 47% 两列、30px 图标；排序容器两列", () => {
-  const card = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"]');
-  assert.ok(card.length >= 1, "缺少衣物行规则");
-  assert.match(card[0], /display:\s*inline-flex/, "必须是 inline-flex，块级 flex 会一行一件");
-  assert.match(card[0], /width:\s*47%/, "宽屏恢复原版 47% 宽，两件一排");
-  assert.match(card[0], /padding:\s*2px 4px/, "内边距回到原版量级");
-  assert.match(card[0], /border-radius:\s*8px/, "行卡圆角收小");
-
+test("④ 样式契约：图标格 30px 高；排序容器两列；手机宽度回 100%（衣物行 47% 两列由 wardrobe-card 锁）", () => {
   const iconCell = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-icon');
-  assert.ok(iconCell.length >= 1);
-  assert.match(iconCell[0], /width:\s*30px/, "图标格回到原版 30px");
+  assert.ok(iconCell.length >= 1, "缺少衣物图标定位格规则");
   assert.match(iconCell[0], /height:\s*30px/);
 
   const sort = ruleBodies('html[data-ml-native="on"] #passages .passage .ml-ward-sort');

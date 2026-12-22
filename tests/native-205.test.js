@@ -6,11 +6,12 @@ const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
 const C = require("../src/core.js");
+const { makeTick } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8").replace(/\s+/g, " ");
 const STYLE = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8").replace(/\s+/g, " ");
 
-function tick(w, ms) { return new Promise((r) => w.setTimeout(r, ms || 30)); }
+const tick = makeTick(30);
 
 test("2.0.5 开关页：悬浮继续开关置顶，关闭时尺寸区收起，开启后宽高滑杆 100% 起只往上调", async () => {
   const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, optFloatNext: false } });

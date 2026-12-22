@@ -209,23 +209,18 @@ DoL 手机端的“页面缩放”与预览工具不是同一个值。实测：
 ## 5. 验证命令（当前链路）
 
 ```powershell
-pwsh -File tools\verify.ps1                                  # 全链 4 步：334 测试 + 宿主探针 + 防漂移 + 指纹
-python tests\custom_host.py                                  # 真实 DOM 宿主 58 断言（含像素取色）
-python tests\custom_viewports.py                             # 六档视口 49 断言（实测「应用背景」可点）
-python tests\custom_formats.py                               # 图片格式矩阵（自建 tests\fmt 素材）
-python tests\_diag_csp.py                                    # CSP A/B：blob 被拦 / data 出图
-python tests\_diag_realinject.py                             # 真实 64MB 页面注入 + 像素判据
-pwsh -File pack.ps1                                          # 确定性 zip（14 条目）
-$env:ML_ZIP="dist\MapleLantern-1.4.8.mod.zip"; node tools\game-smoke.js
-node tools\compat-smoke.js
-$env:COMPAT_HOSTS="1"; node tools\compat-smoke.js
-node tools\bench-native.js
-python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\MapleLantern-1.4.8.mod.zip
+pwsh -File tools\verify.ps1                    # 全链 4 步：版本门禁 + 全量单测 + 宿主探针 + 防漂移 + 指纹
+node tools\run-tests.js                        # 51 文件 / 609 用例（Windows / Linux 一致）
+node tools\version-check.js                    # 版本六源 + 图库依赖/GameVersion 区间 + 文档口径
+node tools\check-theme-tokens.js               # 硬编码色基线门禁
+node tools\bench-budget.js --check             # 启动负载 gzip 预算
+node tools\bench-runtime.js --check --runs 7   # 启动分段 / opt200 p95 / step.p50 门禁
+python tools\pack.py                           # 确定性 zip（POSIX 排序 + create_system=3，跨平台同哈希）
 ```
 
-`boot.json` 必须是 **UTF-8 无 BOM**；**版本双源**为 `src\dossier-core.js` 的 `VERSION` 与 `src\boot.json` 的 `version`（1.4.x 起；1.3.x 及以前是 `src\core.js`），两处必须一致，且已由 `tests\contract.test.js` 强制断言——漏改一处会表现为「包是新的、行为是旧的」。
+`boot.json` 必须是 **UTF-8 无 BOM**。版本六源 = `src/boot.json`（事实源）、`core.js`、`dossier-core.js`、`deco-core.js`、`package.json`、`package-lock.json`，全部由 `tools/version-check.js` 统一校验并与文档口径比对；测试文件不再硬编码版本号（`core.test.js` / `custom.test.js` / `native-206.test.js` / `contract.test.js` 与 `boot.json` 动态比对）。图库包独立版本，依赖下限必须 ≤ 本体版本。
 
-`tests\_edge_profile_*` / `tests\shots` / `tests\fmt` / `tests\fixtures` 全部是**可再生产物**（脚本自建），不入库、可随时删除；删掉后重跑对应脚本会重新生成。
+早期一次性取证脚本（`custom_host.py`、`_diag_*.py` 等 20 个）已于 2026-12-22 清理删除（见 §37 与 `tests/README.md` §2），取证结论留在本文件正文；唯一保留的宿主夹具是 `tests/custom-host.html`（`tools/host-probe.ps1` 使用）。
 
 ### 1.5.13 发布轮（2026-11-26）
 
@@ -423,14 +418,14 @@ python C:\Users\27352\Doubao\skills\dol-ui-design\scripts\check_ui_mod.py dist\M
 - 因此**图库的一切载体必须是 `data:`**；`Assets.urlFor()` 已降级为「同步取已编码结果」，不再产 blob。
 - 自建宿主 `tests/custom-host.html` 没有这条 CSP，所以在那里 blob 一直是能用的——**宿主不复刻 CSP，就永远测不出这类拦截**（LRN-20261117-011）。
 
-### 7.3 判据（改这块必须过的四道）
+### 7.3 判据（改这块必须过的四道；2026-12-22 按现行入口更新）
 
 | 层 | 命令 | 通过标准 |
 |---|---|---|
-| 纯逻辑/契约 | `node --test tests\*.test.js` | 205/205，含版本双源一致性 |
-| 真实 DOM 宿主 | `python tests\custom_host.py` | 58/0，含「载体必须是 data: URL」与像素取色（B−R ≥ 25） |
-| 六档视口 | `python tests\custom_viewports.py` | 49/0，含「应用背景」44px 可点、面板外透出背景 |
-| 真机 | `python tests\_diag_realinject.py` / `_diag_csp.py` | 页面与舞台取色命中判据图（左红右绿） |
+| 纯逻辑/契约 | `node tools/run-tests.js` | 609/609 PASS（51 文件），含版本六源一致性（`node tools/version-check.js`） |
+| 真实 DOM 宿主 / 装配 | `pwsh tools\host-probe.ps1`（`tests/custom-host.html`） | PASS；`tests/custom-host.html` 不复刻真机 CSP，不用于载体判据 |
+| 载体与像素 | 已并入 `docs/KNOWLEDGE.md` §7.2 / §7.4 的历史取证结论 | 图库一切载体必须是 `data:`；旧 `custom_host.py` / `custom_viewports.py` / `_diag_*.py` 探针已于 2026-12-22 删除（§37） |
+| 真机取色 | 历史 `_diag_realinject.py` / `_diag_csp.py` 证据留档（左红右绿判据图） | 脚本已删，结论作为回归基线保留 |
 
 ### 7.4 已踩过的坑（按修复顺序）
 
@@ -1360,3 +1355,21 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 契约测试落在 `tests/contract.test.js`：断言 `::after` 外扩存在、`position:relative` 存在、且 preset 的 coarse 规则索引必须大于基础规则索引（这条能防住同类覆盖回归）。
 
 复核数字：全量 **610/610 PASS**、version-check 2.1.0 PASS、token 346/346 PASS、体积 307,134 B PASS、runtime boot.total 15.1ms / step.p50 0.5ms / opt200.p95 35ms 全 PASS。
+
+## §37 测试审计与清理（2026-12-22）
+
+**口径**：静态扫描 `tests/*.test.js`（标题、断言行、正则、helper）+ `node tools/run-tests.js` 全量实跑（vm/Linux，HEAD `13dfc76`，清理前 610/610 PASS、410s 内无失败，0 标题重复、0 恒真断言）。
+
+**真重复三组**：
+- 版本六源断言三处重复：`ui-compat-0513.test.js`、`ui-compat-0514.test.js`、`contract.test.js` 各自断言 `boot.version`/`dossierCore`/`decoCore`/`GameVersion`，0513/0514 还各复制一份 `satisfiesGameRange`；`tools/version-check.js` 也查同一批——升一次版本要改 4 处测试。
+- `feedback-183.test.js` ④ 与 `wardrobe-card.test.js` 重复 5 条 CSS 断言（`inline-flex`、`width:47%`、`padding:2px 4px`、`border-radius:8px`、图标 30px）。
+- `contract.test.js`“三套主题动效”与 `perf-layer.test.js` 重复断言侧栏 `background-image` / `background-size` / `@keyframes mln-bar-drift`。
+
+**已清理**：
+1. 版本断言收口：删 0513 版本用例（原 5 个测试→4）；0514 仅留图库提示文案 1 条；`contract.test.js` 不再硬编码版本号（格式 + `dossierCore`/`decoCore` 与 `boot.version` 相等）；`core.test.js` / `custom.test.js` / `native-206.test.js` 改为与 `boot.json` 动态比对。`tools/version-check.js` 补齐 `package.json`、`package-lock.json` 与图库 `GameVersion` 区间校验，成为六源唯一门禁。
+2. 删 `feedback-183.test.js` 5 条重复 CSS 断言（保留图标格 30px 高、排序容器两列、600px 回 100%）；删 `contract.test.js` 中与 `perf-layer.test.js` 重复的 3 行侧栏光带断言。
+3. 公共 helper 抽到 `tests/helpers.js`（`ICON`、`makeTick`、`shell`、`makeRuleBodies`），26 个测试文件收敛（+57/−135 行，默认延时 30/40/60/80/120ms 原样保留）。
+4. 删除 20 个不再可运行的旧取证探针/夹具（`_diag_*.py`、`_probe_bg_src.py`、`perf-pause-probe.py`、`sexdiagram_probe.py`、`ce_settings_probe.py`、`custom_host/viewports/formats.py`、`ce_overlay_mobile_probe.mjs`、`cheat_panel_probe.mjs` 及 3 个配套 `*-host.html`）；只留 `tests/custom-host.html` 供 `tools/host-probe.ps1`。`tests/README.md` 重写，`docs/FUNCTION-MATRIX.md`、`docs/KNOWLEDGE-GRAPH.md`（KG-VLD-TESTS、KG-VER-2122-TESTCLEAN）、本文件 §5/§7.3 的计数与命令口径同步。
+5. 回归测试套件（`feedback-*` 53 条、`native*` + `ui-compat` + `regression-p0-p3` 157 条）每条对应历史 bug，未删。
+
+**复核数字**：`node tools/run-tests.js` → **609/609 PASS**（51 文件，410.0s，fail 0 / cancelled 0 / skipped 0）；`version-check` 2.1.0 PASS（六源 + 图库依赖 + 文档）；token 346/346 PASS；budget 307,134 B PASS。未改版本号、未打包、未发布。

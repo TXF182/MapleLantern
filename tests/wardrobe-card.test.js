@@ -10,19 +10,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const { makeRuleBodies } = require("./helpers.js");
 
 const SRC = path.join(__dirname, "..", "src");
 const CSS = fs.readFileSync(path.join(SRC, "maplelantern-native.css"), "utf8");
 
-function ruleBodies(sel) {
-  const out = [];
-  const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  /* 允许选择器出现在逗号分隔的选择器组里：只要求这段选择器后面跟 { 或 ,…{ */
-  const re = new RegExp("(?:^|\\n)" + escaped + "\\s*(?:,[^{}]*)?\\{([^}]*)\\}", "g");
-  let m;
-  while ((m = re.exec(CSS))) { out.push(m[1]); }
-  return out;
-}
+const ruleBodies = makeRuleBodies(CSS);
 
 test("衣柜衣物行：47% 两列 + 图标回到普通流 + 正文包裹层", () => {
   const card = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"]');

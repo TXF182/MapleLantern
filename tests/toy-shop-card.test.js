@@ -9,17 +9,9 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { ICON, makeTick, shell } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
-}
-
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
-
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
+const tick = makeTick(120);
 
 const TOY_ROW =
   "<div id='toyContainer'><div id='toy-menu-container'>" +

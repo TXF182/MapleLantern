@@ -13,11 +13,12 @@ const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
 const C = require("../src/core.js");
+const { makeTick } = require("./helpers.js");
 
 const CSS_RAW = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
 const CSS = CSS_RAW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\s+/g, " ");
 
-function tick(w, ms) { return new Promise((r) => w.setTimeout(r, ms || 30)); }
+const tick = makeTick(30);
 function cssRules() {
   const out = [];
   const re = /([^{}]+)\{([^{}]*)\}/g;
@@ -271,7 +272,6 @@ test("非 passage 的 mixed 单选容器：不铺 grid，仍逐 label 写半宽 
     "mixed 容器维持旧行为：逐 label 写 cell 让 50% 宽度自然换行");
 });
 
-
 test("左轨百分比按条目语义认键：低值条目被省略后，创伤 0 仍显示 0%", async () => {
   const { w } = createEnv({ vars: { tiredness: 1200, stress: 100, stressmax: 10000, trauma: 0, traumamax: 5000, control: 50, controlmax: 1000, allure: 800 } });
   await tick(w);
@@ -336,7 +336,6 @@ test("左轨语义认键：原版缩写、天真分支与醉酒/药物/致幻都
     ["drunk", "50"], ["drugged", "20"], ["hallucinogen", "10"]
   ]);
 });
-
 
 test("开关页由声明表驱动，顺序与根属性映射不再手写第二份", async () => {
   const { w } = createEnv();

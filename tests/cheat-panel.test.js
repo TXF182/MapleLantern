@@ -4,17 +4,15 @@
    为什么要有这组单测：
    面板挂在 #passages > .passage 内部，历史上灯台的正文规则整片套上去，
    把每个选项撑成整行大按钮、竖线分隔符留在按钮之间。
-   这里只断言 DOM 标记层（jsdom 无布局），几何留给 tests/cheat_panel_probe.mjs
-   用真机 CSS 级联 + Edge 量。
+   这里只断言 DOM 标记层（jsdom 无布局）；真实几何由历史真机探针取证后已归档删除（见 tests/README.md §2）。
 */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
-}
+const tick = makeTick(120);
 
 /* refresh 是异步 schedule；固定 200ms 在满载并行跑测试时可能截到中间态。
    等到 apply 次数与内容 HTML 连续三拍都不变，再取快照。 */

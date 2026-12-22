@@ -12,23 +12,13 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { ICON, makeRuleBodies, makeTick, shell } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
-function tick(w, ms) { return new Promise((resolve) => w.setTimeout(resolve, ms || 120)); }
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
-function ruleBodies(sel) {
-  const out = [];
-  const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp("(?:^|\\n)" + escaped + "\\s*(?:,[^{}]*)?\\{([^}]*)\\}", "g");
-  let m;
-  while ((m = re.exec(CSS))) { out.push(m[1]); }
-  return out;
-}
+const tick = makeTick(120);
+
+const ruleBodies = makeRuleBodies(CSS);
 
 test("① 衣柜正文列必须允许换行，长属性不能把衣物名挤成一字宽", () => {
   const body = ruleBodies('html[data-ml-native="on"] #passages .passage .wardrobeItem[data-ml-ward-item="1"] > .ml-ward-body');

@@ -34,7 +34,8 @@ const FOREIGN_GUARD = ":not\\(\\[data-mln-ce-content=\"1\"\\]\\):not\\(:has\\(>(
 
 test("boot.json：身份、版本、四个必填列表与文件存在性", () => {
   assert.equal(boot.name, "MapleLantern");
-  assert.equal(boot.version, "2.1.0");
+  /* 测试不再硬编码版本号：六源一致由 tools/version-check.js 守门，这里锁格式与跨源相等 */
+  assert.match(boot.version, /^\d+\.\d+\.\d+$/);
   /* 版本双源必须一致：boot.json 与 dossier-core.js 的 VERSION 任一漏改，
      玩家侧看到的就是「包是新的、行为是旧的」 */
   assert.equal(dossierCore.match(/var VERSION = "([^"]+)"/)[1], boot.version);
@@ -218,9 +219,8 @@ test("三套主题动效：环境光、侧栏光带、页签淡入、环形呼�
   assert.match(fx, /@keyframes ml-pane-in\s*\{/);
   assert.match(css, /#ml-root \.ml-pane\s*\{[^}]*animation:\s*ml-pane-in/s);
   assert.match(fx, /@keyframes ml-ring-breathe\s*\{/);
-  assert.match(fx, /@keyframes mln-bar-drift\s*\{/);
-  assert.match(nativeCss, /background-image:\s*var\(--mln-bar-ambient\),\s*var\(--mln-bar-texture\) !important/);
-  assert.match(nativeCss, /background-size:\s*230% 100%,\s*230% 100%,\s*100% 100%,\s*100% 100%,\s*100% 100% !important/);
+  /* 侧栏光带的 background-image / background-size、mln-bar-drift 关键帧由 tests/perf-layer.test.js 逐主题锁，
+     这里不再重复断言，只留三套主题变量落点与关断开关。 */
   /* 1.7.8：mln-bar-drift 改的是 background-position，但 #ui-bar#ui-bar 的 background
      简写带 !important 把它锁成 0% 0%，动画从未生效（实测 4s 内计算值恒定）。
      声明已从主题规则删除，这里反向锁住，防止死代码回来。 */

@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const path = require("node:path");
 const Core = require(path.join(__dirname, "..", "src", "dossier-core.js"));
+const BOOT = require("../src/boot.json");
 
 const CUSTOM_DEFAULT = {
   bgOn: false,
@@ -101,7 +102,7 @@ test("读写设置：坏 JSON 回落默认；写入失败返回 false", () => {
 
 test("设置键名与本包版本固定", () => {
   assert.strictEqual(Core.SETTINGS_KEY, "MapleLanternDossier.settings.v1");
-  assert.strictEqual(Core.VERSION, "2.1.0");
+  assert.strictEqual(Core.VERSION, BOOT.version);
 });
 
 /* ---------------------------------------------------------------------------

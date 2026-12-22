@@ -7,8 +7,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { ICON, makeTick } = require("./helpers.js");
 
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 const PASSAGE = '<div class="passage-body">走廊<br><br>' +
   '<img class="icon" src="' + ICON + '"><br>' +
   '<a class="link-internal macro-link" data-passage="Hall">大厅</a></div>';
@@ -41,9 +41,7 @@ function clickBar(w, x, y) {
   btn.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
 }
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 80));
-}
+const tick = makeTick(80);
 
 test("侧栏压住 Close：点在关闭键矩形内时按矩形兜底收层", async () => {
   const { w } = createEnv({ html: shell(), seed: { v: 1, lang: "zh", motion: false } });

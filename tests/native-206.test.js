@@ -16,8 +16,10 @@ const { createEnv } = require("./env.js");
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8").replace(/\s+/g, " ");
 const STYLE = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8").replace(/\s+/g, " ");
 const C = require("../src/core.js");
+const BOOT = require("../src/boot.json");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) { return new Promise((r) => w.setTimeout(r, ms || 30)); }
+const tick = makeTick(30);
 function shell(html) {
   return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
     "<div id='ui-bar'><a class='link-internal' data-passage='Sidebar'>离开</a></div>";
@@ -30,7 +32,7 @@ async function boot(w) {
 const ON = { v: 1, lang: "zh", motion: false, optFloatNext: true, optQuickNext: true };
 
 test("2.0.6 核心设置：两类悬浮按钮默认开启，关键词与黑名单逐项清洗", () => {
-  assert.equal(C.VERSION, "2.1.0");
+  assert.equal(C.VERSION, BOOT.version);
   assert.equal(C.DEFAULTS.optFloatNext, true);
   assert.equal(C.DEFAULTS.optQuickNext, true);
   assert.ok(Array.isArray(C.DEFAULTS.quickNextRules));

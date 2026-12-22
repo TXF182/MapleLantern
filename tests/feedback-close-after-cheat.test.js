@@ -6,8 +6,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
-const tick = (w, ms) => new Promise((r) => w.setTimeout(r, ms || 40));
+const tick = makeTick(40);
 
 test("作弊退出后层必须真隐藏，重开属性面板能看见并仍能关闭", async () => {
   const { w } = createEnv();

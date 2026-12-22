@@ -7,7 +7,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
-const tick = (w, ms) => new Promise((r) => w.setTimeout(r, ms || 40));
+const { makeTick } = require("./helpers.js");
+const tick = makeTick(40);
 
 test("手机 Close 按钮能关掉属性面板（作弊退出后同样成立）", async () => {
   const { w } = createEnv(); const doc = w.document;

@@ -11,16 +11,12 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv, JSDOM_PATH } = require("./env.js");
+const { ICON, makeTick, shell } = require("./helpers.js");
 const { JSDOM } = require(JSDOM_PATH);
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
-function tick(w, ms) { return new Promise((resolve) => w.setTimeout(resolve, ms || 120)); }
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
+const tick = makeTick(120);
 
 /* 把 CSS 拆成「选择器组 → 声明块」，再挑出正文选项卡那条通用规则。
    没有花括号嵌套的行内声明里不会出现 "{"，所以按 "}" 切块足够稳。 */

@@ -10,17 +10,14 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { ICON, makeTick, shell } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8").replace(/\s+/g, " ");
 const STYLE = fs.readFileSync(path.join(__dirname, "..", "src", "style.css"), "utf8").replace(/\s+/g, " ");
 const DECO = fs.readFileSync(path.join(__dirname, "..", "src", "deco.css"), "utf8").replace(/\s+/g, " ");
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
-function tick(w, ms) { return new Promise((r) => w.setTimeout(r, ms || 30)); }
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
+const tick = makeTick(30);
+
 function combatHtml(extra) {
   return shell(
     "<div id='listContainer'>" +

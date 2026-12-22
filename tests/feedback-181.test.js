@@ -11,15 +11,12 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { ICON, makeTick, shell } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
 const RENDER = fs.readFileSync(path.join(__dirname, "..", "src", "render.js"), "utf8");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 60));
-}
-
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+const tick = makeTick(60);
 
 /* 真实结构：正文 <br><br>，每个选项是 <img class="icon"><br><a class="macro-link">。 */
 const OPTIONS = '<div class="passage-body">走廊尽头<br><br>' +
@@ -27,11 +24,6 @@ const OPTIONS = '<div class="passage-body">走廊尽头<br><br>' +
     return '<img class="icon" src="' + ICON + '"><br>' +
       '<a class="link-internal macro-link" data-passage="' + it[0] + '">' + it[1] + " (0:01)</a>";
   }).join("") + "</div>";
-
-function shell(passageHtml) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + passageHtml + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
 
 function mountOverlay(w, tabsHtml) {
   const passage = w.document.querySelector("#passages .passage");

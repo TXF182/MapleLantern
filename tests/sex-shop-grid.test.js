@@ -7,17 +7,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { ICON, makeTick, shell } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
-}
-
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
-
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
+const tick = makeTick(120);
 
 test("性玩具网格空容器不能被正文卡片收尾当空行删掉", async () => {
   const { w } = createEnv({

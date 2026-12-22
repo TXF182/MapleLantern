@@ -8,8 +8,9 @@ const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
 
 const C = require("../src/core.js");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) { return new Promise((r) => w.setTimeout(r, ms || 30)); }
+const tick = makeTick(30);
 
 const LEGACY_RULES = [
   "离开", "继续", "返回", "出去", "大厅", "拒绝", "关上衣柜", "专注课程", "去上", "加入",

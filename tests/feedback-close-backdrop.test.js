@@ -16,10 +16,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 80));
-}
+const tick = makeTick(80);
 
 /* 复刻 0.5.13.8 原生 closeOverlay 的关键序列（只保留会抛的那一步 + 收层）：
    wikifier/updateOptions 与本缺陷无关，这里不引 jsdom 拿不到的依赖。 */

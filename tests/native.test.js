@@ -3,10 +3,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 30));
-}
+const tick = makeTick(30);
 
 function openOptions(w) {
   const container = w.document.getElementById("customOverlayContainer");
@@ -1724,7 +1723,6 @@ test("性能：商店内一次点击只安排一拍补扫", async () => {
   const after = w.MapleLanternNative.stats().applies;
   assert.ok(after - before <= 1, "商店内单击只应安排一拍 apply，实际 " + (after - before));
 });
-
 
 test("衣柜衣物行：图标收进行卡，动作按钮仍是无图标的动作行", async () => {
   const { w } = createEnv();

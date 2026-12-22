@@ -8,59 +8,19 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "src");
-const PACK = path.join(ROOT, "imagepack");
-const boot = JSON.parse(fs.readFileSync(path.join(SRC, "boot.json"), "utf8"));
-const packBoot = JSON.parse(fs.readFileSync(path.join(PACK, "boot.json"), "utf8"));
-const core = fs.readFileSync(path.join(SRC, "core.js"), "utf8");
-const dossier = fs.readFileSync(path.join(SRC, "dossier-core.js"), "utf8");
-const deco = fs.readFileSync(path.join(SRC, "deco-core.js"), "utf8");
 const decoPanel = fs.readFileSync(path.join(SRC, "deco-panel.js"), "utf8");
 const nativeCss = fs.readFileSync(path.join(SRC, "maplelantern-native.css"), "utf8");
 const nativeJs = fs.readFileSync(path.join(SRC, "maplelantern-native.js"), "utf8");
 
-const GAME_RANGE = ">=0.5.12.13 && <0.5.15.0";
+const tick = makeTick(120);
 
-function satisfiesGameRange(version) {
-  const nums = version.split(".").map(Number);
-  const lo = [0, 5, 12, 13];
-  const hi = [0, 5, 15, 0];
-  const cmp = (a, b) => {
-    for (let i = 0; i < Math.max(a.length, b.length); i++) {
-      if ((a[i] || 0) !== (b[i] || 0)) { return (a[i] || 0) - (b[i] || 0); }
-    }
-    return 0;
-  };
-  return cmp(nums, lo) >= 0 && cmp(nums, hi) < 0;
-}
-
-const tick = (w, ms = 120) => new Promise((r) => w.setTimeout(r, ms));
-
-test("0.5.14 适配版本：六源同步 2.1.0，图库 2.0.0，GameVersion 覆盖 0.5.12.13–0.5.14.x", () => {
-  assert.equal(boot.version, "2.1.0");
-  assert.match(core, /var VERSION = "2\.1\.0"/);
-  assert.match(dossier, /var VERSION = "2\.1\.0"/);
-  assert.match(deco, /var VERSION = "2\.1\.0"/);
-  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-  assert.equal(pkg.version, "2.1.0");
-  const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));
-  assert.equal(lock.version, "2.1.0");
-  assert.equal(lock.packages[""].version, "2.1.0");
-  assert.equal(packBoot.version, "2.0.0", "图库包：19 张越界前景收进内容矩形");
-
-  const gv = boot.dependenceInfo.find((d) => d.modName === "GameVersion");
-  assert.equal(gv.version, GAME_RANGE);
-  const packGv = packBoot.dependenceInfo.find((d) => d.modName === "GameVersion");
-  assert.equal(packGv.version, GAME_RANGE);
-
-  assert.ok(satisfiesGameRange("0.5.12.13"));
-  assert.ok(satisfiesGameRange("0.5.13.8"));
-  assert.ok(satisfiesGameRange("0.5.14.0"));
-  assert.ok(satisfiesGameRange("0.5.14.4"));
-  assert.equal(satisfiesGameRange("0.5.15.0"), false);
-
+/* 六源版本与 GameVersion 区间已收口到 tools/version-check.js 与 tests/contract.test.js，
+   这里只保留 0.5.14 自己的图库依赖提示文案契约。 */
+test("0.5.14 图库提示：GameVersion 写 0.5.14.x，不停留 0.5.13.x", () => {
   assert.match(decoPanel, /GameVersion 0\.5\.14\.x|GameVersion 0\.5\.12\.13–0\.5\.14\.x/, "图库提示需更新到 0.5.14.x");
   assert.doesNotMatch(decoPanel, /GameVersion 0\.5\.13\.x/, "图库提示不得停留在 0.5.13.x");
 });

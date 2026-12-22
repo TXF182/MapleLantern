@@ -7,12 +7,11 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "src", "maplelantern-native.css"), "utf8");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 30));
-}
+const tick = makeTick(30);
 
 const HEAD = "<div id='ui-bar'><a>状态</a></div><div id='story'><div id='passages'><div class='passage'>__PASSAGE__</div></div></div>" +
   "<div id='stats'><div class='content'><div class='first-row'><div class='centered-elements'>" +

@@ -368,16 +368,16 @@
 | 最近使用 | `decoRecent` | 去重置顶，上限 8 |
 | 滤镜 | `decoColorOverlay` / `decoFilterLayers` / `decoAutoBgFilterEnabled` | 夜间/雨天只作用于声明层；关闭清空 |
 
-## 4. 测试矩阵
+## 4. 测试矩阵（核心文件节选）
 
-**19 个 `*.test.js` / 374 断言**（`pwsh tools\verify.ps1` 2026-12-01 实测：374/374 PASS，fail 0 / cancelled 0 / skipped 0）。另有 `tests\ce_overlay_mobile_probe.mjs` 做 CE 1.20.5 手机端真实 CSS 级联几何探针，360 / 390 / 516 三档 3/3 PASS；CE 关闭按钮另用真实 DoL 0.5.13.7 + CE 标题 DOM 探针验证 `pointerdown`、长按与异常回退。
+**51 个 `*.test.js` / 609 用例**（`node tools/run-tests.js` 2026-12-22 vm/Linux 实测：609/609 PASS，410.0s，fail 0 / cancelled 0 / skipped 0）。版本六源与图库依赖/GameVersion 区间由 `tools/version-check.js` 守门；历史真机取证探针（`ce_overlay_mobile_probe.mjs` 等 20 个）已于 2026-12-22 清理（见 `tests/README.md` §2），相关结论保留在 `docs/KNOWLEDGE.md`。
 
 | 测试文件 | 覆盖 |
 |---|---|
-| core.test.js | core 纯逻辑全量（版本断言、九主题调色板与浅底对比度、文字色逐色 ≥4.5:1） |
+| core.test.js | core 纯逻辑全量（版本与 `boot.json` 动态比对、九主题调色板与浅底对比度、文字色逐色 ≥4.5:1） |
 | system-compat.test.js | 系统页第三方兼容区渲染；`appendChild(text(...))` 回归（1.7.1） |
 | ui-compat-0513.test.js | 0.5.13 原生单选行/CE 传送页标记；旧 `data-ml-radio-row` 选择器契约 |
-| ui-compat-0514.test.js | 0.5.14 适配：六源 2.0.1/门禁；商店分类祖先脏树配对；筛选 radio 不误标；筛选下拉/搜索/分页主题；衣柜页签/固定行/衣物套/行菜单；`#wardrobeMessage` 空白标记 |
+| ui-compat-0514.test.js | 0.5.14 适配：图库依赖提示文案；商店分类祖先脏树配对；筛选 radio 不误标；筛选下拉/搜索/分页主题；衣柜页签/固定行/衣物套/行菜单；`#wardrobeMessage` 空白标记 |
 | dom.test.js | render 面板层 DOM 装配（文字色落值/换主题回退） |
 | native.test.js / native-round2.test.js | 原生层打标（round2 含 `<a>` 入口、CE 结构签名回归） |
 | contract.test.js | CSS/JS 契约不变量（按压选择器分列、主题落值、边饰八套/开关/小屏、文字色只挂正文层） |
@@ -392,6 +392,8 @@
 | ui-kit.test.js | UI kit 原语/状态矩阵/四高频面语义/布景与原生衣柜/segmented disabled 与键盘 |
 | dolsmartphone-compat.test.js | DolSmartPhone 手机壳隔离矩阵（`#phone-wrapper` 整机子树） |
 | modhub-companion.test.js | ModHub 伴生入口与兼容 |
+
+> 上表为 2.0.x 核心文件节选；2.1.0 起新增的 `solid` / `theme-phase` / `runtime` / `perf-layer` / `theme-token` / `budget` / `native-205` / `native-208` / `feedback-186/187` / `overlay-*` / `toy-shop-card` / `sex-shop-grid` / `native-quick-edit` 等文件详见 `tests/` 目录与 `tests/README.md`。版本号断言已统一收敛到 `tools/version-check.js` + `contract.test.js`（测试不再硬编码版本号）；公共 helper 在 `tests/helpers.js`。
 
 ## 5. 坑位速查（详文在 KNOWLEDGE.md）
 

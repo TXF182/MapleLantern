@@ -5,10 +5,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 80));
-}
+const tick = makeTick(80);
 
 test("单选组双列：同名 radio 在共同容器内铺 grid，写 cell/col 标记", async () => {
   const { w } = createEnv();

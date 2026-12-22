@@ -12,17 +12,14 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { ICON, makeTick, shell } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
-}
+const tick = makeTick(120);
 
 function settings(w, patch) {
   const next = Object.assign({ v: 1, lang: "zh", motion: false }, patch || {});
   w.localStorage.setItem("MapleLantern.settings.v1", JSON.stringify(next));
 }
-
-const ICON = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
 /* P0：初始把原生弹层宿主放在 passage 内，模拟 DoL 的默认 DOM。 */
 function overlayShell() {
@@ -40,11 +37,6 @@ const OPTIONS = '<div class="passage-body">走廊尽头<br><br>' +
     return '<img class="icon" src="' + ICON + '"><br>' +
       '<a class="link-internal macro-link" data-passage="' + it[0] + '">' + it[1] + " (0:01)</a>";
   }).join("") + "</div>";
-
-function shell(html) {
-  return "<div id='story'><div id='passages'><div class='passage'>" + html + "</div></div></div>" +
-    "<div id='overlayButtons'><button>OPTIONS</button></div>";
-}
 
 test("P0 关闭原生弹层美化后，宿主仍留在 body，不再被 passage 层叠上下文压到侧栏之下", async () => {
   const { w } = createEnv({

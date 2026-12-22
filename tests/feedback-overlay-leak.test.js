@@ -10,10 +10,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEnv } = require("./env.js");
+const { makeTick } = require("./helpers.js");
 
-function tick(w, ms) {
-  return new Promise((resolve) => w.setTimeout(resolve, ms || 120));
-}
+const tick = makeTick(120);
 
 function passageHtml(tag) {
   return "<div class='passage'>第 " + tag + " 页正文" +
