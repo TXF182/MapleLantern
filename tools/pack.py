@@ -33,7 +33,10 @@ def main() -> int:
         print(f"[pack] 已存在：{out}（确认重打请加 --force）", file=sys.stderr)
         return 2
 
-    files = sorted(p for p in SRC.rglob("*") if p.is_file())
+    # 按 POSIX 字符串排序（不走 Path 比较：WindowsPath 大小写不敏感，会把 README.md 排到末尾，
+    # 导致 Windows 与 Linux 打出的包条目顺序不同、sha256 对不上）。
+    files = sorted((p for p in SRC.rglob("*") if p.is_file()),
+                   key=lambda p: p.relative_to(SRC).as_posix())
     names = [p.relative_to(SRC).as_posix() for p in files]
     if "boot.json" not in names:
         print("[pack] src 根缺少 boot.json", file=sys.stderr)
@@ -45,6 +48,8 @@ def main() -> int:
             info = zipfile.ZipInfo(name, date_time=STAMP)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o600 << 16
+            # zipfile 默认按宿主写 create_system（Windows=0，Unix=3），写死成 3 才能跨平台同哈希。
+            info.create_system = 3
             z.writestr(info, path.read_bytes())
     os.replace(tmp, out)
 
