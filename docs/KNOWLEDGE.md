@@ -210,7 +210,7 @@ DoL 手机端的“页面缩放”与预览工具不是同一个值。实测：
 
 ```powershell
 pwsh -File tools\verify.ps1                    # 全链 4 步：版本门禁 + 全量单测 + 宿主探针 + 防漂移 + 指纹
-node tools\run-tests.js                        # 51 文件 / 609 用例（Windows / Linux 一致）
+node tools\run-tests.js                        # 51 文件 / 617 用例（Windows / Linux 一致）
 node tools\version-check.js                    # 版本六源 + 图库依赖/GameVersion 区间 + 文档口径
 node tools\check-theme-tokens.js               # 硬编码色基线门禁
 node tools\bench-budget.js --check             # 启动负载 gzip 预算
@@ -422,7 +422,7 @@ python tools\pack.py                           # 确定性 zip（POSIX 排序 + 
 
 | 层 | 命令 | 通过标准 |
 |---|---|---|
-| 纯逻辑/契约 | `node tools/run-tests.js` | 609/609 PASS（51 文件），含版本六源一致性（`node tools/version-check.js`） |
+| 纯逻辑/契约 | `node tools/run-tests.js` | 617/617 PASS（51 文件），含版本六源一致性（`node tools/version-check.js`） |
 | 真实 DOM 宿主 / 装配 | `pwsh tools\host-probe.ps1`（`tests/custom-host.html`） | PASS；`tests/custom-host.html` 不复刻真机 CSP，不用于载体判据 |
 | 载体与像素 | 已并入 `docs/KNOWLEDGE.md` §7.2 / §7.4 的历史取证结论 | 图库一切载体必须是 `data:`；旧 `custom_host.py` / `custom_viewports.py` / `_diag_*.py` 探针已于 2026-12-22 删除（§37） |
 | 真机取色 | 历史 `_diag_realinject.py` / `_diag_csp.py` 证据留档（左红右绿判据图） | 脚本已删，结论作为回归基线保留 |
@@ -1373,3 +1373,63 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 5. 回归测试套件（`feedback-*` 53 条、`native*` + `ui-compat` + `regression-p0-p3` 157 条）每条对应历史 bug，未删。
 
 **复核数字**：`node tools/run-tests.js` → **609/609 PASS**（51 文件，410.0s，fail 0 / cancelled 0 / skipped 0）；`version-check` 2.1.0 PASS（六源 + 图库依赖 + 文档）；token 346/346 PASS；budget 307,134 B PASS。未改版本号、未打包、未发布。
+
+## §38 核查与优化轮：趋势读数 / 图库长列表 / 曲线 token（2026-12-23）
+
+**核查口径**：读当前工作树（HEAD `707cde6`，版本六源 2.1.0）+ 跑四项门禁与 Chromium 390×844（DPR2、触摸环境）真渲染；同时对照 `docs/OPTIMIZATION-BACKLOG.md` 逐项判定已完成/待做/已否决，清掉旧清单里 2.0.8 基线与半做项残留。
+
+**核查结果**：`version-check` PASS 2.1.0；`check-theme-tokens` PASS（基线 346）；`bench-budget --check` PASS 307,134 B；`bench-runtime --check` PASS（boot.total 21.5ms / step.p50 0.5ms / opt200.p95 31ms / longTask.max 87ms）；旧清单里的「运行时门禁 / 不透明模式 / 时段主题」已在代码落地，只有「趋势悬浮读数」确为半做，本轮补齐。
+
+**本轮落地**：
+1. `src/render.js` `sparkline()` 增整条命中区 `.ml-spark-hit`、竖向游标 `.ml-spark-cursor-line` 与游标点 `.ml-spark-cursor`；鼠标 `pointermove`、触摸 `pointerdown` 按最近点调用 `onPick`，`pointerleave/pointercancel` 恢复默认说明。趋势区新增底部读数行（默认「最近 N 次换页 · 只存本地 · 轻点或悬停曲线查看单步读数」→ 命中时「压力 72% · 第 3/4 次换页」），`series` 保留真实步号，过滤缺失值不改变步号。
+2. `src/core.js` 新增双语键 `trend.hint` / `trend.readout`。
+3. `src/style.css`：`.ml-spark { cursor: crosshair; touch-action: pan-y; }`、命中区透明、游标 `pointer-events:none`；`--ml-tired` / `--ml-pain` 收口两处曲线色（4 个使用点），纸灯/绿茵主题加深为 `#2E6CA8` / `#9A4B2A`（对底色 4.75–5.47:1，原值仅 2.14–2.55:1）；token 基线 346 → 342（`tools/theme-token-baseline.json` 同步）。
+4. `src/deco.css`：`.ml-deco-pick` 加 `content-visibility: auto; contain-intrinsic-size: 88px 84px;`，121+ 项图库选择器跳过视口外渲染。
+5. `docs/OPTIMIZATION-BACKLOG.md` 重写为 2026-12-23 核查版：纠正旧状态，列出本轮落地、已落地、待办（P1/P2）、候选功能池、已否决项与设计约束。
+
+**验证**：
+- 定向：`core` 29/29、`dom` 70/70、`contract` 107/107 PASS；新增 4 条测试（趋势读数 DOM 1 条、趋势读数契约 1 条、图库长列表契约 1 条、曲线 token 对比度 1 条）。
+- Chromium 390×844 触摸环境：悬停读数 `active=1` / `压力 72% · 第 3/4 次换页` / 游标显示；图库 `count=122`、`contentVisibility=auto`、`containIntrinsicSize=auto 88px auto 84px`、`gridScrollable=true`；无 pageerror。
+- 门禁：`version-check` PASS 2.1.0；`check-theme-tokens` PASS 342/342；`bench-budget --check` PASS 308,256 B（js 207,194 / css 101,062）；`bench-runtime --check` PASS（boot.total 21.5ms / step.p50 0.5ms / opt200.p95 31ms / longTask.max 87ms）。
+- 全量 `node tools/run-tests.js` → **613/613 PASS**（51 文件，407.4s，fail 0 / cancelled 0 / skipped 0）。
+
+未改版本号（2.1.0），未打包，未发布。
+
+## §39 第二轮迭代：状态条合成层 / 图库减负 / 140% 排版 / 重场景门禁（2026-12-23）
+
+**核查**：离线复测上一轮结果（613/613 PASS，token 342，budget 308,256 B），对照 `docs/OPTIMIZATION-BACKLOG.md` 的 P1 待办：状态条仍过渡 `width`，140% 字号只做过 100%/280px 走查，`bench-runtime.js` 只覆盖 200 选项；另发现图库 122 项每张缩略图各建一只 `IntersectionObserver`，打开时同步创建 122 只观察器与 122 个 click 闭包。
+
+**本轮落地**：
+1. **状态条合成层动画（宿主 + 自绘）**：`maplelantern-native.css` 的 `#statmeters :is(.meter,.rightMeter) > div`（含第三方额外行）改 `width:100% !important; transform-origin:left center; transform:scaleX(var(--ml-meter-pct,0)); transition:transform 180ms ease`；`maplelantern-native.js` 新增 `syncMeterFills(host)`，在 `markStatmeters()` 里按宿主 inline width 写三位小数 `--ml-meter-pct`（**不覆盖 inline width**，`readPercent` / 读数仍读它）。`style.css` 的 `.ml-bar-fill` 改 `width:100%; transform:scaleX(var(--ml-bar-scale,0)); transition:transform .22s ease`，`render.js` 新增 `setBarFill()` 写 `--ml-bar-scale`。
+2. **图库 122 项减负**：`deco-panel.js` 把逐图 `IntersectionObserver` 改为共享 `thumbObserver()`（进入视口即 `unobserve`，列表重建时 `pruneThumbObserver()` 摘掉已删节点），每项 click 闭包改为网格级事件委托，逐项 `appendChild` 改为 `DocumentFragment` 一次插入。`tests/deco-panel.test.js` 断言 122 项共 1 只观察器、触发单张只加载 1 张。
+3. **140% 字号与 320 边界**：`style.css` `.ml-stat-v` / `.ml-slot-v` 改 `white-space:normal; overflow-wrap:anywhere; line-height`，金额主卡 `.ml-stat.is-accent .ml-stat-v` 保持 nowrap；`.ml-head` 加 `overflow:hidden` 裁掉 `::after` 打开扫光造成的横向溢出。
+4. **运行时门禁扩展**：`tools/bench-runtime.js` 增加 `decoOpenMs:80`、`galleryOpenMs:240`、`galleryScrollMs:20`、`passageLongMs:200` 四个预算与对应 p95 指标；图库场景同时校验 `.ml-deco-pick` 数量 122、`content-visibility:auto`、`gallery.scroll` 12 步强制布局；`longTask.count` 保持首帧+opt 阶段口径，`longTask.max` 覆盖全阶段。`tests/runtime.test.js` 同步锁定阈值上限。
+5. **文档**：`docs/OPTIMIZATION-BACKLOG.md` 新增第二轮落地章节，P1 状态条 / 140% 走查 / 门禁扩展勾选完成；剩余 P1 为主题全量 token 化与主题矩阵视觉基线。
+
+**验证**：
+- 定向：`native-round2` 17/17、`deco-panel` 17/17、`dom` 71/71、`contract` 109/109、`runtime` 5/5、`theme-token` 2/2 全 PASS；本轮新增 4 条测试（native 状态条 1、contract 状态条 1、contract 排版 1、dom 自绘条 1），更新图库观察器断言。
+- Chromium 390×844 DPR2 触摸环境：注入 `#stresscaption` 70% 宿主条，`--ml-meter-pct=0.700`、computed transform `matrix(0.7,0,0,1,0,0)`、fill/track 32/46≈0.70、`transition-property: transform`；宿主宽改 25% 后 `0.250` 且读数 `25%`。
+- Chromium 390×844 / 320×700、`scale=140` 逐 7 个页签：`badCount=0`，无可见元素越界与省略号截断；面板 `scrollWidth==clientWidth`（372/372、302/302），点击页签后不再出现 818/664 的横向滚动宽度；`School Hallway` 与 `checkered scarf` 确认折成两行。
+- 门禁：`version-check` PASS 2.1.0；`check-theme-tokens` PASS 342/342；`bench-budget --check` PASS **309,296 B**（js 208,168 / css 101,128）；`bench-runtime --check` PASS（boot.total 34.3ms / step.p50 1.0ms / opt200.p95 32ms / longTask.max 216ms / deco.open.p95 26.7ms / gallery.open.p95 134ms / gallery.scroll.p95 0ms / passage.long.p95 103ms）。
+- 全量 `node tools/run-tests.js` → **617/617 PASS**（51 文件，401.9s，fail 0 / cancelled 0 / skipped 0）。
+
+未改版本号（2.1.0），未打包，未发布。
+
+## §40 2.1.1 升版与发布（2026-12-23）
+
+**范围**：2.1.0 之后累计两轮迭代（趋势读数 / 图库长列表 / 曲线 token；状态条合成层 / 图库观察器与事件委托 / 140% 字号与 320 边界 / 重场景运行时门禁），一次收口到 **2.1.1**；图库未改，保持 **2.0.0**，不重打图库包。
+
+**升版动作**：
+- 六源同改：`src/boot.json`、`src/core.js`、`src/dossier-core.js`、`src/deco-core.js`、`package.json`、`package-lock.json` 顶层与根包版本 → **2.1.1**（`es-set-tostringtag` 依赖版本不动）。
+- 文档同步：`README.md`（当前版本 + 2.1.1 重点）、`src/README.md`、`docs/FUNCTION-MATRIX.md`（头部版本 + 两轮增量行标为 2.1.1）、`docs/KNOWLEDGE-GRAPH.md`（头部版本 + 节点标为 2.1.1）、`docs/UPSTREAM-MATRIX.md`、`docs/OPTIMIZATION-BACKLOG.md`（基线 2.1.1、实测数字）。
+- `node tools/version-check.js` → **PASS 2.1.1**（六源 + 图库依赖 + 文档）。
+
+**验证**：
+- 全量 `node tools/run-tests.js` → **617/617 PASS**（51 文件，405.0s，fail 0 / cancelled 0 / skipped 0）。
+- `node tools/check-theme-tokens.js` → PASS 342/342；`node tools/bench-budget.js --check` → PASS **309,294 B**。
+- `node tools/bench-runtime.js --check` → PASS：boot.total 32.7 / step.p50 0.8 / opt200.p95 31 / longTask.max 158 / deco.open.p95 32.6 / gallery.open.p95 96 / gallery.scroll.p95 1 / passage.long.p95 133。
+- Chromium 390×844 / 320×700（DPR2，140% 字号）：7 页签无横向溢出、pageerror 0；图库 122 项 `content-visibility:auto` 可滚动；状态条 70% → `matrix(0.7, 0, 0, 1, 0, 0)`、`transition-property: transform`、宿主 inline width 保留、额外行 0.350；趋势悬停读数显示并可恢复。
+
+**打包**：`python3 tools/pack.py --force`（Linux 确定性口径：POSIX 排序、固定 1980-01-01、deflate level 9），连打两次 sha256 一致。产物 `dist/MapleLantern-2.1.1.mod.zip`：**21 条目 / 350,577 B / sha256 `f70baf74de08efb27226ca08c1edb90dae5e458c82eff378d2c4ebfa4823102d`**；zip 回读 21 条目与 `src/` 逐字节一致。
+
+**发布**：tag `v2.1.1`，Release 挂本体包；图库包保持 2.0.0。发布地址：<https://github.com/TXF182/MapleLantern/releases/tag/v2.1.1>

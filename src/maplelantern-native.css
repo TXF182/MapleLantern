@@ -1054,11 +1054,14 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters :is(.meter, .r
   position: absolute;
   top: 0;
   left: 0;
+  width: 100% !important;
   height: 7px !important;
   max-width: 100%;
   min-width: 0;
   border-radius: inherit;
-  transition: width 180ms ease;
+  transform-origin: left center;
+  transform: scaleX(var(--ml-meter-pct, 0));
+  transition: transform 180ms ease;
 }
 
 /* 汉化/功能模组会往 #statmeters 里插额外状态行（例如「你很平静」+ 自带条），
@@ -1116,11 +1119,14 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$
   position: absolute;
   top: 0;
   left: 0;
+  width: 100% !important;
   height: 7px !important;
   max-width: 100%;
   min-width: 0;
   border-radius: inherit;
-  transition: width 180ms ease;
+  transform-origin: left center;
+  transform: scaleX(var(--ml-meter-pct, 0));
+  transition: transform 180ms ease;
 }
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters.condensed > div[id$="caption"] {
@@ -4958,7 +4964,7 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE
 /* keyframes 见 effects.css；本文件只声明宿主与选择器。 */
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters :is(.meter, .rightMeter) > div {
-  transition: width 180ms ease;
+  transition: transform 180ms ease;
 }
 
 html[data-ml-native="on"][data-ml-motion="off"] #passages .passage {

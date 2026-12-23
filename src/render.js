@@ -329,6 +329,53 @@
     svg.appendChild(svgNode("circle", { cx: xOf(minI).toFixed(1), cy: yOf(values[minI]).toFixed(1), r: "1.6" }, "ml-spark-low"));
     var lastI = values.length - 1;
     svg.appendChild(svgNode("circle", { cx: xOf(lastI).toFixed(1), cy: yOf(values[lastI]).toFixed(1), r: "2" }, "ml-spark-now"));
+    if (opts.onPick) {
+      var curLine = svgNode("line", {
+        x1: "0", y1: "0", x2: "0", y2: "24", "vector-effect": "non-scaling-stroke"
+      }, "ml-spark-cursor-line");
+      var curDot = svgNode("circle", { cx: "0", cy: "0", r: "2.2" }, "ml-spark-cursor");
+      curLine.style.display = "none";
+      curDot.style.display = "none";
+      svg.appendChild(svgNode("rect", { x: "0", y: "0", width: "100", height: "24" }, "ml-spark-hit"));
+      svg.appendChild(curLine);
+      svg.appendChild(curDot);
+      var active = -1;
+      function pick(ev) {
+        var rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+        if (!rect || !rect.width) { return; }
+        var ratio = (ev.clientX - rect.left) / rect.width;
+        if (!isFinite(ratio)) { return; }
+        ratio = Math.max(0, Math.min(1, ratio));
+        var idx = Math.round(ratio * (values.length - 1));
+        if (idx === active) { return; }
+        active = idx;
+        var cx = xOf(idx).toFixed(1), cy = yOf(values[idx]).toFixed(1);
+        curLine.setAttribute("x1", cx); curLine.setAttribute("x2", cx);
+        curDot.setAttribute("cx", cx); curDot.setAttribute("cy", cy);
+        curLine.style.display = "";
+        curDot.style.display = "";
+        svg.setAttribute("data-active", "1");
+        opts.onPick(idx);
+      }
+      function clearPick() {
+        if (active < 0) { return; }
+        active = -1;
+        curLine.style.display = "none";
+        curDot.style.display = "none";
+        svg.removeAttribute("data-active");
+        if (opts.onLeave) { opts.onLeave(); }
+      }
+      svg.addEventListener("pointerdown", pick);
+      svg.addEventListener("pointermove", function (ev) {
+        if (ev.pointerType && ev.pointerType !== "mouse") { return; }
+        pick(ev);
+      });
+      svg.addEventListener("pointerleave", function (ev) {
+        if (ev.pointerType && ev.pointerType !== "mouse") { return; }
+        clearPick();
+      });
+      svg.addEventListener("pointercancel", clearPick);
+    }
     return svg;
   }
 
@@ -1163,6 +1210,11 @@
     els.orb.setAttribute("title", C.formatClock(clock.hour, clock.minute) + " · " + s["phase." + clock.phase]);
   }
 
+  function setBarFill(fill, pct) {
+    var n = Math.max(0, Math.min(100, Number(pct) || 0));
+    fill.style.setProperty("--ml-bar-scale", (n / 100).toFixed(3));
+  }
+
   function statCard(label, value, tone) {
     var card = el("div", "ml-stat" + (tone ? " is-" + tone : ""));
     ui(card, "card", tone || "normal");
@@ -1285,7 +1337,7 @@
         top.appendChild(dot); top.appendChild(name); top.appendChild(val);
         var track = el("span", "ml-quick-track");
         var fill = el("i", "ml-bar-fill " + barTone(v.key));
-        fill.style.width = String(Math.max(0, Math.min(100, v.pct))) + "%";
+        setBarFill(fill, v.pct);
         track.appendChild(fill);
         cell.appendChild(top); cell.appendChild(track);
         quickGrid.appendChild(cell);
@@ -1522,14 +1574,33 @@
       return;
     }
     var chart = el("div", "ml-trend-chart");
+    var note = el("p", "ml-note is-faint ml-trend-detail");
+    var noteDefault = C.fmt(s["vitals.trendNote"], { n: points.length }) + " · " + s["trend.hint"];
+    note.textContent = noteDefault;
+    function resetReadout() { note.textContent = noteDefault; }
+    function showReadout(key, series, idx) {
+      var item = series[idx];
+      if (!item) { return; }
+      note.textContent = C.fmt(s["trend.readout"], {
+        name: s["vital." + key], pct: Math.round(item.v), step: item.step, total: points.length
+      });
+    }
     INSIGHT_KEYS.forEach(function (key) {
-      var values = points.map(function (p) { return p.values[key]; })
-        .filter(function (v) { return isFinite(v); });
-      if (values.length < 2) { return; }
+      var series = [];
+      points.forEach(function (p, idx) {
+        var v = p.values ? p.values[key] : NaN;
+        if (isFinite(v)) { series.push({ v: v, step: idx + 1 }); }
+      });
+      if (series.length < 2) { return; }
+      var values = series.map(function (item) { return item.v; });
       var row = el("div", "ml-trend-row", { "data-key": key });
       var label = el("span", "ml-trend-k");
       label.textContent = s["vital." + key];
-      var line = sparkline(values, { threshold: thresholds[key] });
+      var line = sparkline(values, {
+        threshold: thresholds[key],
+        onPick: function (i) { showReadout(key, series, i); },
+        onLeave: resetReadout
+      });
       line.setAttribute("aria-label", s["vital." + key] + " " + Math.round(values[values.length - 1]) + "%");
       var value = el("span", "ml-trend-v");
       value.textContent = Math.round(values[values.length - 1]) + "%";
@@ -1540,8 +1611,6 @@
       chart.appendChild(row);
     });
     wrap.appendChild(chart);
-    var note = el("p", "ml-note is-faint");
-    note.textContent = C.fmt(s["vitals.trendNote"], { n: points.length });
     wrap.appendChild(note);
     pane.appendChild(wrap);
   }
@@ -1559,7 +1628,7 @@
       k.textContent = s["vital." + v.key];
       var bar = el("span", "ml-bar");
       var fill = el("i", "ml-bar-fill " + barTone(v.key));
-      fill.style.width = String(Math.max(0, Math.min(100, v.pct))) + "%";
+      setBarFill(fill, v.pct);
       bar.appendChild(fill);
       var val = el("span", "ml-vrow-v");
       val.textContent = C.numText(v.value);

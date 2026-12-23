@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-21 / 版本 **2.1.0**。
+> 生成：2026-12-23 / 版本 **2.1.1**。
 > 2.1.0 新增节点方向：设置单源（`OPTION_SWITCHES` → DEFAULTS / `setModuleAttrs`）、视觉预设（`PRESETS` / `presetPatch` → `renderActive(false)`）、状态反馈（`observeInsights` → `state.lastVitalsAll` → `diffVitals` → 变化条 / 阈值脉冲）、性能观测（`perfSnapshot` / `resetPerf`）、负载门禁（`tools/bench-budget.js` ↔ `tests/budget.test.js`）。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：
@@ -128,7 +128,7 @@
 
 | ID | 名称 | 详情 |
 |---|---|---|
-| KG-VLD-TESTS | 全量测试 | `node tools/run-tests.js`（显式枚举 `tests/*.test.js` 调 `node --test`，跨平台一致）；2.1.0 清理后 = **609/609 PASS**（51 个测试文件，2026-12-22 vm/Linux，fail 0 / cancelled 0 / skipped 0；清理前 610/610）。历史：2.0.1 源码 = **529/529 PASS**（40 个测试文件）；1.7.0 源码 = **367/367 PASS**（18 个测试文件）；1.6.6 源码 = **360/360 PASS**（18 个测试文件） |
+| KG-VLD-TESTS | 全量测试 | `node tools/run-tests.js`（显式枚举 `tests/*.test.js` 调 `node --test`，跨平台一致）；2026-12-23 第二轮迭代 = **617/617 PASS**（51 个测试文件，401.9s，fail 0 / cancelled 0 / skipped 0）；2026-12-23 2.1.1 升版复核 = 617/617 PASS（51 文件，405.0s）；2026-12-23 优化轮 = 613/613 PASS（51 文件，407.4s）；2.1.0 清理后 = 609/609 PASS（51 文件，2026-12-22，清理前 610/610）。历史：2.0.1 源码 = **529/529 PASS**（40 个测试文件）；1.7.0 源码 = **367/367 PASS**（18 个测试文件）；1.6.6 源码 = **360/360 PASS**（18 个测试文件） |
 | KG-VLD-UIKIT | UI kit 专项 | `node --test tests\ui-kit.test.js`（5 条：原语/状态矩阵/四高频面/布景+原生衣柜/disabled 键盘）；视觉基线 12 张 contact（3 主题 × 390/600/899/1280），DOM 溢出 0 |
 | KG-VLD-DECO | 布景专项 | `node --test tests\deco.test.js tests\deco-panel.test.js`；九层/路径/地点链/`$bus`/PASSAGE_MAP/自动/预设/JSON/滤镜/面板生命周期；1.6.5 滤镜 38/38（天气参数化/雪 screen/雾 veil/强度/补间/screen+veil 渲染两遍） |
 | KG-VLD-VERIFY | 四步验证 | `pwsh tools\verify.ps1`：全量测试 / 宿主装配 / 源码防漂移 / 写指纹；2.0.1 = 4/4（112 文件 / `fd21e45d2e685ca8` / stamp `7ed033d8…99cf`）；1.6.6 = 4/4（79 文件 / `6ba7e27b6c079509` / stamp `b80159c5…dade`）；1.6.5 = 4/4（78 文件 / `bdc11a94fb867f43` / stamp `acae6df1…d7d2`）；1.6.0 = 4/4（76 文件 / `63e90109f370a51d` / stamp `482206de…`） |
@@ -298,3 +298,6 @@ KG-VLD-SMOKE -> KG-PIT-SMOKE        口径约束
 | KG-VER-208-RELEASE | 2.0.8 · 贴吧反馈修复与升版 | 选项卡完整收进加成 / 难度提示与扩展语义色、标题同行内流、关闭完整还原；选项文字垂直居中；passage 级单选组恢复整行单列且保留标签空格；侧栏恢复原版语义色；新增 native-208 7 条；全量 563/563 PASS（46 文件）；本体包 21 条目 / 333,570 B / `23da8393a89b…3f29`；已发布 Release v2.0.8（commit `169cda4`，图库保持 2.0.0） |
 | KG-VER-210-PACK | 2.1.0 · 预设/反馈/本地化收口与打包 | 四套视觉预设（保滚动保焦点）、动效三档与系统减动效一致、高对比/色弱、本步变化条（全量身心差分含意志）、阈值脉冲、趋势阈值/峰谷/当前点、系统页性能面板、`tools/bench-budget.js` 负载门禁、280px 边界、中文文案清掉 sheet/float/passage/none；全量 589/589 PASS（47 文件）；包 21 条目 / 343,823 B / `f6ed0d2d…`；**未发布** |
 | KG-VER-2122-TESTCLEAN | 2.1.0 · 测试审计去重与遗留探针清理 | 删 3 组重复断言（0513/0514 版本段→收口 `version-check.js` 六源+图库区间+文档、feedback-183 与 wardrobe-card 重复 CSS、contract 与 perf-layer 重复侧栏光带断言）；版本断言改与 `boot.json` 动态比对，升版不再改测试；公共 helper 抽到 `tests/helpers.js`（tick/shell/ICON/ruleBodies，26 文件收敛 −135/+57 行）；删 20 个不可运行的旧取证探针（仅留 `custom-host.html` 给 host-probe）；全量 609/609 PASS（51 文件）；不改版本号、不打包不发布 |
+| KG-VER-20261223-TREND | 2.1.1 · 趋势读数 / 图库长列表 / 曲线 token | `sparkline()` 增整条命中区 + 游标线/点，鼠标 `pointermove`、触摸 `pointerdown` 显示单步读数，`pointerleave/cancel` 还原说明，`touch-action: pan-y` 不锁滚动；`.ml-deco-pick` 加 `content-visibility: auto` + `contain-intrinsic-size: 88px 84px`（122 项选择器实测生效）；`--ml-tired` / `--ml-pain` 收口 4 处硬编码（纸灯/绿茵 `#2E6CA8/#9A4B2A`，对比度 4.75+/5.32+，token 346→342）；新增 4 条测试（dom 1 + contract 3）；全量 613/613 PASS（51 文件，407.4s）；budget 308,256 B；未改版本未打包 |
+| KG-VER-20261223-ITER2 | 2.1.1 · 状态条合成层 / 图库减负 / 140% 排版 / 重场景门禁 | 宿主 `#statmeters` 条与自绘 `.ml-bar-fill` 改 `scaleX`（宿主保留 inline width 供 `readPercent`，`syncMeterFills` 写 `--ml-meter-pct`，额外状态行同步）；图库 122 项由 122 只 `IntersectionObserver` 合 1 只（触发即 `unobserve`，重建清理已删节点）+ 网格事件委托 + `DocumentFragment`；`.ml-stat-v` / `.ml-slot-v` 允许换行，`.ml-head` `overflow:hidden` 修掉 `scrollWidth 818>372` 的扫光溢出；`bench-runtime.js` 新增 `decoOpenMs/deco.open.p95`、`galleryOpenMs/gallery.open.p95`、`galleryScrollMs/gallery.scroll.p95`、`passageLongMs/passage.long.p95`；新增/更新 4 条测试（native 1、contract 2、dom 1）；全量 617/617 PASS（51 文件，401.9s）；budget 309,296 B；未改版本未打包 |
+| KG-VER-20261223-REL211 | 2.1.1 升版与发布 | 六源 2.1.0 → 2.1.1；两轮迭代收口（趋势读数/长列表/状态条合成层/图库减负/140% 排版/重场景门禁）；全量 617/617 PASS（51 文件，405.0s）；token 342/342；budget 309,294 B；包 21 条目 / 350,577 B / sha256 `f70baf74de08efb27226ca08c1edb90dae5e458c82eff378d2c4ebfa4823102d`；tag v2.1.1，Release 挂本体包，图库保持 2.0.0 |

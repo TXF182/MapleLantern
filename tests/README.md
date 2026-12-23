@@ -6,13 +6,13 @@
 
 | 入口 | 判据 | 期望 |
 |---|---|---|
-| `node tools/run-tests.js` | `tests/*.test.js` 全量 51 文件：契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵 / 性能与开关页 / 历史反馈回归 | **609/609 PASS**（fail 0 / cancelled 0 / skipped 0） |
+| `node tools/run-tests.js` | `tests/*.test.js` 全量 51 文件：契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵 / 性能与开关页 / 历史反馈回归 | **617/617 PASS**（fail 0 / cancelled 0 / skipped 0） |
 | `pnpm test`（= `node tools/run-tests.js`） | 同上 | 同上 |
 | `pwsh tools\verify.ps1` | [0/4] 版本六源 + 文档 → [1/4] 全量测试 → [2/4] `tools\host-probe.ps1`（起服务跑 `tests/custom-host.html`）→ [3/4] 源码防漂移 → [4/4] `dist\verify.json` | 4/4 PASS |
 | `node tools/version-check.js` | 六源（`src/boot.json`、`core.js`、`dossier-core.js`、`deco-core.js`、`package.json`、`package-lock.json`）+ 图库依赖/GameVersion 区间 + 文档版本口径 | PASS |
 | `node tools/check-theme-tokens.js` | 硬编码色不增长（基线 `tools/theme-token-baseline.json`） | PASS |
 | `node tools/bench-budget.js --check` | 启动负载预算（gzip） | PASS |
-| `node tools/bench-runtime.js --check --runs 7` | 启动分段 / opt200 p95 / step.p50 门禁 | PASS |
+| `node tools/bench-runtime.js --check --runs 7` | 启动分段 / opt200 p95 / step.p50 / deco.open / gallery.open / gallery.scroll / passage.long 门禁 | PASS |
 
 - 测试公共 helper 在 `tests/helpers.js`：`ICON`、`makeTick(默认毫秒)`、`shell(html)`、`makeRuleBodies(css)`，不承载断言口径。
 - 版本号只在 `tools/version-check.js` 统一校验，测试文件不再硬编码版本号（`tests/core.test.js`、`custom.test.js`、`native-206.test.js`、`contract.test.js` 均与 `boot.json` 比对）。

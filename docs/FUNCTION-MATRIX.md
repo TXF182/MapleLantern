@@ -1,8 +1,10 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-21 / 版本 **2.1.0**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-21 / 版本 **2.1.1**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
+> **2026-12-23 第一轮迭代（2.1.1 增量）**：趋势曲线增加悬停/轻点单步读数（`trend.hint` / `trend.readout`，`touch-action: pan-y` 保纵向滚动）；图库 `.ml-deco-pick` 加 `content-visibility: auto` + 固有尺寸占位；疲惫/疼痛曲线色收进 `--ml-tired` / `--ml-pain`，纸灯/绿茵调深到 4.5:1 以上；token 基线 346 → 342。全量 **613/613 PASS**（51 文件）；详见 `docs/KNOWLEDGE.md` §38。
+> **2026-12-23 第二轮迭代（2.1.1 增量）**：状态条（宿主 + 自绘）改 `scaleX` 合成层动画并保留 inline width 供读数；图库 122 项改共享观察器 + 事件委托 + 片段插入；140% 字号/320 宽下状态值与槽位换行、标题栏裁掉扫光溢出；`bench-runtime.js` 新增 deco/gallery/scroll/passage 四项重场景预算。全量 **617/617 PASS**（51 文件）；详见 `docs/KNOWLEDGE.md` §39。
 > **2.1.0 增量（2026-12-21）**：设置单源化（`OPTION_SWITCHES` / `OPT_ATTRS` / `optionDefault` / `optionEnabled` 派生 DEFAULTS）+ 四套视觉预设与动效三档 / 高对比 / 色弱；「此刻」页本步变化条基于全量身心项差分（`diffVitals`，趋势点仍只存 5 项以控存档体积）；阈值命中脉冲（`state.lastAlerts`）；趋势页阈值线 / 峰谷 / 当前点；系统页 `perfSnapshot` / `resetPerf` 本地性能面板；新增 `tools/bench-budget.js` 启动负载门禁与 `tests/budget.test.js`；280px 窄屏补齐；中文文案清掉 sheet/float/passage/none 等引擎词。全量 **589/589 PASS**；图库包保持 2.0.0。
 > **2.0.8 增量（2026-12-21）**：选项后的多节点加成/难度提示与扩展语义色完整收进选项卡，提示改为标题同行内流并支持关闭时完整还原，选项文字垂直居中；passage 级单选组恢复整行单列且只清选项竖线不误删正文换行；侧栏状态恢复 DoL 原版语义色；新增 `tests/native-208.test.js` 7 条，全量 **563/563 PASS**；图库包保持 2.0.0。
 > **2.0.7 增量（2026-12-20）**：本体 2.0.7 收口关键词汉化核对/旧默认迁移与软键盘编辑失焦修复（实现细节见下条 2.0.6 工作区修复记录）；图库独立升 **2.0.0**（内容为 1.9.12 的 19 张越界前景收口版）；全量 **556/556 PASS**。
@@ -370,7 +372,7 @@
 
 ## 4. 测试矩阵（核心文件节选）
 
-**51 个 `*.test.js` / 609 用例**（`node tools/run-tests.js` 2026-12-22 vm/Linux 实测：609/609 PASS，410.0s，fail 0 / cancelled 0 / skipped 0）。版本六源与图库依赖/GameVersion 区间由 `tools/version-check.js` 守门；历史真机取证探针（`ce_overlay_mobile_probe.mjs` 等 20 个）已于 2026-12-22 清理（见 `tests/README.md` §2），相关结论保留在 `docs/KNOWLEDGE.md`。
+**51 个 `*.test.js` / 617 用例**（`node tools/run-tests.js` 2026-12-23 vm/Linux 实测：617/617 PASS，401.9s，fail 0 / cancelled 0 / skipped 0）。版本六源与图库依赖/GameVersion 区间由 `tools/version-check.js` 守门；历史真机取证探针（`ce_overlay_mobile_probe.mjs` 等 20 个）已于 2026-12-22 清理（见 `tests/README.md` §2），相关结论保留在 `docs/KNOWLEDGE.md`。
 
 | 测试文件 | 覆盖 |
 |---|---|

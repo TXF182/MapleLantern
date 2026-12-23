@@ -1900,3 +1900,46 @@ test("触控热区：文字链用 ::after 外扩，预设按钮触摸端 44px", 
   assert.ok(base > 0, "缺 .ml-preset 基础规则");
   assert.ok(coarse > base, "预设按钮的触摸端规则必须写在基础规则之后（同特异性后写者胜）");
 });
+
+/* 2026-12-23 趋势图读数：游标层不能吞触摸滚动，也不拦截点击。 */
+test("趋势图读数：整条命中区 + 游标 + touch-action 保留纵向滚动", () => {
+  assert.match(css, /\.ml-spark\s*\{[^}]*cursor:\s*crosshair/, "曲线应提示可查看读数");
+  assert.match(css, /\.ml-spark\s*\{[^}]*touch-action:\s*pan-y/, "曲线读数不能锁死纵向滚动");
+  assert.match(css, /\.ml-spark-hit\s*\{[^}]*fill:\s*transparent/, "缺整条曲线命中区");
+  assert.match(css, /\.ml-spark-cursor-line\s*\{[^}]*pointer-events:\s*none/, "游标线不能拦截指针");
+  assert.match(css, /\.ml-spark-cursor\s*\{[^}]*pointer-events:\s*none/, "游标点不能拦截指针");
+});
+
+/* 2026-12-23 图库长列表：121 项选择器用 content-visibility 跳过视口外渲染。 */
+test("图库长列表：卡片启用 content-visibility，并带固有尺寸占位", () => {
+  assert.match(decoCss, /\.ml-deco-pick\s*\{[^}]*content-visibility:\s*auto/, "图库卡片应跳过视口外渲染");
+  assert.match(decoCss, /\.ml-deco-pick\s*\{[^}]*contain-intrinsic-size:\s*[^;]*84px/, "需给占位高度避免滚动条跳动");
+});
+
+/* 2026-12-23 趋势曲线语义色：疲惫/疼痛不再写死，浅色主题单独加深到 4.5:1。 */
+test("趋势曲线语义色：疲惫/疼痛走 token，纸灯/绿茵满足对比度", () => {
+  assert.match(css, /--ml-tired:\s*#7FA8D8/, "基础疲惫色 token 缺失");
+  assert.match(css, /--ml-pain:\s*#C98A6A/, "基础疼痛色 token 缺失");
+  assert.match(css, /--ml-tired:\s*#2E6CA8/, "浅色主题疲惫色 token 缺失");
+  assert.match(css, /--ml-pain:\s*#9A4B2A/, "浅色主题疼痛色 token 缺失");
+  assert.match(css, /data-key="tiredness"[^{}]*\.ml-spark-line\s*\{[^}]*stroke:\s*var\(--ml-tired\)/, "疲惫曲线应引用 token");
+  assert.match(css, /data-key="pain"[^{}]*\.ml-spark-line\s*\{[^}]*stroke:\s*var\(--ml-pain\)/, "疼痛曲线应引用 token");
+  [["#F7F1E5", "纸灯"], ["#E6F2E2", "绿茵"]].forEach(([bg, name]) => {
+    assert.ok(coreModule.contrast("#2E6CA8", bg) >= 4.5, name + "疲惫曲线对比度不足");
+    assert.ok(coreModule.contrast("#9A4B2A", bg) >= 4.5, name + "疼痛曲线对比度不足");
+  });
+});
+
+/* 2026-12-23 迭代：状态条走合成层，140% 字号换行，标题栏裁掉扫光溢出。 */
+test("状态条动画：宿主条与面板自绘条都用 transform: scaleX，不再过渡 width", () => {
+  assert.match(nativeCss, /#statmeters :is\(\.meter, \.rightMeter\) > div \{[\s\S]{0,420}width:\s*100% !important;[\s\S]{0,240}transform:\s*scaleX\(var\(--ml-meter-pct, 0\)\)[\s\S]{0,120}transition:\s*transform 180ms ease/s);
+  assert.doesNotMatch(nativeCss, /transition:\s*width\s+180ms/, "宿主状态条不应再过渡 width");
+  assert.match(css, /\.ml-bar-fill \{[\s\S]{0,280}transform:\s*scaleX\(var\(--ml-bar-scale, 0\)\)[\s\S]{0,120}transition:\s*transform \.22s ease/s);
+  assert.doesNotMatch(css, /transition:\s*width\s+\.22s/, "自绘条不应再过渡 width");
+});
+
+test("140% 字号：状态值与着装槽位允许换行，标题栏裁掉扫光伪元素溢出", () => {
+  assert.match(css, /\.ml-head \{[^}]*overflow:\s*hidden/, "标题栏需裁掉 ::after 扫光造成的横向 scrollWidth");
+  assert.match(css, /\.ml-stat-v \{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere/s, "状态值应换行而不是省略号截断");
+  assert.match(css, /\.ml-slot-v \{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere/s, "着装槽位名应换行而不是省略号截断");
+});

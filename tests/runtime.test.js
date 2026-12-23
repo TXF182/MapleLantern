@@ -63,7 +63,7 @@ test("门禁脚本：阈值常量齐全，防止静默改成宽松值", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const src = fs.readFileSync(path.join(__dirname, "..", "tools", "bench-runtime.js"), "utf8");
-  ["bootTotalMs", "bootStepMs", "stepP50Ms", "optP95Ms", "longTaskMaxMs", "longTaskCount"].forEach((k) => {
+  ["bootTotalMs", "bootStepMs", "stepP50Ms", "optP95Ms", "longTaskMaxMs", "longTaskCount", "decoOpenMs", "galleryOpenMs", "galleryScrollMs", "passageLongMs"].forEach((k) => {
     assert.match(src, new RegExp(k + ":\\s*\\d+"), "缺阈值 " + k);
   });
   /* 阈值只许收紧不许放宽：这里锁住上限，改大就要同时改这条断言并说明原因。 */
@@ -71,4 +71,8 @@ test("门禁脚本：阈值常量齐全，防止静默改成宽松值", () => {
   assert.ok(pick("bootTotalMs") <= 60, "首帧阈值被放宽了");
   assert.ok(pick("stepP50Ms") <= 8, "单步阈值被放宽了");
   assert.ok(pick("optP95Ms") <= 60, "200 选项 p95 阈值被放宽了");
+  assert.ok(pick("decoOpenMs") <= 80, "布景页打开阈值被放宽了");
+  assert.ok(pick("galleryOpenMs") <= 240, "122 项图库打开阈值被放宽了");
+  assert.ok(pick("galleryScrollMs") <= 20, "图库滚动布局阈值被放宽了");
+  assert.ok(pick("passageLongMs") <= 200, "长 passage 阈值被放宽了");
 });

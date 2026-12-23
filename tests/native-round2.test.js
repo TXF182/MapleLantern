@@ -315,3 +315,24 @@ test("S12b #ui-bar 自身收起/展开必须立即同步，正文不再残留抽
   assert.equal(doc.documentElement.getAttribute("data-ml-sidebar-open"), null,
     "宿主用 display:none 收起侧栏时也必须清标记");
 });
+
+test("S9 状态条合成层动画：保留宿主 width，写入 --ml-meter-pct，额外状态行也同步", async () => {
+  const html = page("走廊", statmeters([
+    card({ id: "stress", title: "Stress: 700.00", pct: 70 }),
+    card({ id: "allure", title: "Allure: 800.00", pct: 10, rightMeter: true }),
+    "<div id='extraMeterRow'><span>平静</span><div class='rightMeter'><div class='greenbar' style='width:35%'></div></div></div>"
+  ]));
+  const w = make(html, varsWith({ stress: 700, allure: 800 }));
+  await tick(w);
+  const stressFill = w.document.querySelector("#stresscaption .meter > div");
+  assert.equal(stressFill.style.width, "70%", "宿主 inline width 必须保留给读数解析");
+  assert.equal(stressFill.style.getPropertyValue("--ml-meter-pct"), "0.700", "条宽应换算成 scaleX 变量");
+  assert.equal(w.document.querySelector("#allurecaption .rightMeter > div").style.getPropertyValue("--ml-meter-pct"), "0.100");
+  assert.equal(w.document.querySelector("#extraMeterRow .rightMeter > div").style.getPropertyValue("--ml-meter-pct"), "0.350", "第三方额外状态行也要同步");
+
+  stressFill.style.width = "25%";
+  w.document.dispatchEvent(new w.Event("passageend"));
+  await tick(w);
+  assert.equal(stressFill.style.getPropertyValue("--ml-meter-pct"), "0.250", "换页后应跟着宿主更新条宽");
+  assert.equal(w.document.getElementById("stresscaption").getAttribute("data-ml-percent"), "25%", "读数解析仍读宿主 width");
+});

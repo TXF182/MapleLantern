@@ -20,6 +20,9 @@
   --ml-accent-ink: #1C1405;
   --ml-jade: #6FC7A8;
   --ml-rose: #D58E83;
+  /* 趋势曲线语义色：疲惫偏蓝、疼痛偏赤，浅色主题单独加深以保证线在底色上可辨。 */
+  --ml-tired: #7FA8D8;
+  --ml-pain: #C98A6A;
   /* 状态语义色：--ml-warn / --ml-ok / --ml-caution 原本没有 token，靠 var() 的
      硬编码 fallback 生效，换肤时永远是那个橙/绿/黄；这里补成 token（基础值＝旧值）。
      --ml-danger 各主题早已定义，不在这里重复声明。 */
@@ -177,6 +180,8 @@
   --ml-jade: #2B7355;
   --ml-rose: #84464D;
   --ml-danger: #AE3A28;
+  --ml-tired: #2E6CA8;
+  --ml-pain: #9A4B2A;
   --ml-track: rgba(31, 51, 39, .10);
   --ml-radius: 12px;
   --ml-card-radius: 14px;
@@ -369,6 +374,8 @@
   --ml-jade: #3F7162;
   --ml-rose: #98545C;
   --ml-danger: #A63F37;
+  --ml-tired: #2E6CA8;
+  --ml-pain: #9A4B2A;
   --ml-track: rgba(51, 41, 31, .10);
   --ml-radius: 12px;
   --ml-card-radius: 14px;
@@ -666,6 +673,7 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
   gap: 12px;
   padding: 14px 12px 10px 16px;
   flex: 0 0 auto;
+  overflow: hidden;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .028), transparent 72%);
 }
 
@@ -1050,14 +1058,16 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-stat-v {
   font-size: calc(15px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #ml-root .ml-stat.is-accent .ml-stat-v {
   font-size: calc(24px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
   color: var(--ml-accent);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 /* ---------------------------------------------------------------- 身心 */
@@ -1076,10 +1086,13 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-bar { position: relative; height: 4px; border-radius: 2px; background: var(--ml-track); overflow: hidden; }
 #ml-root .ml-bar-fill {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0;
+  width: 100%;
   border-radius: 2px;
   background: var(--ml-muted);
-  transition: width .22s ease;
+  transform-origin: left center;
+  transform: scaleX(var(--ml-bar-scale, 0));
+  transition: transform .22s ease;
 }
 #ml-root .ml-bar-fill.is-jade { background: linear-gradient(90deg, rgba(95, 224, 196, .4), var(--ml-jade)); }
 #ml-root .ml-bar-fill.is-amber { background: linear-gradient(90deg, rgba(232, 194, 122, .35), var(--ml-accent)); }
@@ -1111,9 +1124,9 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-slot-k { font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-faint); letter-spacing: .08em; }
 #ml-root .ml-slot-v {
   font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #ml-root .ml-slot-v.is-empty { color: var(--ml-faint); }
 
@@ -2418,9 +2431,9 @@ html[data-ml-native="on"]:not([data-ml-theme="paper"]) #customOverlayContent .bl
 #ml-root .ml-spark polyline { fill: none; stroke: var(--ml-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 #ml-root .ml-trend-row[data-key="stress"] .ml-spark polyline { stroke: var(--ml-accent); }
 #ml-root .ml-trend-row[data-key="trauma"] .ml-spark polyline { stroke: var(--ml-danger); }
-#ml-root .ml-trend-row[data-key="tiredness"] .ml-spark polyline { stroke: #7FA8D8; }
+#ml-root .ml-trend-row[data-key="tiredness"] .ml-spark polyline { stroke: var(--ml-tired); }
 #ml-root .ml-trend-row[data-key="arousal"] .ml-spark polyline { stroke: var(--ml-rose); }
-#ml-root .ml-trend-row[data-key="pain"] .ml-spark polyline { stroke: #C98A6A; }
+#ml-root .ml-trend-row[data-key="pain"] .ml-spark polyline { stroke: var(--ml-pain); }
 #ml-root .ml-trend-v { text-align: right; color: var(--ml-text); font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); font-variant-numeric: tabular-nums; }
 @media (pointer: coarse), (hover: none) {
   #ml-root .ml-trend-snap { min-height: 44px; }
@@ -2522,10 +2535,16 @@ html[data-ml-native="on"]:not([data-ml-theme="paper"]) #customOverlayContent .bl
 #ml-root .ml-spark-peak { fill: var(--ml-muted); }
 #ml-root .ml-spark-low { fill: var(--ml-faint); }
 #ml-root .ml-spark-now { fill: var(--ml-text); stroke: var(--ml-bg-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* 曲线读数：悬停/轻点时游标只做定位，不拦截触摸滚动（pan-y）。 */
+#ml-root .ml-spark { cursor: crosshair; touch-action: pan-y; }
+#ml-root .ml-spark-hit { fill: transparent; }
+#ml-root .ml-spark-cursor-line { stroke: var(--ml-muted); stroke-width: 1; stroke-dasharray: 2 2; opacity: .8; pointer-events: none; vector-effect: non-scaling-stroke; }
+#ml-root .ml-spark-cursor { fill: var(--ml-text); stroke: var(--ml-bg-soft); stroke-width: 1.5; pointer-events: none; }
+#ml-root .ml-trend-detail { margin-top: 6px; }
 #ml-root .ml-trend-row[data-key="trauma"] .ml-spark-line { stroke: var(--ml-danger); }
-#ml-root .ml-trend-row[data-key="tiredness"] .ml-spark-line { stroke: #7FA8D8; }
+#ml-root .ml-trend-row[data-key="tiredness"] .ml-spark-line { stroke: var(--ml-tired); }
 #ml-root .ml-trend-row[data-key="arousal"] .ml-spark-line { stroke: var(--ml-rose); }
-#ml-root .ml-trend-row[data-key="pain"] .ml-spark-line { stroke: #C98A6A; }
+#ml-root .ml-trend-row[data-key="pain"] .ml-spark-line { stroke: var(--ml-pain); }
 
 #ml-root .ml-trend-alert { display: inline-flex; align-items: baseline; gap: 5px; }
 #ml-root .ml-trend-alert-mark {

@@ -470,10 +470,30 @@
     return state && state.variables;
   }
 
+  /* 状态条改走合成层：宿主只改 inline width（readPercent 仍读它），
+     视觉宽度由 --ml-meter-pct + scaleX 承担，避免每帧宽度过渡触发整卡重排。
+     第三方插进来的额外状态行也一起同步。 */
+  function syncMeterFills(host) {
+    var meters = host.querySelectorAll(".meter, .rightMeter");
+    for (var m = 0; m < meters.length; m++) {
+      var fill = meters[m].querySelector("div");
+      if (!fill) { continue; }
+      var raw = (fill.style && fill.style.width) || "";
+      var n = parseFloat(raw);
+      if (!isFinite(n)) { n = 0; }
+      n = Math.max(0, Math.min(100, n));
+      var v = (n / 100).toFixed(3);
+      if (fill.style.getPropertyValue("--ml-meter-pct") !== v) {
+        fill.style.setProperty("--ml-meter-pct", v);
+      }
+    }
+  }
+
   function markStatmeters() {
     var host = doc.getElementById("statmeters");
     if (!host) { return; }
     setAttr(host, "data-ml-statmeters", "1");
+    syncMeterFills(host);
     var cards = host.querySelectorAll('div[id$="caption"]');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];

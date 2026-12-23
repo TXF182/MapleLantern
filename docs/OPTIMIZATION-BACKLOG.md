@@ -1,109 +1,92 @@
-# MapleLantern 优化清单（2026-12-21 更新）
+# MapleLantern 优化清单（2026-12-23 核查更新）
 
-基线：2.0.8 已发布；当前工作树（2.1.0 内容，未升版）已含“选项加成胶囊开关 / 视觉优化 / 左轨语义认键修复 / 开关声明表单源 / 状态变化反馈 / 高对比与色弱 / 视觉预设 / 性能面板 / 启动负载预算”。
+基线：**2.1.1**（含 2026-12-23 两轮迭代；已升版、打包并发布）。
+核对原则：只把「代码已落地 + 有门禁/测试可复查」的项打勾；旧清单里已完成但描述残留的项一并纠正。
 
-盘点方法：读 `src/boot.json`、`core.js`、`render.js`、`maplelantern-native.js`、`effects.css`、`native.css`、README 与现有测试；静态统计源码体量、主题分支与动效规则；对照以下外部参考：
+## 0. 本轮核查结果
 
-- 数字反馈与读屏：Damage Numbers Design Atlas（<https://design.solhun.com/en/game-ui/damage-numbers/>）、Floating Damage Numbers handoff（<https://blog.vberai.com/blog/game-ui-floating-damage-numbers-handoff-2026>）、游戏数字动效拆解（<https://game.xiaomi.com/viewpoint/1392697565_1648604898682_11>）
-- 状态不能只靠颜色：Carbon Status Indicator（<https://v10.carbondesignsystem.com/patterns/status-indicator-pattern/>）、WCAG 2.1 1.4.1（<https://www.w3.org/Translations/WCAG21-zh/>）
-- 动效服务状态切换：What Web Design Can Learn From Video Games（<https://unicornplatform.com/blog/what-can-web-design-learn-from-video-games/>）
-- 渲染隔离：CSS Containment（<https://webperfclinic.com/article/css-containment-layout-paint-size-2026>）、content-visibility（<https://web.developers.google.cn/articles/content-visibility?hl=zh_cn>）
-- 动画性能：web.dev Animations Guide（<https://web.dev/articles/animations-guide?hl=zh-cn>）
+核查命令与实测（Linux / Chromium）：
 
-## P0 · 架构与性能底座
+- `node tools/version-check.js` → PASS 2.1.1（六源 + 图库依赖 + 文档）。
+- `node tools/check-theme-tokens.js` → PASS，普通规则硬编码色 **342**（本轮由 346 收敛；基线已同步）。
+- `node tools/bench-budget.js --check` → PASS，启动负载 **309,294 B**。
+- `node tools/bench-runtime.js --check` → PASS：boot.total 32.7ms / step.p50 0.8ms / opt200.p95 31ms / longTask.max 158ms；新增 deco.open.p95 32.6ms / gallery.open.p95 96ms / gallery.scroll.p95 1ms / passage.long.p95 133ms。
+- 全量 `node tools/run-tests.js` → **617/617 PASS**（51 文件，405.0s，fail 0 / cancelled 0 / skipped 0）。
+- Chromium 390×844（DPR2，触摸环境）真渲染：趋势曲线悬停读数 `压力 72% · 第 3/4 次换页`，图库 122 项 `content-visibility: auto` 生效，`gridScrollable=true`，无 pageerror。
 
-- [x] **设置项单一真源**（本轮已完成）
-  `core.js` 新增 `OPTION_SWITCHES`、`OPT_ATTRS`、`optionDefault()`、`optionEnabled()`；`DEFAULTS`、`sanitizeSettings`、`renderSwitches`、`render.applySettings`、`native.setModuleAttrs` 全部改为派生。同步补上 `optOptionPills` 的原生根属性表缺口，关原生层会清空全部 `data-ml-opt-*`。以后加开关只改声明表 + 文案。
-- [ ] **主题全量 token 化**
-  现状：`native.css` 中 `cyberpunk` 85 处、`grass` 73 处、`paper` 69 处主题限定规则，且 `core.js` 另有一份色板。目标：把表面、描边、8 个状态语义色、警告/危险、遮罩、侧栏条收成 `--ml-*` token；主题块只覆盖变量，对比度门禁自动跑。
-- [ ] **拆分大文件 + 延迟初始化**
-  `native.js` 约 230 KB、`native.css` 约 347 KB、`render.js` 约 119 KB、`style.css` 约 94 KB；全部随 `boot.json` 启动加载。先拆 CSS（侧栏 / 选项 / 弹层 / 商店衣柜 / CE），JS 先抽无状态纯函数；布景与自定义外观面板保持首次打开才初始化。
-- [x] **性能预算接进 CI**（本轮已完成，资产维度）
-  `tools/bench-budget.js` 按 `boot.json`（含 `scriptFileList_inject_early`）统计启动负载 gzip：js 202,431 / 217,000、css 98,659 / 107,000、合计 301,090 / 322,000、单文件上限 74,000。`tests/budget.test.js` 把它做成门禁，并顺带挡住“src 下新增文件忘了进 boot.json”。运行时维度继续由 `tools/bench-native.js`（每页 apply/sweep 上限）守着。
-- [ ] **运行时耗时门禁**（未做，需真机/Chromium 长跑数据）
-  200 选项连续刷新耗时、切 passage 的 long task 与 layout 次数统计；`contain: layout paint` 只加在边界明确的卡片/字段上并回归圆角/溢出/tooltip，`content-visibility: auto` 只配 `contain-intrinsic-size` 用于长列表。
+旧清单状态纠正：原清单头部仍写 2.0.8，且把「运行时耗时门禁 / 不透明模式 / 时段主题 / 趋势悬浮读数」留在未做或半做状态；实际前三项已在 2.1.0 落地，本轮补齐最后一项。原「主题卡片微缩预览」与「拆 CSS/JS」已有结论（已有预览 / 不拆），不再重复立项。
 
-## P1 · 主题与可读性
+## 1. 2026-12-23 第二轮迭代（本轮）
 
-- [x] **高对比 / 色弱**（本轮已完成）
-  `data-contrast="high"` 只改描边/次级文字/条高，不重排不改字号；`data-cb="1"` 给状态条加 10% 刻度线与填充末端亮边，左轨同款刻度，配合“箭头 + `!` 符号 + 文字”三重冗余。原生层同步 `data-ml-contrast` / `data-ml-cb`。
-- [ ] **不透明模式（`prefers-reduced-transparency`）**（未做）
-  所有阈值与状态提示补“颜色 + 形状/图标 + 符号 + 文字”至少三项（如 `▲ 高压` / `!` 角标 / `aria-live`），不能只靠红绿；加高对比主题 token 与 `prefers-reduced-transparency` 纯色面板。
-- [ ] **时段 / 场景联动主题（可选，默认关）**
-  昼夜、室内外、雨雪在 2～3 套调色板间缓慢过渡，复用现有 `--ml-fx-dur-theme` / `ml-theme-wash`，不新增 DOM、不抢注意力。
-- [x] **一键视觉预设**（本轮已完成）
-  四组（流畅省电 / 默认观感 / 高可读 / 截图展示）只写现有 key，不改存档结构；套用后可逐项微调。
-  「流畅省电 / 默认观感 / 高可读 / 截图展示」四组预设，只批量写入现有设置 key，不改存档格式。
-- [ ] **主题卡片微缩实景预览**
-  直接展示侧栏胶囊、选项卡、状态条、警告色的小样例，而不是只有色块。
+- [x] **状态条改合成层动画（宿主条 + 面板自绘条）**
+  宿主 `#statmeters :is(.meter,.rightMeter) > div` 保持 inline `width` 不动（`readPercent` 与读数仍读它），CSS 改为 `width:100% + transform: scaleX(var(--ml-meter-pct)) + transform-origin:left center`，`transition` 只留 `transform 180ms`；`syncMeterFills()` 在每次 `markStatmeters()` 把宿主宽度换算成三位小数比例，第三方追加的额外状态行一并同步。面板自绘 `.ml-bar-fill` 同步改走 `--ml-bar-scale` + `scaleX`，`transition: transform .22s`。Chromium 390×844 实测 70% → `--ml-meter-pct:0.700`、`matrix(0.7,0,0,1,0,0)`、条宽 32/46≈0.70，改成 25% 后 0.250；`transition-property` 仅 `transform`。
+- [x] **图库 122 项打开减负**
+  旧实现每张缩略图各建一只 `IntersectionObserver`（打开图库同步创建 122 只）且每项各挂 click 闭包。改为共享一只观察器（进入视口 `unobserve`，搜索重建时 `pruneThumbObserver()` 摘掉已删除节点）、网格级 click 事件委托、`DocumentFragment` 一次插入。新增/更新测试锁定「122 项共 1 只观察器、触发单张只拉 1 张图」。
+- [x] **140% 字号与 320 边界走查**
+  `.ml-stat-v` / `.ml-slot-v` 由 nowrap 省略号改为正常换行 + `overflow-wrap:anywhere`（大号金额 `.is-accent` 仍保持 nowrap）；`.ml-head` 加 `overflow:hidden` 裁掉打开扫光 `::after` 造成的横向 `scrollWidth`。Playwright 390×844 与 320×700、`scale=140` 逐 7 个页签实测：无可见元素越界/无省略号截断（`badCount=0`），面板 `scrollWidth == clientWidth`（372/302），此前点击页签后为 818/372、664/302；长地点名与长衣物名确认折成两行。
+- [x] **运行时门禁加真实重场景**
+  `tools/bench-runtime.js` 增加 `deco.open.p95`（切布景页模组纯渲染，≤80）、`gallery.open.p95`（打开 122 项图库同步耗时，≤240）、`gallery.scroll.p95`（12 步强制布局，≤20；关掉 content-visibility 对照为 30–43ms）、`passage.long.p95`（120 段 passage 刷新，≤200）；冷启动两轮丢弃，`longTask.count` 沿用首帧+opt 阶段口径、`longTask.max` 覆盖全阶段。`tests/runtime.test.js` 同步锁住新阈值上限。
 
-## P1 · 状态动效
+## 1.1 第一轮落地（2026-12-23 优化轮）
 
-- [x] **状态变化增量反馈**（本轮已完成）
-  趋势点差分（`C.diffVitals`）驱动“此刻”页本步变化条与身心行内浮签：箭头表方向、数字表幅度、按幅度排序、最多 3 条其余收起；入场 180ms 只动 opacity/transform，静默档整体 0ms。
-  复用 `render.js` 本地趋势点（上限 72）比较前后值：只对真正变化的项出浮签 `↑ +12 压力` / `↓ −5 疲惫`；图标+符号+文字，不单靠颜色。规格参考游戏数字反馈：进入 160–200ms、停留约 800ms、退出 150ms；最多同时 2 条，300ms 内同项变化合并求和，避免刷屏；位移只用 transform，弱动效/静默档直接省略浮签只保留数值变化。
-- [x] **阈值提醒“过一次响一次”**（本轮已完成）
-  `state.lastAlerts` 记录本轮命中的键，只有新跨线的项打 `is-new` 一次性脉冲（1.2s、单次），无循环呼吸；`aria-live="polite"` 同步播报；`!` 符号保证不靠颜色。
-  只在跨阈值时触发一次短脉冲/柔光环 + `!` 角标 + 顶部提示，带回差避免 70% 上下反复闪；`aria-live` 同步播报。禁止无限循环呼吸灯。
-- [ ] **状态条改合成层动画**
-  评估把 `#statmeters .meter > div` 的 `transition: width 180ms` 改为 `transform: scaleX()` + `transform-origin:left`；不能绕开宿主 inline width 时，至少把宽度过渡限制在 7 条状态条内。新增动效一律只用 `opacity/transform`，`will-change` 只在动画期间挂。[web.dev](https://web.dev/articles/animations-guide?hl=zh-cn)
-- [x] **动效强度三档**（本轮已完成）
-  `motionLevel`：静默 / 克制 / 完整，默认克制；旧 `motion:false` 迁移静默、`true` 迁移克制；`data-motion` on/off 由档位派生，旧 CSS 契约不变。克制档隐藏环境光与头部高光。
-  从开/关扩展为「静默 / 克制 / 完整」，默认克制；旧 `motion:false` 自动迁移静默。面板页签加方向感（按页签顺序 ±4～6px 位移），正文 `.passage` 继续保持无 transform。
+- [x] **趋势曲线交互读数**（补齐旧清单「悬浮读数仍待补」）
+  `render.js` 的 `sparkline()` 增加整条命中区、竖向游标线与游标点；`pointermove`（鼠标）与 `pointerdown`（触摸）按最近点显示「状态名 数值% · 第 x/n 次换页」，`pointerleave/pointercancel` 恢复底部说明。触摸端 `touch-action: pan-y`，不让读数手势锁死纵向滚动；曲线颜色保留语义线，游标不拦截指针。新文案 `trend.hint` / `trend.readout` 中英对齐。
+- [x] **图库长列表跳过视口外渲染**
+  `.ml-deco-pick` 加 `content-visibility: auto` + `contain-intrinsic-size: 88px 84px`（121+ 项选择器滚动时按占位高度补位；旧 WebView 忽略该属性）。Chromium 实测 `contentVisibility=auto`、网格可滚动。
+- [x] **疲惫/疼痛曲线色 token 化 + 浅色主题对比度修复**
+  原 `#7FA8D8 / #C98A6A` 在纸灯/绿茵底色上只有约 2.1–2.5:1，线稿发虚。新增 `--ml-tired` / `--ml-pain`：深色主题沿用原值，纸灯/绿茵改为 `#2E6CA8 / #9A4B2A`（对底色 4.75:1 以上）。token 基线 346 → **342**（style.css 277 → 273）。
 
-## P2 · 更直观的功能
+## 2. 已落地（2.1.1 及前序，复核后不再列为待办）
 
-- [x] **“本步变化”摘要条**（已完成）
-  差分覆盖全部可见身心项（含意志力，趋势仍只存 5 项）；右侧“看趋势”一键跳身心页；无变化时也保留入口。
-  “此刻”页顶部一句：`压力 ↓4 · 疲惫 ↑6 · 金钱 −£12`，点击跳身心页；变化取自趋势点差分，无变化不显示。
-- [x] **趋势图增强**（本轮已完成：阈值虚线 + 峰谷读数 + 当前点；悬浮读数仍待补）
-  阈值虚线、悬浮读数、近 12 步最大/最小标记；默认只突出异常项，不把 72 个点全铺满。
-- [x] **系统页轻量性能面板**（本轮已完成：applies / writes / writesSaved+比例 / sweeps / packs / ceNorm / 最近渲染耗时，可清零）
-  展示 `state.perf` 的 applies / writes / writesSaved / ceNorm / 最近刷新耗时，附“复制诊断信息”。
-- [x] **补齐 280px 边界**（本轮已完成）
-  280px 下卡片转单列、预设转 2×2、差分条收边距、身心行与趋势行压列宽并隐藏峰谷读数；Chromium 390 / 280 实测无横向溢出。二次巡检补：身心速览三列会把 `Willpower/Trauma` 截成省略号，已改两列（2+1）并解除标签省略，标签全部 `clipped=false`。140% 字号仍未逐项走查。
+- [x] 设置项单一真源：`OPTION_SWITCHES` / `OPT_ATTRS` / `optionDefault()` / `optionEnabled()` 派生 DEFAULTS、净化、开关页与根属性。
+- [x] 视觉预设四组、动效三档（静默/克制/完整）、系统减少动效一致性、高对比与色弱辅助。
+- [x] 「此刻」本步变化条（覆盖意志力）、身心行内浮签、阈值一次脉冲 + `!` 符号 + `aria-live`。
+- [x] 趋势图阈值虚线、峰谷读数、当前点；本轮补上悬停/轻点读数。
+- [x] 系统页本地性能面板（applies/writes/saved/sweeps/packs/ceNorm/lastRender/启动分段/长任务，可清零）。
+- [x] 运行时耗时门禁 `tools/bench-runtime.js --check` 与启动负载预算 `tools/bench-budget.js --check`。
+- [x] 实底模式（`data-ml-solid`，不透明 + 去模糊/纹理）、主题跟随时段（`themeMode: fixed|phase`，默认 fixed）。
+- [x] 280px 窄屏边界、触摸端 44px 热区（预设按钮、看趋势透明外扩）。
+- [x] 布局读取缓存（`beginLayoutFrame/endLayoutFrame`）与 `step.p50` 单步渲染指标。
+- [x] 主题 token 门禁 `tools/check-theme-tokens.js`（基线 342，只许减不许增）。
+- [x] 测试清理：`tests/helpers.js` 收敛 26 文件重复 helper，删除 20 个旧探针/夹具，版本断言统一到 `tools/version-check.js`。
 
-- [x] **系统“减少动态效果”一致性**（已完成）
-  系统开 reduce 时根属性按 `calm` 生效，设置页与系统页都写明“系统已要求减少动效”，玩家选择仍保留在设置里不被改写。
+## 3. 待办清单（按优先级）
 
+### P1 · 视觉一致性 / 性能底座
 
-## 六项遗留：现状取证与落地（2.1.1 轮）
+- [ ] **主题全量 token 化（余 342 处）**
+  分布：`style.css` 273、`effects.css` 61、`custom.css` 7、`deco.css` 1。按风险从低到高：`custom.css`（第三方联动，需与 CE 契约一起看）→ `effects.css`（天气/环境光，改动逐主题截图）→ `style.css`（按视觉类别分批）。每批跑 `node tools/check-theme-tokens.js --update`、`tests/theme-token.test.js`，并在 390×844 真渲染下留前后对照。
+- [x] **状态条改合成层动画**（2026-12-23 第二轮落地：宿主条 `--ml-meter-pct`、自绘条 `--ml-bar-scale`，`transition` 仅 `transform`；见 §1）
+- [x] **140% 字号全页走查**（2026-12-23 第二轮落地：390×844 + 320×700 逐页签 `badCount=0`；见 §1）
+- [ ] **主题矩阵视觉基线**
+  给 9 套主题各拍 390×844 的设置页与「此刻」页基线，作为后续 token 化与对比度调整的 before/after 判据（不靠肉眼）。
+- [x] **长列表 / 大页扫描运行时门禁扩展**（2026-12-23 第二轮落地：`deco.open / gallery.open / gallery.scroll / passage.long` 四项预算；见 §1）
 
-取证方式：CSS 用规则级扫描（`tools/check-theme-tokens.js --verbose`，逐条声明判定，注释先剥离）；运行时用 Chromium 390×844 DPR2 真渲染（`tools/bench-runtime.js`），不用 jsdom 冒充。
+### P2 · 体验候选池（已核查：当前源码未实现，立项前先复核）
 
-| 项 | 现状（实测） | 本轮结论 |
-|---|---|---|
-| 主题全量 token 化 | 主题定义块内色值 455 处（合法 token 值）；普通属性里写死 **346** 处（style 277 / effects 61 / custom 7 / deco 1 / ui-kit 0） | **门禁已落 + 首批已收敛**：`tools/check-theme-tokens.js` + 基线 346（原 353）。ui-kit 与 deco 走完：`--ml-warn / --ml-caution / --ml-ok / --ml-shadow-card` 提成 token，`--ml-danger` 复用既有主题色（布景页“自动布景”的红从硬编码 #cc4444 变成跟随主题，默认主题下为 #E06B6B，比原亮红柔和） |
-| 拆 CSS/JS + 延迟初始化 | `mount()` 只做读设置/建壳/页签/应用/布局/页面同步/绑定，面板内容本就 `openPanel→renderActive` 时才建 | **不拆**：`boot.json` 全量静态加载，拆了只多请求不减首帧；延迟初始化已存在，改为「首帧分段可观测 + 定点优化」 |
-| 运行时耗时门禁 | 首帧 42.3ms（chrome 15.2 / layout 15.9 最慢）；200 选项换页 p50 32 / p95 49；宿主长任务 1 次 145ms | **已落**：八段打点 + `perf()` + 系统页两行 + `bench-runtime --check`（含 2 轮预热，冷启动样本不进统计） |
-| 不透明模式 | 玻璃滑杆 0% 只是“不透明但仍带纹理”，缺一键实底 | **已落**：设置页「实底模式」，alpha=1 / blur=0 / 去纹理去凝光 / 描边加深；去纹理用 `background-image: none !important`（部分主题在更高特异性规则里写死渐变，变量覆盖不到）；实测 200 选项换页中位 33ms（玻璃 44ms），更快 |
-| 主题卡片微缩预览 | 瓦片已有渐变场景 + 三行文字线 + `auto` 四色斜带与 A 标识 + 选中 ✓ | **已具备**，不再单列；仅在 280px 降高 32px，可接受 |
-| 时段/场景联动主题 | `clock.phase`（dawn/day/dusk/night，取自宿主 `Time.dayState`）与 `passageend` 已就绪 | **已落**：`themeMode: fixed\|phase`，默认 fixed；映射 paper/grass/amber/star；只在时段真变时换，未知时段回落固定主题，手动选主题自动回落 fixed 并回执 |
+以下来自 2026-12-23 功能盘点，按「直观 / 精美 / 性能」排序，均不碰游戏存档：
 
-### 实底模式的实现要点（避免下轮踩坑）
+- [ ] **「历程」长线记录**：按天快照 + 金钱变化 + 阈值事件时间线，支持导出 JSON。现状只有最近 72 点 × 5 项本地趋势，无按天聚合。
+- [ ] **阅读辅助**：长剧情页内查找、阅读进度条、回到顶部/底部、专注阅读（临时收起悬浮球）。现状无页内查找与阅读进度 UI。
+- [ ] **一键反馈包**：系统页导出脱敏诊断包（版本/主题/视口/开关/第三方适配命中/最近错误 + 可选截图），区别于现有「复制诊断」文本。
+- [ ] **状态解读卡**：点任意状态行查看含义、阈值后果与当前档位，和现有阈值/趋势联动。
+- [ ] **主题工作室**：在现有自定义外观之上支持命名保存多套配色方案与分享码导入导出；依赖 P1 的 token 化继续推进。
+- [ ] **布景预载与转场**：按地点链空闲预载下一场景图，切场景淡入/交叉淡化；扩展天气联动滤镜。
+- [ ] **快捷栏升级**：从单一「继续」关键词扩展为多个可固定快捷动作，支持拖拽收纳；注意不挡正文选项。
+- [ ] **兼容安全模式**：检测到第三方弹层冲突时一键切到兼容配置（关原生层、保留灯台面板），附自检说明。
 
-- 变量覆盖写在 `html[data-ml-solid="1"] #ml-root`：特异性 (1,2,1) 高于 CE 背景段的 `html[data-mlc="on"] #ml-root` (1,1,1)，玩家显式开实底时不被第三方“面板遮蔽”滑杆拉回半透明。
-- 内联 `--ml-surface-alpha` 是滑杆算出来的值，样式表规则压不过内联，所以 `applySettings` 在实底时直接把内联值写成 1、`--ml-blur` 写成 0。
-- 面板 `background-color` 有过渡：切换后立刻读 computed 会拿到中间帧（0.92），**实测必须等 ~600ms** 才是 `rgb(…, 1)`。
+## 4. 不重复做 / 已否决
 
-### 下一批 token 收敛顺序（按风险从低到高）
+- **拆 CSS/JS + 延迟初始化**：`boot.json` 全量静态加载，拆文件只增加请求数；面板内容本就 `openPanel→renderActive` 才构建。保留「首帧分段可观测 + 定点优化」。
+- **主题卡片微缩实景预览**：现有瓦片已含渐变场景 + 文字线 + `auto` 四色斜带与选中 ✓，不再重复造。
 
-1. ~~`ui-kit.css`（1）~~ 已完成 → 2. ~~`deco.css`（7→1）~~ 已完成（剩下 1 处是老浏览器降级用的 `rgba(198,138,46,.12)`，下一行 color-mix 会覆盖，保留合理）→ 3. `custom.css`（7，第三方联动段，需与 CE 契约一起看）→ 4. `effects.css`（61，天气/环境光渐变，改动最影响观感，必须逐主题截图）→ 5. `style.css`（277，最后做，按视觉类别分批）。
+## 5. 设计约束（新功能先过这几条）
 
-每批做完刷新基线（`--update`）并跑 `node --test tests/theme-token.test.js`。
-
-## 设计约束（新功能先过这几条）
-
-1. **先就地反馈，不加常驻浮层**：变化提示贴近触发处（侧栏/选项卡/状态行），像死亡空间 HUD 的教训——隐藏次要 chrome 可以，不能藏掉当前决策需要的信息。
+1. **先就地反馈，不加常驻浮层**：变化提示贴近触发处（侧栏/选项卡/状态行），不藏掉当前决策需要的信息。
 2. **动效必须有状态含义**：进入/退出、升降方向、成功/警告要一致；纯装饰动效可被静默档关掉。
 3. **先保旧 Android WebView**：新 CSS 属性必须带降级；不引入构建期依赖；不改宿主 DOM 结构。
-4. **每次改动留可复查证据**：定向测试 + 390×844 或 280px 真机/Chromium 截图数据。
+4. **每次改动留可复查证据**：定向测试 + 390×844 或 280px Chromium 实测；token / 体积 / 运行时门禁全过。
 
-## 本轮未做（明写原因，不含糊）
+## 6. 建议顺序
 
-- **主题全量 token 化**：涉及 227 处主题限定规则 + `core.js` 另一份色板，盲改等于把三套主题的视觉一起押上；需要先有主题矩阵截图基线（`tests/theme-matrix.test.js` 只覆盖对比度与块存在性），否则回归无法判定。建议单独一轮，按主题逐个替换并留 before/after 像素对照。
-- **拆分大文件 + 延迟初始化**：`native.js` / `native.css` / `render.js` / `style.css` 的拆分要动 `boot.json` 条目数与打包条目断言，且延迟初始化会改变首帧时序（现有 `panelEditing` / `ceNorm` 都依赖“面板先建好”）。需要一轮专门的时序回归，不宜与视觉改动混在一起。
-
-## 建议顺序
-
-设置 schema（已完成）→ 主题 token 化 → 状态变化增量反馈 → 性能预算 CI → 高对比/色弱 + 阈值脉冲 → 拆 CSS/JS 与惰性面板。
+已完成（读数 + 长列表 + 曲线 token → 状态条合成层动画 → 图库观察器/委托减负 → 140% 字号走查 → 运行时门禁扩展）。下一步：P1 主题剩余 token 化 → 主题矩阵视觉基线 → 候选池里先做「历程」「阅读辅助」「一键反馈包」。

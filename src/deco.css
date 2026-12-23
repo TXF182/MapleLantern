@@ -165,6 +165,9 @@
 #ml-root .ml-deco-pick {
   display: grid; gap: 4px; padding: 5px; border: 1px solid var(--ml-line); border-radius: 8px;
   background: var(--ml-bg-soft); color: var(--ml-text); cursor: pointer; text-align: left;
+  /* 图库常驻 121 项：视口外卡片跳过渲染，滚动时按占位高度补位；旧 WebView 忽略该属性。 */
+  content-visibility: auto;
+  contain-intrinsic-size: 88px 84px;
 }
 #ml-root .ml-deco-pick:hover { border-color: var(--ml-accent); }
 #ml-root .ml-deco-pick.is-missing { border-color: var(--ml-rose); }

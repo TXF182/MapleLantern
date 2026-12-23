@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.1.0";
+  var VERSION = "2.1.1";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -161,6 +161,7 @@
       "perf.applies": "原生刷新", "perf.writes": "真实写入", "perf.saved": "省去同值写入", "perf.sweeps": "页面扫描", "perf.boot": "启动分段", "perf.longTask": "长任务", "perf.settings": "读设置", "perf.root": "建壳", "perf.chrome": "页签", "perf.apply": "应用设置", "perf.layout": "布局", "perf.passage": "页面同步", "perf.bind": "绑定事件", "perf.native": "原生层",
       "perf.packs": "选项卡片化", "perf.ce": "面板规整", "perf.render": "上次渲染", "perf.reset": "清零", "now.deltaGo": "看趋势",
       "trend.threshold": "阈值", "trend.peakHigh": "峰", "trend.peakLow": "谷",
+      "trend.hint": "轻点或悬停曲线查看单步读数", "trend.readout": "{name} {pct}% · 第 {step}/{total} 次换页",
       "mode.auto": "自动 / 跟随宿主", "mode.manual": "手动主题",
       "settings.title": "设置", "settings.theme": "主题", "settings.scale": "字号",
       "settings.nav.general": "常规", "settings.nav.look": "外观", "settings.nav.backup": "备份", "settings.nav.reset": "复位",
@@ -290,6 +291,7 @@
       "perf.applies": "Native refreshes", "perf.writes": "Real writes", "perf.saved": "Same-value writes saved", "perf.sweeps": "Sweeps", "perf.boot": "Boot steps", "perf.longTask": "Long tasks", "perf.settings": "Settings", "perf.root": "Shell", "perf.chrome": "Tabs", "perf.apply": "Apply settings", "perf.layout": "Layout", "perf.passage": "Passage sync", "perf.bind": "Bind events", "perf.native": "Native layer",
       "perf.packs": "Option passes", "perf.ce": "Panel normalizations", "perf.render": "Last render", "perf.reset": "Reset", "now.deltaGo": "Trend",
       "trend.threshold": "Threshold", "trend.peakHigh": "peak", "trend.peakLow": "low",
+      "trend.hint": "Tap or hover the curve to inspect a step", "trend.readout": "{name} {pct}% · step {step} of {total}",
       "mode.auto": "Auto / follow host", "mode.manual": "Manual theme",
       "settings.title": "Settings", "settings.theme": "Theme", "settings.scale": "Text size",
       "settings.nav.general": "General", "settings.nav.look": "Look", "settings.nav.backup": "Backup", "settings.nav.reset": "Reset",

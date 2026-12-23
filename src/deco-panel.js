@@ -489,16 +489,53 @@
     }
   }
 
-  function dropObserver(observer) {
-    var idx = state.observers.indexOf(observer);
-    if (idx >= 0) state.observers.splice(idx, 1);
-  }
-
   function disconnectObservers() {
     for (var i = 0; i < state.observers.length; i++) {
       try { state.observers[i].disconnect(); } catch (e) { /* 已断开 */ }
     }
     state.observers = [];
+    state.thumbObserver = null;
+    state.thumbObserved = [];
+  }
+
+  /* 列表重建（搜索/切换来源）后，把已离屏的旧节点从共享观察器摘掉，避免持有已删节点。 */
+  function pruneThumbObserver() {
+    if (!state.thumbObserver || !state.thumbObserved) return;
+    var keep = [];
+    for (var i = 0; i < state.thumbObserved.length; i++) {
+      var node = state.thumbObserved[i];
+      if (node && doc.documentElement.contains(node)) {
+        keep.push(node);
+      } else {
+        try { state.thumbObserver.unobserve(node); } catch (e) { /* 忽略 */ }
+        if (node) node.__mlThumbLoad = null;
+      }
+    }
+    state.thumbObserved = keep;
+  }
+
+  /* 图库 121 项共用一只 IntersectionObserver：旧实现每个缩略图各建一只，
+     打开选择器要同步创建 122 只观察器，白白拉长首帧。 */
+  function thumbObserver() {
+    if (state.thumbObserver) return state.thumbObserver;
+    if (typeof root.IntersectionObserver !== "function" || !state.pane) return null;
+    var obs = new root.IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        var node = entries[i].target;
+        try { obs.unobserve(node); } catch (e) { /* 老 WebView 无 unobserve */ }
+        var at = state.thumbObserved ? state.thumbObserved.indexOf(node) : -1;
+        if (at >= 0) state.thumbObserved.splice(at, 1);
+        var fn = node && node.__mlThumbLoad;
+        if (fn) {
+          node.__mlThumbLoad = null;
+          fn();
+        }
+      }
+    }, { root: state.pane, rootMargin: "240px 0px" });
+    state.thumbObserver = obs;
+    state.observers.push(obs);
+    return obs;
   }
 
   function loadThumb(imgNode, name, folder, fallbackText) {
@@ -537,23 +574,16 @@
         });
       });
     }
-    if (typeof root.IntersectionObserver === "function" && state.pane) {
-      var observer = new root.IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-          if (entries[i].isIntersecting) {
-            observer.disconnect();
-            dropObserver(observer);
-            load();
-            return;
-          }
-        }
-      }, { root: state.pane, rootMargin: "240px 0px" });
+    var observer = thumbObserver();
+    if (observer) {
+      imgNode.__mlThumbLoad = load;
       try {
         observer.observe(imgNode);
-        state.observers.push(observer);
+        if (!state.thumbObserved) state.thumbObserved = [];
+        state.thumbObserved.push(imgNode);
         return;
       } catch (e) {
-        dropObserver(observer);
+        imgNode.__mlThumbLoad = null;
       }
     }
     load();
@@ -1017,6 +1047,19 @@
     picker.appendChild(emptyHint);
 
     var grid = el("div", "ml-deco-picker-grid");
+    /* 122 项共用一只委托监听，不给每项各挂闭包；状态仍从当前数据实时读。 */
+    grid.addEventListener("click", function (e) {
+      var node = e.target;
+      while (node && node !== grid && !(node.classList && node.classList.contains("ml-deco-pick"))) node = node.parentNode;
+      if (!node || node === grid || node.disabled) return;
+      var layer = state.pickerLayer;
+      if (!layer) return;
+      var name = node.getAttribute("data-deco-pick-name") || "";
+      var folder = node.getAttribute("data-deco-pick-folder") || state.pickerSource;
+      try { D.decoRemember(vars() || {}, name); } catch (err) { /* 不向游戏抛 */ }
+      setImage(layer, name, folder);
+      closePicker();
+    });
     picker.appendChild(grid);
     var packHint = text("p", state.packStatus === "partial" ? t("packPartialHint") : t("packHint"), "ml-hint is-warn");
     packHint.setAttribute("data-deco-pack-hint", "1");
@@ -1797,6 +1840,7 @@
     if (!picker || picker.hidden) return;
     var grid = picker.__grid;
     grid.textContent = "";
+    pruneThumbObserver();
     var source = state.pickerSource;
     var sourceStatus = folderStatus(source);
     var q = state.pickerQuery;
@@ -1824,9 +1868,7 @@
     var emptyHint = picker.__emptyHint;
     if (emptyHint) emptyHint.hidden = !(onlyLocal && !chain.length);
 
-    function remember(name) {
-      try { D.decoRemember(vars() || {}, name); } catch (e) { /* 不向游戏抛 */ }
-    }
+    var fragment = doc.createDocumentFragment();
 
     function addItem(name, label) {
       if (q && (String(name) + " " + String(label)).toLowerCase().indexOf(q) < 0) return;
@@ -1843,18 +1885,12 @@
       labelNode.setAttribute("data-label", label);
       item.appendChild(labelNode);
       loadThumb(thumb, name, source, t("empty"));
-      item.addEventListener("click", function () {
-        var layer = state.pickerLayer;
-        if (!layer) return;
-        remember(name);
-        setImage(layer, name, source);
-        closePicker();
-      });
-      grid.appendChild(item);
+      fragment.appendChild(item);
     }
 
     addItem("none", t("none"));
     D.CATALOG.forEach(function (name) { addItem(name, name); });
+    grid.appendChild(fragment);
     renderRecentRow(picker, source);
   }
 

@@ -334,8 +334,10 @@ test("缩略图：有 IntersectionObserver 时不预拉全部图库", async () =
   class FakeObserver {
     constructor(callback) { this.callback = callback; this.nodes = []; observers.push(this); }
     observe(node) { this.nodes.push(node); }
+    unobserve(node) { this.nodes = this.nodes.filter((n) => n !== node); }
     disconnect() { this.disconnected = true; }
     trigger() { this.callback(this.nodes.map((node) => ({ isIntersecting: true, target: node }))); }
+    triggerOne(node) { this.callback([{ isIntersecting: true, target: node }]); }
   }
   const { w } = await openDeco({
     mutable: true,
@@ -352,9 +354,11 @@ test("缩略图：有 IntersectionObserver 时不预拉全部图库", async () =
   bg1.querySelector("[data-deco-select-image]").click();
   await wait(5);
   assert.equal(loads, 6, "打开图库也只登记观察，不加载全部 88 张");
-  const pickerObserver = observers.filter((observer) => observer.nodes.some((node) => node.classList && node.classList.contains("ml-deco-pick-thumb"))).pop();
-  assert.ok(pickerObserver);
-  pickerObserver.trigger();
+  const pickerObservers = observers.filter((observer) => observer.nodes.some((node) => node.classList && node.classList.contains("ml-deco-pick-thumb")));
+  assert.equal(pickerObservers.length, 1, "122 项图库应共用一只观察器，而不是一图一只");
+  const pickerObserver = pickerObservers[0];
+  const firstThumb = pickerObserver.nodes.find((node) => node.classList && node.classList.contains("ml-deco-pick-thumb"));
+  pickerObserver.triggerOne(firstThumb);
   await wait(5);
   assert.equal(loads, 7, "进入视口的那一张才真正读取");
 });

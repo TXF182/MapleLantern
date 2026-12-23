@@ -1016,6 +1016,38 @@ test("趋势图：给了阈值就画虚线，并标出峰谷读数", async () =>
   assert.match(row.querySelector(".ml-trend-marks").textContent, /▼/);
 });
 
+test("趋势图：悬停/轻点曲线显示单步读数，离开恢复说明", async () => {
+  const { w } = createEnv({ mutable: true, seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="vitals"]').click();
+  w.SugarCube.State.passage = "Hall";
+  w.SugarCube.State.variables.stress = 1000;
+  await passageEnd(w);
+  w.SugarCube.State.passage = "Garden";
+  w.SugarCube.State.variables.stress = 9000;
+  await passageEnd(w);
+  w.SugarCube.State.passage = "Street";
+  w.SugarCube.State.variables.stress = 3000;
+  await passageEnd(w);
+
+  const row = w.document.querySelector('#ml-panel .ml-trend-row[data-key="stress"]');
+  const spark = row.querySelector(".ml-spark");
+  assert.ok(spark.querySelector(".ml-spark-hit"), "缺整条命中区");
+  assert.equal(spark.querySelector(".ml-spark-cursor-line").style.display, "none", "初始不显示游标");
+  Object.defineProperty(spark, "getBoundingClientRect", {
+    configurable: true,
+    value: () => ({ left: 0, top: 0, width: 100, height: 20, right: 100, bottom: 20 })
+  });
+  spark.dispatchEvent(new w.MouseEvent("pointermove", { clientX: 50, bubbles: true }));
+  assert.equal(spark.getAttribute("data-active"), "1", "移动后应进入读数态");
+  assert.notEqual(spark.querySelector(".ml-spark-cursor-line").style.display, "none", "游标应显示");
+  const detail = w.document.querySelector("#ml-panel .ml-trend-detail");
+  assert.match(detail.textContent, /压力 90% · 第 3\/4 次换页/);
+  spark.dispatchEvent(new w.MouseEvent("pointerleave", { bubbles: false }));
+  assert.equal(spark.hasAttribute("data-active"), false, "离开后应退出读数态");
+  assert.match(detail.textContent, /轻点或悬停曲线查看单步读数/);
+});
+
 test("设置页：四个视觉预设，套用「流畅省电」落 calm 且不改动存档结构", () => {
   const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: true } });
   w.MapleLantern.open();
@@ -1149,4 +1181,17 @@ test("英文界面：视口模式回英文 Sheet / Float", () => {
   w.document.querySelector('[data-tab="system"]').click();
   const text = w.document.querySelector("#ml-panel .ml-pane").textContent;
   assert.match(text, /·\s*(Sheet|Float)/, "英文界面应显示 Sheet / Float");
+});
+
+test("身心速览：自绘条写 --ml-bar-scale，不再写死 width", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="vitals"]').click();
+  const fills = Array.from(w.document.querySelectorAll("#ml-panel .ml-bar-fill"));
+  assert.ok(fills.length > 0, "应渲染出自绘状态条");
+  fills.forEach((fill) => {
+    assert.equal(fill.style.width, "", "自绘条宽度应由 scaleX 变量控制");
+    const scale = fill.style.getPropertyValue("--ml-bar-scale");
+    assert.match(scale, /^\d\.\d{3}$/, "应写入 0-1 的三位小数比例：" + scale);
+  });
 });
