@@ -44,23 +44,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          echo 'IyMg5paw5aKeCgotIOi2i+WKv+absue6v+aUr+aMgeaCrOWBnC/ovbvngrnmn6XnnIvljZXmraXor7vmlbDvvIzmmL7npLrnirbmgIHlkI3jgIHnmb7liIbmr5TkuI7mjaLpobXluo/lj7cKLSDnirbmgIHmnaHmlLnnlKjlkIjmiJDlsYLliqjnlLvvvIzlrr/kuLvnirbmgIHmnaHkuI7pnaLmnb/oh6rnu5jmnaHov4fmuKHmm7TpobrjgIHkuI3lho3op6blj5Hlrr3luqbph43mjpIKCiMjIOS8mOWMlgoKLSDlm77lupMgMTIyIOmhueWFseeUqOinguWvn+WZqOOAgeeCueWHu+WnlOaJmOS4jueJh+auteaPkuWFpe+8jOinhuWPo+WkluWNoeeJh+i3s+i/h+a4suafk++8jOaJk+W8gOWSjOa7muWKqOabtOW/qwotIDE0MCUg5a2X5Y+35LiOIDMyMCDnqoTlsY/kuIvplb/nirbmgIHlgLzjgIHooaPnianmp73kvY3mraPluLjmjaLooYzvvIzmoIfpopjmoI/kuI3lho3mqKrlkJHmuqLlh7oKLSDnlrLmg6sv55a855eb5puy57q/6Imy5oyJ5Li76aKY6LCD5pW077yM57q454GvL+e7v+iMteS4u+mimOS4i+abtOa4heaZsAotIOi/kOihjOaXtumXqOemgeaWsOWinuW4g+aZr+mhteaJk+W8gOOAgeWbvuW6k+aJk+W8gC/mu5rliqjjgIHplb/liafmg4XpobXlm5vpobnpooTnrpcKCiMjIOS/ruWkjQoKLSDlm77lupPmkJzntKLph43lu7rml7bmuIXnkIblt7Lnp7vpmaToioLngrnnmoTop4Llr5/lmajvvIzpgb/lhY3mjIHmnInml6foioLngrkKCuWFqOmHjyA2MTcg6aG55rWL6K+V6YCa6L+H77yM5YyF5L2TIDM1MCw1NzcgQuOAgg==' | base64 -d > /tmp/release-notes.md
           gh release create v2.1.1 dist/MapleLantern-2.1.1.mod.zip \
             --target "$RELEASE_SHA" \
             --title "MapleLantern 2.1.1" \
-            --notes "## 新增
-
-- 趋势曲线支持悬停/轻点查看单步读数，显示状态名、百分比与换页序号
-- 状态条改用合成层动画，宿主状态条与面板自绘条过渡更顺、不再触发宽度重排
-
-## 优化
-
-- 图库 122 项共用观察器、点击委托与片段插入，视口外卡片跳过渲染，打开和滚动更快
-- 140% 字号与 320 窄屏下长状态值、衣物槽位正常换行，标题栏不再横向溢出
-- 疲惫/疼痛曲线色按主题调整，纸灯/绿茵主题下更清晰
-- 运行时门禁新增布景页打开、图库打开/滚动、长剧情页四项预算
-
-## 修复
-
-- 图库搜索重建时清理已移除节点的观察器，避免持有旧节点
-
-全量 617 项测试通过，包体 350,577 B。"
+            --notes-file /tmp/release-notes.md
