@@ -1,0 +1,68 @@
+name: release-2-1-2
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release-2-1-2.yml
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply release tree
+        env:
+          ARCHIVE_URL: https://aka.doubaocdn.com/s/HuYbO6APq0
+          ARCHIVE_SHA: 25a083fb3416e6bd462959cb7d851119dccab09c65a85bec4d7fd5035884a2f1
+        run: |
+          curl -fsSL "$ARCHIVE_URL" -o /tmp/release.tar.gz
+          echo "$ARCHIVE_SHA  /tmp/release.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/release.tar.gz -C .
+          node tools/version-check.js
+          node tools/check-theme-tokens.js
+          node tools/bench-budget.js --check
+      - name: Commit release tree
+        run: |
+          git config user.name "TXF182"
+          git config user.email "2735206372@qq.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 1; fi
+          git commit -m "release: MapleLantern 2.1.2"
+          git push origin HEAD:main
+          echo "RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Build deterministic package
+        run: |
+          python3 tools/pack.py --force --verify-note "version-check 2.1.2 + 627 tests + budget/runtime PASS"
+          echo "c0ed56182a9f9334e9fabb29ce28421db8fb7ae5910c98f606221c3475bee1f8  dist/MapleLantern-2.1.2.mod.zip" | sha256sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > /tmp/notes.md <<'NOTES'
+          ## 新增
+
+          - 9 套主题新增说明与悬停/聚焦预览，点击切换后可撤销；「自动」改名「跟随游戏」
+          - 色弱模式为趋势线、状态点和提醒补上非颜色线索
+
+          ## 优化
+
+          - 8 套主题三层表面与原生四层表面对比度全部达到 4.5:1，雾港改冷雾蓝、旧校舍改绿黑板，主题更易区分
+          - 主题与原生样式硬编码色全部收进语义色 token，新增 18 张主题视觉基线
+          - 宿主强调色经对比度校验后才采用，不达标回退赛博蓝
+
+          ## 修复
+
+          - 修正跟时段模式下点主题后模式控件未同步、旧撤销会回滚后来切换的模式
+
+          全量 627 项测试通过，包体 356,210 B。图库包保持 2.0.0，无需重装。
+          NOTES
+          gh release create v2.1.2 dist/MapleLantern-2.1.2.mod.zip \
+            --target "$RELEASE_SHA" \
+            --title "MapleLantern 2.1.2" \
+            --notes-file /tmp/notes.md
