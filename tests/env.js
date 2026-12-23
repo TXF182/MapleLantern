@@ -106,6 +106,14 @@ function createEnv(opts) {
       if (seed !== null) {
         w.localStorage.setItem("MapleLantern.settings.v1", typeof seed === "string" ? seed : JSON.stringify(seed));
       }
+      /* 宿主 CSS 变量必须在挂载前就位：模块在 DOMContentLoaded 挂载时读取并校验强调色。 */
+      if (opts.hostCss) {
+        w.document.addEventListener("DOMContentLoaded", () => {
+          const st = w.document.createElement("style");
+          st.textContent = opts.hostCss;
+          w.document.head.appendChild(st);
+        });
+      }
     }
   });
 

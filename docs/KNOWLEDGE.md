@@ -210,9 +210,10 @@ DoL 手机端的“页面缩放”与预览工具不是同一个值。实测：
 
 ```powershell
 pwsh -File tools\verify.ps1                    # 全链 4 步：版本门禁 + 全量单测 + 宿主探针 + 防漂移 + 指纹
-node tools\run-tests.js                        # 51 文件 / 617 用例（Windows / Linux 一致）
+node tools\run-tests.js                        # 51 文件 / 619 用例（Windows / Linux 一致）
 node tools\version-check.js                    # 版本六源 + 图库依赖/GameVersion 区间 + 文档口径
-node tools\check-theme-tokens.js               # 硬编码色基线门禁
+node tools\check-theme-tokens.js               # 硬编码色基线门禁（2.1.1 第四轮后 0）
+node tools\theme-matrix.js --check             # 9 主题 × 2 页 390×844 视觉基线（pixelmatch）
 node tools\bench-budget.js --check             # 启动负载 gzip 预算
 node tools\bench-runtime.js --check --runs 7   # 启动分段 / opt200 p95 / step.p50 门禁
 python tools\pack.py                           # 确定性 zip（POSIX 排序 + create_system=3，跨平台同哈希）
@@ -422,7 +423,7 @@ python tools\pack.py                           # 确定性 zip（POSIX 排序 + 
 
 | 层 | 命令 | 通过标准 |
 |---|---|---|
-| 纯逻辑/契约 | `node tools/run-tests.js` | 617/617 PASS（51 文件），含版本六源一致性（`node tools/version-check.js`） |
+| 纯逻辑/契约 | `node tools/run-tests.js` | 619/619 PASS（51 文件），含版本六源一致性（`node tools/version-check.js`） |
 | 真实 DOM 宿主 / 装配 | `pwsh tools\host-probe.ps1`（`tests/custom-host.html`） | PASS；`tests/custom-host.html` 不复刻真机 CSP，不用于载体判据 |
 | 载体与像素 | 已并入 `docs/KNOWLEDGE.md` §7.2 / §7.4 的历史取证结论 | 图库一切载体必须是 `data:`；旧 `custom_host.py` / `custom_viewports.py` / `_diag_*.py` 探针已于 2026-12-22 删除（§37） |
 | 真机取色 | 历史 `_diag_realinject.py` / `_diag_csp.py` 证据留档（左红右绿判据图） | 脚本已删，结论作为回归基线保留 |
@@ -1433,3 +1434,93 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 **打包**：`python3 tools/pack.py --force`（Linux 确定性口径：POSIX 排序、固定 1980-01-01、deflate level 9），连打两次 sha256 一致。产物 `dist/MapleLantern-2.1.1.mod.zip`：**21 条目 / 350,577 B / sha256 `f70baf74de08efb27226ca08c1edb90dae5e458c82eff378d2c4ebfa4823102d`**；zip 回读 21 条目与 `src/` 逐字节一致。
 
 **发布**：tag `v2.1.1`，Release 挂本体包；图库包保持 2.0.0。发布地址：<https://github.com/TXF182/MapleLantern/releases/tag/v2.1.1>
+
+## §41 第三轮迭代：非 style 主题 token 清零 + 主题矩阵视觉基线（2026-12-23）
+
+**范围**：2.1.1 已发布后继续做 P1 底座，不动版本号、不打包、不发布。本批把 `custom.css` / `effects.css` / `deco.css` 的 69 处普通规则硬编码色收进 token，并补上 9 主题视觉基线，供后续 `style.css` 剩余 273 处分批 token 化时做前后判据。
+
+**本轮落地**：
+1. **`custom.css`（7 → 0）**：`html[data-mlc="on"]` 根块新增 `--mlc-btn-sheen`（按钮三段高光）与 `--mlc-card-sheen`（舞台卡片高光），正文选项、`.ml-option-group`、舞台选项、舞台卡片四处 `background-image` 改 `var()`。
+2. **`effects.css`（61 → 0）**：`:root` 新增 `--ml-mask-ink: #000`，全部 24 处遮罩 `#000` 改 `var(--ml-mask-ink)`；`cyberpunk / amber / auto / jade / star / fog / school / paper` 的 `.ml-ambient::before/::after` 背景渐变分别收进作用域内 `--ml-fx-layer-bg`；`auto` 天光去掉 `var(--ml-sky-*, rgba(...))` 中已有主题兜底的 fallback。逐个主题用 Chromium 1280×900 读取 `::before/::after` 的 `backgroundImage` / `webkitMaskImage` 与改前比对，9 主题 0 差异。
+3. **`deco.css`（1 → 0）**：去掉 `.ml-deco-external` 在 `color-mix` 前重复的静态 `rgba(198,138,46,.12)` fallback，正式值仍为 `color-mix(in srgb, var(--ml-warn) 10%, var(--ml-bg-soft))`。
+4. **主题矩阵视觉基线**：新增 `tools/theme-matrix.js`（`--update` / `--check`），Chromium 390×844 DPR1，固定禁用动画/过渡，9 主题 × 设置/此刻两页；基线 `tests/visual-baseline/theme-matrix/` = 18 张 WebP(q85) + `manifest.json`（约 480 KB），`--check` 在 Chromium canvas 内做与 pixelmatch 同口径的 YIQ 像素差（threshold 0.12，单图阈值 0.3%）并校验主题顺序、面板宽度、页面无横向溢出、pageerror；不依赖 sharp/pixelmatch 包。
+5. **测试**：`tests/theme-token.test.js` 加第一批收敛断言（effects/custom/deco 清零、总量 ≤273 且全在 style）；`tests/theme-matrix.test.js` 加视觉基线清单、18 图哈希、指标与 pixelmatch 工具断言。
+
+**验证**：
+- 定向：`node --test tests/theme-token.test.js tests/theme-matrix.test.js tests/contract.test.js` → **118/118 PASS**；`node tools/theme-matrix.js --check` → **PASS（9 主题 / 18 张，0.000% 差异）**；`node tools/check-theme-tokens.js` → PASS，普通规则硬编码色 **342 → 273**（style 273 / 其余 0）。
+- 全量：`node tools/run-tests.js` → **619/619 PASS**（51 文件，419.97s，fail 0 / cancelled 0 / skipped 0）。
+- `version-check` → PASS 2.1.1；`bench-budget --check` → PASS **309,462 B**（js 208,166 / css 101,296）；`bench-runtime --check --runs 7` → PASS（boot.total 37.4ms / step.p50 0.8ms / opt200.p95 48ms / longTask.max 218ms / deco.open.p95 25.6ms / gallery.open.p95 121ms / gallery.scroll.p95 1ms / passage.long.p95 65ms）。
+- 9 主题环境层 computed style 改前/改后逐项比对 1280×900（`::before/::after` 的 backgroundImage / maskImage）：0 差异；390×844 主题矩阵 18 张全过。
+
+未升版（仍 2.1.1），未打包，未发布；GitHub 新 PAT 已验证可用（`TXF182`），本轮未做远端写入。
+
+## §42 第四轮迭代：style.css 全量 token 化（2026-12-23）
+
+**范围**：2.1.1 已发布后继续收口 P1 底座，不动版本号、不打包、不发布。目标：把 `style.css` 剩余 273 处普通规则硬编码色全部收进 token，并用既有 9 主题视觉矩阵 + 全 DOM / 合成状态计算样式对比守住视觉一致性。
+
+**取证与做法**：
+1. **先对比后改**：改动前临时备份 `style.css`（验证后删除），后续以旧样式覆盖新样式逐元素比 25 个计算样式属性；`tools/theme-matrix.js --check` 作像素级回归。
+2. **基础语义 token**：`#ml-root` 基础块新增 `--ml-cool` / `--ml-bar-{cool,jade,amber,danger,rose}`、`--ml-scrim-bg`、`--ml-toast-bg/shadow`、`--ml-scroll-thumb`、`--ml-head-bg/sweep`、`--ml-tab-hover-bg`、`--ml-panel-border/shadow/sheen`、`--ml-sheet-top`、`--ml-picker-shadow`、`--ml-solid-shadow`、`--ml-card-shadow`、`--ml-btn-shadow`、`--ml-seg-checked-border/shadow`、`--ml-stat-accent-bg/border/shadow`、`--ml-mark-face/shadow`、`--ml-orb-face/face-border/face-shadow/ring-rest/ring-glow/flame-bg/flame-glow/active-shadow`、`--ml-ring-shadow/core`、`--ml-chip-night-*` / `--ml-chip-dusk-*`、`--ml-color-dot-highlight/wheel/wheel-ink/wheel-shadow`、`--ml-slider-focus`、`--ml-switch-on-border`、`--ml-pressed-shadow`、`--ml-coach-shadow`、`--ml-cb-edge`、`--ml-pv-scene-shade/inset-highlight/tile-ring` 等。
+3. **主题块补齐与规则收敛**：`amber / cyberpunk+auto / jade / grass / star / paper` 主题块新增对应 `--ml-panel-border`、`--ml-panel-shadow`、`--ml-mark-face`、`--ml-mark-shadow`、`--ml-card-shadow`、`--ml-seg-checked-*`、`--ml-orb-face*` 覆写；赛博块新增 `--ml-cy-*` / `--ml-panel-stripe*` / `--ml-seg-checked-*` / `--ml-cy-bar-*` / `--ml-cy-btn-*` / `--ml-cy-flame-*`。删除各主题重复的 `.ml-mark` / `.ml-panel` / 强调卡阴影 / 分段选中 / orb 覆写规则块，统一由基础规则引用 token。
+4. **中途发现的回归与修法**：合成状态对比发现 `cyberpunk/auto` 在 `[data-sheet="1"]` 抽屉模式下主题纹理被抽屉顶部渐变覆盖（删旧 `.ml-panel` 高阶规则后的优先级回退）。补回 `#ml-root:is([data-theme="cyberpunk"], [data-theme="auto"]) .ml-panel { background-color: var(--ml-panel-bg); background-image: var(--ml-tex-panel); }`，复验 180 个状态 0 差异。
+5. **预览与原生**：9 个 `[data-theme-preview="..."] .ml-theme-scene` 背景移入局部 `--ml-pv-scene-bg`，auto 卡中心 A 用 `--ml-pv-auto-*`；`html[data-ml-native="on"][data-ml-theme="paper"]` 增加 `--mln-paper-goods-*`，便利店商品字色改引用；`.ml-native-entry-wrap` 增加 `--mln-entry-line/bg/ink/bg-hover`。
+6. **零散项**：orb 四相位火焰在相位规则里设局部 `--ml-orb-flame-*`；chip、toast、coach、scrim、sheet、switch、slider 焦点、vdelta/delta-chip 冷色、color-dot、按压态、orb active、solid 阴影、凝光层、ring、head/body 滚动条、旧的 `box-shadow` fallback 等均改为变量。
+7. **门禁与测试**：`tools/theme-token-baseline.json` → `total: 0`、六源 perFile 全 0；`tests/theme-token.test.js` 改为「全量收敛锁定：六源普通规则硬编码色清零」；`tests/contract.test.js` 4 条旧字面量断言改守 token 语义（紫夜 `--ml-mark-face` + `--ml-panel-shadow` 40px 内光；强调卡 `--ml-stat-accent-shadow` 26px/-8px；纸灯 `--mln-paper-goods-ink: #E8DFD2` 且商品卡声明消费该 token；凝光 `--ml-panel-sheen` 径向渐变 + `background-image: var(--ml-panel-sheen), var(--ml-tex-panel)`）。
+
+**验证**：
+- `node tools/check-theme-tokens.js` → PASS，普通规则硬编码色 **273 → 0**（style/ui-kit/effects/custom/deco/ornaments 全 0；主题定义块色值 715）。
+- `node tools/theme-matrix.js --check` → PASS，9 主题 / 18 张，全部 **0.000%**。
+- 全 DOM 计算样式对比（9 主题 × 设置/此刻，全部元素与伪元素 25 属性）：**0 差异**。
+- 合成状态对比（9 主题 × 实底/抽屉/色盲/原生 × 悬浮球 4 相位，32 个关键选择器，180 状态）：修复赛博抽屉优先级后 **0 差异**。
+- 定向 `node --test tests/theme-token.test.js tests/theme-matrix.test.js tests/contract.test.js` → **118/118 PASS**。
+- 全量 `node tools/run-tests.js` → **619/619 PASS**（51 文件，404.2s，fail 0 / cancelled 0 / skipped 0）。
+- `node tools/version-check.js` → PASS 2.1.1；`node tools/bench-budget.js --check` → PASS **310,419 B**（js 208,166 / css 102,253）。
+- `node tools/bench-runtime.js --check --runs 7` → PASS：boot.total 29.8ms / step.p50 0.7ms / opt200.p95 49ms / longTask.max 181ms / deco.open.p95 26.3ms / gallery.open.p95 106ms / gallery.scroll.p95 1ms / passage.long.p95 73ms。
+
+未升版（仍 2.1.1），未打包，未发布。
+
+## §43 第五轮迭代：主题可访问性、区分度与说明预览（2026-12-23）
+
+**范围**：2.1.1 已发布后按用户「除了新增主题，其他全做了」落地 v2 主题优化清单：不改存档格式、不新增第 10 套主题、不删除既有主题；版本仍 2.1.1，未打包、未发布。
+
+**改动**：
+1. **三层表面 AA**：`PALETTES`（`src/core.js`）与 `style.css` 各主题块、`maplelantern-native.css` 同步修色，重点补 `--ml-faint`、`--ml-jade`、`--ml-rose`、`--ml-danger` 在 `bg / bgSoft / bgRaise` 上的可读性；`paper` faint `#695B4E`、`grass` faint `#4C6555`、`jade` faint `#8BB6AA`、`star` faint `#A594B9`、`amber` faint `#9D917C`、`cyberpunk` faint `#7F98B8`、`fog` faint `#92ABA5`、`school` faint `#889E90`。原生 `--mln-surface-3` 同步压深（amber `#221C13` / jade `#173D34` / fog `#18353A` / school `#223227`），四层表面全部 ≥4.5:1。全主题最低对比度 `paper rose on bgSoft = 4.55:1`。
+2. **区分度**：`fog` 强调色从琥珀金改为冷雾蓝 `#9DC4DA`（与 amber 强调色 ΔE 57.8、jade 30.5）；`school` 从暖黑褐改为绿黑板 `bg #101A14 / bgSoft #17251D / bgRaise #203126` + 粉笔灰绿 `accent #AFC29A`，语义 jade 改 `#7FB0FF`、rose `#D99A86`、danger `#F2788A`；与 amber 强调色 ΔE 29.7、整套色板平均 ΔE 18.5。测试新增语义色（accent/jade/rose/danger）两两 ΔE ≥18 护栏，实测最低 21.2。
+3. **auto 改名与宿主色校验**：`auto` 中文显示名「自动」→「跟随游戏」、英文 `Follow Game`，`reset.theme` 同步；预览卡字形 `A` → `↻`。`core.js` 新导出 `cssColorToHex`（支持 `#RGB/#RRGGBB/rgb()/rgba()`；alpha<1 与命名色返回 null）与 `hostAccentColor`：宿主色需对 `bg/bgSoft/bgRaise/accentInk` 均 ≥4.5:1，否则回退 `#5B8DEF`。`render.js` 新增 `hostTokenValue`（读 documentElement→body 计算样式）与 `applyThemeSurface`：仅 auto 写校验后的 `--ml-accent`，`CSS.supports` 支持时写 `color-mix` 到 `--ml-accent-soft`，转发 `radius/cardRadius`，离开 auto 清掉内联覆盖。
+4. **色弱非颜色线索 + 角色 token**：根块新增 `--ml-success/arousal/trauma/focus` 语义别名，原生根块同步 `--mln-*`；趋势线、快捷状态点、趋势提醒、vdelta/delta-chip 改消费别名；`[data-cb="1"]` 下趋势线按 key 区分虚线型（stress `5 2`、trauma `1 3`、tiredness `6 2 1 2`、arousal `2 2`、pain `8 3`），快捷状态点改形状（方块/三角/菱形/胶囊/空心圈），趋势提醒边框改虚线。
+5. **主题说明与预览/撤销**：`THEME_META` 9 项新增 `descKey`，中英文各一句说明；新增 `settings.themeHint` / `theme.previewing` / `theme.undo` / `theme.undoHint`；设置页主题卡下方新增 `.ml-theme-meta`（名称、说明、预览标记、撤销按钮）；鼠标悬停与键盘聚焦临时预览不写设置、触屏忽略；点击落盘后显示撤销，撤销恢复原主题与原 `themeMode`（含跟时段）；`themeMode=phase` 时点当前基准主题也强制固定并 toast。主题列表改用 `C.THEME_META.map(...)`。
+6. **取证过程中修掉的问题**：① `cssColorToHex("#abc")` 初版未扩展三位十六进制 → 支持 `#RGB` 扩展；② jsdom 下宿主 CSS 变量若在挂载后才注入，宿主色已在 DOMContentLoaded 挂载时读定为空 → `tests/env.js` 新增 `hostCss` 钩子，在挂载前注入 `:root{--dgu-accent:…}`，DOM 测试真实覆盖采用/回退两条路径；③ 旧 DOM 断言要求 `--ml-accent` 保留 `var(--dgu-accent)`，与新「先校验再落值」契约冲突 → 改为断言回退 `#5B8DEF` + radius/cardRadius 转发；④ 焦点停在 A 卡、鼠标掠过 B 卡再移开时，旧逻辑因「焦点在主题组内」直接 return 把 B 的预览留在屏上 → `restoreAfterPointer()` 回到焦点卡预览，无焦点卡则回已保存主题；⑤ 跟时段模式下悬停基准主题卡时旧逻辑误判为当前主题直接还原（屏上仍是时段主题）→ `previewThemeSurface()` 在 phase 模式始终预览目标卡，固定模式才跳过当前主题。
+
+**验证**：
+- `node tools/check-theme-tokens.js` → PASS（普通规则硬编码色 0；主题定义块合法色值 777）。
+- `node --test tests/core.test.js tests/theme-matrix.test.js tests/theme-token.test.js` → 41/41 PASS。
+- `node --test tests/contract.test.js` → 109/109 PASS；`node --test tests/dom.test.js` → 74/74 PASS。
+- `node tools/theme-matrix.js --update` → 9 主题 / 18 张重建；`--check` → PASS（18/18 0.000%，0 pageerror）。
+- 全量 `node tools/run-tests.js` → **625/625 PASS**（51 文件，404.2s，fail 0 / cancelled 0 / skipped 0）。
+- `node tools/version-check.js` → PASS 2.1.1；`node tools/bench-budget.js --check` → PASS **314,121 B**（js 210,995 / css 103,126）；`node tools/bench-runtime.js --check --runs 7` → PASS（boot.total 35.3ms / step.p50 0.8ms / opt200.p95 44ms / longTask.max 152ms / deco.open.p95 29.9ms / gallery.open.p95 89ms / gallery.scroll.p95 1ms / passage.long.p95 82ms）。
+- 视觉目视：9 主题设置页 390×844 拼接图检查，说明行、预览标记与撤销按钮排版正常、无溢出（临时拼图已删除）；Chromium 280×844 实测 `.ml-theme-meta` 宽 238px、右缘 259px 在面板右缘 272px 内，撤销按钮 43×32 不越界，页面 `scrollWidth=280`，真机鼠标悬停/离焦预览 `jade→paper` 还原正确。
+
+**2026-12-24 交付复核与修补**：
+- 复核范围：git 工作区（19 个已改文件 + 未跟踪主题矩阵工具与 18 张基线）、fog/school/grass/paper/jade/star 的 `style.css` 主题块与原生主题块旧色残留、`cssColorToHex`/`hostAccentColor`/`hostTokenValue`/`applyThemeSurface` 实现、9 套中英文说明、主题预览/撤销与主题模式控件交互。
+- 修补 ①：主题卡点击落盘后接着手动切「主题跟随时段（固定/跟时段）」，旧撤销按钮仍保留且会连同后来切换的模式一起回滚。`render.js` 主题模式 `segmented` 回调先 `clearUndo()` 再 `setSetting("themeMode", v, false)`；补 DOM 回归用例「切换跟时段模式后清掉旧撤销，避免撤销回滚后来的模式选择」。
+- 修补 ②：跟时段模式下点新主题时 `setSetting("theme", v)` 会把 `themeMode` 自动切回 `fixed`，但隐藏的旧实现提前改写 `themeMode`，导致页面上的主题模式分段控件仍显示「跟时段」且没有关闭提示。现改为：换新主题走 `setSetting` 的统一路径（自动固定并 toast），点当前基准主题保留显式固定 + toast；主题卡点击与撤销后都调用 `syncModeControl()` 同步模式控件选中态；补 DOM 回归用例「主题跟时段：点别的主题自动固定、模式控件同步、提示关闭时段跟随」。
+- 复核验证：`node --test tests/dom.test.js` → **76/76 PASS**；`node --test tests/core.test.js tests/theme-matrix.test.js` → 38/38 PASS；`node --test tests/theme-token.test.js` → 3/3 PASS；`node --test tests/contract.test.js` → 109/109 PASS；全量 `node tools/run-tests.js` → **627/627 PASS**（51 文件，403.5s，fail 0 / cancelled 0 / skipped 0）；`node tools/theme-matrix.js --check` → PASS（18/18 0.000%）；`node tools/check-theme-tokens.js` → PASS（普通规则硬编码色 0）；`node tools/bench-budget.js --check` → PASS **314,755 B**（js 211,629 / css 103,126）；`node tools/bench-runtime.js --check --runs 7` → PASS（boot.total 31.2ms / opt200.p95 32ms / longTask.max 176ms / gallery.open.p95 107ms / passage.long.p95 71ms）；`node tools/version-check.js` → PASS 2.1.1。
+
+未升版（仍 2.1.1），未打包，未发布。
+
+## §44 2.1.2 升版与发布（2026-12-24）
+
+**范围**：2.1.1 之后累计第五轮主题可访问性优化（三层表面对比度、雾港/旧校舍区分度、`auto` 改名「跟随游戏」与宿主强调色校验、色弱非颜色线索、9 套主题说明与预览/撤销）、第三至四轮 CSS 全量 token 化与 18 张主题矩阵视觉基线，以及交付复核修补（模式控件同步、旧撤销清理）；一次收口到 **2.1.2**；图库未改，保持 **2.0.0**，不重打图库包。
+
+**升版动作**：
+- 六源同改：`src/boot.json`、`src/core.js`、`src/dossier-core.js`、`src/deco-core.js`、`package.json`、`package-lock.json` 顶层与根包版本 → **2.1.2**。
+- 文档同步：`README.md`（当前版本 + 2.1.2 重点）、`src/README.md`、`docs/FUNCTION-MATRIX.md`（头部版本 + 2.1.2 收口行）、`docs/KNOWLEDGE-GRAPH.md`（头部版本 + 2.1.2 发布增量）、`docs/UPSTREAM-MATRIX.md`、`docs/OPTIMIZATION-BACKLOG.md`（基线 2.1.2）。
+- `node tools/version-check.js` → **PASS 2.1.2**（六源 + 图库依赖 + 文档）。
+
+**验证**：
+- 全量 `node tools/run-tests.js` → **627/627 PASS**（51 文件，404.5s，fail 0 / cancelled 0 / skipped 0）。
+- `node tools/check-theme-tokens.js` → PASS（普通规则硬编码色 0）；`node tools/theme-matrix.js --check` → PASS（9 主题 / 18 张，0.000%）；`node tools/bench-budget.js --check` → PASS **314,757 B**（js 211,631 / css 103,126）；`node tools/bench-runtime.js --check --runs 7` 在 2.1.1 同源码上 PASS（版本串变更不影响逻辑）。
+
+**打包**：`python3 tools/pack.py --force --verify-note "version-check 2.1.2 + 627 tests + budget/runtime PASS"`（Linux 确定性口径：POSIX 排序、固定 1980-01-01、deflate level 9），连打两次 sha256 一致；zip 回读 21 条目与 `src/` 逐字节一致。产物 `dist/MapleLantern-2.1.2.mod.zip`：**21 条目 / 356,210 B / sha256 `c0ed56182a9f9334e9fabb29ce28421db8fb7ae5910c98f606221c3475bee1f8`**。
+
+**发布**：tag `v2.1.2`，Release 挂本体包；图库包保持 2.0.0。发布地址：<https://github.com/TXF182/MapleLantern/releases/tag/v2.1.2>

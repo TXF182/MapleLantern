@@ -168,8 +168,14 @@ test("主题纹理：9 套主题都有独立背景变量，面板/正文/卡片�
   assert.match(css, /background-image: var\(--ml-tex-panel\)/);
   assert.match(css, /#ml-root \.ml-body\s*\{[^}]*background-image:\s*var\(--ml-tex-body\)/s);
   assert.match(css, /#ml-root \.ml-stat,[\s\S]*?\.ml-slot,[\s\S]*?\.ml-quick\s*\{[^}]*background-image:\s*var\(--ml-tex-card\)/s);
-  assert.match(css, /#ml-root\[data-theme="star"\] \.ml-mark/);
-  assert.match(css, /#ml-root\[data-theme="star"\] \.ml-panel\s*\{[^}]*inset 0 0 40px/s);
+  assert.match(css, /#ml-root\[data-theme="star"\]\s*\{[\s\S]*?--ml-mark-face:/s,
+    "紫夜主题块必须定义自己的标记渐变 token");
+  assert.match(css, /#ml-root\[data-theme="star"\]\s*\{[\s\S]*?--ml-panel-shadow:[^;]*inset 0 0 40px/s,
+    "紫夜主题块必须保留 40px 面板内光 token");
+  assert.match(css, /#ml-root \.ml-mark\s*\{[^}]*background:\s*var\(--ml-mark-face\)/s,
+    "标记规则必须消费主题 token");
+  assert.match(css, /#ml-root \.ml-panel\s*\{[^}]*box-shadow:\s*var\(--ml-panel-shadow\)/s,
+    "面板规则必须消费主题阴影 token");
   assert.match(nativeCss, /#customOverlayTitle/);
   assert.match(nativeCss, /#ui-dialog-titlebar/);
 });
@@ -199,7 +205,10 @@ test("按压反馈：CSS 按压/涟漪 + JS 指针入口 + 减少动效兜底", 
 });
 
 test("增强：卡片内缘光、表盘外环、双层涟漪与更长清理窗口", () => {
-  assert.match(css, /\.ml-stat\.is-accent\s*\{[^}]*inset 0 0 26px -8px/s);
+  assert.match(css, /--ml-stat-accent-shadow:[^;]*inset 0 0 26px -8px/s,
+    "强调卡内缘光必须保留在主题 token 里");
+  assert.match(css, /#ml-root \.ml-stat\.is-accent\s*\{[^}]*box-shadow:\s*var\(--ml-stat-accent-shadow\)/s,
+    "强调卡规则必须消费内缘光 token");
   assert.match(css, /#ml-root \.ml-ring::after/);
   assert.match(css, /0 0 0 1px var\(--ml-press-ripple\),[\s\S]*?0 0 26px var\(--ml-press-glow\)/);
   assert.match(css, /\.ml-head\s*\{[^}]*background-image:/s);
@@ -701,11 +710,13 @@ test("新增主题：雾港/旧校舍/纸灯 的调色板、双语文案、设�
   assert.equal((core.match(/theme\.paper/g) || []).length >= 2, true, "中英文都要有纸灯");
   assert.match(nativeCss, /data-ml-theme="paper"\] #mobileStats \.stat\.red\s*\{[^}]*#9E2F25/s);
   assert.match(nativeCss, /data-ml-theme="paper"\] #passages \.passage > :not\(#phone-wrapper\) \.gold\s*\{[^}]*#6F5210/s);
-  assert.match(css, /data-ml-theme="paper"\] #passages \.passage \.ConveniencestoreGoodsClass > div\s*\{[^}]*color:\s*#E8DFD2/s,
+  assert.match(css, /data-ml-theme="paper"\]\s*\{[^}]*--mln-paper-goods-ink:\s*#E8DFD2/s,
+    "纸灯浅色主题必须为深底商品卡定义浅字 token");
+  assert.match(css, /data-ml-theme="paper"\] #passages \.passage \.ConveniencestoreGoodsClass > div\s*\{[^}]*color:\s*var\(--mln-paper-goods-ink\)/s,
     "纸灯浅色主题下，原版优化便利店的深底商品卡必须恢复浅字，不能继承深墨正文色");
   assert.doesNotMatch(css, /data-ml-theme="paper"\] #passages \.passage :is\([^)]*traitList \.trait/s,
     "纸灯下不得把 .traitList .trait 统一写浅字：基础游戏特质卡只有边框没有背景，浅底浅字会看不清");
-  assert.match(css, /data-ml-theme="paper"\] #passages \.passage \.ConveniencestoreGoodsClass > div \.black\s*\{[^}]*#E8DFD2/s,
+  assert.match(css, /data-ml-theme="paper"\] #passages \.passage \.ConveniencestoreGoodsClass > div \.black\s*\{[^}]*color:\s*var\(--mln-paper-goods-ink\)/s,
     "便利店深色卡内的 .black 说明文字也必须回到浅字");
   assert.match(css, /:not\(\[data-ml-theme="paper"\]\) #customOverlayContent \.black\s*\{[^}]*var\(--mln-text\)/s,
     "非纸灯主题下，第三方浮窗里的 .black 说明文字必须改成当前主题正文色，避免黑底黑字");
@@ -1215,7 +1226,9 @@ test("流体动效：球心原点 / 回弹令牌 / 凝光层 / 后台暂停 / �
   assert.match(css, /:active,[\s\S]{0,120}\.ml-is-pressed[\s\S]{0,120}transition-duration:\s*\.09s/s,
     "按下必须用更短的时长，不能回弹到按下状态");
   /* 凝光：只换背景附加层，且坐标来自指针变量 */
-  assert.match(css, /#ml-root \.ml-panel\[data-light="1"\][\s\S]{0,220}radial-gradient[\s\S]{0,160}var\(--ml-light-x/s,
+  assert.match(css, /--ml-panel-sheen:\s*radial-gradient\([^;]*var\(--ml-light-x/s,
+    "凝光径向渐变必须收进面板附加层 token");
+  assert.match(css, /#ml-root \.ml-panel\[data-light="1"\]\s*\{[^}]*background-image:\s*var\(--ml-panel-sheen\),\s*var\(--ml-tex-panel\)/s,
     "凝光必须是面板背景的附加层");
   assert.match(index, /setAttribute\("data-light", "1"\)/, "指针移动必须点亮凝光");
   assert.match(index, /pointerType === "touch"[\s\S]{0,40}return;/, "触摸端不得启用凝光");

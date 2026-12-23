@@ -266,16 +266,32 @@ test("readThirdParty：两个第三方都缺失时返回 null，不增加空面�
   assert.equal(C.readModel({ vars: { money: 1 } }).thirdParty, null);
 });
 
-test("对比度：正文/次要文字/强调/成功/玫瑰/危险色均达到 WCAG AA（4.5:1）", () => {
+test("对比度：所有主题在 bg / bgSoft / bgRaise 三层表面上均达到 WCAG AA（4.5:1）", () => {
   for (const name of ["cyberpunk", "amber", "jade", "star", "fog", "school", "paper", "grass"]) {
     const p = C.paletteFor(name);
-    for (const key of ["text", "muted", "faint", "accent", "jade", "rose", "danger"]) {
-      const ratio = C.contrast(p[key], p.bg);
-      assert.ok(ratio >= 4.5, name + " " + key + " " + ratio);
+    for (const surface of ["bg", "bgSoft", "bgRaise"]) {
+      for (const key of ["text", "muted", "faint", "accent", "jade", "rose", "danger"]) {
+        const ratio = C.contrast(p[key], p[surface]);
+        assert.ok(ratio >= 4.5, name + " " + key + " on " + surface + " = " + ratio.toFixed(2));
+      }
     }
     const inkRatio = C.contrast(p.accentInk, p.accent);
     assert.ok(inkRatio >= 4.5, name + " accentInk " + inkRatio);
   }
+});
+
+test("跟随游戏：宿主强调色解析、对比度校验与赛博蓝回退", () => {
+  assert.equal(C.cssColorToHex("#abc"), "#aabbcc");
+  assert.equal(C.cssColorToHex("rgb(91, 141, 239)"), "#5b8def");
+  assert.equal(C.cssColorToHex("rgba(91, 141, 239, 1)"), "#5b8def");
+  assert.equal(C.cssColorToHex("rgba(91, 141, 239, .5)"), null, "半透明强调色无法保证对比度，必须拒绝");
+  assert.equal(C.cssColorToHex("blue"), null, "命名色不做猜测解析");
+  assert.equal(C.hostAccentColor("#8FD0FF", "cyberpunk"), "#8fd0ff", "达标的宿主色应保留");
+  assert.equal(C.hostAccentColor("rgb(91, 141, 239)", "cyberpunk"), "#5b8def");
+  assert.equal(C.hostAccentColor("#12263F", "cyberpunk"), "#5B8DEF", "贴合底色的宿主色必须回退赛博蓝");
+  assert.equal(C.hostAccentColor("rgba(91, 141, 239, .5)", "cyberpunk"), "#5B8DEF");
+  assert.equal(C.hostAccentColor("", "cyberpunk"), "#5B8DEF", "读不到宿主色时回退赛博蓝");
+  assert.equal(C.hostAccentColor("#8FD0FF", "auto"), "#8fd0ff", "auto 与 cyberpunk 同一底");
 });
 
 test("绿茵：调色板落值、主题清单、浅底强调色仍过 AA", () => {

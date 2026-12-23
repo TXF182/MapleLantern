@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2026-12-23",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "dpr": 1,
+  "pages": [
+    "settings",
+    "now"
+  ],
+  "themes": [
+    "auto",
+    "cyberpunk",
+    "amber",
+    "jade",
+    "star",
+    "fog",
+    "school",
+    "paper",
+    "grass"
+  ],
+  "metrics": {
+    "auto": {
+      "theme": "auto",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "cyberpunk": {
+      "theme": "cyberpunk",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "amber": {
+      "theme": "amber",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "jade": {
+      "theme": "jade",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "star": {
+      "theme": "star",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "fog": {
+      "theme": "fog",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "school": {
+      "theme": "school",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "paper": {
+      "theme": "paper",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    },
+    "grass": {
+      "theme": "grass",
+      "panelW": 374,
+      "pageScrollW": 390,
+      "viewportW": 390
+    }
+  },
+  "images": [
+    {
+      "file": "amber-now.webp",
+      "hash": "bdc4078134ea3c82"
+    },
+    {
+      "file": "amber-settings.webp",
+      "hash": "f325fe1abe822cd8"
+    },
+    {
+      "file": "auto-now.webp",
+      "hash": "6d20b9dca18f744a"
+    },
+    {
+      "file": "auto-settings.webp",
+      "hash": "4ca9763a501d3e3c"
+    },
+    {
+      "file": "cyberpunk-now.webp",
+      "hash": "6d20b9dca18f744a"
+    },
+    {
+      "file": "cyberpunk-settings.webp",
+      "hash": "b501f533c964159d"
+    },
+    {
+      "file": "fog-now.webp",
+      "hash": "5df8e8cb15501ceb"
+    },
+    {
+      "file": "fog-settings.webp",
+      "hash": "9edf439516352fd1"
+    },
+    {
+      "file": "grass-now.webp",
+      "hash": "8b710417ae608f8e"
+    },
+    {
+      "file": "grass-settings.webp",
+      "hash": "5637b839da730071"
+    },
+    {
+      "file": "jade-now.webp",
+      "hash": "ef491123dc578ced"
+    },
+    {
+      "file": "jade-settings.webp",
+      "hash": "6c026590bfdd9c55"
+    },
+    {
+      "file": "paper-now.webp",
+      "hash": "ccd2e3f1d7ee9f41"
+    },
+    {
+      "file": "paper-settings.webp",
+      "hash": "adf1981d734af294"
+    },
+    {
+      "file": "school-now.webp",
+      "hash": "2ea631c48e6df49f"
+    },
+    {
+      "file": "school-settings.webp",
+      "hash": "08efd91a14b7a998"
+    },
+    {
+      "file": "star-now.webp",
+      "hash": "8048b4a47de7c428"
+    },
+    {
+      "file": "star-settings.webp",
+      "hash": "002098fbcb5097de"
+    }
+  ]
+}

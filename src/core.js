@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.1.1";
+  var VERSION = "2.1.2";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -21,15 +21,15 @@
      THEMES 不再手写第二份；render.js 的主题选项也由这里生成。
      panel/native 用来让矩阵测试按“该主题应有哪些样式块”判定，而不是一刀切。 */
   var THEME_META = [
-    { id: "auto", labelKey: "theme.auto", palette: "cyberpunk", preview: "auto", panelBlock: false, nativeTheme: "cyberpunk", ornament: false },
-    { id: "cyberpunk", labelKey: "theme.cyberpunk", palette: "cyberpunk", preview: "cyberpunk", panelBlock: true, nativeTheme: "self", ornament: true },
-    { id: "amber", labelKey: "theme.amber", palette: "amber", preview: "amber", panelBlock: true, nativeTheme: "root", ornament: true },
-    { id: "jade", labelKey: "theme.jade", palette: "jade", preview: "jade", panelBlock: true, nativeTheme: "self", ornament: true },
-    { id: "star", labelKey: "theme.star", palette: "star", preview: "star", panelBlock: true, nativeTheme: "self", ornament: true },
-    { id: "fog", labelKey: "theme.fog", palette: "fog", preview: "fog", panelBlock: true, nativeTheme: "self", ornament: true },
-    { id: "school", labelKey: "theme.school", palette: "school", preview: "school", panelBlock: true, nativeTheme: "self", ornament: true },
-    { id: "paper", labelKey: "theme.paper", palette: "paper", preview: "paper", panelBlock: true, nativeTheme: "self", ornament: true },
-    { id: "grass", labelKey: "theme.grass", palette: "grass", preview: "grass", panelBlock: true, nativeTheme: "self", ornament: true }
+    { id: "auto", labelKey: "theme.auto", descKey: "theme.auto.desc", palette: "cyberpunk", preview: "auto", panelBlock: false, nativeTheme: "cyberpunk", ornament: false },
+    { id: "cyberpunk", labelKey: "theme.cyberpunk", descKey: "theme.cyberpunk.desc", palette: "cyberpunk", preview: "cyberpunk", panelBlock: true, nativeTheme: "self", ornament: true },
+    { id: "amber", labelKey: "theme.amber", descKey: "theme.amber.desc", palette: "amber", preview: "amber", panelBlock: true, nativeTheme: "root", ornament: true },
+    { id: "jade", labelKey: "theme.jade", descKey: "theme.jade.desc", palette: "jade", preview: "jade", panelBlock: true, nativeTheme: "self", ornament: true },
+    { id: "star", labelKey: "theme.star", descKey: "theme.star.desc", palette: "star", preview: "star", panelBlock: true, nativeTheme: "self", ornament: true },
+    { id: "fog", labelKey: "theme.fog", descKey: "theme.fog.desc", palette: "fog", preview: "fog", panelBlock: true, nativeTheme: "self", ornament: true },
+    { id: "school", labelKey: "theme.school", descKey: "theme.school.desc", palette: "school", preview: "school", panelBlock: true, nativeTheme: "self", ornament: true },
+    { id: "paper", labelKey: "theme.paper", descKey: "theme.paper.desc", palette: "paper", preview: "paper", panelBlock: true, nativeTheme: "self", ornament: true },
+    { id: "grass", labelKey: "theme.grass", descKey: "theme.grass.desc", palette: "grass", preview: "grass", panelBlock: true, nativeTheme: "self", ornament: true }
   ];
   var THEMES = THEME_META.map(function (meta) { return meta.id; });
   var DENSITIES = ["cozy", "compact"];
@@ -56,51 +56,51 @@
   var PALETTES = {
     cyberpunk: {
       bg: "#07111F", bgSoft: "#0C1B2E", bgRaise: "#12263F",
-      text: "#E7F0FF", muted: "#97ADC8", faint: "#6C84A1",
+      text: "#E7F0FF", muted: "#97ADC8", faint: "#7F98B8",
       accent: "#5B8DEF", accentInk: "#04101F", line: "rgba(91,141,239,.22)",
       jade: "#5FD4D0", rose: "#E38FA8", danger: "#E06B6B"
     },
     amber: {
       bg: "#100E0A", bgSoft: "#17140E", bgRaise: "#211C13",
-      text: "#F1E9D8", muted: "#A99D87", faint: "#877B68",
+      text: "#F1E9D8", muted: "#A99D87", faint: "#9D917C",
       accent: "#E8C27A", accentInk: "#1C1405", line: "rgba(232,194,122,.18)",
       jade: "#6FC7A8", rose: "#D58E83", danger: "#D06558"
     },
     jade: {
       bg: "#08211D", bgSoft: "#0E2E28", bgRaise: "#153D35",
-      text: "#E4F8F3", muted: "#9BC2B8", faint: "#6F978D",
+      text: "#E4F8F3", muted: "#9BC2B8", faint: "#8BB6AA",
       accent: "#5FE0C4", accentInk: "#041A16", line: "rgba(95,224,196,.20)",
-      jade: "#6FE0D0", rose: "#D48FA6", danger: "#E06B6B"
+      jade: "#A8E86A", rose: "#D48FA6", danger: "#F08B86"
     },
     star: {
       bg: "#150F1C", bgSoft: "#1E1528", bgRaise: "#2A1E38",
-      text: "#F0E9F8", muted: "#B6A4C8", faint: "#8A789E",
+      text: "#F0E9F8", muted: "#B6A4C8", faint: "#A594B9",
       accent: "#B68AEF", accentInk: "#160D24", line: "rgba(182,138,239,.22)",
-      jade: "#72C9BE", rose: "#D791B5", danger: "#E06B7B"
+      jade: "#72C9BE", rose: "#E6A56A", danger: "#EE7F8C"
     },
     fog: {
       bg: "#0B1A1C", bgSoft: "#102629", bgRaise: "#163236",
-      text: "#EDF4EE", muted: "#A5B9B2", faint: "#788E88",
-      accent: "#E8C27A", accentInk: "#1C1405", line: "rgba(232,194,122,.20)",
-      jade: "#6FC7B0", rose: "#D68C7A", danger: "#D96B5E"
+      text: "#EDF4EE", muted: "#A5B9B2", faint: "#92ABA5",
+      accent: "#9DC4DA", accentInk: "#0B1A1C", line: "rgba(157,196,218,.22)",
+      jade: "#6FC7B0", rose: "#D69A70", danger: "#EE7388"
     },
     school: {
-      bg: "#12140C", bgSoft: "#1A1D12", bgRaise: "#242819",
-      text: "#ECEBD8", muted: "#A7A98C", faint: "#7E8068",
-      accent: "#A8B45A", accentInk: "#141508", line: "rgba(168,180,90,.19)",
-      jade: "#7FA57A", rose: "#C98E7A", danger: "#D26A5A"
+      bg: "#101A14", bgSoft: "#17251D", bgRaise: "#203126",
+      text: "#E8EEDF", muted: "#A6B8A9", faint: "#889E90",
+      accent: "#AFC29A", accentInk: "#141A0D", line: "rgba(175,194,154,.20)",
+      jade: "#7FB0FF", rose: "#D99A86", danger: "#F2788A"
     },
     paper: {
       bg: "#F7F1E5", bgSoft: "#EFE5D4", bgRaise: "#FFFBF2",
-      text: "#33291F", muted: "#6F6153", faint: "#7A6B5C",
+      text: "#33291F", muted: "#6F6153", faint: "#695B4E",
       accent: "#AD3E65", accentInk: "#FFF7FA", line: "rgba(51,41,31,.14)",
-      jade: "#3F7162", rose: "#98545C", danger: "#A63F37"
+      jade: "#2D627E", rose: "#9A5525", danger: "#A63F37"
     },
     grass: {
       bg: "#E6F2E2", bgSoft: "#DCECDB", bgRaise: "#F4FAF1",
-      text: "#1F3327", muted: "#526B5B", faint: "#587163",
+      text: "#1F3327", muted: "#526B5B", faint: "#4C6555",
       accent: "#236A5D", accentInk: "#F2FBF7", line: "rgba(35,106,93,.24)",
-      jade: "#2B7355", rose: "#84464D", danger: "#AE3A28"
+      jade: "#1F5E8A", rose: "#84464D", danger: "#AE3A28"
     }
   };
 
@@ -222,14 +222,25 @@
       "native.entry": "灯台",
       "native.entryHint": "打开灯台面板",
       "shop.filters": "筛选", "shop.options": "选项", "shop.legend": "图例",
-      "theme.auto": "自动", "theme.cyberpunk": "赛博朋克", "theme.amber": "琥珀", "theme.jade": "翡翠",
+      "theme.auto": "跟随游戏", "theme.cyberpunk": "赛博朋克", "theme.amber": "琥珀", "theme.jade": "翡翠",
       "theme.star": "紫夜", "theme.fog": "雾港", "theme.school": "旧校舍", "theme.paper": "纸灯",
       "theme.grass": "绿茵",
+      "theme.auto.desc": "跟随游戏主界面配色与圆角；宿主强调色对比度不足时回退赛博蓝。",
+      "theme.cyberpunk.desc": "深蓝夜色与霓虹蓝，信息密度高时最利落。",
+      "theme.amber.desc": "暖黑与琥珀灯，像旧书房里的一盏台灯。",
+      "theme.jade.desc": "墨绿底与薄荷青，清冷通透。",
+      "theme.star.desc": "紫夜与星辉紫，低亮度下安静不刺眼。",
+      "theme.fog.desc": "雾蓝灰底与冷雾蓝光，湿漉漉的港口清晨。",
+      "theme.school.desc": "墨绿黑板与粉笔灰绿，旧校舍的安静。",
+      "theme.paper.desc": "暖纸白与莓红印章，白天阅读对比更鲜明。",
+      "theme.grass.desc": "浅草绿与深青，清爽有呼吸感。",
+      "settings.themeHint": "悬停或聚焦主题卡可临时预览，点击立即切换；误点可撤销。",
+      "theme.previewing": "预览", "theme.undo": "撤销", "theme.undoHint": "回到切换前的主题",
       "density.cozy": "舒适", "density.compact": "紧凑",
       "lang.auto": "自动", "lang.zh": "中文", "lang.en": "English",
       "pos.left": "左下", "pos.right": "右下",
       "reset.scale": "字号回 100%", "reset.glass": "通透度回 60", "reset.density": "密度回舒适",
-      "reset.theme": "主题回自动", "reset.textColor": "文字色回跟随主题", "reset.pos": "复位位置",
+      "reset.theme": "主题回跟随游戏", "reset.textColor": "文字色回跟随主题", "reset.pos": "复位位置",
       "misc.close": "关闭", "misc.untitled": "未知场景", "misc.degraded": "读取降级",
       "toast.storage": "设置只在本次生效（存储不可用）",
       "toast.repaired": "检测到旧设置，已逐项修复",
@@ -352,14 +363,25 @@
       "native.entry": "Lantern",
       "native.entryHint": "Open the Lantern panel",
       "shop.filters": "Filters", "shop.options": "Options", "shop.legend": "Legend",
-      "theme.auto": "Auto", "theme.cyberpunk": "Cyberpunk", "theme.amber": "Amber", "theme.jade": "Emerald",
+      "theme.auto": "Follow Game", "theme.cyberpunk": "Cyberpunk", "theme.amber": "Amber", "theme.jade": "Emerald",
       "theme.star": "Violet Night", "theme.fog": "Fog Harbor", "theme.school": "Old School", "theme.paper": "Paper Lantern",
       "theme.grass": "Meadow",
+      "theme.auto.desc": "Follows the game UI colors and radius; falls back to cyber blue when host accent contrast is too low.",
+      "theme.cyberpunk.desc": "Deep navy and neon blue; crisp for dense readouts.",
+      "theme.amber.desc": "Warm black and amber lamplight, like an old study.",
+      "theme.jade.desc": "Ink green with mint cyan; cool and clear.",
+      "theme.star.desc": "Violet night and starlight; quiet in low light.",
+      "theme.fog.desc": "Foggy blue-grey with mist-blue light; a damp harbor morning.",
+      "theme.school.desc": "Green chalkboard and sage chalk; a quiet old schoolroom.",
+      "theme.paper.desc": "Warm paper white with berry-red ink; high contrast by day.",
+      "theme.grass.desc": "Soft meadow green with deep teal; airy and fresh.",
+      "settings.themeHint": "Hover or focus a theme tile to preview; click to switch, or undo a misclick.",
+      "theme.previewing": "Preview", "theme.undo": "Undo", "theme.undoHint": "Return to the previous theme",
       "density.cozy": "Cozy", "density.compact": "Compact",
       "lang.auto": "Auto", "lang.zh": "中文", "lang.en": "English",
       "pos.left": "Bottom left", "pos.right": "Bottom right",
       "reset.scale": "Text back to 100%", "reset.glass": "Clarity back to 60", "reset.density": "Density back to cozy",
-      "reset.theme": "Theme back to auto", "reset.textColor": "Text color to theme", "reset.pos": "Reset position",
+      "reset.theme": "Theme back to Follow Game", "reset.textColor": "Text color to theme", "reset.pos": "Reset position",
       "misc.close": "Close", "misc.untitled": "Unknown scene", "misc.degraded": "Degraded",
       "toast.storage": "Settings apply to this session only (storage unavailable)",
       "toast.repaired": "Older settings found and repaired field by field",
@@ -957,6 +979,44 @@
      看着好看、读起来发虚的选项。 */
   var TEXT_CONTRAST_MIN = 4.5;
 
+  /* 宿主强调色只接受可解析的实色（#RGB / #RRGGBB / rgb()/rgba() 且 alpha=1），
+     并要求在 auto 的三层底色上与 accentInk 上都达到 4.5:1；否则回退赛博蓝。 */
+  function cssColorToHex(value) {
+    if (typeof value !== "string") { return null; }
+    var v = value.trim();
+    var hex = normalizeHex(v);
+    if (hex) { return hex; }
+    if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+      hex = normalizeHex("#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]);
+      if (hex) { return hex; }
+    }
+    var m = v.match(/^rgba?\(\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i);
+    if (!m) { return null; }
+    if (m[4] !== undefined) {
+      var a = m[4].charAt(m[4].length - 1) === "%" ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+      if (!isFinite(a) || a < 1) { return null; }
+    }
+    var out = "#";
+    for (var i = 1; i <= 3; i++) {
+      var n = Math.round(Number(m[i]));
+      if (!isFinite(n) || n < 0 || n > 255) { return null; }
+      out += (n < 16 ? "0" : "") + n.toString(16);
+    }
+    return out;
+  }
+
+  function hostAccentColor(raw, theme) {
+    var palette = paletteFor(theme || "cyberpunk");
+    var hex = cssColorToHex(raw);
+    if (!hex) { return palette.accent; }
+    var surfaces = [palette.bg, palette.bgSoft, palette.bgRaise];
+    for (var i = 0; i < surfaces.length; i++) {
+      if (contrast(hex, surfaces[i]) < TEXT_CONTRAST_MIN) { return palette.accent; }
+    }
+    if (contrast(hex, palette.accentInk) < TEXT_CONTRAST_MIN) { return palette.accent; }
+    return hex;
+  }
+
   function textColorFor(value, theme) {
     var hex = normalizeHex(value);
     if (!hex) { return null; }
@@ -1137,6 +1197,8 @@
     contrast: contrast,
     luminance: luminance,
     normalizeHex: normalizeHex,
+    cssColorToHex: cssColorToHex,
+    hostAccentColor: hostAccentColor,
     textColorFor: textColorFor,
     textColorChoices: textColorChoices,
     themeMeta: themeMeta,

@@ -396,6 +396,201 @@ test("主题预览：卡片数量与 THEME_META 对齐，选中态唯一", () =>
   assert.equal(tiles.filter((t) => t.getAttribute("aria-checked") === "true").length, 1);
 });
 
+test("主题说明与预览：悬停/聚焦临时预览不落盘，移开还原；触屏不触发", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, theme: "cyberpunk" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const root = w.document.querySelector("#ml-root");
+  const seg = w.document.querySelector(".ml-seg--themes");
+  const paper = seg.querySelector('[data-theme-preview="paper"]');
+  const descName = w.document.querySelector(".ml-theme-desc-name");
+  const descText = w.document.querySelector(".ml-theme-desc-text");
+  const flag = w.document.querySelector(".ml-theme-preview-flag");
+  const undo = w.document.querySelector(".ml-theme-undo");
+  const zh = w.MapleLanternCore.strings("zh");
+  assert.equal(descName.textContent, zh["theme.cyberpunk"]);
+  assert.equal(descText.textContent, zh["theme.cyberpunk.desc"]);
+  assert.ok(descText.textContent.trim().length > 0, "当前主题必须显示一句说明");
+  assert.equal(flag.hidden, true);
+  assert.equal(undo.hidden, true);
+
+  const touch = new w.Event("pointerenter");
+  touch.pointerType = "touch";
+  paper.dispatchEvent(touch);
+  assert.equal(root.getAttribute("data-theme"), "cyberpunk", "触屏悬停不应触发主题预览");
+  assert.equal(flag.hidden, true);
+
+  paper.dispatchEvent(new w.Event("pointerenter"));
+  assert.equal(root.getAttribute("data-theme"), "paper", "鼠标悬停应临时预览主题");
+  assert.equal(flag.hidden, false, "预览时必须显示预览标记");
+  assert.equal(descName.textContent, zh["theme.paper"]);
+  assert.equal(descText.textContent, zh["theme.paper.desc"]);
+  assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).theme, "cyberpunk", "预览不得写入设置");
+  paper.dispatchEvent(new w.Event("pointerleave"));
+  assert.equal(root.getAttribute("data-theme"), "cyberpunk", "移开后必须还原主题");
+  assert.equal(flag.hidden, true);
+  assert.equal(descName.textContent, zh["theme.cyberpunk"]);
+
+  paper.focus();
+  assert.equal(root.getAttribute("data-theme"), "paper", "键盘聚焦也应预览");
+  assert.equal(flag.hidden, false);
+  paper.blur();
+  assert.equal(root.getAttribute("data-theme"), "cyberpunk", "失焦后必须还原主题");
+  assert.equal(flag.hidden, true);
+
+  /* 焦点停在纸灯卡、鼠标掠过翡翠卡后移开：必须回到纸灯预览，不能把翡翠留在屏上。 */
+  const jade = seg.querySelector('[data-theme-preview="jade"]');
+  paper.focus();
+  assert.equal(root.getAttribute("data-theme"), "paper");
+  jade.dispatchEvent(new w.Event("pointerenter"));
+  assert.equal(root.getAttribute("data-theme"), "jade");
+  jade.dispatchEvent(new w.Event("pointerleave"));
+  assert.equal(root.getAttribute("data-theme"), "paper", "鼠标离开后应回到焦点卡的主题预览");
+  assert.equal(flag.hidden, false);
+  assert.equal(descName.textContent, zh["theme.paper"]);
+  paper.blur();
+  assert.equal(root.getAttribute("data-theme"), "cyberpunk");
+  assert.equal(flag.hidden, true);
+});
+
+test("主题撤销：点击落盘后可一键回到原主题与选中态；时段模式撤销恢复跟时段", async () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, theme: "cyberpunk" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const root = w.document.querySelector("#ml-root");
+  const seg = w.document.querySelector(".ml-seg--themes");
+  const paper = seg.querySelector('[data-theme-preview="paper"]');
+  const cyber = seg.querySelector('[data-theme-preview="cyberpunk"]');
+  const undo = w.document.querySelector(".ml-theme-undo");
+  paper.focus();
+  paper.click();
+  assert.equal(root.getAttribute("data-theme"), "paper");
+  assert.equal(undo.hidden, false, "切换后必须提供撤销");
+  assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).theme, "paper");
+  assert.equal(paper.getAttribute("aria-checked"), "true");
+  const jadeTile = seg.querySelector('[data-theme-preview="jade"]');
+  jadeTile.dispatchEvent(new w.Event("pointerenter"));
+  assert.equal(root.getAttribute("data-theme"), "jade");
+  jadeTile.dispatchEvent(new w.Event("pointerleave"));
+  assert.equal(root.getAttribute("data-theme"), "paper", "焦点停在已选卡时，鼠标离开别的主题应回到已选主题");
+  assert.equal(w.document.querySelector(".ml-theme-preview-flag").hidden, true);
+  undo.click();
+  assert.equal(root.getAttribute("data-theme"), "cyberpunk");
+  assert.equal(undo.hidden, true, "撤销后按钮应隐藏");
+  assert.equal(JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1")).theme, "cyberpunk");
+  assert.equal(cyber.getAttribute("aria-checked"), "true");
+  assert.equal(paper.getAttribute("aria-checked"), "false");
+
+  const phase = createEnv({ seed: { v: 1, lang: "zh", motion: false, theme: "cyberpunk", themeMode: "phase" } });
+  phase.w.MapleLantern.open();
+  phase.w.document.querySelector('[data-tab="settings"]').click();
+  const pRoot = phase.w.document.querySelector("#ml-root");
+  const pSeg = phase.w.document.querySelector(".ml-seg--themes");
+  const pUndo = phase.w.document.querySelector(".ml-theme-undo");
+  const pFlag = phase.w.document.querySelector(".ml-theme-preview-flag");
+  const pDescName = phase.w.document.querySelector(".ml-theme-desc-name");
+  const pCyber = pSeg.querySelector('[data-theme-preview="cyberpunk"]');
+  const zh = phase.w.MapleLanternCore.strings("zh");
+  assert.equal(pRoot.getAttribute("data-theme"), "paper", "env 默认 Time.dayState=dawn，跟时段应落到纸灯");
+  pCyber.dispatchEvent(new phase.w.Event("pointerenter"));
+  assert.equal(pRoot.getAttribute("data-theme"), "cyberpunk", "跟时段模式下悬停基准主题卡应预览该主题");
+  assert.equal(pFlag.hidden, false);
+  assert.equal(pDescName.textContent, zh["theme.cyberpunk"]);
+  pCyber.dispatchEvent(new phase.w.Event("pointerleave"));
+  assert.equal(pRoot.getAttribute("data-theme"), "paper", "移开后应回到当前时段的主题");
+  assert.equal(pFlag.hidden, true);
+  const pFixedBtn = phase.w.document.querySelector('.ml-seg-btn[data-value="fixed"]');
+  const pPhaseBtn = phase.w.document.querySelector('.ml-seg-btn[data-value="phase"]');
+  assert.equal(pPhaseBtn.getAttribute("aria-checked"), "true");
+  pCyber.click();
+  const fixed = JSON.parse(phase.w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(fixed.themeMode, "fixed", "时段模式下点当前基准主题也必须落回固定");
+  assert.equal(pRoot.getAttribute("data-theme"), "cyberpunk");
+  assert.equal(pFixedBtn.getAttribute("aria-checked"), "true", "固定模式控件必须同步选中");
+  assert.equal(pPhaseBtn.getAttribute("aria-checked"), "false");
+  assert.equal(pUndo.hidden, false);
+  pUndo.click();
+  const restored = JSON.parse(phase.w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(restored.themeMode, "phase", "撤销应恢复跟时段模式");
+  assert.equal(pRoot.getAttribute("data-theme"), "paper", "恢复跟时段后应回到当前时段的主题");
+  assert.equal(pPhaseBtn.getAttribute("aria-checked"), "true", "撤销后模式控件应回到跟时段");
+  assert.equal(pUndo.hidden, true);
+});
+
+test("主题跟时段：点别的主题自动固定、模式控件同步、提示关闭时段跟随", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, theme: "cyberpunk", themeMode: "phase" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const root = w.document.querySelector("#ml-root");
+  const seg = w.document.querySelector(".ml-seg--themes");
+  const fixedBtn = w.document.querySelector('.ml-seg-btn[data-value="fixed"]');
+  const phaseBtn = w.document.querySelector('.ml-seg-btn[data-value="phase"]');
+  const undo = w.document.querySelector(".ml-theme-undo");
+  assert.equal(root.getAttribute("data-theme"), "paper");
+  seg.querySelector('[data-theme-preview="jade"]').click();
+  const saved = JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(saved.theme, "jade");
+  assert.equal(saved.themeMode, "fixed", "跟时段模式下点新主题应自动固定");
+  assert.equal(root.getAttribute("data-theme"), "jade");
+  assert.equal(fixedBtn.getAttribute("aria-checked"), "true", "模式控件应显示固定");
+  assert.equal(phaseBtn.getAttribute("aria-checked"), "false");
+  const toast = w.document.querySelector(".ml-toast");
+  assert.equal(toast.hidden, false, "隐式关闭跟时段应有提示");
+  assert.match(toast.textContent, /固定/);
+  assert.equal(undo.hidden, false);
+  undo.click();
+  const back = JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(back.theme, "cyberpunk");
+  assert.equal(back.themeMode, "phase");
+  assert.equal(root.getAttribute("data-theme"), "paper");
+  assert.equal(phaseBtn.getAttribute("aria-checked"), "true");
+});
+
+test("主题撤销：切换跟时段模式后清掉旧撤销，避免撤销回滚后来的模式选择", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, theme: "cyberpunk" } });
+  w.MapleLantern.open();
+  w.document.querySelector('[data-tab="settings"]').click();
+  const root = w.document.querySelector("#ml-root");
+  const seg = w.document.querySelector(".ml-seg--themes");
+  const undo = w.document.querySelector(".ml-theme-undo");
+  seg.querySelector('[data-theme-preview="grass"]').click();
+  assert.equal(root.getAttribute("data-theme"), "grass");
+  assert.equal(undo.hidden, false);
+  const saved1 = JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(saved1.theme, "grass");
+  assert.notEqual(saved1.themeMode, "phase", "切换主题前不应是跟时段模式");
+
+  w.document.querySelector('.ml-seg-btn[data-value="phase"]').click();
+  const saved2 = JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(saved2.themeMode, "phase");
+  assert.equal(saved2.theme, "grass", "切换时段模式不得改掉已选主题");
+  assert.equal(root.getAttribute("data-theme"), "paper", "env 默认 dawn，跟时段应显示纸灯");
+  assert.equal(undo.hidden, true, "模式改过后旧的主题撤销必须清掉");
+
+  undo.click();
+  const saved3 = JSON.parse(w.localStorage.getItem("MapleLantern.settings.v1"));
+  assert.equal(saved3.themeMode, "phase", "旧撤销不得把模式回滚成 fixed");
+  assert.equal(saved3.theme, "grass");
+  assert.equal(root.getAttribute("data-theme"), "paper");
+});
+
+test("跟随游戏：宿主强调色达标才采用，不达标回退赛博蓝；换固定主题清掉内联覆盖", () => {
+  const bad = createEnv({ host: true, hostCss: ":root{--dgu-accent:#12263F;}", seed: { v: 1, lang: "zh", motion: false, theme: "auto" } });
+  bad.w.MapleLantern.open();
+  const badRoot = bad.w.document.querySelector("#ml-root");
+  assert.equal(badRoot.getAttribute("data-theme"), "auto");
+  assert.equal(badRoot.style.getPropertyValue("--ml-accent"), "#5B8DEF", "贴合底色的宿主色必须回退赛博蓝");
+
+  const good = createEnv({ host: true, hostCss: ":root{--dgu-accent:#8FD0FF;}", seed: { v: 1, lang: "zh", motion: false, theme: "auto" } });
+  good.w.MapleLantern.open();
+  const goodRoot = good.w.document.querySelector("#ml-root");
+  assert.equal(goodRoot.style.getPropertyValue("--ml-accent"), "#8fd0ff", "达标的宿主色应以规范小写值采用");
+  good.w.document.querySelector('[data-tab="settings"]').click();
+  good.w.document.querySelector('.ml-seg--themes [data-theme-preview="paper"]').click();
+  assert.equal(goodRoot.getAttribute("data-theme"), "paper");
+  assert.equal(goodRoot.style.getPropertyValue("--ml-accent"), "", "离开跟随游戏后不得残留宿主强调色");
+});
+
 test("换主题不覆盖自定义文字色：暂时回落，切回兼容主题自动恢复", async () => {
   const { w } = createEnv({
     seed: { v: 1, lang: "zh", motion: false, theme: "cyberpunk", textColor: "#ffffff" }
@@ -596,11 +791,12 @@ test("页签光线：单一指示器跟随选中页签，切换时滑到新位�
   assert.equal(glint.style.width, "38px");
 });
 
-test("宿主接入：auto 时转发 accent/radius，不规则宿主不抛错", () => {
+test("宿主接入：auto 时校验并落值 accent、转发 radius，不规则宿主不抛错", () => {
   const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, theme: "auto" }, host: true });
   const root = w.document.getElementById("ml-root");
-  assert.match(root.style.getPropertyValue("--ml-accent"), /var\(--dgu-accent/);
+  assert.equal(root.style.getPropertyValue("--ml-accent"), "#5B8DEF", "宿主未提供强调色时回退赛博蓝");
   assert.match(root.style.getPropertyValue("--ml-radius"), /var\(--dgu-radius/);
+  assert.match(root.style.getPropertyValue("--ml-card-radius"), /var\(--dgu-card-radius/);
   assert.match(w.document.querySelector(".ml-foot-status").textContent, /已连接/);
 
   const broken = createEnv({ host: true });

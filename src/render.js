@@ -619,9 +619,50 @@
     } catch (e) { /* 原生层不可用时不影响浮卡 */ }
   }
 
+  function hostTokenValue(name) {
+    var targets = [doc.documentElement, doc.body];
+    for (var i = 0; i < targets.length; i++) {
+      if (!targets[i]) { continue; }
+      try {
+        var value = window.getComputedStyle(targets[i]).getPropertyValue(name);
+        if (value && value.trim()) { return value.trim(); }
+      } catch (e) { /* 继续尝试下一个节点 */ }
+    }
+    return "";
+  }
+
+  /* 只负责主题表面本身：面板底色/强调色/圆角。
+     auto 的宿主强调色先过对比度校验，不达标回退赛博蓝，避免浅色宿主色压字看不清。 */
+  function applyThemeSurface(themeId) {
+    if (!els.root) { return; }
+    els.root.setAttribute("data-theme", themeId);
+    els.root.style.removeProperty("--ml-accent");
+    els.root.style.removeProperty("--ml-accent-soft");
+    els.root.style.removeProperty("--ml-radius");
+    els.root.style.removeProperty("--ml-card-radius");
+    if (themeId !== "auto") { return; }
+    var tokens = state.host && state.host.tokens;
+    if (!tokens) { return; }
+    var accent = C.paletteFor("cyberpunk").accent;
+    if (typeof tokens.ocean === "string" && tokens.ocean.indexOf("--") === 0) {
+      accent = C.hostAccentColor(hostTokenValue(tokens.ocean), "cyberpunk");
+    }
+    els.root.style.setProperty("--ml-accent", accent);
+    if (window.CSS && typeof window.CSS.supports === "function" &&
+        window.CSS.supports("color", "color-mix(in srgb, #fff 10%, transparent)")) {
+      els.root.style.setProperty("--ml-accent-soft", "color-mix(in srgb, " + accent + " 16%, transparent)");
+    }
+    if (typeof tokens.radius === "string" && tokens.radius.indexOf("--") === 0) {
+      els.root.style.setProperty("--ml-radius", "var(" + tokens.radius + ", 12px)");
+    }
+    if (typeof tokens.cardRadius === "string" && tokens.cardRadius.indexOf("--") === 0) {
+      els.root.style.setProperty("--ml-card-radius", "var(" + tokens.cardRadius + ", 16px)");
+    }
+  }
+
   function applySettings() {
     if (!els.root) { return; }
-    els.root.setAttribute("data-theme", C.themedFor(state.settings, state.phase));
+    applyThemeSurface(C.themedFor(state.settings, state.phase));
     els.root.setAttribute("data-theme-mode", state.settings.themeMode === "phase" ? "phase" : "fixed");
     els.root.setAttribute("data-density", state.settings.density);
     var level = C.motionLevelOf(state.settings);
@@ -671,27 +712,6 @@
     try { doc.documentElement.setAttribute("data-ml-solid", solid ? "1" : "0"); } catch (e) { /* 忽略 */ }
     var caps = state.host && state.host.caps;
     els.root.setAttribute("data-blur", caps && caps.backdropFilter === false ? "off" : "on");
-    els.root.style.removeProperty("--ml-accent");
-    els.root.style.removeProperty("--ml-accent-soft");
-    els.root.style.removeProperty("--ml-radius");
-    els.root.style.removeProperty("--ml-card-radius");
-
-    var tokens = state.host && state.host.tokens;
-    if (state.settings.theme === "auto" && tokens) {
-      if (typeof tokens.ocean === "string" && tokens.ocean.indexOf("--") === 0) {
-        els.root.style.setProperty("--ml-accent", "var(" + tokens.ocean + ", #E8C27A)");
-        if (window.CSS && typeof window.CSS.supports === "function" &&
-            window.CSS.supports("color", "color-mix(in srgb, #fff 10%, transparent)")) {
-          els.root.style.setProperty("--ml-accent-soft", "color-mix(in srgb, var(" + tokens.ocean + ") 16%, transparent)");
-        }
-      }
-      if (typeof tokens.radius === "string" && tokens.radius.indexOf("--") === 0) {
-        els.root.style.setProperty("--ml-radius", "var(" + tokens.radius + ", 12px)");
-      }
-      if (typeof tokens.cardRadius === "string" && tokens.cardRadius.indexOf("--") === 0) {
-        els.root.style.setProperty("--ml-card-radius", "var(" + tokens.cardRadius + ", 16px)");
-      }
-    }
   }
 
   /* ---------------------------------------------------------------- 布局 */
@@ -2260,12 +2280,172 @@
     switchControl("panel", s["settings.panel"], s["settings.panelHint"]);
     switchControl("thirdPartyNative", s["settings.thirdPartyNative"], s["settings.thirdPartyNativeHint"]);
 
-    pane.appendChild(field(s["settings.theme"], segmented(C.THEME_META.map(function (meta) {
-      return { value: meta.id, label: s[meta.labelKey], preview: meta.preview };
-    }), state.settings.theme, function (v) {
-      setSetting("theme", v, false);
+    var themeMetaList = C.THEME_META.map(function (meta) { return meta; });
+    function themeMetaFor(id) {
+      for (var ti = 0; ti < themeMetaList.length; ti++) {
+        if (themeMetaList[ti].id === id) { return themeMetaList[ti]; }
+      }
+      return themeMetaList[0];
+    }
+    function themeCopy(id) {
+      var meta = themeMetaFor(id);
+      return { name: s[meta.labelKey] || meta.id, desc: s[meta.descKey] || "" };
+    }
+    var themeField = el("div", "ml-field");
+    ui(themeField, "section", "normal");
+    var themeLabel = el("div", "ml-field-k");
+    themeLabel.textContent = s["settings.theme"];
+    themeField.appendChild(themeLabel);
+
+    var themeMetaBox = el("div", "ml-theme-meta");
+    var themeDesc = el("div", "ml-theme-desc", { "aria-live": "polite" });
+    var themeDescHead = el("div", "ml-theme-desc-head");
+    var themeDescName = el("strong", "ml-theme-desc-name");
+    var themePreviewFlag = el("span", "ml-theme-preview-flag");
+    themePreviewFlag.textContent = s["theme.previewing"];
+    themePreviewFlag.hidden = true;
+    themeDescHead.appendChild(themeDescName);
+    themeDescHead.appendChild(themePreviewFlag);
+    var themeDescText = el("span", "ml-theme-desc-text");
+    themeDesc.appendChild(themeDescHead);
+    themeDesc.appendChild(themeDescText);
+    var themeUndoBtn = el("button", "ml-theme-undo", { type: "button", title: s["theme.undoHint"] });
+    themeUndoBtn.textContent = s["theme.undo"];
+    themeUndoBtn.hidden = true;
+    themeMetaBox.appendChild(themeDesc);
+    themeMetaBox.appendChild(themeUndoBtn);
+    themeField.appendChild(themeMetaBox);
+
+    var themeGroup = null;
+    var themeModeGroup = null;
+    var undoPick = null;
+    function paintThemeCopy(id, preview) {
+      var copy = themeCopy(id);
+      themeDescName.textContent = copy.name;
+      themeDescText.textContent = copy.desc;
+      themePreviewFlag.hidden = !preview;
+    }
+    function restoreThemeSurface() {
+      applyThemeSurface(C.themedFor(state.settings, state.phase));
+      paintThemeCopy(state.settings.theme, false);
+    }
+    function previewThemeSurface(id) {
+      if (!els.root || !state.settings) { return; }
+      /* 固定模式下悬停当前主题无需预览；跟时段模式里屏幕上的主题由时段决定，
+         基准主题卡仍要能预览自己（点它会固定成该主题）。 */
+      var fixedCurrent = state.settings.themeMode !== "phase" &&
+        C.themedFor(state.settings, state.phase) === id;
+      if (fixedCurrent) { restoreThemeSurface(); return; }
+      applyThemeSurface(id);
+      paintThemeCopy(id, true);
+    }
+    function setSelectedIn(group, value) {
+      if (!group) { return; }
+      Array.prototype.forEach.call(group.querySelectorAll("[data-value]"), function (node) {
+        var on = node.getAttribute("data-value") === value;
+        node.setAttribute("aria-checked", on ? "true" : "false");
+        node.setAttribute("data-ui-state", on ? "selected" : "normal");
+      });
+    }
+    function setSelectedTile(value) { setSelectedIn(themeGroup, value); }
+    function syncModeControl() {
+      setSelectedIn(themeModeGroup, state.settings.themeMode === "phase" ? "phase" : "fixed");
+    }
+    function clearUndo() {
+      undoPick = null;
+      themeUndoBtn.hidden = true;
+    }
+    themeUndoBtn.addEventListener("click", function () {
+      if (!undoPick) { return; }
+      var back = undoPick;
+      clearUndo();
+      state.settings.themeMode = "fixed";
+      setSetting("theme", back.theme, false);
+      state.settings.themeMode = back.mode;
+      applySettings();
+      saveSettings();
+      syncNative();
+      setSelectedTile(back.theme);
+      syncModeControl();
+      paintThemeCopy(back.theme, false);
       if (colorCtl) { colorCtl.refresh(); }
-    }, "ml-seg--themes")));
+    });
+
+    var themeOptions = themeMetaList.map(function (meta) {
+      return { value: meta.id, label: s[meta.labelKey], preview: meta.preview };
+    });
+    var themeSeg = segmented(themeOptions, state.settings.theme, function (v) {
+      var prevTheme = state.settings.theme;
+      var prevMode = state.settings.themeMode;
+      if (prevTheme === v && prevMode !== "phase") {
+        clearUndo();
+        paintThemeCopy(v, false);
+        return;
+      }
+      if (prevMode === "phase") {
+        if (prevTheme === v) {
+          /* 选当前基准主题也要明确落回固定模式，否则时段联动会把它换走。 */
+          state.settings.themeMode = "fixed";
+          setSetting("theme", v, false);
+          toast(text("toast.themeModeOff"));
+        } else {
+          /* 换别的主题时让 setSetting 走“手动改主题→自动固定”的统一路径，
+             这样既有提示，也不会悄悄把时段联动关掉而不告知。 */
+          setSetting("theme", v, false);
+        }
+      } else {
+        setSetting("theme", v, false);
+      }
+      undoPick = { theme: prevTheme, mode: prevMode };
+      themeUndoBtn.hidden = false;
+      syncModeControl();
+      paintThemeCopy(v, false);
+      if (colorCtl) { colorCtl.refresh(); }
+    }, "ml-seg--themes");
+    themeGroup = themeSeg;
+    /* 鼠标离开时不能只按“焦点是否在组内”就原地不动：焦点停在 A 卡、
+       鼠标又掠过 B 卡再移开时，会把 B 的预览留在屏上。改为回到当前焦点卡
+       （没有焦点卡就回已保存主题），让鼠标与键盘两路预览互不串味。 */
+    function restoreAfterPointer() {
+      var active = doc.activeElement;
+      var focusId = active && themeGroup && themeGroup.contains(active)
+        ? active.getAttribute("data-theme-preview") : null;
+      if (focusId) { previewThemeSurface(focusId); }
+      else { restoreThemeSurface(); }
+    }
+    Array.prototype.forEach.call(themeSeg.querySelectorAll("[data-theme-preview]"), function (btn) {
+      var id = btn.getAttribute("data-theme-preview");
+      btn.addEventListener("pointerenter", function (ev) {
+        if (ev.pointerType && ev.pointerType !== "mouse") { return; }
+        previewThemeSurface(id);
+      });
+      btn.addEventListener("pointerleave", function (ev) {
+        if (ev.pointerType && ev.pointerType !== "mouse") { return; }
+        restoreAfterPointer();
+      });
+      btn.addEventListener("focus", function () { previewThemeSurface(id); });
+      btn.addEventListener("blur", function () {
+        if (themeSeg.contains(doc.activeElement)) { return; }
+        restoreThemeSurface();
+      });
+    });
+    if (themeSeg.addEventListener) {
+      themeSeg.addEventListener("pointerleave", function () {
+        restoreAfterPointer();
+      });
+      themeSeg.addEventListener("focusout", function () {
+        setTimeout(function () {
+          if (!themeGroup || themeGroup.contains(doc.activeElement)) { return; }
+          restoreThemeSurface();
+        }, 0);
+      });
+    }
+    paintThemeCopy(state.settings.theme, false);
+    themeField.appendChild(themeSeg);
+    var themeHint = el("p", "ml-note is-faint");
+    themeHint.textContent = s["settings.themeHint"];
+    themeField.appendChild(themeHint);
+    pane.appendChild(themeField);
 
     switchControl("ornament", s["settings.ornament"], s["settings.ornamentHint"]);
 
@@ -2351,10 +2531,16 @@
     /* 实底模式：与玻璃滑杆并列的一键实底，滑杆调到 0 也只是“不透明但仍带纹理”。 */
     switchControl("solid", s["settings.solid"], s["settings.solidHint"]);
     /* 主题跟随时段：默认固定；开启后按 Time.dayState 换主题，手动选主题会自动关掉。 */
-    pane.appendChild(field(s["settings.themeMode"], segmented([
+    themeModeGroup = segmented([
       { value: "fixed", label: s["themeMode.fixed"] },
       { value: "phase", label: s["themeMode.phase"] }
-    ], state.settings.themeMode === "phase" ? "phase" : "fixed", function (v) { setSetting("themeMode", v, false); })));
+    ], state.settings.themeMode === "phase" ? "phase" : "fixed", function (v) {
+      /* 手动改了主题时段模式，之前的“撤销本次主题切换”不再代表当前状态；
+         留着旧快照会让撤销把后来的模式选择一起回滚。 */
+      clearUndo();
+      setSetting("themeMode", v, false);
+    });
+    pane.appendChild(field(s["settings.themeMode"], themeModeGroup));
     var themeModeHint = el("p", "ml-note is-faint");
     themeModeHint.textContent = s["settings.themeModeHint"];
     pane.appendChild(themeModeHint);

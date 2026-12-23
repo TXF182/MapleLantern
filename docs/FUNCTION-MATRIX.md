@@ -1,10 +1,13 @@
 # 灯台 MapleLantern — 功能矩阵
 
-> 生成：2026-12-21 / 版本 **2.1.1**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
+> 生成：2026-12-21 / 版本 **2.1.2**（模块行数按 2.0.1 源码；功能行号沿用 1.10.0 基线，后续大改按文末「行号复核命令」重抓）。
 > 用途：按「功能 → 文件:行号 → 实现要点 → 测试 → 坑位」快速定位。行号随改码漂移，大改后按文末「行号复核命令」重抓锚点。
 > 维护纪律：新增/改名函数时同步本表与 `docs/KNOWLEDGE-GRAPH.md`。
 > **2026-12-23 第一轮迭代（2.1.1 增量）**：趋势曲线增加悬停/轻点单步读数（`trend.hint` / `trend.readout`，`touch-action: pan-y` 保纵向滚动）；图库 `.ml-deco-pick` 加 `content-visibility: auto` + 固有尺寸占位；疲惫/疼痛曲线色收进 `--ml-tired` / `--ml-pain`，纸灯/绿茵调深到 4.5:1 以上；token 基线 346 → 342。全量 **613/613 PASS**（51 文件）；详见 `docs/KNOWLEDGE.md` §38。
 > **2026-12-23 第二轮迭代（2.1.1 增量）**：状态条（宿主 + 自绘）改 `scaleX` 合成层动画并保留 inline width 供读数；图库 122 项改共享观察器 + 事件委托 + 片段插入；140% 字号/320 宽下状态值与槽位换行、标题栏裁掉扫光溢出；`bench-runtime.js` 新增 deco/gallery/scroll/passage 四项重场景预算。全量 **617/617 PASS**（51 文件）；详见 `docs/KNOWLEDGE.md` §39。
+> **2026-12-23 第三轮迭代（2.1.1 后增量）**：`custom.css` / `effects.css` / `deco.css` 共 69 处硬编码色收进 token（`--mlc-btn-sheen`、`--mlc-card-sheen`、`--ml-mask-ink`、9 主题 `--ml-fx-layer-bg`），token 基线 342 → **273**（剩余全在 `style.css`）；新增 `tools/theme-matrix.js` 与 9 主题 × 2 页 390×844 视觉基线（18 张 WebP + 浏览器内 YIQ 像素差对比）；全量 **619/619 PASS**（51 文件）；未升版、未打包。详见 `docs/KNOWLEDGE.md` §41。
+> **2026-12-23 第四轮迭代（2.1.1 后增量）**：`style.css` 剩余 273 处普通规则硬编码色全部收进 token，六源普通规则硬编码色清零（基线 273 → **0**）；主题块补齐覆写并收敛重复规则，补回赛博抽屉 `.ml-panel` 背景优先级；预览卡 / 原生纸灯商品字色 / 原生入口 / orb 四相位火焰同步 token 化；`contract.test.js` 4 条旧字面量断言改守 token 语义；主题矩阵 18 张 0.000%、全 DOM 与 180 合成状态计算样式 0 差异；全量 **619/619 PASS**（51 文件）；未升版、未打包。详见 `docs/KNOWLEDGE.md` §42。
+> **2026-12-24 2.1.2 收口**：第五轮主题可访问性（三层表面 AA、雾港/旧校舍区分、`auto`→跟随游戏与宿主色校验、色弱非颜色线索）与六源 token 化清零、9 主题 18 张视觉基线一并随 2.1.2 发布；交付复核修补模式控件同步与旧撤销清理；全量 **627/627 PASS**。详见 `docs/KNOWLEDGE.md` §43/§44。
 > **2.1.0 增量（2026-12-21）**：设置单源化（`OPTION_SWITCHES` / `OPT_ATTRS` / `optionDefault` / `optionEnabled` 派生 DEFAULTS）+ 四套视觉预设与动效三档 / 高对比 / 色弱；「此刻」页本步变化条基于全量身心项差分（`diffVitals`，趋势点仍只存 5 项以控存档体积）；阈值命中脉冲（`state.lastAlerts`）；趋势页阈值线 / 峰谷 / 当前点；系统页 `perfSnapshot` / `resetPerf` 本地性能面板；新增 `tools/bench-budget.js` 启动负载门禁与 `tests/budget.test.js`；280px 窄屏补齐；中文文案清掉 sheet/float/passage/none 等引擎词。全量 **589/589 PASS**；图库包保持 2.0.0。
 > **2.0.8 增量（2026-12-21）**：选项后的多节点加成/难度提示与扩展语义色完整收进选项卡，提示改为标题同行内流并支持关闭时完整还原，选项文字垂直居中；passage 级单选组恢复整行单列且只清选项竖线不误删正文换行；侧栏状态恢复 DoL 原版语义色；新增 `tests/native-208.test.js` 7 条，全量 **563/563 PASS**；图库包保持 2.0.0。
 > **2.0.7 增量（2026-12-20）**：本体 2.0.7 收口关键词汉化核对/旧默认迁移与软键盘编辑失焦修复（实现细节见下条 2.0.6 工作区修复记录）；图库独立升 **2.0.0**（内容为 1.9.12 的 19 张越界前景收口版）；全量 **556/556 PASS**。
@@ -53,7 +56,7 @@
 |---|---|---|---|---|
 | FN-core-version | VERSION 常量 | core.js:16 | 版本三源之一（另：boot.json:3、dossier-core.js:17） | contract:version |
 | FN-core-constants | TAB_KEYS / THEMES / DENSITIES / LANGS | core.js:18-21 | 枚举白名单，供 sanitize 用 | core |
-| FN-core-palettes | PALETTES / STRINGS / SLOT_LABELS | core.js:31/82/225 | 八主题调色板（含绿茵浅色档）、zh/en 文案、着装槽标签；石墨已移除 | core |
+| FN-core-palettes | THEME_META / PALETTES / STRINGS / SLOT_LABELS | core.js:23/56/107/392 | 9 主题元数据（含 descKey 中英说明）、8 套调色板（auto 共用赛博）、zh/en 文案、着装槽标签；石墨已移除 | core |
 | FN-core-defaults | DEFAULTS 冻结表 | core.js:242 | 全部设置默认值（含 opt* 门控默认 true、`panel:false`） | core |
 | FN-core-sanitize | sanitizeSettings(raw) | core.js:275 | 设置净化：oneOf 白名单 + clamp + 未知键丢弃 | core |
 | FN-core-readmodel | readModel(env) | core.js:471 | 从 `V.*` 读金钱/时间/日期/穿衣/天气/第 x 部分等 | core |
@@ -61,6 +64,7 @@
 | FN-core-format | fmt/formatClock/formatDate/formatWeekday/formatMoney | core.js:368-410 | 双语格式化 | core |
 | FN-core-contrast | hexToRgb/luminance/contrast | core.js:542-560 | WCAG 对比度计算 | core |
 | FN-core-textcolor | normalizeHex/textColorFor/textColorChoices | core.js:579-605 | 正文文字色：预设从主题调色板逐色过 4.5:1，自定义按主题底色校验；非法值回落 auto + repaired | core |
+| FN-core-hostaccent | cssColorToHex / hostAccentColor | core.js:984-1018 | 解析宿主强调色（`#RGB`/`#RRGGBB`/`rgb()`/`rgba()`，半透明与命名色拒绝）；需对 bg/bgSoft/bgRaise/accentInk 均 ≥4.5:1，否则回退赛博蓝 `#5B8DEF` | core |
 | FN-core-viewport | zoomFactor/viewportSize/panelOrigin | core.js:573-624 | 缩放换算与面板原点（详见 KNOWLEDGE.md §2） | core/dom |
 | FN-core-diag | buildDiagnostics(info) | core.js:625 | 诊断信息组装 | core |
 
@@ -78,7 +82,9 @@
 | FN-render-worn | renderWorn | render.js:905 | 「着装」页 | dom |
 | FN-render-system | renderSystem | render.js:947 | 「系统」页：诊断/复制 | dom |
 | FN-render-switches | renderSwitches | render.js:1024 | 「开关」页 | dom |
-| FN-render-settings-page | renderSettings | render.js:1072 | 「设置」页：滑杆/主题/密度/语言/门控；滑杆生成含 pointercancel 清理；主题下的「文字色」行只重画色点不重建整页 | dom |
+| FN-render-settings-page | renderSettings | render.js:2148 | 「设置」页：滑杆/主题/密度/语言/门控；滑杆生成含 pointercancel 清理；主题说明/预览/撤销；主题下的「文字色」行只重画色点不重建整页 | dom |
+| FN-render-themesurface | hostTokenValue / applyThemeSurface | render.js:622-662 | auto 依次读 documentElement→body 宿主 CSS 变量；校验后写 `--ml-accent`（支持时 color-mix 软强调）并转发 radius/cardRadius；离开 auto 清掉内联覆盖 | dom |
+| FN-render-themepreview | renderSettings 主题说明/预览/撤销 | render.js:2300-2422 | 主题卡下方名称+说明+预览标记+撤销；鼠标悬停/键盘聚焦临时预览不落盘、触屏忽略；点击落盘后撤销恢复 theme 与 themeMode；phase 下选当前基准主题强制固定 | dom/contract |
 | FN-render-textcolor | colorControl（renderSettings 内） | render.js:1158-1221 | 自动/预设色点/自定义取色器；换主题时 `textColorFor` 不达标即回 auto + 提示 | dom/contract |
 | FN-render-findbutton | findButton(root, rx, allowAnchor) | render.js:805 | 按钮查找；`allowAnchor` 支持 `<a>` 入口（1.4.22 修复） | native-round2 |
 | FN-render-thirdparty | findOptionsButton/findOverlayButton/openThirdParty | render.js:818/823/841 | 第三方美化页入口策略 | native-round2 |
@@ -372,7 +378,7 @@
 
 ## 4. 测试矩阵（核心文件节选）
 
-**51 个 `*.test.js` / 617 用例**（`node tools/run-tests.js` 2026-12-23 vm/Linux 实测：617/617 PASS，401.9s，fail 0 / cancelled 0 / skipped 0）。版本六源与图库依赖/GameVersion 区间由 `tools/version-check.js` 守门；历史真机取证探针（`ce_overlay_mobile_probe.mjs` 等 20 个）已于 2026-12-22 清理（见 `tests/README.md` §2），相关结论保留在 `docs/KNOWLEDGE.md`。
+**51 个 `*.test.js` / 627 用例**（`node tools/run-tests.js` 2026-12-24 vm/Linux 实测：627/627 PASS，耗时见 `docs/KNOWLEDGE.md` §43；fail 0 / cancelled 0 / skipped 0）。版本六源与图库依赖/GameVersion 区间由 `tools/version-check.js` 守门；历史真机取证探针（`ce_overlay_mobile_probe.mjs` 等 20 个）已于 2026-12-22 清理（见 `tests/README.md` §2），相关结论保留在 `docs/KNOWLEDGE.md`。主题视觉基线由 `tools/theme-matrix.js --check` 单独守门（9 主题 × 2 页，390×844，浏览器内 YIQ 像素差同 pixelmatch 口径）。
 
 | 测试文件 | 覆盖 |
 |---|---|
@@ -388,7 +394,7 @@
 | compat-preload.test.js | MEE 代理（假阳性修复回归） |
 | deco.test.js | 九层定义、路径/Z/地点链、`$bus` 三档、PASSAGE_MAP / 前缀映射、自动背景/前景、预设、JSON 往返、滤镜、CATALOG 121 |
 | deco-panel.test.js | 布景页生命周期、九层卡、图库选择器、图库包三态、自动地点、预设、交换、销毁 |
-| theme-matrix.test.js | 主题元数据唯一性/顺序、zh/en 文案、4.5:1 对比度、预览、面板块/原生块/边饰 |
+| theme-matrix.test.js | 主题元数据唯一性/顺序、zh/en 名称与说明、三层表面 4.5:1 对比度、语义色 ΔE 与雾港/旧校舍区分度、style/原生落值同步与原生四层表面 AA、预览、面板块/原生块/边饰、18 张视觉基线 |
 | hover-guard.test.js | 触屏 hover 粘连回归（`@media (hover:hover)` 10 条规则） |
 | wardrobe-card.test.js | 衣柜行卡化（图标回卡内、整行 100%、动作行两列、商店分支） |
 | ui-kit.test.js | UI kit 原语/状态矩阵/四高频面语义/布景与原生衣柜/segmented disabled 与键盘 |
@@ -409,6 +415,7 @@
 | 布景图库 121+121 / 前景内容矩形 `x=32–247,y=0–193` + 安全区 `x=86–237` | `docs/FOREGROUND-STYLE.md`；`docs/foreground-style/validate_foreground.py` |
 | 背景规格校验 / 写实图程序像素化 | `docs/background-style/validate_background.py`；`tools/pixelize-backgrounds.py`（默认 216×194/64 色）；规范 `docs/background-style/BACKGROUND-STYLE.md` |
 | 图库包三态（ready/partial/missing）与重试门控 | `src/deco-panel.js:659/733`；`tools/deco-pack-probe.js` |
+| 主题视觉基线（9 主题 × 2 页） | `tools/theme-matrix.js`（`--update`/`--check`）；基线 `tests/visual-baseline/theme-matrix/`；`tests/theme-matrix.test.js` 锁清单/哈希/指标 |
 | 原生层开关 + CE 共存 | KNOWLEDGE.md §8 / ERR-20261115-002/003 |
 | 错误台账全集 | KNOWLEDGE.md §6 |
 | 系统页 appendChild TypeError | KNOWLEDGE.md §15.1 / ERR-20261201-001 |

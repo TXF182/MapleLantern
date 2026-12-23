@@ -21,3 +21,12 @@ test("基线文件存在且与六源同目录，格式可读", () => {
   assert.ok(b.total >= 0);
   assert.ok(b.perFile && typeof b.perFile["style.css"] === "number");
 });
+
+test("全量收敛锁定：六源普通规则硬编码色清零", () => {
+  const p = path.join(ROOT, "tools", "theme-token-baseline.json");
+  const b = JSON.parse(fs.readFileSync(p, "utf8"));
+  for (const f of ["style.css", "ui-kit.css", "effects.css", "custom.css", "deco.css", "ornaments.css"]) {
+    assert.equal(b.perFile[f], 0, f + " 不应再有普通规则硬编码色");
+  }
+  assert.equal(b.total, 0, "普通规则硬编码色基线应为 0，当前 " + b.total);
+});

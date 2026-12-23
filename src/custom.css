@@ -16,6 +16,9 @@ html[data-mlc="on"] {
   --mlc-mono: var(--mln-mono, "Cascadia Mono", "JetBrains Mono", Consolas, "Noto Sans Mono", monospace);
   --mlc-dash: color-mix(in srgb, var(--mlc-line) 72%, transparent);
   --mlc-accent-line: color-mix(in srgb, var(--mlc-accent) 52%, var(--mlc-line));
+  /* 按钮/舞台卡片的纸面高光：多处复用，集中成 token，换肤时只改这一处。 */
+  --mlc-btn-sheen: linear-gradient(90deg, rgba(255, 255, 255, .040), rgba(255, 255, 255, .012) 46%, transparent);
+  --mlc-card-sheen: linear-gradient(180deg, rgba(255, 255, 255, .028), transparent 38%);
 }
 
 /* ===========================================================================
@@ -100,7 +103,7 @@ html[data-mlc="on"][data-mlc-btn="on"] #passages .passage a.link-internal:not(.m
   -webkit-tap-highlight-color: transparent;
   background-image:
     linear-gradient(var(--mlc-btn-veil, transparent), var(--mlc-btn-veil, transparent)),
-    linear-gradient(90deg, rgba(255, 255, 255, .040), rgba(255, 255, 255, .012) 46%, transparent),
+    var(--mlc-btn-sheen),
     var(--mlc-btn-img, none);
   background-size: auto, auto, var(--mlc-btn-size, 100% auto);
   background-position: 0 0, 0 0, var(--mlc-btn-pos, 50% 50%);
@@ -116,7 +119,7 @@ html[data-mlc="on"][data-mlc-btn="on"] #passages .passage .ml-option-group {
   background-color: var(--mlc-surface-a, var(--mlc-surface));
   background-image:
     linear-gradient(var(--mlc-btn-veil, transparent), var(--mlc-btn-veil, transparent)),
-    linear-gradient(90deg, rgba(255, 255, 255, .040), rgba(255, 255, 255, .012) 46%, transparent),
+    var(--mlc-btn-sheen),
     var(--mlc-btn-img, none);
   background-size: auto, auto, var(--mlc-btn-size, 100% auto);
   background-position: 0 0, 0 0, var(--mlc-btn-pos, 50% 50%);
@@ -336,7 +339,7 @@ html[data-mlc="on"] .md-stage-opt {
 html[data-mlc="on"][data-mlc-btn="on"] .md-stage-opt {
   background-image:
     linear-gradient(var(--mlc-btn-veil, transparent), var(--mlc-btn-veil, transparent)),
-    linear-gradient(90deg, rgba(255, 255, 255, .040), rgba(255, 255, 255, .012) 46%, transparent),
+    var(--mlc-btn-sheen),
     var(--mlc-btn-img, none);
   background-size: auto, auto, var(--mlc-stage-btn-size, 100% auto);
   background-position: 0 0, 0 0, var(--mlc-stage-btn-pos, 50% 50%);
@@ -368,7 +371,7 @@ html[data-mlc="on"] .md-stage-card {
 html[data-mlc="on"][data-mlc-stage-card="1"] .md-stage-card {
   background-image:
     linear-gradient(var(--mlc-card-veil, transparent), var(--mlc-card-veil, transparent)),
-    linear-gradient(180deg, rgba(255, 255, 255, .028), transparent 38%),
+    var(--mlc-card-sheen),
     var(--mlc-card-img, none);
   background-size: auto, auto, var(--mlc-stage-card-size, 100% auto);
   background-position: 0 0, 0 0, var(--mlc-stage-card-pos, 50% 50%);

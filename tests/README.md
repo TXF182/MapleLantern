@@ -6,11 +6,12 @@
 
 | 入口 | 判据 | 期望 |
 |---|---|---|
-| `node tools/run-tests.js` | `tests/*.test.js` 全量 51 文件：契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵 / 性能与开关页 / 历史反馈回归 | **617/617 PASS**（fail 0 / cancelled 0 / skipped 0） |
+| `node tools/run-tests.js` | `tests/*.test.js` 全量 51 文件：契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵 / 性能与开关页 / 历史反馈回归 | **627/627 PASS**（fail 0 / cancelled 0 / skipped 0） |
 | `pnpm test`（= `node tools/run-tests.js`） | 同上 | 同上 |
 | `pwsh tools\verify.ps1` | [0/4] 版本六源 + 文档 → [1/4] 全量测试 → [2/4] `tools\host-probe.ps1`（起服务跑 `tests/custom-host.html`）→ [3/4] 源码防漂移 → [4/4] `dist\verify.json` | 4/4 PASS |
 | `node tools/version-check.js` | 六源（`src/boot.json`、`core.js`、`dossier-core.js`、`deco-core.js`、`package.json`、`package-lock.json`）+ 图库依赖/GameVersion 区间 + 文档版本口径 | PASS |
-| `node tools/check-theme-tokens.js` | 硬编码色不增长（基线 `tools/theme-token-baseline.json`） | PASS |
+| `node tools/check-theme-tokens.js` | 普通规则硬编码色不增长（基线 `tools/theme-token-baseline.json`，2.1.1 第四/五轮后 0；六源清零） | PASS |
+| `node tools/theme-matrix.js --check` | 9 主题 × 2 页（390×844）与 `tests/visual-baseline/theme-matrix/` 逐像素对比（YIQ 色差同 pixelmatch 口径，单图 ≤0.3%；第五轮已按新配色与主题说明区重建 18 张） | PASS |
 | `node tools/bench-budget.js --check` | 启动负载预算（gzip） | PASS |
 | `node tools/bench-runtime.js --check --runs 7` | 启动分段 / opt200 p95 / step.p50 / deco.open / gallery.open / gallery.scroll / passage.long 门禁 | PASS |
 
