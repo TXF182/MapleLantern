@@ -9,7 +9,8 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { chromium } = require("C:/Users/27352/Doubao/chats/2026-10-19/new-chat/DoL-Project/tools/moli-cdp/node_modules/playwright-core");
+const { loadPlaywright, resolveExecutable } = require("./playwright-host");
+const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
 const PROJECT = path.join(ROOT, "..");
@@ -27,11 +28,7 @@ const PACKS = [
   "C:/Users/27352/Downloads/DoLGameUI-4.2.0.mod.zip"
 ] : []);
 
-const EDGES = [
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
-];
-const EDGE = EDGES.find((p) => fs.existsSync(p));
+const EDGE = resolveExecutable()
 
 function fileUrl(p) { return "file:///" + p.replace(/\\/g, "/").replace(/#/g, "%23"); }
 
@@ -88,7 +85,6 @@ async function dismissWelcome(page) {
 
 
 (async () => {
-  if (!EDGE) { throw new Error("找不到 msedge.exe"); }
   if (!fs.existsSync(ZIP)) { throw new Error("找不到包: " + ZIP); }
   for (const p of PACKS) { if (!fs.existsSync(p)) { throw new Error("找不到参照包: " + p); } }
 

@@ -23,6 +23,13 @@ test("挂载：悬浮球与隐藏面板就位，默认不打扰游戏", () => {
   assert.equal(w.document.querySelector("#ml-panel .ml-tabs").getAttribute("aria-label"), "灯台分类");
 });
 
+test("排版倍率：行距/段距设置写入面板根变量", () => {
+  const { w } = createEnv({ seed: { v: 1, lang: "zh", motion: false, lineHeight: 130, paraGap: 90 } });
+  const root = w.document.getElementById("ml-root");
+  assert.equal(root.style.getPropertyValue("--ml-leading"), "1.3", "行距倍率写入 --ml-leading");
+  assert.equal(root.style.getPropertyValue("--ml-para"), "0.9", "段距倍率写入 --ml-para");
+});
+
 test("打开：transform-origin 从球心换算；量不到尺寸时回退百分比", () => {
   const { w } = createEnv();
   const panel = w.document.getElementById("ml-panel");

@@ -12,7 +12,8 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { chromium } = require("C:/Users/27352/Doubao/chats/2026-10-19/new-chat/DoL-Project/tools/moli-cdp/node_modules/playwright-core");
+const { loadPlaywright, resolveExecutable } = require("./playwright-host");
+const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
 const PROJECT = path.join(ROOT, "..");
@@ -25,11 +26,7 @@ const PACKS = MODE === "missing" ? [MAIN_ZIP] : [MAIN_ZIP, IMAGE_ZIP];
 const PROFILE = path.join(os.tmpdir(), "lantern-deco-" + MODE + "-" + Date.now());
 const TAG = "ml_deco_" + MODE;
 const SHOT_DIR = path.join(os.tmpdir(), TAG);
-const EDGES = [
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
-];
-const EDGE = EDGES.find((p) => fs.existsSync(p));
+const EDGE = resolveExecutable()
 
 function fileUrl(p) { return "file:///" + p.replace(/\\/g, "/").replace(/#/g, "%23"); }
 const checks = [];
@@ -109,7 +106,6 @@ async function openLantern(page) {
 }
 
 (async () => {
-  if (!EDGE) throw new Error("找不到 msedge.exe");
   for (const p of PACKS) if (!fs.existsSync(p)) throw new Error("找不到包: " + p);
 
   const ctx = await chromium.launchPersistentContext(PROFILE, {

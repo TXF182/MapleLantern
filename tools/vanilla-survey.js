@@ -3,12 +3,13 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { chromium } = require("C:/Users/27352/Doubao/chats/2026-10-19/new-chat/DoL-Project/tools/moli-cdp/node_modules/playwright-core");
+const { loadPlaywright, resolveExecutable } = require("./playwright-host");
+const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
 const GAME = path.join(ROOT, "..", "game", "Degrees of Lewdity.html");
 const PROFILE = path.join(os.tmpdir(), "lantern-vanilla-profile");
-const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const EDGE = resolveExecutable()
 
 (async () => {
   const ctx = await chromium.launchPersistentContext(PROFILE, {

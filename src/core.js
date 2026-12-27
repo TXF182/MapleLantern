@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.1.2";
+  var VERSION = "2.1.3";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -164,6 +164,7 @@
       "trend.hint": "轻点或悬停曲线查看单步读数", "trend.readout": "{name} {pct}% · 第 {step}/{total} 次换页",
       "mode.auto": "自动 / 跟随宿主", "mode.manual": "手动主题",
       "settings.title": "设置", "settings.theme": "主题", "settings.scale": "字号",
+      "settings.lineHeight": "行距", "settings.paraGap": "段距",
       "settings.nav.general": "常规", "settings.nav.look": "外观", "settings.nav.backup": "备份", "settings.nav.reset": "复位",
       "settings.generalTitle": "常规", "settings.lookTitle": "灯台外观", "settings.backupTitle": "配置备份", "settings.resetTitle": "复位",
       "settings.export": "导出配置", "settings.exportHint": "导出基础设置与自定义外观为 JSON；不包含游戏存档，也不读取或写入存档变量",
@@ -305,6 +306,7 @@
       "trend.hint": "Tap or hover the curve to inspect a step", "trend.readout": "{name} {pct}% · step {step} of {total}",
       "mode.auto": "Auto / follow host", "mode.manual": "Manual theme",
       "settings.title": "Settings", "settings.theme": "Theme", "settings.scale": "Text size",
+      "settings.lineHeight": "Line height", "settings.paraGap": "Paragraph gap",
       "settings.nav.general": "General", "settings.nav.look": "Look", "settings.nav.backup": "Backup", "settings.nav.reset": "Reset",
       "settings.generalTitle": "General", "settings.lookTitle": "Lantern look", "settings.backupTitle": "Config backup", "settings.resetTitle": "Reset",
       "settings.export": "Export config", "settings.exportHint": "Exports base settings and custom appearance as JSON; no game save data is read or written",
@@ -491,6 +493,8 @@
     themeMode: "fixed",
     textColor: "auto",
     scale: 100,
+    lineHeight: 100,
+    paraGap: 100,
     glass: 60,
     solid: false,
     density: "cozy",
@@ -559,7 +563,8 @@
   function sanitizeSettings(raw) {
     var out = {
       v: 1, theme: DEFAULTS.theme, textColor: DEFAULTS.textColor,
-      scale: DEFAULTS.scale, glass: DEFAULTS.glass,
+      scale: DEFAULTS.scale, lineHeight: DEFAULTS.lineHeight, paraGap: DEFAULTS.paraGap,
+      glass: DEFAULTS.glass,
       density: DEFAULTS.density,
       motion: DEFAULTS.motion, motionLevel: DEFAULTS.motionLevel,
       contrast: DEFAULTS.contrast, colorBlind: DEFAULTS.colorBlind,
@@ -598,6 +603,15 @@
         out.scale = snapped;
       }
     }
+    /* 行距 / 段距：百分比，80–180、5 步进；非法值回默认 100。 */
+    ["lineHeight", "paraGap"].forEach(function (rk) {
+      if (raw[rk] === undefined) { return; }
+      var rv = num(raw[rk]);
+      if (rv === null) { repaired = true; return; }
+      var rs = Math.round(clamp(rv, 80, 180) / 5) * 5;
+      if (rs !== rv) { repaired = true; }
+      out[rk] = rs;
+    });
     if (raw.glass !== undefined) {
       var gl = num(raw.glass);
       if (gl === null) { repaired = true; }

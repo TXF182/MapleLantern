@@ -1,0 +1,21 @@
+{
+  "comment": "CSS 未引用 class 扫描基线白名单：已甄别为宿主原生覆写 / 第三方节点 / 装饰层的 class，静态扫描不再重复报警。新增灯台自造 class 若确认未在 JS 注入，先复核再列入。",
+  "whitelist": [
+    "bn-line",
+    "bn-text",
+    "bn-water-all",
+    "dol-grid",
+    "dol-shadow",
+    "fa-bar",
+    "fa-icon"
+  ],
+  "reasons": {
+    "bn-line": "maplebirch StatusBar 注入的 #bn-panel 节点 class，本包只在 native.css 覆写样式，不在 JS 注入",
+    "bn-text": "同上，StatusBar 注入节点 class，CSS 覆写",
+    "bn-water-all": "同上，StatusBar 水位条节点 class，CSS 覆写",
+    "dol-grid": "宿主 CE（作弊扩展面板）原生 class，CSS 适配层覆写",
+    "dol-shadow": "宿主 CE 原生 class，CSS 适配层覆写",
+    "fa-bar": "宿主 CE 面板图标 class（fa-icon 变体），CSS 覆写",
+    "fa-icon": "宿主 CE 面板原生图标 class，CSS 适配层排除 numberStepper 箭头"
+  }
+}

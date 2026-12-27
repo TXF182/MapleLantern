@@ -3,12 +3,12 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { chromium } = require("C:/Users/27352/Doubao/chats/2026-10-19/new-chat/DoL-Project/tools/moli-cdp/node_modules/playwright-core");
+const { loadPlaywright, resolveExecutable } = require("./playwright-host");
+const { chromium } = loadPlaywright();
 const ROOT = path.join(__dirname, "..");
 const GAME = path.join(ROOT, "..", "game", "Degrees of Lewdity.html");
 const PROFILE = path.join(os.tmpdir(), "lantern-edge-profile");
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find((p) => fs.existsSync(p));
+const EDGE = resolveExecutable();
 function fileUrl(p) { return "file:///" + p.replace(/\\/g, "/").replace(/#/g, "%23"); }
 
 (async () => {

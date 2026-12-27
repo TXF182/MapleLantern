@@ -7,6 +7,8 @@ tools/_*.js
 tests/_edge_profile_*/
 tests/shots/
 tests/fmt/
-tests/fixtures/
+imagepack/_draft/
+# tests/fixtures/ 入库的是人工维护的离线基线样本（i18n / game HTML）；
+# 探针生成的临时数据请用 _ 前缀并在此单独忽略。
 .ml-verify/
 

@@ -1,0 +1,17 @@
+<!-- 灯台 location-coverage 基线样本：最小化覆盖脚本解析点
+     ① setup.addlocation 链（parent/location/bus/inside/outside）
+     ② $location to 字面量 / <<location>> 宏 / $bus to 取值
+     ③ tw-passagedata 新页名比对 -->
+<html><body>
+<div id="story">
+  <tw-passagedata name="School Hallway">你站在走廊。$location to "school"。<<location "school">></tw-passagedata>
+  <tw-passagedata name="Town Square">你来到镇上。$bus to "forest"。</tw-passagedata>
+  <tw-passagedata name="Classroom">教室里很安静。$location to "classroom"。</tw-passagedata>
+</div>
+<script>
+setup.addlocation("town").outside();
+setup.addlocation("school").parent("town").location("school").inside();
+setup.addlocation("classroom").parent("school").inside();
+setup.addlocation("forest").bus().outside();
+</script>
+</body></html>

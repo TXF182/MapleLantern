@@ -3,19 +3,18 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { chromium } = require("C:/Users/27352/Doubao/chats/2026-10-19/new-chat/DoL-Project/tools/moli-cdp/node_modules/playwright-core");
+const { loadPlaywright, resolveExecutable } = require("./playwright-host");
+const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
 const PROJECT = path.join(ROOT, "..");
 const GAME = path.join(PROJECT, "game", "Degrees of Lewdity.html");
 const PROFILE = path.join(os.tmpdir(), "lantern-host-profile");
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find((p) => fs.existsSync(p));
+const EDGE = resolveExecutable()
 
 function fileUrl(p) { return "file:///" + p.replace(/\\/g, "/").replace(/#/g, "%23"); }
 
 (async () => {
-  if (!EDGE) { throw new Error("找不到 msedge.exe"); }
   const ctx = await chromium.launchPersistentContext(PROFILE, {
     executablePath: EDGE,
     headless: true,

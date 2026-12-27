@@ -6,7 +6,7 @@
 
 | 入口 | 判据 | 期望 |
 |---|---|---|
-| `node tools/run-tests.js` | `tests/*.test.js` 全量 51 文件：契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵 / 性能与开关页 / 历史反馈回归 | **627/627 PASS**（fail 0 / cancelled 0 / skipped 0） |
+| `node tools/run-tests.js` | `tests/*.test.js` 全量 55 文件（分批独立子进程，`ML_TEST_BATCH` 可调）：契约 / 原生层 / 自定义核心 / DOM / 生命周期 / 主题矩阵 / 性能与开关页 / 历史反馈回归 / 离线基线夹具 | 全批通过（fail 0 / cancelled 0 / skipped 0，用例数以当次汇总为准） |
 | `pnpm test`（= `node tools/run-tests.js`） | 同上 | 同上 |
 | `pwsh tools\verify.ps1` | [0/4] 版本六源 + 文档 → [1/4] 全量测试 → [2/4] `tools\host-probe.ps1`（起服务跑 `tests/custom-host.html`）→ [3/4] 源码防漂移 → [4/4] `dist\verify.json` | 4/4 PASS |
 | `node tools/version-check.js` | 六源（`src/boot.json`、`core.js`、`dossier-core.js`、`deco-core.js`、`package.json`、`package-lock.json`）+ 图库依赖/GameVersion 区间 + 文档版本口径 | PASS |
@@ -43,7 +43,7 @@
 
 ## 3. 可再生 / 不入库
 
-`_edge_profile_*`、`shots\`、`fmt\`、`fixtures\` 都在 `.gitignore` 里；当前唯一会生成临时 profile 的入口是 `tools/host-probe.ps1`（Chromium/Edge headless）。
+`_edge_profile_*`、`shots\`、`fmt\` 都在 `.gitignore` 里；`tests/fixtures/` 入库的是人工维护的离线基线样本（`i18n.sample.json` 快速按钮关键词、`game.sample.html` 地点覆盖解析），探针生成的临时数据用 `_` 前缀并在 `.gitignore` 单独忽略。当前唯一会生成临时 profile 的入口是 `tools/host-probe.ps1`（Chromium/Edge headless）。
 
 ## 4. 四条铁律
 

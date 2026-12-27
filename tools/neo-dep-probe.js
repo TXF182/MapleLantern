@@ -9,7 +9,8 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { chromium } = require("C:/Users/27352/Doubao/chats/2026-10-19/new-chat/DoL-Project/tools/moli-cdp/node_modules/playwright-core");
+const { loadPlaywright, resolveExecutable } = require("./playwright-host");
+const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
 const PROJECT = path.join(ROOT, "..");
@@ -18,16 +19,11 @@ const IMPORT = path.join(PROJECT, "game", "mce-mod-import.html");
 const MAIN_ZIP = process.argv[2] || path.join(ROOT, "dist", "MapleLantern-1.9.4.mod.zip");
 const IMAGE_ZIP = process.argv[3] || path.join(ROOT, "dist", "MapleLantern-ImagePack-1.9.0.mod.zip");
 const PROFILE = path.join(os.tmpdir(), "lantern-neo-dep-" + Date.now());
-const EDGES = [
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
-];
-const EDGE = EDGES.find((p) => fs.existsSync(p));
+const EDGE = resolveExecutable();
 
 function fileUrl(p) { return "file:///" + p.replace(/\\/g, "/").replace(/#/g, "%23"); }
 
 (async () => {
-  if (!EDGE) throw new Error("找不到 msedge.exe");
   for (const p of [MAIN_ZIP, IMAGE_ZIP]) if (!fs.existsSync(p)) throw new Error("找不到包: " + p);
 
   const ctx = await chromium.launchPersistentContext(PROFILE, {

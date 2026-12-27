@@ -112,6 +112,14 @@ test("设置修复：越界夹紧与非法类型", () => {
   assert.equal(C.sanitizeSettings({ glass: 63 }).value.glass, 65);
   assert.equal(C.sanitizeSettings({ glass: "clear" }).repaired, true);
   assert.equal(C.sanitizeSettings({}).value.glass, 60);
+  // 行距 / 段距：80–180、5 步进、非法回默认 100
+  assert.equal(C.sanitizeSettings({ lineHeight: 50 }).value.lineHeight, 80);
+  assert.equal(C.sanitizeSettings({ lineHeight: 999 }).value.lineHeight, 180);
+  assert.equal(C.sanitizeSettings({ lineHeight: 82 }).value.lineHeight, 80);
+  assert.equal(C.sanitizeSettings({ paraGap: 178 }).value.paraGap, 180);
+  assert.equal(C.sanitizeSettings({ lineHeight: "big" }).repaired, true);
+  assert.equal(C.sanitizeSettings({}).value.lineHeight, 100);
+  assert.equal(C.sanitizeSettings({}).value.paraGap, 100);
   assert.equal(C.sanitizeSettings({ y: -3 }).value.y, 0.12);
   assert.equal(C.sanitizeSettings({ y: "x" }).repaired, true);
   assert.equal(C.sanitizeSettings(null).empty, true);

@@ -1,6 +1,6 @@
 # 灯台 MapleLantern — 知识图谱（机器可检索版）
 
-> 生成：2026-12-24 / 版本 **2.1.2**。
+> 生成：2026-12-24 / 版本 **2.1.3**。
 > 2.1.0 新增节点方向：设置单源（`OPTION_SWITCHES` → DEFAULTS / `setModuleAttrs`）、视觉预设（`PRESETS` / `presetPatch` → `renderActive(false)`）、状态反馈（`observeInsights` → `state.lastVitalsAll` → `diffVitals` → 变化条 / 阈值脉冲）、性能观测（`perfSnapshot` / `resetPerf`）、负载门禁（`tools/bench-budget.js` ↔ `tests/budget.test.js`）。
 > 定位约定：`FN-*` 功能条目见 `docs/FUNCTION-MATRIX.md`（带 file:line）；本图只画「谁调谁、谁约束谁、哪条坑位解释哪段设计」。1.5.1 的旧节点保留；1.5.7–1.5.14 的布景/图库增量已补入；1.6.0 补 UI kit 组件层；1.7.0 补场景层/本地图/兼容诊断。
 > 检索方法（给 AI 用）：

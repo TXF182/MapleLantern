@@ -930,6 +930,9 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
   padding: 14px 16px 16px;
   scrollbar-width: thin;
   scrollbar-color: var(--ml-scroll-thumb) transparent;
+  /* 排版倍率：行距 --ml-leading、段距 --ml-para，默认 1（100%），由设置页滑杆写入。 */
+  --ml-leading: 1;
+  --ml-para: 1;
 }
 #ml-root .ml-body::-webkit-scrollbar { width: 6px; height: 6px; }
 #ml-root .ml-body::-webkit-scrollbar-track { background: transparent; }
@@ -1255,9 +1258,9 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-note {
   /* 提示是字段的“尾注”：下边距要撑开与下一个字段标题的距离，
      否则说明文字跟下一项挤在一起，看着像同一组。 */
-  margin: 10px 0 12px;
+  margin: calc(10px * var(--ml-para, 1)) 0 calc(12px * var(--ml-para, 1));
   font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--ml-leading, 1));
   color: var(--ml-muted);
   overflow-wrap: anywhere;
 }
@@ -1294,7 +1297,7 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-compat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 #ml-root .ml-compat-name { font-size: calc(12px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); color: var(--ml-text); }
 #ml-root .ml-compat-sel { color: var(--ml-faint); font-family: var(--ml-mono, monospace); font-size: calc(9.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); overflow-wrap: anywhere; text-align: right; }
-#ml-root .ml-compat-action { margin: 3px 0 0; color: var(--ml-muted); font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); line-height: 1.45; overflow-wrap: anywhere; }
+#ml-root .ml-compat-action { margin: 3px 0 0; color: var(--ml-muted); font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1)); line-height: calc(1.45 * var(--ml-leading, 1)); overflow-wrap: anywhere; }
 
 #ml-root .ml-btn {
   display: inline-flex;
@@ -1356,7 +1359,7 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-field--opt .ml-note {
   margin: 0;
   font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--ml-leading, 1));
 }
 #ml-root .ml-field--opt .ml-switch-wrap { flex: 0 0 auto; gap: 6px; }
 /* 悬浮继续开关置顶，展开宽度/高度滑杆；隐藏时不占位。 */
@@ -1413,7 +1416,7 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-quick-field .ml-note {
   margin: 2px 0 0;
   font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--ml-leading, 1));
 }
 #ml-root .ml-quick-field .ml-switch-wrap { flex: 0 0 auto; }
 #ml-root .ml-quick-detail {
@@ -1432,7 +1435,7 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-quick-textfield .ml-note {
   margin: 0;
   font-size: calc(10px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--ml-leading, 1));
 }
 #ml-root .ml-quick-textfield .ml-textarea {
   width: 100%;
@@ -1725,7 +1728,7 @@ html[data-ml-solid="1"] #ml-root .ml-panel::before { opacity: .5; }
 #ml-root .ml-theme-desc-text {
   color: var(--ml-muted);
   font-size: calc(10.5px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--ml-leading, 1));
 }
 #ml-root .ml-theme-undo {
   flex: none;
@@ -2506,7 +2509,7 @@ html[data-ml-native="on"]:not([data-ml-theme="paper"]) #customOverlayContent .bl
 #ml-root .ml-coach-text {
   margin: 0 0 10px;
   font-size: calc(11px * var(--dgu-font-scale, 1) * var(--ml-scale, 1));
-  line-height: 1.65;
+  line-height: calc(1.65 * var(--ml-leading, 1));
   color: var(--ml-muted);
 }
 #ml-root .ml-coach-actions { display: flex; gap: 6px; }

@@ -215,20 +215,31 @@
     paintPos();
   }
 
-  /** 松手 / 键盘步进 / 点选：一次落到设置里（会持久化并触发全量重绘）。 */
+  /** 松手 / 键盘步进 / 点选：一次落到设置里（会持久化并触发全量重绘）。
+   *  写盘 / 宿主提交失败时保留草稿与待提交补丁，重试可再次落盘；
+   *  只有成功才清空草稿并同步，不把半成品通知出去。 */
   function commit(patch) {
     var p = patch || pending || {};
-    draft = null;
-    pending = null;
     var a = api();
-    if (a && typeof a.setSettings === "function") {
-      a.setSettings(p);
-    } else {
-      var s = Core.merge(Core.readSettings(safeStorage()), p);
-      Core.writeSettings(safeStorage(), s);
-      Theme.apply(s);
+    var ok = true;
+    try {
+      if (a && typeof a.setSettings === "function") {
+        ok = a.setSettings(p) !== false;   // 宿主返回 false 视为未提交
+      } else {
+        var s = Core.merge(Core.readSettings(safeStorage()), p);
+        ok = Core.writeSettings(safeStorage(), s);
+        if (ok) { Theme.apply(s); }
+      }
+    } catch (e) {
+      ok = false;
     }
-    sync();
+    if (ok) {
+      draft = null;
+      pending = null;
+      sync();
+    } else {
+      flashHint(t("note.applyFail"));
+    }
   }
 
   /* -------------------------------------------------------------------------

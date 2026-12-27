@@ -39,14 +39,18 @@ function main() {
   const total = sum(js) + sum(css);
 
   const rows = js.concat(css).sort((a, b) => b.size - a.size);
+  const fmt = (n) => String(n).padStart(7);
   for (const row of rows) {
-    const flag = row.size > BUDGET.file ? "OVER" : "ok  ";
-    console.log(flag.padEnd(5) + String(row.size).padStart(7) + "  " + row.file);
+    const over = row.size > BUDGET.file;
+    const left = BUDGET.file - row.size;
+    console.log((over ? "OVER" : "ok  ").padEnd(5) + fmt(row.size) + " / " + fmt(BUDGET.file) +
+      " 余 " + String(left).padStart(7) + "  " + row.file);
   }
-  console.log("-".repeat(46));
-  console.log("js  " + String(sum(js)).padStart(7) + " / " + BUDGET.js);
-  console.log("css " + String(sum(css)).padStart(7) + " / " + BUDGET.css);
-  console.log("all " + String(total).padStart(7) + " / " + BUDGET.total);
+  console.log("-".repeat(64));
+  const jsSum = sum(js), cssSum = sum(css);
+  console.log("js  " + fmt(jsSum) + " / " + fmt(BUDGET.js) + " 余 " + String(BUDGET.js - jsSum).padStart(7));
+  console.log("css " + fmt(cssSum) + " / " + fmt(BUDGET.css) + " 余 " + String(BUDGET.css - cssSum).padStart(7));
+  console.log("all " + fmt(total) + " / " + fmt(BUDGET.total) + " 余 " + String(BUDGET.total - total).padStart(7));
 
   const over = [];
   if (sum(js) > BUDGET.js) { over.push("js 总量超预算"); }

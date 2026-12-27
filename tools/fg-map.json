@@ -1,0 +1,48 @@
+{
+  "wood_edge": [
+    "adult_shop", "alex_cottage", "alex_farm", "avery_mansion", "cabin", "cafe",
+    "cafe_construction", "chalets", "dance_studio", "elk", "estate_cottage",
+    "farm", "harvest", "home", "kylar_manor", "kylar_tape_room", "library_forbidden",
+    "market", "mer_pier", "mine_tunnel", "mines", "orphanage", "pirate_ship",
+    "police_back_office", "riding_school", "soup_kitchen", "spa", "townhall"
+  ],
+  "brick_flat": [
+    "com_alley", "compound", "dilapidated_shop", "drain", "estate",
+    "farm_manors", "flats", "oxford", "police_station", "res_alley",
+    "school_rear_courtyard", "sewers", "thug_street", "tower", "town"
+  ],
+  "plaster_edge": [
+    "avery_skyscraper", "barb", "cafe_renovated", "hospital",
+    "museum", "museum_breeding", "nightingale", "office", "pool",
+    "school", "scriptorium", "shopping_centre", "starfish", "studio",
+    "temple"
+  ],
+  "tree_edge": [
+    "churchyard", "forest", "forest_shop", "island", "lake",
+    "mine_pit", "oak", "park", "park_pumpkin", "wolf"
+  ],
+  "foliage_edge": [
+    "beach", "bog", "coastpath", "domus", "farmroad1", "fields",
+    "forest_shop_garden", "high", "lake_office", "meadow", "mer"
+  ],
+  "rail_post": [
+    "canal", "cliff", "cliff_dock", "danube", "docks", "lake_rock", "promenade"
+  ],
+  "metal_panel": [
+    "asylum", "bus_ride", "bus_station", "factory", "helicopter",
+    "ind_alley", "landfill", "mine_gate", "mine_holding", "mine_maze",
+    "mine_quarters", "pound", "prison", "shopping_centre_roof",
+    "thug_van", "underground", "wolf_cave"
+  ],
+  "drape_red": [
+    "brothel", "connudatus", "hotel", "pub", "strip_club", "underground_dance"
+  ],
+  "drape_purple": [
+    "arcade", "night_monster_lair", "tentworld"
+  ],
+  "rubble_wall": [
+    "blitz", "castle", "kylarmanor_grounds", "lake_ruin", "moor",
+    "old_temple", "sea", "sepulchre", "underground_farm"
+  ],
+  "none": []
+}

@@ -78,7 +78,7 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
      两个包分开安装、分开更新，本体不再替图库兜底。 */
   assert.deepEqual(boot.imgFileList, [], "灯台本体不应打包布景图");
   assert.equal(packBoot.name, "MapleLantern-ImagePack");
-  assert.equal(packBoot.version, "2.0.0", "图库包：19 张越界前景收进内容矩形");
+  assert.equal(packBoot.version, "2.0.1", "图库包：121 背景换新画风 + school 前景重画贴边");
   const addon = (packBoot.addonPlugin || []).find((a) => a.modName === "ModLoader DoL ImageLoaderHook" && a.addonName === "ImageLoaderAddon");
   assert.ok(addon, "图库包缺少 ImageLoaderAddon 声明");
   assert.equal(addon.modVersion, "^2.3.0");
@@ -149,6 +149,21 @@ test("字号全部走 calc(px * --dgu-font-scale * --ml-scale)", () => {
     for (const line of strip(sheet).split("\n")) {
       if (line.includes("font-size:") && !line.includes("var(--ml-scale")) {
         assert.fail(name + " 未跟随字号的声明: " + line.trim());
+      }
+    }
+  }
+});
+
+test("说明类多行文本行高跟随行距倍率 --ml-leading", () => {
+  const desc = ["ml-note", "ml-theme-desc-text", "ml-coach-text", "ml-compat-action"];
+  const rules = strip(css).split("}");
+  for (const sel of desc) {
+    const hit = rules.filter((r) => r.includes("." + sel));
+    assert.ok(hit.length >= 1, "缺规则: ." + sel);
+    for (const r of hit) {
+      if (/line-height\s*:/.test(r)) {
+        assert.match(r, /line-height\s*:[^;]*var\(--ml-leading,\s*1\)/,
+          "." + sel + " 行高必须跟随行距倍率，不能写死");
       }
     }
   }

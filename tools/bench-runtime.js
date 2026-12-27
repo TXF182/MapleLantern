@@ -219,8 +219,14 @@ function chromiumPath() {
   const fails = [];
   rows.forEach(([k, v, limit]) => {
     const over = limit !== null && v > limit;
-    console.log(`${over ? "OVER" : "ok  "} ${String(k).padEnd(18)} ${String(v).padStart(6)}${limit !== null ? " / " + limit : ""}`);
+    const left = limit !== null ? " 余 " + String(limit - v).padStart(6) : "";
+    console.log(`${over ? "OVER" : "ok  "} ${String(k).padEnd(18)} ${String(v).padStart(6)}${limit !== null ? " / " + limit : ""}${left}`);
     if (over) { fails.push(k + "=" + v + " > " + limit); }
+  });
+  Object.keys(boot.boot).filter((k) => k !== "total").forEach((k) => {
+    const v = boot.boot[k];
+    const over = v > BUDGET.bootStepMs;
+    console.log(`${over ? "OVER" : "ok  "} boot.${String(k).padEnd(14)} ${String(v).padStart(6)} / ${BUDGET.bootStepMs} 余 ${String(BUDGET.bootStepMs - v).padStart(6)}`);
   });
   console.log("boot steps", JSON.stringify(boot.boot));
   console.log("samples", JSON.stringify(samples), "warmup", JSON.stringify(warm));

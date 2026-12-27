@@ -692,6 +692,10 @@
       doc.documentElement.style.setProperty("--ml-next-h", String((Number(state.settings.nextHeight) || 100) / 100));
     } catch (e) { /* documentElement 不可写时忽略 */ }
     els.root.style.setProperty("--ml-scale", String(state.settings.scale / 100));
+    var lh = Math.max(80, Math.min(180, Number(state.settings.lineHeight) || 100));
+    var pg = Math.max(80, Math.min(180, Number(state.settings.paraGap) || 100));
+    els.root.style.setProperty("--ml-leading", String(lh / 100));
+    els.root.style.setProperty("--ml-para", String(pg / 100));
     state.orbSize = 0;   /* 缩放可能改变球的实际宽度：下次落位重新测一次 */
     var glass = Math.max(0, Math.min(100, Number(state.settings.glass)));
     if (!isFinite(glass)) { glass = 60; }
@@ -2524,6 +2528,8 @@
     }
 
     var scaleCtl = rangeControl("scale", 80, 140, 5, s["settings.scale"], function (v) { return v + "%"; });
+    rangeControl("lineHeight", 80, 180, 5, s["settings.lineHeight"], function (v) { return v + "%"; });
+    rangeControl("paraGap", 80, 180, 5, s["settings.paraGap"], function (v) { return v + "%"; });
     var glassCtl = rangeControl("glass", 0, 100, 5, s["settings.glass"], function (v) { return v + "%"; });
     var glassHint = el("p", "ml-note is-faint");
     glassHint.textContent = s["settings.glassHint"];
