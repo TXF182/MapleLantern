@@ -78,7 +78,7 @@ test("boot.json：GameVersion 区间、Host 区间、不硬依赖 DoLGameUI", ()
      两个包分开安装、分开更新，本体不再替图库兜底。 */
   assert.deepEqual(boot.imgFileList, [], "灯台本体不应打包布景图");
   assert.equal(packBoot.name, "MapleLantern-ImagePack");
-  assert.equal(packBoot.version, "2.0.1", "图库包：121 背景换新画风 + school 前景重画贴边");
+  assert.equal(packBoot.version, "2.1.0", "图库包：背景纹理保留口径重跑精绘，跑偏帧回退超分");
   const addon = (packBoot.addonPlugin || []).find((a) => a.modName === "ModLoader DoL ImageLoaderHook" && a.addonName === "ImageLoaderAddon");
   assert.ok(addon, "图库包缺少 ImageLoaderAddon 声明");
   assert.equal(addon.modVersion, "^2.3.0");
