@@ -1057,16 +1057,16 @@ test("1.3.7：手机面板滚动期间摘掉 backdrop-filter，停止 160ms 后�
   assert.match(index, /data-scrolling/);
   assert.match(index, /setTimeout\(function \(\) \{[\s\S]{0,140}?removeAttribute\("data-scrolling"\)/,
     "停止滚动后必须恢复模糊");
-  assert.match(index, /doc\.body\.removeEventListener\("scroll", markPanelScrolling\)/,
-    "销毁时必须解绑 body 滚动监听");
+  assert.match(index, /panelBody\.removeEventListener\("scroll", markPanelScrolling\)/,
+    "销毁时必须解绑面板 body 的滚动监听（监听挂在面板 body，不是 doc.body）");
   assert.match(index, /window\.removeEventListener\("scroll", markPanelScrolling\)/,
     "销毁时必须解绑 window 滚动监听");
 });
 
 test("effects.css：动效令牌/keyframes/工具类独立分区，组件文件不再内联 keyframes", () => {
-  for (const name of ["ml-breathe", "ml-tabline", "ml-hairline", "ml-panel-ambient",
+  for (const name of ["ml-breathe", "ml-hairline", "ml-panel-ambient",
     "ml-pane-in", "ml-ring-breathe", "ml-press-ripple", "mln-bar-drift",
-    "mln-passage-in", "mln-overlay-in", "mln-stat-row-in", "mln-press-ripple",
+    "mln-overlay-in", "mln-stat-row-in", "mln-press-ripple",
     "ml-ambient-drift", "ml-dust-drift", "ml-scan-sweep", "ml-star-twinkle",
     "ml-fog-band", "ml-paper-fiber", "ml-ink-ripple", "ml-static-flicker", "ml-ember-pulse", "ml-fog-breathe", "ml-star-meteor", "ml-head-sweep"]) {
     assert.match(fx, new RegExp("@keyframes " + name + "\\s*\\{"), name + " 必须在 effects.css");
@@ -1318,13 +1318,9 @@ test("关闭顶部四格时：手机窄屏仍把金额/时间/日期排进 3×2 
     "金额格必须显式落在 money 区域");
 });
 
-test("B1 正文入场动画只做透明度，不得保留 transform 把 fixed 提示困在 passage 内", () => {
-  const start = fx.indexOf("@keyframes mln-passage-in");
-  assert.ok(start >= 0, "mln-passage-in 必须存在");
-  const next = fx.indexOf("@keyframes ", start + 1);
-  const block = fx.slice(start, next > start ? next : start + 220);
-  assert.doesNotMatch(block, /transform/, "正文入场不得写 transform；animation-fill-mode:both 会保留终帧");
-  assert.match(block, /opacity/, "至少保留透明度入场");
+test("B1 正文不再挂入场动画：mln-passage-in / ml-tabline 死 keyframes 已清除", () => {
+  assert.doesNotMatch(fx, /@keyframes (mln-passage-in|ml-tabline)\s*\{/);
+  assert.doesNotMatch(css + nativeCss, /(mln-passage-in|ml-tabline)/);
 });
 
 test("D1 原生按压只缩放不下沉，按压层不被相邻卡片盖住", () => {
@@ -1425,6 +1421,13 @@ test("D3 选择器列表不得平铺成员与 :has 成员混排（含 @media / @
   };
   inspect(clean);
   assert.equal(mixed.length, 0, "混排列表必须拆净，否则旧 WebView 把平铺按压/表格规则整条丢弃: " + mixed.slice(0, 3).join(" ||| "));
+});
+
+test("D4 额外状态行 attr 兜底：JS 打标 + CSS attr 双轨 + 销毁清标", () => {
+  assert.match(native, /data-mln-meter-row/, "第三方额外状态行必须打 attr 标记");
+  assert.match(native, /removeAttribute\("data-mln-meter-row"\)/, "销毁时必须清掉该标记");
+  const attrRules = (nativeCss.match(/\[data-mln-meter-row\]/g) || []).length;
+  assert.ok(attrRules >= 5, "attr 兜底规则应覆盖行/首列/条/条填充/窄屏，实际 " + attrRules);
 });
 
 test("A2 桥接入口查询支持 button / input / a / div.div-link", () => {

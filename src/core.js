@@ -13,7 +13,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VERSION = "2.1.3";
+  var VERSION = "2.1.4";
   var STORAGE_KEY = "MapleLantern.settings.v1";
   var TAB_KEYS = ["now", "vitals", "worn", "deco", "system", "switches", "settings"];
 
@@ -56,37 +56,37 @@
   var PALETTES = {
     cyberpunk: {
       bg: "#07111F", bgSoft: "#0C1B2E", bgRaise: "#12263F",
-      text: "#E7F0FF", muted: "#97ADC8", faint: "#7F98B8",
+      text: "#E7F0FF", muted: "#9FB4CE", faint: "#7F98B8",
       accent: "#5B8DEF", accentInk: "#04101F", line: "rgba(91,141,239,.22)",
       jade: "#5FD4D0", rose: "#E38FA8", danger: "#E06B6B"
     },
     amber: {
       bg: "#100E0A", bgSoft: "#17140E", bgRaise: "#211C13",
-      text: "#F1E9D8", muted: "#A99D87", faint: "#9D917C",
+      text: "#F1E9D8", muted: "#BBB09B", faint: "#9D917C",
       accent: "#E8C27A", accentInk: "#1C1405", line: "rgba(232,194,122,.18)",
       jade: "#6FC7A8", rose: "#D58E83", danger: "#D06558"
     },
     jade: {
       bg: "#08211D", bgSoft: "#0E2E28", bgRaise: "#153D35",
-      text: "#E4F8F3", muted: "#9BC2B8", faint: "#8BB6AA",
+      text: "#E4F8F3", muted: "#9FC5BB", faint: "#8BB6AA",
       accent: "#5FE0C4", accentInk: "#041A16", line: "rgba(95,224,196,.20)",
       jade: "#A8E86A", rose: "#D48FA6", danger: "#F08B86"
     },
     star: {
       bg: "#150F1C", bgSoft: "#1E1528", bgRaise: "#2A1E38",
-      text: "#F0E9F8", muted: "#B6A4C8", faint: "#A594B9",
+      text: "#F0E9F8", muted: "#BCABCD", faint: "#A594B9",
       accent: "#B68AEF", accentInk: "#160D24", line: "rgba(182,138,239,.22)",
       jade: "#72C9BE", rose: "#E6A56A", danger: "#EE7F8C"
     },
     fog: {
       bg: "#0B1A1C", bgSoft: "#102629", bgRaise: "#163236",
-      text: "#EDF4EE", muted: "#A5B9B2", faint: "#92ABA5",
+      text: "#EDF4EE", muted: "#A9BCB5", faint: "#92ABA5",
       accent: "#9DC4DA", accentInk: "#0B1A1C", line: "rgba(157,196,218,.22)",
       jade: "#6FC7B0", rose: "#D69A70", danger: "#EE7388"
     },
     school: {
       bg: "#101A14", bgSoft: "#17251D", bgRaise: "#203126",
-      text: "#E8EEDF", muted: "#A6B8A9", faint: "#889E90",
+      text: "#E8EEDF", muted: "#A9BBAC", faint: "#889E90",
       accent: "#AFC29A", accentInk: "#141A0D", line: "rgba(175,194,154,.20)",
       jade: "#7FB0FF", rose: "#D99A86", danger: "#F2788A"
     },
@@ -245,6 +245,21 @@
       "misc.close": "关闭", "misc.untitled": "未知场景", "misc.degraded": "读取降级",
       "toast.storage": "设置只在本次生效（存储不可用）",
       "toast.repaired": "检测到旧设置，已逐项修复",
+      "toast.settingsReset": "设置数据损坏，已恢复默认",
+      "compat.host.action": "宿主 apiVersion 1 接管原生壳；灯台停止改写 #customOverlay 根",
+      "compat.ce.action": "只让出作弊页内层排版；灯台外壳、页签和关闭键仍保留",
+      "compat.mee.action": "随身衣物页解除全屏裁剪，左侧衣柜点击不拦截",
+      "compat.basicneeds.action": "背包详情盒改右侧栏/底部抽屉；侧栏状态卡保留 8 行",
+      "compat.smartphone.action": "手机子树不套正文标题/按钮规则，只保留弹窗关闭键回退",
+      "compat.modloaderNeo.action": "让位：管理器和悬浮球不接管、不改写；抽屉按悬浮球位置预留安全带",
+      "assets.err.no-file": "没有拿到文件",
+      "assets.err.no-idb": "当前环境不支持本地图片存储",
+      "assets.err.idb-blocked": "本地图片存储被浏览器阻止",
+      "assets.err.not-image": "这不是图片文件",
+      "assets.err.too-large": "图片超过 15 MB，换一张小点的",
+      "assets.err.canvas-unavailable": "浏览器没有提供 2D 画布，换一个浏览器或关闭省电模式再试",
+      "assets.err.decode-failed": "这张图打不开，换一张试试",
+      "assets.err.encode-failed": "这张图压不出来，换一张试试",
       "a11y.panel": "灯台信息面板", "a11y.tabs": "灯台分类"
     },
     en: {
@@ -279,7 +294,7 @@
       "vitals.snapshotFail": "Snapshot export failed", "vitals.snapshotHint": "Exports current readings and local history; never writes a save",
       "vitals.trendNote": "Last {n} passages · local only",
       "worn.title": "Worn", "worn.count": "{n} / {total} slots recorded",
-      "worn.empty": "None", "worn.note": "Item names use the game's Chinese pack when available",
+      "worn.empty": "None", "worn.note": "Item labels keep their original in-game name; Chinese pack names appear in the Chinese UI",
       "system.title": "System", "system.copy": "Copy diagnostics", "system.copied": "Copied to clipboard",
       "system.copyFail": "Copy failed; select the text manually",
       "system.compat": "Third-party compatibility", "system.compatHint": "Read-only detection; matched selectors and yield behavior are shown.", "system.compatNone": "No third-party mod detected", "system.canary": "Startup anchors", "system.canaryOk": "Required anchors present", "system.canaryBad": "Required anchors missing", "system.degraded": "Degraded reason", "system.selectors": "Selectors", "system.hits": "Hits",
@@ -387,6 +402,21 @@
       "misc.close": "Close", "misc.untitled": "Unknown scene", "misc.degraded": "Degraded",
       "toast.storage": "Settings apply to this session only (storage unavailable)",
       "toast.repaired": "Older settings found and repaired field by field",
+      "toast.settingsReset": "Settings data was corrupt and has been reset",
+      "compat.host.action": "Host apiVersion 1 takes over the native shell; Lantern stops rewriting #customOverlay",
+      "compat.ce.action": "Cheat page inner layout yielded; Lantern shell, tabs and close button stay",
+      "compat.mee.action": "Carried-clothes page unclipped; left wardrobe clicks not intercepted",
+      "compat.basicneeds.action": "Backpack detail box becomes side rail / bottom drawer; 8 status rows kept",
+      "compat.smartphone.action": "Phone subtree keeps native headings/buttons; close fallback only",
+      "compat.modloaderNeo.action": "Yielded: manager and orb untouched; drawer reserves a safe gap by orb position",
+      "assets.err.no-file": "No file received",
+      "assets.err.no-idb": "Local image storage is unavailable here",
+      "assets.err.idb-blocked": "Local image storage was blocked by the browser",
+      "assets.err.not-image": "This is not an image file",
+      "assets.err.too-large": "Image is over 15 MB; try a smaller one",
+      "assets.err.canvas-unavailable": "No 2D canvas here; try another browser or turn off power saving",
+      "assets.err.decode-failed": "This image cannot be opened; try another one",
+      "assets.err.encode-failed": "This image cannot be encoded; try another one",
       "a11y.panel": "Lantern information panel", "a11y.tabs": "Lantern sections"
     }
   };
@@ -556,8 +586,12 @@
   function isObj(x) { return !!x && typeof x === "object"; }
   function num(x) { return (typeof x === "number" && isFinite(x)) ? x : null; }
   function str(x) { return (typeof x === "string" && x !== "") ? x : null; }
+  function passageName(p) {
+    if (typeof p === "string") { return p; }
+    if (p && typeof p === "object") { return typeof p.name === "string" ? p.name : null; }
+    return null;
+  }
   function clamp(n, lo, hi) { return n < lo ? lo : (n > hi ? hi : n); }
-  function oneOf(value, list, fallback) { return list.indexOf(value) >= 0 ? value : fallback; }
 
   /* 设置修复：逐字段，不整包丢弃；返回 repaired 供诊断与一次性提示。 */
   function sanitizeSettings(raw) {
@@ -565,6 +599,7 @@
       v: 1, theme: DEFAULTS.theme, textColor: DEFAULTS.textColor,
       scale: DEFAULTS.scale, lineHeight: DEFAULTS.lineHeight, paraGap: DEFAULTS.paraGap,
       glass: DEFAULTS.glass,
+      themeMode: DEFAULTS.themeMode, solid: DEFAULTS.solid,
       density: DEFAULTS.density,
       motion: DEFAULTS.motion, motionLevel: DEFAULTS.motionLevel,
       contrast: DEFAULTS.contrast, colorBlind: DEFAULTS.colorBlind,
@@ -843,7 +878,6 @@
         installed: true, initialized: !!dynSet,
         flash: dynSet ? !!dynSet.DynamicestFlash : null,
         timebar: dynSet ? !!dynSet.DynamicestTimeBar : null,
-        penetrate: dynSet ? !!dynSet.DynamicestDisplayPenetrate : null,
         top: dynSet ? num(dynSet.DynamicestDisplayTop) : null,
         scale: dynSet ? num(dynSet.DynamicestDisplayScale) : null,
         opacity: dynSet ? num(dynSet.DynamicestDisplayOpacity) : null
@@ -933,7 +967,7 @@
     return {
       clock: clock,
       money: vars ? num(vars.money) : null,
-      scene: str(env.passage),
+      scene: str(passageName(env.passage)),
       vitals: vitals,
       missingVitals: missing,
       worn: worn,
@@ -954,6 +988,7 @@
   function normalizeHex(value) {
     if (typeof value !== "string") { return null; }
     var h = value.trim().replace(/^#/, "");
+    if (/^[0-9a-fA-F]{3}$/.test(h)) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
     if (!/^[0-9a-fA-F]{6}$/.test(h)) { return null; }
     return "#" + h.toLowerCase();
   }

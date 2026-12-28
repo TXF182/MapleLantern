@@ -9,7 +9,7 @@ html[data-mlc="on"] {
   --mlc-line-2: var(--mln-border-strong, #54472E);
   --mlc-accent: var(--mln-accent, #E8C27A);
   --mlc-text: var(--mln-text, #F1E9D8);
-  --mlc-muted: var(--mln-muted, #A99D87);
+  --mlc-muted: var(--mln-muted, #BBB09B);
   --mlc-faint: var(--mln-faint, #877B68);
   --mlc-surface: var(--mln-surface, #17140E);
   --mlc-surface-2: var(--mln-surface-2, #211C13);
@@ -199,6 +199,7 @@ html[data-mlc="on"] .md-custom {
   border-radius: 3px;
   /* 分组卡片也跟着「面板遮蔽」走：写死 88% 的话，面板已经调透了，卡片还替它挡着背景图，
      玩家在设置页里依旧看不到自己导入的图。默认 90% 与原来的观感一致。 */
+  background: var(--mlc-surface);
   background: var(--mlc-surface-a, color-mix(in srgb, var(--mlc-surface) 88%, transparent));
 }
 
@@ -229,6 +230,7 @@ html[data-mlc="on"] .md-apply {
   padding: 10px 12px;
   border: 1px solid var(--mlc-accent-line);
   border-radius: 3px;
+  background: var(--mlc-surface-2, var(--mlc-surface));
   background: color-mix(in srgb, var(--mlc-accent) 12%, transparent);
   color: var(--mlc-accent);
   font: 600 12px/1.2 var(--mlc-mono);
@@ -239,6 +241,7 @@ html[data-mlc="on"] .md-apply {
 }
 
 html[data-mlc="on"] .md-apply:hover {
+  background: var(--mlc-surface-2, var(--mlc-surface));
   background: color-mix(in srgb, var(--mlc-accent) 22%, transparent);
   border-color: var(--mlc-accent);
 }

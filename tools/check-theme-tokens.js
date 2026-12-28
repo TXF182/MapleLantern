@@ -2,9 +2,11 @@
 /* 灯台 MapleLantern — 主题 token 收敛门禁
  *
  * 目的：主题色必须走 CSS 变量；普通规则里写死的颜色是换肤漏点。
- * 现状：主题定义块内写死颜色是合法的（那就是 token 的值本身），
- *       所以只统计「非主题定义块」里的硬编码色，并把当前值锁成基线：
- *       只允许减少，不允许增加。
+ * 合法色值两类（均不计入漏点）：
+ *   ① 声明写成自定义属性（--*: …）——那就是 token 的值本身；
+ *   ② 选择器带主题作用域标记（含 `[data-ml-theme="`）的规则——主题作用域内
+ *      的色值属于该主题的定义/覆写，换肤切换时整体替换，不算漏点。
+ * 其余普通规则里的硬编码色计入漏点；当前值锁成基线：只允许减少，不允许增加。
  *
  * 用法：
  *   node tools/check-theme-tokens.js            # 报告 + 与基线比对
@@ -17,20 +19,21 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const BASELINE = path.join(__dirname, "theme-token-baseline.json");
-const FILES = ["style.css", "ui-kit.css", "effects.css", "custom.css", "deco.css", "ornaments.css"];
+const FILES = ["style.css", "ui-kit.css", "effects.css", "custom.css", "deco.css", "ornaments.css", "maplelantern-native.css"];
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
+/* 主题作用域选择器标记：原生层主题块形如
+   html[data-ml-native="on"][data-ml-theme="cyberpunk"] { … } */
+const THEME_SCOPE = '[data-ml-theme="';
 
 /* 规则级扫描：正则直接取最内层规则（规则体不含大括号），
-   @media/@supports 的前导会自然被跳过，只拿到规则自己的选择器。
-   「主题定义块」= 块体声明了调色板 token（--ml-bg / --ml-panel-bg / --ml-tex-panel / --ml-accent），
-   那里的颜色是 token 的值本身，合法不计。 */
+   @media/@supports 的前导会自然被跳过，只拿到规则自己的选择器。 */
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 
 function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
-/* 逐条声明判定：写成自定义属性（--ml-*: …）的是 token 值，合法；
+/* 逐条声明判定：写成自定义属性（--*: …）的是 token 值，合法；
    写在普通属性值里的才是换肤漏点。这比“看选择器是不是主题块”准：
    天气/环境光/UI 尺寸这些变量块也属于定义，不该算漏点。 */
 function classify(body) {
@@ -56,8 +59,12 @@ function scan(name, css) {
   let m;
   RULE.lastIndex = 0;
   while ((m = RULE.exec(text)) !== null) {
+    const selector = m[1];
+    const scoped = selector.includes(THEME_SCOPE);
     const c = classify(m[2]);
     out.defs += c.defs;
+    /* 主题作用域规则内的普通属性色值视为合法，不计漏点。 */
+    if (scoped) { continue; }
     if (!c.plain) { continue; }
     out.plain += c.plain;
     const line = text.slice(0, m.index + m[1].length).split("\n").length;
@@ -65,7 +72,7 @@ function scan(name, css) {
       file: name,
       line: line,
       n: c.plain,
-      sel: m[1].trim().replace(/\s+/g, " ").slice(0, 58),
+      sel: selector.trim().replace(/\s+/g, " ").slice(0, 58),
       prop: c.prop
     });
   }

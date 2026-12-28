@@ -3,9 +3,9 @@
 const fs = require("fs");
 const path = require("path");
 
-/* 本机优先复用 MapleBirchCE 的 jsdom；CI / 其他机器用 ML_JSDOM 或本地 node_modules。 */
-const LOCAL_JSDOM = "C:/Users/27352/Doubao/chats/2026-10-13/new-chat-2/MapleBirchCE/node_modules/jsdom";
-const JSDOM_PATH = process.env.ML_JSDOM || (fs.existsSync(LOCAL_JSDOM) ? LOCAL_JSDOM : "jsdom");
+/* jsdom 缺省取本仓库 package-lock.json 锁定的版本；仅显式设置 ML_JSDOM 时
+   才用环境变量指向的外部副本（复现外部 jsdom 行为用），不再自动复用其他仓库。 */
+const JSDOM_PATH = process.env.ML_JSDOM || "jsdom";
 const { JSDOM } = require(JSDOM_PATH);
 
 const CORE = fs.readFileSync(path.join(__dirname, "..", "src", "core.js"), "utf8");

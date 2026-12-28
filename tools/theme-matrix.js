@@ -8,16 +8,21 @@
  *   node tools/theme-matrix.js --update   # 重拍并覆盖基线（有意的视觉改动才执行）
  *   node tools/theme-matrix.js --check    # 与基线逐像素对比（默认）
  *   node tools/theme-matrix.js --check --out /tmp/ml-theme-current  # 同时保留新截图
+ *   node tools/theme-matrix.js --check --allow-missing-browser  # 缺浏览器时 SKIP exit 0
  *
  * 基线以 WebP(q85) 存放，体积约 0.4MB；编码、解码与像素对比都在
  * Playwright Chromium 的 canvas 内完成，只依赖 Playwright，不引入 sharp/pixelmatch。
  * 差异判据与 pixelmatch 同口径（YIQ 加权色差，threshold 0.12），单图差异像素
  * 占比阈值 0.3%，足以吸收有损压缩噪声，同时能抓到布局/配色变化。
+ * 浏览器降级：默认严格模式——缺 playwright / 起不来 Chromium 非零退出；
+ *   带 --allow-missing-browser 时打印 SKIP 原因行并 exit 0（CI 无浏览器环境用）。
+ *   路径解析复用 tools/playwright-host.js。
  */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { openBrowser } = require("./playwright-host");
 
 const ROOT = path.join(__dirname, "..");
 const BASELINE = path.join(ROOT, "tests", "visual-baseline", "theme-matrix");
@@ -27,30 +32,13 @@ const MAX_DIFF_RATIO = 0.003; // 0.3%
 const YIQ_THRESHOLD = 0.12;
 const WEBP_QUALITY = 0.85;
 
-function loadPlaywright() {
-  const candidates = [
-    process.env.ML_PLAYWRIGHT,
-    "/opt/vm/preinstall/npm-global/lib/node_modules/playwright",
-    "playwright"
-  ].filter(Boolean);
-  for (const c of candidates) {
-    try { return require(c); } catch (e) { /* 换下一个 */ }
-  }
-  throw new Error("找不到 playwright：设 ML_PLAYWRIGHT 指向其安装目录");
-}
-
-function chromiumPath() {
-  const p = process.env.ML_CHROMIUM || "/usr/local/bin/chromium";
-  return fs.existsSync(p) ? p : undefined;
-}
-
 function fileHash(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 16);
 }
 
-async function capture() {
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ executablePath: chromiumPath(), args: ["--allow-file-access-from-files"] });
+async function capture(allowMissingBrowser) {
+  const browser = await openBrowser({ label: "THEME MATRIX", allowMissingBrowser });
+  if (!browser) { return null; }
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: "zh-CN" });
   const page = await ctx.newPage();
   const errors = [];
@@ -184,7 +172,9 @@ function checkMetrics(manifest, current) {
     process.exit(2);
   }
 
-  const current = await capture();
+  const allowMissingBrowser = args.includes("--allow-missing-browser");
+  const current = await capture(allowMissingBrowser);
+  if (!current) { process.exit(0); }
   try {
     if (outDir) {
       fs.mkdirSync(outDir, { recursive: true });

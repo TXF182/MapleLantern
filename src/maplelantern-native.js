@@ -55,6 +55,12 @@
     nextDrag: null,
     nextSuppressEl: null,
     nextSuppressUntil: 0,
+    featsTimer: null,
+    lateTimers: null,
+    resizeTimer: null,
+    shopRestore: [],
+    statRestore: [],
+    statsRestore: [],
     quickWrap: null,
     quickTarget: null,
     quickLabel: "",
@@ -148,31 +154,37 @@
       id: "host", name: "DoLGameUI",
       selectors: [],
       detect: hostEnabled,
+      actionKey: "compat.host.action",
       action: "宿主 apiVersion 1 接管原生壳；灯台停止改写 #customOverlay 根"
     },
     {
       id: "ce", name: "MapleBirchCE",
       selectors: ["#cheat_extended_options", "#CE_settingsDiv", ".CEtab", ".CEbuttonBar", "#mce-root"],
+      actionKey: "compat.ce.action",
       action: "只让出作弊页内层排版；灯台外壳、页签和关闭键仍保留"
     },
     {
       id: "mee", name: "MyExhibitionism (MEE)",
       selectors: ["#titleCarriedclothes", ".clothing-takeback-button-container"],
+      actionKey: "compat.mee.action",
       action: "随身衣物页解除全屏裁剪，左侧衣柜点击不拦截"
     },
     {
       id: "basicneeds", name: "BasicNeeds",
       selectors: [".bn-bp", "#bn-panel", "#bn-bp-detailbox"],
+      actionKey: "compat.basicneeds.action",
       action: "背包详情盒改右侧栏/底部抽屉；侧栏状态卡保留 8 行"
     },
     {
       id: "smartphone", name: "DolSmartPhone",
       selectors: ["#phone-wrapper", "#phone-popup-container"],
+      actionKey: "compat.smartphone.action",
       action: "手机子树不套正文标题/按钮规则，只保留弹窗关闭键回退"
     },
     {
       id: "modloader-neo", name: "ModLoader Neo",
       selectors: ["#neo-manager-orb", "#MyConfig", ".neo-shell"],
+      actionKey: "compat.modloaderNeo.action",
       action: "让位：管理器和悬浮球不接管、不改写；抽屉按悬浮球位置预留安全带"
     }
   ];
@@ -202,6 +214,7 @@
         api: api,
         hits: hits,
         selector: hits.length ? hits[0].selector : "",
+        actionKey: adapter.actionKey,
         action: adapter.action
       };
       rows.push(row);
@@ -301,15 +314,32 @@
     var second = stats.querySelector(".content > .second-row");
     var left = stats.querySelector(".left-fixed");
     if (left && left.parentNode !== wrap) {
+      state.statsRestore.push({ el: left, parent: left.parentNode, next: left.nextSibling });
       wrap.insertBefore(left, wrap.firstChild);
     }
     if (second) {
       while (second.firstElementChild) {
-        wrap.appendChild(second.firstElementChild);
+        var child = second.firstElementChild;
+        state.statsRestore.push({ el: child, parent: second, next: null });
+        wrap.appendChild(child);
       }
     }
     if (left || second) { setAttr(stats, "data-ml-stats-merged", "1"); }
     else { setAttr(stats, "data-ml-stats-merged", null); }
+  }
+
+  function restoreStatsMerge() {
+    var recs = state.statsRestore;
+    if (!recs || !recs.length) { return; }
+    for (var i = 0; i < recs.length; i++) {
+      var rec = recs[i];
+      if (!rec.el || !rec.parent || !rec.el.parentNode) { continue; }
+      if (rec.next && rec.next.parentNode === rec.parent) { rec.parent.insertBefore(rec.el, rec.next); }
+      else { rec.parent.appendChild(rec.el); }
+    }
+    state.statsRestore = [];
+    var stats = doc.getElementById("stats");
+    if (stats) { stats.removeAttribute("data-ml-stats-merged"); }
   }
 
   function markStats() {
@@ -344,9 +374,12 @@
           if (state.settings.optMoney === false) {
             if (base !== amount) { money.textContent = base; }
             setAttr(money, "data-ml-money-base", null);
-          } else if (/^£[0-9,]+$/.test(base)) {
-            setAttr(money, "data-ml-money-base", base);
-            money.textContent = base + ".00";
+          } else if (base.indexOf(".") < 0) {
+            var moneyMatch = base.match(/^([^\d]*)([\d][\d,]*)([^\d]*)$/);
+            if (moneyMatch) {
+              setAttr(money, "data-ml-money-base", base);
+              money.textContent = moneyMatch[1] + moneyMatch[2] + ".00" + moneyMatch[3];
+            }
           }
         }
       }
@@ -494,6 +527,13 @@
     if (!host) { return; }
     setAttr(host, "data-ml-statmeters", "1");
     syncMeterFills(host);
+    /* 无 :has() 的旧内核：第三方额外状态行打 attr 标记，CSS 走 attr 双轨兜底。 */
+    var rows = host.children;
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      if (!row.getAttribute || row.id) { continue; }
+      setAttr(row, "data-mln-meter-row", row.querySelector(".meter, .rightMeter") ? "1" : null);
+    }
     var cards = host.querySelectorAll('div[id$="caption"]');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
@@ -1288,8 +1328,12 @@
     var pos = readNextPos();
     if (!pos) { clearNextPosStyle(el); return; }
     var vp = C.viewportSize ? C.viewportSize(doc) : { width: window.innerWidth || 1024, height: window.innerHeight || 768 };
-    var w = el.offsetWidth || fallbackW || 190;
-    var h = el.offsetHeight || fallbackH || 48;
+    var cw = el.__mlFloatW, ch = el.__mlFloatH;
+    var mw = el.offsetWidth, mh = el.offsetHeight;
+    if (mw > 0) { cw = mw; el.__mlFloatW = mw; }
+    if (mh > 0) { ch = mh; el.__mlFloatH = mh; }
+    var w = cw || fallbackW || 190;
+    var h = ch || fallbackH || 48;
     var maxX = Math.max(4, vp.width - w - 4);
     var maxY = Math.max(4, vp.height - h - 4);
     var x = Math.max(4, Math.min(maxX, pos.x));
@@ -1611,8 +1655,12 @@
     }
     try {
       var raw = window.localStorage.getItem(C.STORAGE_KEY);
-      var obj = raw ? JSON.parse(raw) : {};
-      if (!obj || typeof obj !== "object") { obj = {}; }
+      var obj = {};
+      if (raw) {
+        var repaired = C.sanitizeSettings(JSON.parse(raw));
+        obj = repaired && repaired.value ? repaired.value : {};
+      }
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) { obj = {}; }
       obj.quickNextBlacklist = list;
       window.localStorage.setItem(C.STORAGE_KEY, JSON.stringify(obj));
     } catch (e) { /* 只读存储时黑名单仅本次生效 */ }
@@ -1768,27 +1816,54 @@
       "clothingshop-options-button": "shop.options",
       "shop-legend-button": "shop.legend"
     };
+    var records = [];
     for (var i = 0; i < tools.length; i++) {
-      var cls = tools[i].className || "";
+      var tool = tools[i];
+      var cls = tool.className || "";
       var key = Object.keys(toolKeys).filter(function (k) { return cls.indexOf(k) !== -1; })[0];
-      var original = (tools[i].textContent || "").trim();
+      var original = (tool.textContent || "").trim();
       var fallback = key ? (C.strings(state.lang)[toolKeys[key]] || "") : "";
       var labelText = original || fallback;
       /* 中文环境下，原版这三个按钮仍写死英文（Filters / Opt. / Legend）；只换这三个已知词，已本地化的原文保持不动。 */
       if (state.lang === "zh" && /^(filters?|opt\.?|options?|legend)$/i.test(original)) { labelText = fallback; }
-      tools[i].setAttribute("data-ml-tool", key || "");
-      tools[i].classList.add("ml-shop-tool");
-      /* 原版 linkifyDivs 是「点外层 div → 点内部第一个 a」；换标签前先把 a 摘出来，
-         清空文本后再挂回去，不能把链接节点一起删掉，否则按钮变成死键。 */
-      var anchors = Array.prototype.slice.call(tools[i].querySelectorAll("a"));
-      tools[i].textContent = "";
+      tool.setAttribute("data-ml-tool", key || "");
+      tool.classList.add("ml-shop-tool");
+      var kids = Array.prototype.slice.call(tool.childNodes);
+      var keep = [];
+      for (var k = 0; k < kids.length; k++) {
+        if (kids[k].nodeType === 1 && (kids[k].tagName === "A" || kids[k].tagName === "IMG")) { keep.push(kids[k]); }
+      }
+      tool.textContent = "";
       var span = doc.createElement("span");
       span.className = "ml-shop-tool-label";
       span.textContent = labelText;
-      tools[i].appendChild(span);
-      for (var a = 0; a < anchors.length; a++) { tools[i].appendChild(anchors[a]); }
-      bar.appendChild(tools[i]);
+      tool.appendChild(span);
+      for (var a = 0; a < keep.length; a++) { tool.appendChild(keep[a]); }
+      records.push({ el: tool, parent: tool.parentNode, kids: kids });
+      bar.appendChild(tool);
     }
+    state.shopRestore.push({ bar: bar, tools: records });
+  }
+
+  function restoreShopTools() {
+    var recs = state.shopRestore;
+    if (!recs || !recs.length) { return; }
+    for (var i = 0; i < recs.length; i++) {
+      var rec = recs[i];
+      if (!rec.bar || !rec.bar.parentNode) { continue; }
+      for (var t = 0; t < rec.tools.length; t++) {
+        var item = rec.tools[t];
+        var tool = item.el;
+        var label = tool.querySelector(".ml-shop-tool-label");
+        if (label && label.parentNode === tool) { tool.removeChild(label); }
+        for (var k = 0; k < item.kids.length; k++) { tool.appendChild(item.kids[k]); }
+        tool.removeAttribute("data-ml-tool");
+        tool.classList.remove("ml-shop-tool");
+        if (tool.parentNode === rec.bar && item.parent) { item.parent.insertBefore(tool, rec.bar); }
+      }
+      rec.bar.parentNode.removeChild(rec.bar);
+    }
+    state.shopRestore = [];
   }
 
   /* 原版正文用连续 <br> 做空行；选项之间因此出现大段空白。只折叠连续空行，
@@ -2102,7 +2177,7 @@
       try {
         var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
         var d = (cs && cs.display) || (el.style && el.style.display) || "";
-        if (d === "grid" || d === "inline-grid" || d.indexOf("table") === 0) { return true; }
+        if (d === "grid" || d === "inline-grid" || d === "table" || d === "inline-table") { return true; }
       } catch (e) { /* 取不到计算样式时按普通流处理 */ }
       return false;
     }
@@ -2849,19 +2924,6 @@
     ].join("|");
   }
 
-  function isCeIconNode(node) {
-    if (!node || node.nodeType !== 1) { return false; }
-    if (node.tagName === "IMG") { return true; }
-    try {
-      if (node.classList && node.classList.contains("icon-container")) { return true; }
-    } catch (e) { /* classList 异常时按普通节点处理 */ }
-    return !!(node.querySelector && node.querySelector("img.icon"));
-  }
-
-  function isCeAnchorNode(node) {
-    return !!(node && node.nodeType === 1 && node.tagName === "A");
-  }
-
   function findCeSelectedTab(tabs) {
     if (!tabs) { return null; }
     var sel = tabs.querySelector(".CEtabSelected, .CEtabActive, .CEtabSel, .CEtabOn, .tab-selected, [aria-selected=\"true\"], [data-selected=\"true\"]");
@@ -2999,11 +3061,6 @@
       if (hasExtendedCheatTabs(overlay) && overlay.getAttribute("data-mln-ce-seen") === "1") { return true; }
     } catch (e) { /* 读取失败按非 CE 处理 */ }
     return false;
-  }
-
-  function setImp(el, prop, val) {
-    if (!el || !el.style) { return; }
-    try { el.style.setProperty(prop, val, "important"); } catch (e) { /* 旧 WebView 忽略单条即可 */ }
   }
 
   /* CE 弹层必须盖住左侧 #ui-bar 与灯台浮层。只抬 #customOverlayContainer
@@ -3624,8 +3681,7 @@
 
   function clearCheatPanelLayout() {
     /* 不能只按三个 id 撤：SugarCube 重开会重建 #customOverlay，
-       旧节点仍可能带着标记；游戏页里也可能残留另一个同名容器。
-       凡带 data-mln-cheat 的一律撤掉，成本远低于一次排版扫描。 */
+       旧节点仍可能残留另一个同名容器。凡带 data-mln-cheat 的一律撤掉，成本远低于一次排版扫描。 */
     var marked = [];
     try { marked = doc.querySelectorAll("[data-mln-cheat]"); } catch (e) { marked = []; }
     for (var i = 0; i < marked.length; i++) {
@@ -3635,6 +3691,15 @@
     for (var j = 0; j < ids.length; j++) {
       var el = doc.getElementById(ids[j]);
       if (el) { try { el.removeAttribute("data-mln-cheat"); } catch (e) { /* 只读时忽略 */ } }
+    }
+    var seps = [];
+    try { seps = doc.querySelectorAll(".mln-ce-sep"); } catch (e) { seps = []; }
+    for (var s = 0; s < seps.length; s++) {
+      var sep = seps[s];
+      var parent = sep.parentNode;
+      if (!parent) { continue; }
+      while (sep.firstChild) { parent.insertBefore(sep.firstChild, sep); }
+      parent.removeChild(sep);
     }
     state.cheatPanelSig = "";
   }
@@ -4085,11 +4150,14 @@
   }
 
   function armFeatsIntro() {
+    if (state.featsTimer) { clearTimeout(state.featsTimer); state.featsTimer = null; }
     var tries = 0;
     var run = function () {
+      state.featsTimer = null;
+      if (state.disposed) { return; }
       if (state.nativeOn && markFeatsIntro()) { return; }
       tries++;
-      if (tries < 15) { setTimeout(run, 150); }
+      if (tries < 15) { state.featsTimer = setTimeout(run, 150); }
     };
     run();
   }
@@ -4120,6 +4188,7 @@
       }
       if (line.length) { lines.push(line); }
 
+      state.statRestore.push({ body: body, kids: nodes });
       var rows = doc.createElement("div");
       rows.className = "ml-stat-rows";
       for (var l = 0; l < lines.length; l++) {
@@ -4162,6 +4231,19 @@
       body.appendChild(rows);
       body.setAttribute("data-ml-stat-rows", "1");
     }
+  }
+
+  function restoreStatRows() {
+    var recs = state.statRestore;
+    if (!recs || !recs.length) { return; }
+    for (var i = 0; i < recs.length; i++) {
+      var rec = recs[i];
+      if (!rec.body || !rec.body.parentNode) { continue; }
+      while (rec.body.firstChild) { rec.body.removeChild(rec.body.firstChild); }
+      for (var k = 0; k < rec.kids.length; k++) { rec.body.appendChild(rec.kids[k]); }
+      rec.body.removeAttribute("data-ml-stat-rows");
+    }
+    state.statRestore = [];
   }
 
   /* 空存档槽在原版里仍保留两个 &nbsp; 详情行和一行按钮，卡片化后会留下
@@ -4349,6 +4431,9 @@
     /* 整层原生样式关闭/实例销毁也要走和「正文选项卡片」关闭相同的还原顺序：
        先把分隔行插回锚点，再拆组搬节点。 */
     restoreBreaks();
+    restoreStatsMerge();
+    restoreShopTools();
+    restoreStatRows();
     unpackOptions();
     unpackWardrobeRows(doc);
     unpackWardrobeSort(doc);
@@ -4359,10 +4444,12 @@
     removeQuickToast();
     state.nextTarget = null;
     state.nextDrag = null;
+    state.nextSuppressEl = null;
+    state.nextSuppressUntil = 0;
     state.quickPageKey = null;
     state.quickHiddenKey = null;
     state.quickClosed = [];
-    var marked = doc.querySelectorAll("[data-ml-chip], [data-ml-stat-card], [data-ml-option], [data-ml-statmeters], [data-ml-dialog], [data-ml-overlay], [data-ml-save-empty], [data-ml-thirdparty], [data-ml-money-base]");
+    var marked = doc.querySelectorAll("[data-ml-chip], [data-ml-stat-card], [data-ml-option], [data-ml-statmeters], [data-mln-meter-row], [data-ml-dialog], [data-ml-overlay], [data-ml-save-empty], [data-ml-thirdparty], [data-ml-money-base]");
     for (var i = 0; i < marked.length; i++) {
       var baseMoney = marked[i].getAttribute("data-ml-money-base");
       if (baseMoney) { marked[i].textContent = baseMoney; }
@@ -4376,6 +4463,7 @@
       marked[i].removeAttribute("data-ml-readout");
       marked[i].removeAttribute("data-ml-option");
       marked[i].removeAttribute("data-ml-statmeters");
+      marked[i].removeAttribute("data-mln-meter-row");
       marked[i].removeAttribute("data-ml-dialog");
       marked[i].removeAttribute("data-ml-overlay");
       marked[i].removeAttribute("data-ml-thirdparty");
@@ -4387,6 +4475,11 @@
       railStats[r].removeAttribute("data-ml-rail-key");
       railStats[r].removeAttribute("data-ml-rail-pct");
       railStats[r].style.removeProperty("--ml-rail-pct");
+    }
+    var radioAttrs = ["row", "cell", "col", "grid", "wide", "fullrow", "checked"].map(function (n) { return "data-ml-radio-" + n; });
+    var radios = doc.querySelectorAll(radioAttrs.map(function (a) { return "[" + a + "]"; }).join(","));
+    for (var ri = 0; ri < radios.length; ri++) {
+      for (var ai = 0; ai < radioAttrs.length; ai++) { radios[ri].removeAttribute(radioAttrs[ai]); }
     }
     restoreSidebarLabels();
   }
@@ -4477,6 +4570,24 @@
     else { setTimeout(run, 0); }
   }
 
+  function later(ms, fn) {
+    if (state.disposed || typeof fn !== "function") { return; }
+    if (!state.lateTimers) { state.lateTimers = []; }
+    var handle = setTimeout(function () {
+      var i = state.lateTimers.indexOf(handle);
+      if (i >= 0) { state.lateTimers.splice(i, 1); }
+      if (state.disposed) { return; }
+      fn();
+    }, ms);
+    state.lateTimers.push(handle);
+  }
+
+  function clearLateTimers() {
+    if (!state.lateTimers) { return; }
+    for (var i = 0; i < state.lateTimers.length; i++) { clearTimeout(state.lateTimers[i]); }
+    state.lateTimers = [];
+  }
+
   /* 正文换页后补扫：只保留“立即 + 140ms”两拍，之后由自适应补扫接管
      （600ms 起、700ms 一拍、连续两拍无变化即停）。原来另外固定 480/1200/
      2400ms 三拍与补扫时间点重叠，稳定页会白跑多次全量 apply。 */
@@ -4486,7 +4597,7 @@
     state.packDirty = null;
     state.zoom = zoomFactor();
     schedule();
-    setTimeout(schedule, 140);
+    later(140, schedule);
     if (state.sweep) { clearTimeout(state.sweep); }
     var ticks = 0;
     var sweepOnce = function () {
@@ -4591,8 +4702,8 @@
     /* 侧栏开合不只由真实开合按钮改变：左滑/宿主收起由 watchSidebar 的
        MutationObserver 接管；这里保留按钮点击的快照，覆盖过渡结束。 */
     if (t.closest && t.closest("#ui-bar-toggle")) {
-      setTimeout(syncSidebar, 0);
-      setTimeout(syncSidebar, 160);
+      later(0, syncSidebar);
+      later(160, syncSidebar);
     }
     /* 只对可能改变弹层/侧栏/正文的点击做一次合并重扫；不在滚动或输入时跑。 */
     var inBar = !!(t.closest && (t.closest("#overlayButtons") || t.closest("#menu") || t.closest("#customOverlay")));
@@ -4603,23 +4714,23 @@
     var inStats = !!(t.closest && t.closest("#stats"));
     if (inStats) {
       schedule();
-      setTimeout(schedule, 180);
+      later(180, schedule);
     }
     if (inBar) {
       schedule();
-      setTimeout(schedule, 150);
+      later(150, schedule);
       if (t.closest && t.closest("#overlayButtons")) { armFeatsIntro(); }
       /* 原生菜单是点击打开的；点击后再读一次实际几何，比只等观察器可靠。
          从原生「灯台」入口反开浮卡时跳过，避免刚开就关。 */
       if (!(t.closest && t.closest("[data-ml-entry]"))) {
-        setTimeout(function () {
+        later(80, function () {
           var ov = overlayEl("customOverlay");
           var root = doc.getElementById("ml-root");
           if (!ov || !root || root.getAttribute("data-open") !== "1") { return; }
           if (nativeLayerVisible(ov)) {
             try { if (window.MapleLantern && typeof window.MapleLantern.close === "function") { window.MapleLantern.close(); } } catch (e) { /* ignore */ }
           }
-        }, 80);
+        });
       }
     } else if (inInner) {
       /* 商店/衣柜的内层页会在点击后异步换 DOM；只保留一拍 150ms 防抖，
@@ -4666,15 +4777,24 @@
     }
   }
 
-  function onReady() { schedule(); }
-
-  /* 尺寸变了 CE 的 100vw / 单列判断必须重算；只在 resize 这一路标脏。 */
-  function onResize() {
+  function onResize(immediate) {
+    if (state.disposed) { return; }
     state.ceDirty = true;
-    state.zoom = zoomFactor();
-    state.sidebarOpen = false;
-    syncSidebar();
-    schedule();
+    if (immediate === true) {
+      state.sidebarOpen = false;
+      syncSidebar();
+      schedule();
+      return;
+    }
+    if (state.resizeTimer) { clearTimeout(state.resizeTimer); }
+    state.resizeTimer = setTimeout(function () {
+      state.resizeTimer = null;
+      if (state.disposed) { return; }
+      state.zoom = zoomFactor();
+      state.sidebarOpen = false;
+      syncSidebar();
+      schedule();
+    }, 120);
   }
 
   /* 原生菜单/弹层是否真的在屏上。不能用 class 单独判断：CE 关闭后
@@ -4792,7 +4912,7 @@
       var next = zoomFactor();
       if (!isFinite(next) || Math.abs(next - state.zoom) < 0.005) { return; }
       state.zoom = next;
-      onResize();
+      onResize(true);
     });
     state.zoomObserver.observe(body, { attributes: true, attributeFilter: ["style"] });
   }
@@ -4872,6 +4992,8 @@
     window.removeEventListener("click", onNextClickCapture, true);
     state.nextDrag = null;
     state.nextTarget = null;
+    state.nextSuppressEl = null;
+    state.nextSuppressUntil = 0;
     state.quickPageKey = null;
     state.quickHiddenKey = null;
     state.quickClosed = [];
@@ -4882,6 +5004,9 @@
     } catch (e) { /* ignore */ }
     if (state.packTimer) { clearTimeout(state.packTimer); state.packTimer = null; }
     if (state.innerTimer) { clearTimeout(state.innerTimer); state.innerTimer = null; }
+    if (state.featsTimer) { clearTimeout(state.featsTimer); state.featsTimer = null; }
+    if (state.resizeTimer) { clearTimeout(state.resizeTimer); state.resizeTimer = null; }
+    clearLateTimers();
     restoreCeStyle();
     if (state.packObserver) { state.packObserver.disconnect(); state.packObserver = null; }
     if (state.overlayObserver) { state.overlayObserver.disconnect(); state.overlayObserver = null; }
@@ -4904,7 +5029,7 @@
   }
 
   function mount() {
-    if (state.mounted) { return; }
+    if (state.disposed || state.mounted) { return; }
     state.settings = readSettings();
     state.lang = C.pickLang(state.settings.lang, navigator.language || "zh");
     state.mounted = true;
@@ -4923,7 +5048,7 @@
     compatReport: compatReport,
     perfSnapshot: perfSnapshot,
     resetPerf: resetPerf,
-    adapters: COMPAT_ADAPTERS.map(function (a) { return { id: a.id, name: a.name, selectors: a.selectors.slice() }; }),
+    adapters: COMPAT_ADAPTERS.map(function (a) { return { id: a.id, name: a.name, selectors: a.selectors.slice(), actionKey: a.actionKey }; }),
     stats: function () {
       var report = compatReport();
       return {
@@ -4951,7 +5076,7 @@
 
   if (doc.readyState === "loading") {
     doc.addEventListener("DOMContentLoaded", function () { mount(); }, { once: true });
-    setTimeout(function () { if (!state.mounted) { mount(); } }, 400);
+    setTimeout(function () { if (!state.mounted && !state.disposed) { mount(); } }, 400);
   } else {
     mount();
   }

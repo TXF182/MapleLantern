@@ -1,15 +1,24 @@
 {
   "name": "maplelantern",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "private": true,
   "description": "MapleLantern — Degrees of Lewdity read-only dashboard and UI layer",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node tools/run-tests.js",
     "check:version": "node tools/version-check.js",
+    "check:css": "node tools/check-css-classes.js --check",
+    "check:runtime": "node tools/bench-runtime.js --check --allow-missing-browser",
+    "check:matrix": "node tools/theme-matrix.js --check --allow-missing-browser",
+    "check:all": "npm run check:version && npm run check:css && npm run check:runtime && npm run check:matrix && npm test",
     "check": "npm run check:version && npm test"
   },
   "devDependencies": {
     "jsdom": "^24.1.3"
+  },
+  "comments": {
+    "devDependencies": "playwright/Chromium 仅浏览器门禁（bench-runtime/theme-matrix）需要，未列入 devDependencies：本改动集不重生成 package-lock.json，CI 以 npm install --no-save playwright 临时安装；门禁脚本支持 --allow-missing-browser 优雅跳过。"
   }
 }
-

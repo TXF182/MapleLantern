@@ -26,21 +26,33 @@ if (Test-Path -LiteralPath $out -PathType Leaf) {
 }
 
 if ($Release) {
-  $git = "C:\Users\27352\Git\cmd\git.exe"
-  $gitStatus = (& $git -C $root status --short 2>$null | Out-String).Trim()
-  $gitTag = (& $git -C $root describe --tags --exact-match HEAD 2>$null | Out-String).Trim()
+  # git 优先 PATH 解析；解析不到再回退本机旧路径，不写死单台机器安装位置。
+  $git = (Get-Command git -ErrorAction SilentlyContinue).Source
+  if (-not $git) {
+    $fallbackGit = "C:\Users\27352\Git\cmd\git.exe"
+    if (Test-Path $fallbackGit) { $git = $fallbackGit }
+  }
+  $gitStatus = if ($git) { (& $git -C $root status --short 2>$null | Out-String).Trim() } else { "" }
+  $gitTag = if ($git) { (& $git -C $root describe --tags --exact-match HEAD 2>$null | Out-String).Trim() } else { "" }
   if ($gitStatus) { throw "工作树不干净，拒绝 Release 打包：`n$gitStatus" }
   if ($gitTag -ne "v$version") { throw "HEAD 未指向 v$version（当前 tag='$gitTag'），拒绝 Release 打包" }
 }
 
-$files = Get-ChildItem -LiteralPath $src -File -Recurse | Sort-Object { $_.FullName.Substring($src.Length + 1) }
-$names = @($files | ForEach-Object { $_.FullName.Substring($src.Length + 1).Replace("\", "/") })
-if ($names -cnotcontains "boot.json") { throw "boot.json 必须位于 zip 根目录" }
+# 打包口径：只打 boot.imgFileList + boot.json + additionFile（README.md），
+# 不递归整个源目录；_draft/ 草稿与根下散落文件一律不入包。
 if (-not ($boot.PSObject.Properties.Name -contains "imgFileList")) { throw "boot.json 缺少 imgFileList" }
-foreach ($rel in @($boot.imgFileList)) {
-  if ($names -cnotcontains ([string]$rel)) { throw "boot.json 引用了不存在的图: $rel" }
-}
 $images = @($boot.imgFileList)
+$extraFiles = @("boot.json")
+if ($boot.PSObject.Properties.Name -contains "additionFile") {
+  $extraFiles += @($boot.additionFile) | Where-Object { $_ }
+}
+$names = @($images + $extraFiles | Sort-Object -Unique)
+foreach ($rel in $names) {
+  if (([string]$rel).StartsWith("_draft/")) { throw "草稿目录不得入包: $rel" }
+  $full = Join-Path $src ($rel -replace '/', '\')
+  if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { throw "白名单条目缺失: $rel" }
+}
+if ($names -cnotcontains "boot.json") { throw "boot.json 必须位于 zip 根目录" }
 $bgImages = @($images | Where-Object { ([string]$_).StartsWith("img/decorations/ml/background1/") })
 $fgImages = @($images | Where-Object { ([string]$_).StartsWith("img/decorations/ml/foreground1/") })
 if ($bgImages.Count -ne 121) { throw "背景图条目数 $($bgImages.Count) != 121" }
@@ -53,7 +65,8 @@ if ($nameDiff) { throw "背景/前景文件名未一一对应" }
 foreach ($rel in $images) {
   if (-not (([string]$rel).StartsWith("img/decorations/ml/background1/") -or ([string]$rel).StartsWith("img/decorations/ml/foreground1/"))) { throw "图库路径越界: $rel" }
 }
-if ($names.Count -ne ($images.Count + 2)) { throw "imagepack 条目数 $($names.Count) != 图 $($images.Count) + boot + README" }
+if ($names.Count -ne ($images.Count + $extraFiles.Count)) { throw "imagepack 条目数 $($names.Count) != 图 $($images.Count) + 附加 $($extraFiles.Count)" }
+$files = @($names | ForEach-Object { Get-Item -LiteralPath (Join-Path $src ($_ -replace '/', '\')) } | Sort-Object { $_.FullName.Substring($src.Length + 1) })
 
 if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
 $fixed = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)

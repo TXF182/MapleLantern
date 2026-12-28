@@ -157,10 +157,11 @@
      同路径时实际会命中先注册的原图包。 */
   var LIBRARY_DIR = "img/decorations/ml/background1";
   var FOREGROUND_DIR = "img/decorations/ml/foreground1";
-  var VERSION = "2.1.3";
+  var VERSION = "2.1.4";
   var COMPOSITES = ["source-over", "multiply", "screen", "overlay"];
   var localUrls = {};
   var state = { mode: MODE.unavailable, registered: false, overlayStep: null };
+  var externalCache = { mu: null, sig: "", value: false, scanned: false };
 
   function folderDir(folder) {
     return String(folder || "").toLowerCase().indexOf("foreground") === 0 ? FOREGROUND_DIR : LIBRARY_DIR;
@@ -452,9 +453,23 @@
     return id.charAt(0).toUpperCase() + id.slice(1);
   }
 
+  function deepCloneSafe(value, seen) {
+    if (value && typeof value === "object") {
+      seen = seen || [];
+      if (seen.indexOf(value) >= 0) return undefined;
+      seen.push(value);
+      var out = Array.isArray(value) ? [] : {};
+      Object.keys(value).forEach(function (k) { out[k] = deepCloneSafe(value[k], seen); });
+      seen.pop();
+      return out;
+    }
+    return value;
+  }
+
   function cloneObject(value) {
     if (!value || typeof value !== "object") return {};
-    try { return JSON.parse(JSON.stringify(value)); } catch (e) { return Object.assign({}, value); }
+    try { return JSON.parse(JSON.stringify(value)); }
+    catch (e) { return deepCloneSafe(value); }
   }
 
   function savePreset(vars, slot, name, locations) {
@@ -471,8 +486,8 @@
     var preset = {
       name: String(name || ("预设 " + n)),
       locations: locList,
-      decoImageZ: cloneObject(vars.decoImageZ),
-      decoImagePath: cloneObject(vars.decoImagePath),
+      decoImageZ: sanitizeZMap(vars.decoImageZ),
+      decoImagePath: sanitizeImageMap(vars.decoImagePath),
       decoImageAlpha: sanitizeAlphaMap(vars.decoImageAlpha),
       decoImageComposite: sanitizeCompositeMap(vars.decoImageComposite),
       decoImageLocal: sanitizeLocalMap(vars.decoImageLocal),
@@ -497,8 +512,8 @@
       else if (has(preset, "show" + capKey(layer.id))) vars[layer.showKey] = preset["show" + capKey(layer.id)] !== false;
       else vars[layer.showKey] = true;
     }
-    vars.decoImageZ = cloneObject(preset.decoImageZ);
-    vars.decoImagePath = cloneObject(preset.decoImagePath);
+    vars.decoImageZ = sanitizeZMap(preset.decoImageZ);
+    vars.decoImagePath = sanitizeImageMap(preset.decoImagePath);
     vars.decoImageAlpha = sanitizeAlphaMap(preset.decoImageAlpha);
     vars.decoImageComposite = sanitizeCompositeMap(preset.decoImageComposite);
     vars.decoImageLocal = sanitizeLocalMap(preset.decoImageLocal);
@@ -739,9 +754,7 @@
         fg: vars.decoAutoFgEnabled === true,
         scene: vars.decoAutoSceneEnabled === true,
         bgList: sanitizeLocations(vars.decoAutoBgLocations),
-        fgList: sanitizeLocations(vars.decoAutoFgLocations),
-        bgOff: sanitizeLocations(vars.decoAutoBgDisabled),
-        fgOff: sanitizeLocations(vars.decoAutoFgDisabled)
+        bgExcluded: sanitizeLocations(vars.decoAutoBgExcluded)
       },
       presets: {}
     };
@@ -790,9 +803,10 @@
       vars.decoAutoFgEnabled = raw.auto.fg === true;
       vars.decoAutoSceneEnabled = raw.auto.scene === true;
       if (Array.isArray(raw.auto.bgList)) vars.decoAutoBgLocations = sanitizeLocations(raw.auto.bgList);
-      if (Array.isArray(raw.auto.fgList)) vars.decoAutoFgLocations = sanitizeLocations(raw.auto.fgList);
-      if (Array.isArray(raw.auto.bgOff)) vars.decoAutoBgDisabled = sanitizeLocations(raw.auto.bgOff);
-      if (Array.isArray(raw.auto.fgOff)) vars.decoAutoFgDisabled = sanitizeLocations(raw.auto.fgOff);
+      var legacyExcluded = Array.isArray(raw.auto.bgExcluded) ? raw.auto.bgExcluded
+        : [].concat(Array.isArray(raw.auto.bgOff) ? raw.auto.bgOff : [])
+            .concat(Array.isArray(raw.auto.fgOff) ? raw.auto.fgOff : []);
+      if (legacyExcluded.length) vars.decoAutoBgExcluded = sanitizeLocations(legacyExcluded);
     }
     var count = 0;
     if (raw.presets && typeof raw.presets === "object") {
@@ -1373,7 +1387,19 @@
      灯台若继续写自动背景就会把它刚选好的图覆盖掉（群反馈“前景背景功能被干掉”）。
      先按 ModLoader 的 mod 清单确认原模组是否存在；存在就整体让位，不注册九层、
      不写任何自动变量。名字同时兼容简繁与英文技术名。 */
-  function externalModInstalled() {
+  function externalSignature() {
+    var mu = root.modUtils;
+    var sig = "mu:" + (mu ? (typeof mu.getAllModInfoByFromType + "/" + typeof mu.getMod +
+      "/" + !!mu.modList + "/" + !!mu.mods + "/" + !!mu.loadedMods) : "none");
+    try {
+      var doc = root.document;
+      var area = doc && doc.getElementById("MyConfig_field_NowLoadedModeList_r");
+      sig += ":doc:" + (area ? String(area.value || "") : "");
+    } catch (e) { sig += ":doc:na"; }
+    return sig;
+  }
+
+  function detectModInstalled() {
     /* 先看 ModLoader 的已加载列表文本：Neo 会把它写进这个 textarea，
        不依赖 getMod 的别名解析，也不受模组主文件是否已经执行影响。 */
     try {
@@ -1441,6 +1467,18 @@
       }
     } catch (e) { /* 旧 ModLoader 没有 getMod 时按未安装处理 */ }
     return false;
+  }
+
+  function externalModInstalled() {
+    var mu = root.modUtils;
+    var sig = externalSignature();
+    if (externalCache.scanned && externalCache.mu === mu && externalCache.sig === sig) return externalCache.value;
+    var installed = detectModInstalled();
+    externalCache.mu = mu;
+    externalCache.sig = sig;
+    externalCache.value = installed;
+    externalCache.scanned = true;
+    return installed;
   }
 
   /* 只看“已经接到渲染模型上”的原模组图层。maplebirch.char.use() 的声明本身
@@ -1715,6 +1753,7 @@
     registerLayers: registerLayers,
     ensureOverlayStep: ensureOverlayStep,
     detectMode: function () { return state.mode; },
+    invalidateExternalCache: function () { externalCache.scanned = false; externalCache.value = false; externalCache.sig = ""; externalCache.mu = null; },
     mode: mode
   });
 });

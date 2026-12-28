@@ -445,7 +445,7 @@ test("中文文案不把 sheet/float/passage 这类引擎词直接给玩家", ()
     .filter((k) => {
       const bare = zh[k].replace(/\{[^}]*\}/g, ""); // 去掉 {name} 这类占位符再判
       if (!/[A-Za-z]{3,}/.test(bare)) { return false; }
-      return !/JSON|PNG|WebP|JPEG|IndexedDB|SugarCube|ImagePack|GameVersion|ImageLoaderHook|MapleLantern|px|MB|KB|ms|SSR|API|UI/.test(bare);
+      return !/JSON|PNG|WebP|JPEG|IndexedDB|SugarCube|ImagePack|GameVersion|ImageLoaderHook|MapleLantern|px|MB|KB|ms|SSR|API|UI|apiVersion|customOverlay/.test(bare);
     });
   assert.deepStrictEqual(weird, [], "中文文案里出现疑似未翻译的英文词：" + weird.join(", "));
 });

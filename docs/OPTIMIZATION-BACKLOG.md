@@ -185,7 +185,8 @@
 - 灯台现状基线：2.1.2 + 图库 2.0.1；设置项全部为开关（`OPTION_SWITCHES` 12 项），无滑杆类排版/字体/通透度配置；天气为染色滤镜 + 雪雾混合层；无离线可视化工作台；商店/衣柜布局已适配，返回锚点待核查。
 
 ### 3.B.1 灯台已有，不重复立项
-- 暗色整套主题预设（灯台 9 套主题 + 对比度/区分度/色弱线索）；强调色跟随宿主并做对比度回退；长列表观察器/事件委托/content-visibility 减负；触摸 44px 热区；动效三档 + 系统减少动效；运行时负载/长任务门禁；第三方兼容诊断页。
+- 暗色整套主题预设（灯台 9 套主题 + 对比度/区分度/色弱线索）；强调色跟随宿主并做对比度回退，另带自定义 `input[type=color]` 取色器（`render.js` 2498）；长列表观察器/事件委托/content-visibility 减负；触摸 44px 热区；动效三档 + 系统减少动效；运行时负载/长任务门禁；第三方兼容诊断页。
+- 紧凑/舒适状态条切换（`density` cozy/compact，`render.js` 2570）；主题预览不落盘（`data-theme-preview` 内存预览）；模块关闭时 `destroy()` 撤下事件/观察器/子层与临时节点（`render.js` 3153、`maplelantern-native.js` observer disconnect/off）；关闭回退打开前焦点（`lastFocus`）；面板内重绘保留滚动位置（`keepScroll`）。
 
 ### 3.B.2 新候选（按「直观 / 精美 / 性能」排序，均不碰存档与游戏数值）
 
@@ -203,9 +204,23 @@
 | P3 | 混装兼容矩阵扩列 | ModHub/MapleBirch/头像/作弊/扩展剧情逐项身份识别、结构失配回退、双端实载记录 | 有第三方诊断页，缺逐项混装清单与回归记录 | 补身份白名单 + 失配回退用例；实载需隔离环境 |
 | P3 | 长列表迟到回调竞态 | 旧回调不抢焦、不改写新状态、不自动重试；单件查询不遍历全表 | 图库已减负，其余列表待核查 | 沿既有委托/观察器路径补竞态用例 |
 
+### 3.B.2b 2.0.0 复核新增候选（2026-12-27，对照源码取证；均不碰存档与游戏数值）
+
+> 来源：参考仓已发到 v2.0.0（Vue3 + Vite + TS + Node26 构建链，技术栈不可照搬；仅提炼体验与边界规则）。灯台基线 2.1.3。
+
+| 优先级 | 项 | 参考做法 | 灯台现状取证 | 可行性 / 风险 |
+| --- | --- | --- | --- | --- |
+| P2 | 面板列宽滑杆 | 阅读宽度独立于字号/行距/段距，大屏可收窄到铺满可用区，沉浸模式复用 | root 固定 380px（`style.css` 653，`max-width: vw-32`），无宽度配置 | 加一个宽度百分比/像素变量 + 滑杆；小屏仍受视口约束；旧 WebView 带降级，不引入构建依赖 |
+| P2 | 字体名称轻量选择（拆分原 #184 重方案） | 名称模式只存字体名、不复制字体文件、不枚举本机字体；缺字/不可用回退系统字体 | 现无字体配置；原暂缓项卡在 FontFace/IndexedDB 闭环 | 降级为 CSS `font-family` 系统名栈选择：不注册 FontFace、不落文件、不碰 IDB；sanitize + 回退可在 jsdom 闭环；字体文件持久化/注册仍留可实载环境 |
+| P3 | 长面板分组锚点 / 一键回顶 | 长弹窗吸顶分组跳转与回顶，平滑滚动不遮挡标题与关闭键 | 侧栏面板偏短，无可分组长窗 | 先评估是否出现超长可分组面板（图库/设置分组）再定；不阻塞输入，减少动态时直接定位 |
+| P3 | 回归用例补强（预览污染 / 误操作 / 空结果） | 滑杆连按取消只预览不写盘；Tab/Enter 不误选背后项；空结果/等待态/忙碌光标；迟到回调不抢焦 | 主题预览不落盘、草稿重试、竞态失配丢弃已有；空结果/等待态/误操作键序用例未单列 | 沿既有 env 夹具补定向用例；不改变业务结果 |
+| P3 | 兼容契约静态守护 | 语义变量缺值回退原生；区域外只绑自有弹窗、不全局染色；关闭归还自身样式/事件/观察器/节点 | 主题 token 化已落地；缺值回退与越界染色缺断言守护 | 补 CSS/测试守护断言（说明类选择器消费变量、无宿主区硬编码色），防后续主题注入越界 |
+
 ### 3.B.3 明确不做（与设计约束冲突）
+- **页面接管类（2.0.0 主线，灯台不接管）**：衣柜/存档/商店/战斗/社交长窗替换，跨部位搜索、属性排序、临时 A/B 对比卡，存档分组/覆盖摘要/只读锁——碰原生业务操作与存档，灯台定位只读信息台，保留原生控件与结果。
+- **阅读增强类**：阅读历史回看抽屉（环形缓冲静态 HTML）、沉浸阅读、快捷面板/可选底栏/卧室直达——非信息台范围。
 - 多套主界面选择器：灯台定位信息台 + 替换层，不做第二套主界面。
-- Vue 3 / 组件库 / Tailwind / 运行时定位库：保持原生 HTML + 语义 CSS 变量、无构建期依赖。
+- Vue 3 / 组件库 / Tailwind / 运行时定位库 / Vite / TS 构建链：保持原生 HTML + 语义 CSS 变量、无构建期依赖。
 - WebGL2 / PixiJS：留在实验范围，不进默认包。
 
 ## 3.C 工程 / 性能 / 质量核查清单（2026-12-27 模拟扫描）
@@ -264,6 +279,39 @@
 
 - **行距倍率覆盖补全**：上轮 `--ml-leading` 只挂基础 `.ml-note`，三处 `.ml-note` 覆写（`field--opt` / `quick-field` / `quick-textfield`）与 `.ml-theme-desc-text`、`.ml-coach-text`、`.ml-compat-action` 行高写死，覆写时把行距倍率盖掉。本轮全部改 `calc(基准行高 * var(--ml-leading,1))`；单行标签/数值/徽标/输入框不跟行距。`contract.test.js` 加契约断言：说明类选择器凡声明 line-height 必须消费 `--ml-leading`，不得写死。
 
+## 3.D 主题专项优化清单（2026-12-27，对照公开规范核查）
+
+- 来源：W3C WCAG 2.2（1.4.3 / 1.4.11 / 2.4.13）、CSS Color Adjust（forced-colors / color-scheme）、MDN `color-scheme`、APCA（WCAG 3 草案）、GOV.UK / Adobe 色彩可及性指南。
+- 灯台现状基线：2.1.3，9 套主题（auto + 8），三层表面对比度 ≥4.5:1 已过，色弱非颜色线索、主题说明/预览/撤销、token 化、18 张视觉基线已有。
+
+| 优先级 | 项 | 规范依据 | 灯台现状取证 | 建议 |
+| --- | --- | --- | --- | --- |
+| P1 | `forced-colors` 高对比度适配 | CSS Color Adjust：`@media (forced-colors: active)`、系统色、`forced-color-adjust` | 全库零规则；面板大量渐变/半透明描边/阴影，强制色模式下层级会丢 | 加一个 `@media (forced-colors: active)` 块：描边改 `CanvasText`/`ButtonBorder` 系统色，去背景图/阴影，用 border 区分层级；配静态断言 |
+| P1 | 交互控件非文本对比度 3:1 | WCAG 2.2 SC 1.4.11（UI 组件边界/状态 3:1） | `--ml-line-strong` 实测 on bg 1.66–2.66:1（`--ml-line` 1.3–1.6:1）；按钮/卡片边框靠它 | 交互控件边界抬到 ≥3:1，或补填充/内描边等非颜色线索；补 theme 测试断言 |
+| P1 | 系统 `prefers-contrast: more` 响应 | CSS Media Queries 5；OS「增强对比度」 | 已有应用内 `contrast: auto/high` 开关，但不读系统偏好 | 用户未显式设 high 时，`prefers-contrast: more` 并入 high 路径（新增仅 `auto` 下的媒体查询判定） |
+| P2 | `color-scheme` 声明 | MDN `color-scheme`：浏览器原生控件/滚动条/取色器 | 全库无声明；`paper`/`grass` 浅色主题下原生控件可能按系统深色渲染 | 按主题根节点设 `color-scheme: dark` / `light`（放在主题块，随换肤切换） |
+| P2 | 焦点环对比度自动化守护 | WCAG 2.2 SC 2.4.13 / 1.4.11 | 焦点环用 accent，实测 9 主题 min 4.61:1 已达标；缺断言 | 补 theme 测试断言：accent 对三层表面 ≥3:1 |
+| P2 | APCA 辅助诊断（WCAG 3 草案） | APCA Lc；深色主题 WCAG 比值易高估可读性 | 仅 WCAG 2.x 比值；深色主题 `faint`/`muted` 未做感知复核 | 加离线 APCA Lc 计算做提示（不替代 4.5:1 门禁）；核对深色 faint/muted 是否 ≥Lc 60，低则调色 |
+| P2 | 主题感知 `::selection` | 文本选中高亮 | 全库无 `::selection` 规则，选中文本用浏览器默认高亮，深色主题下可能刺眼 | 用 accent-soft + 反色文字定义 `::selection` |
+| P3 | 跟随系统明暗（themeMode 第三模式） | `prefers-color-scheme` | themeMode 只有 fixed / phase（时段映射） | 可选：`system` 模式明→浅色主题、暗→深色主题；属新增交互，低优先 |
+| P3 | 灰度/色弱验收基线 | 色弱设计（形状/图案冗余） | 已有 colorBlind 开关 + 非颜色线索 | 已做；可选补一张灰度快照确认仍可区分，不阻塞 |
+
+### 3.D.1 落地记录（2026-12-27，与 2.1.3 全量审查同批）
+
+| 项 | 结论 | 落点 / 证据 |
+| --- | --- | --- |
+| P1 forced-colors | **已落地** | `style.css` `@media (forced-colors: active)` 块 + `maplelantern-native.css` 最小块（系统色 ButtonText/Canvas/ButtonFace，去背景图/阴影/backdrop）。native 块必须放在 CE 主题段「模组作弊（CheatExtended）面板：主题只接」注释之前，否则 `feedback-187.test.js` 的切片会把系统色规则误判成 CE 主题；`theme-a11y.test.js` 断言两处存在。 |
+| P1 交互控件边界 3:1 | **已落地（新增 token）** | 新增 `--ml-line-ctl`（amber .46 / cyberpunk .70 / jade .50 / grass .72 / star .62 / fog .52 / school .52 / paper .55），三层表面实测均 ≥3.0；高对比块同步。未全局抬亮 `--ml-line-strong`（`contract.test.js` 钉死 grass .46）。`theme-a11y.test.js` 钉死数值。 |
+| P1 prefers-contrast: more | **已落地** | `style.css` 仅作用 `#ml-root[data-contrast="auto"]`，用户手选 low 时不被系统偏好覆盖。 |
+| P2 color-scheme | **已落地** | `style.css` 根块 + 各主题块、`maplelantern-native.css` 8 个主题块：paper / grass 为 light，其余 dark，随换肤切换。 |
+| P2 焦点环 3:1 | **已落地（断言）** | accent 对 bg/bgSoft/bgRaise 三表面 ≥3:1 写入 `theme-a11y.test.js`（41 断言）；门禁默认只提示不阻塞。 |
+| P2 APCA 诊断 | **已落地（诊断 + 二轮调色）** | 新增 `tools/check-theme-a11y.js`（APCA Lc 0.0.98G，默认 exit 0；`--check` 仅 muted<60 / faint<40 失败；`--json`）。二轮（2026-12-28）按工具同口径脚本验算后调 6 套深底主题 muted（faint 实测已 ≥45 不动）：cyberpunk `#97ADC8→#9FB4CE`、amber `#A99D87→#BBB09B`、jade `#9BC2B8→#9FC5BB`、star `#B6A4C8→#BCABCD`、fog `#A5B9B2→#A9BCB5`、school `#A6B8A9→#A9BBAC`；三处同步（`core.js` PALETTES / `style.css` `--ml-muted` / `maplelantern-native.css` `--mln-muted`，custom/ui-kit 兜底字面量跟随）。三层表面 muted 最差 Lc 60–62、faint 46–60，WCAG 4.5:1 全绿；18 张视觉基线已 `theme-matrix --update` 重建。未新增第 10 套主题。 |
+| P2 主题感知 ::selection | **已落地** | `#ml-root ::selection` 与原生 `#passages ::selection`：accent 底 / accent-ink 字。 |
+| P3 跟随系统明暗（themeMode=system） | **未做（预算内做不完，留档）** | 二轮评估：需动 `core.js`（themedFor 分支 / sanitize 取值 / DEFAULTS / 中英词典）、`render.js`（分段控件第三项、OS 明暗解析、`data-theme-mode`、手选回拨、`matchMedia` 监听）与多套测试；二轮 js 余 245 B gzip，单控件第三项 + 解析器 + 监听即超预算，未强行落地。后续若做：明→paper/grass、暗→深底六选一并保留手动覆盖，`matchMedia("(prefers-color-scheme: dark)")` 变化时重走 `applyThemeSurface`。 |
+| P3 灰度/色弱快照 | **未做** | 可选验收项，不阻塞；现有色弱非颜色线索与测试已保留。 |
+| 顺手修复（审查 P3） | **已落地** | `:focus`→`:focus-visible` 收口；`-webkit-backdrop-filter` 伴生；`color-mix` 前补 token 基色兜底；hover 规则包入 `@media (hover: hover) and (pointer: fine)`（style 9 条 + native 44 条）；`:hover` 抬升不再粘在触屏；`100vh` 改 `var(--ml-vh, 100vh)`（DOM 变量兜底）。 |
+| 明确未做（理由） | — | 二轮已闭环：statmeters 额外行 `:has()` 补 `data-mln-meter-row` attr 双轨兜底（JS 打标 + 销毁清标，CSS 独立规则不混排）；effects 死 keyframes `ml-tabline` / `mln-passage-in` 已删，契约断言同步放宽。仍留档：`.dol-shadow` 降 blur（contract 钉死 6px，现状即 6px，不再降）；其余 `:has()` 全量拆旧内核写法（363 处 overlay 守卫已由 JS `data-mln-ce`/`data-overlay` 主标记兜底，跨面大改不做）；ui-kit/native `:is()` 分组选择器旧内核降级（改动面大）。 |
+
 ## 4. 不重复做 / 已否决
 
 - **拆 CSS/JS + 延迟初始化**：`boot.json` 全量静态加载，拆文件只增加请求数；面板内容本就 `openPanel→renderActive` 才构建。保留「首帧分段可观测 + 定点优化」。
@@ -280,3 +328,61 @@
 ## 6. 建议顺序
 
 已完成（读数 + 长列表 + 曲线 token → 状态条合成层动画 → 图库观察器/委托减负 → 140% 字号走查 → 运行时门禁扩展 → 主题 token 第一批 69 处 + 主题矩阵视觉基线 → `style.css` 全量 273 处 token 化 → 主题三层对比度/区分度/宿主色校验/色弱线索/说明预览撤销）。下一步：P2 候选池里先做「历程」「阅读辅助」「一键反馈包」。
+## 7. 2.1.3 全量代码审查落地记录（2026-12-27）
+
+来源：`MapleLantern-2.1.3-代码全量审查.md`（8 分区并行审查，P1×6 / P2 ~25 / P3 ~25）。本轮用户拍板「该修的全修」：P1 六条全修、可闭环 P2 尽量全修、P3 低风险清理 + §3.D 主题专项；**不升版（仍 2.1.3）、不打包、不提交、不发布**。
+
+### 7.1 各分区落地摘要
+
+| 分区（文件） | 落地内容 |
+| --- | --- |
+| core + render | `sanitizeSettings` 补 `themeMode/solid` 默认（缺键/null 回落默认、非法值仍走修复）；`openThirdParty` 两处延迟 click 加 `disposed` + `isConnected` 守卫、timer 入 state 并在 destroy 清理；`PerformanceObserver` 存 `state.longTaskObserver` 并在 destroy `disconnect`；destroy 从面板 body（`els.body`）摘 scroll，不再错摘 `doc.body`；`renderActive(animate, model)` 可复用已构建模型；insights 脏检查不重复写；配置导入/文件选择/insights 读入统一 256KB 上限；`normalizeHex` 支持 3 位 hex；`fitTabs` 先批量读宽度再统一判定写；`mount` 增加 disposed 守卫与 mount timer / DOMContentLoaded 句柄回收；英文 `worn.note` 文案对齐行为；删未消费的 `penetrate` 字段；`passageName` 兼容对象形态；中英词典对称补 `compat.*.action`×6、`assets.err.*`×8、`toast.settingsReset`。 |
+| native | 删 4 个死函数；`markShopTools` / 统计合并 / 统计折叠行 / CE 分隔壳 / 单选标记属性 补还原逆操作；`featsTimer` 入 state 并在 disposed/bind 清理；onClick 5 处 setTimeout 收编 `later()` 调度器 + `clearLateTimers`；resize 120ms 防抖（zoom 观察器走 immediate）；`mount` 首行 disposed 守卫；applyFloatPosition 缓存尺寸；table 白名单精确化；`persistQuickBlacklist` 走 `sanitizeSettings`；金额保留前后缀；防误触字段复位；6 个适配器加 `actionKey`。 |
+| deco | 导出 `bgExcluded` 并导入迁移旧 `bgOff/fgOff`；预设存盘/套用走 `sanitizeZMap/sanitizeImageMap`；`resolveImage` 失败落 missing 缓存、`retryPack` 清缓存；`deco.css` 补 `.ml-deco-recent[hidden]`、删 2 条死规则、`color-mix` 兜底、pixelated 前缀；删 `packCount/packTotal/state.timer`；水合失败/落库拒绝补 drop；`lang()` 缓存；`detectExternal` 清单缓存 + `invalidateExternalCache()`；`catalogHas` 哈希；`cloneObject` 深拷贝兜底；滑杆 rAF 合并；本地图缩略图 onerror。 |
+| dossier | 复用判定 `pane.contains(existing)`；`destroy` 清 hintTimer / doc 级拖动监听 / drag / img 缓存并回收 Theme（已销毁则跳过避免重入）与 Assets；Assets 新增 `destroy()`、IDB 打开失败清 dbPromise 可重试 + `dbState()`；无 PointerEvent 走 touch+mouse 兜底；commit base 用 `draft || readSettings()`；开关失败回刷 aria；`getSettings` 空值回落；损坏 JSON 留痕 `consumeSettingsReset()` + 面板提示一次；IDB 成功清 memory；toBlob 定时器清理；非图片按扩展名/魔数早校验；错误统一 `{code, detail?}`，panel `errText` 查 `assets.err.<code>`（词典只存主 core 一处，panel `t()` 缺键回落 `Core.STRINGS`，不再双份）；观察器收窄到 `#ml-pane`；删 `urlFor/releaseAll/hasColors/RESET_GROUPS.veil`；clone 数组浅拷贝；IDB 记录加 `RECORD_VERSION=1` 与形状校验；魔法数提常量。 |
+| tools / CI | CI 接入 `bench-runtime` + `theme-matrix`（Node 20/22、npm 缓存、`npm ci`）；两脚本支持 `--allow-missing-browser`（打印 SKIP 退出 0，CI 带该开关，本地默认仍非零）；`check-theme-tokens` 纳入 native.css 并支持主题作用域色值规则；`pack*.ps1` git 走 PATH 回退；`pack-image` 按 imgFileList 白名单；`run-tests` 透传 spawn error + `ML_TEST_TIMEOUT_MS`；`cheat-panel` settle 超时抛错；`version-check` 交叉核对主 README 图库版本；`.gitignore` 加 `.pytest_cache/`、`tests/README` pnpm→npm、`package.json` engines/脚本。 |
+| CSS 主题专项 | 见 §3.D.1。 |
+
+### 7.2 集成阶段收口（主审）
+
+- **跨分区语义修正**：`ensureOverlayFinder` 观察目标**不收窄**（保持 `doc.documentElement`；`#customOverlay` 在不同宿主可能挂在 `#story` 外，收窄会漏节点换代，`contract.test.js` 1.3.1 同口径）；`render.js` destroy 摘 `panelBody` 的 scroll → `contract.test.js` 1.3.7 断言改为 `panelBody.removeEventListener`；`dossier-panel.destroy` 只在 Theme 未销毁时调 `Theme.destroy()`，`dom.test.js` 级联序列回到 `['native','theme','panel']`；`native-206` 尺寸断言接受 `var(--ml-vh, 100vh)` 写法；`feedback-187` 要求 CE 主题段纯净 → native forced-colors 块移到 CE 主题段之前；`perf-layer` 侧栏光带 5 档 `background-size` 恢复（`230% 230% 100% 100% 100%`，拆成 2 档会让纹理层跟着放大）；`dolsmartphone` X 线颜色断言改为 `var(--mln-text, CanvasText)`。
+- **词典去重**：dossier-panel 的 9 个 `assets.err.*` / `toast.settingsReset` 不再自存一份，`t()` 缺键回落 `MapleLanternCore.STRINGS`（core 在 boot 第一位，必然先加载）。
+- **预算收敛**：gzip 超支（js +3157）后按「删本轮新增行内注释（逐文件可复查，净省 ~2100）→ 词典去重（333）→ 删死函数 `Core.oneOf`、`deco-panel.folderReady` → radio 属性名表生成 selector」收敛；**未动预算数字**。终值：js **216,645 / 217,000（余 355）**、css **104,646 / 107,000（余 2,354）**、all **321,291 / 322,000（余 709）**。
+
+### 7.3 未做 / 降级（理由）
+
+| 项 | 处理 | 理由 |
+| --- | --- | --- |
+| `render.js` 销毁遍历补 `MapleLanternCustom` / `DossierAssets` 顶层 | 降级 | Assets 已由 `dossier-panel.destroy` 间接回收；Custom 无 destroy 契约，顶层再加一层是重复调用。 |
+| render 存储键字面量复用 dossier-core 常量 | 未做 | dossier-core 在 render 之后加载，eval 期取不到；跨文件常量复用需改加载顺序，风险大于收益。 |
+| `fitTabs` 的 `controlVisible` 样式读缓存 | 未做 | 按节点缓存 `getComputedStyle/offsetParent/rect` 在节点显隐切换后会读到陈旧可见性，误判第三方入口。 |
+| `openThirdParty` 用 `!state.open` 守卫 | 未改 | `closePanel("bridge")` 会先置 `open=false`，延迟点击的正是宿主原生按钮；已有 disposed + isConnected 守卫。 |
+| `insights` 写盘 debounce | 改脏检查 | 300ms 定时器会与既有 60ms 内落盘断言冲突；序列化比对已消除重复写。 |
+| APCA muted/faint 调色 | **二轮已做** | 见 §3.D.1：6 套深底 muted 已调到 Lc≥60，faint 实测已达标未动；基线重建、4.5:1 全绿。 |
+| native 三个壳逆操作（`.mln-ce-locs` / 裸竖线<br> / `markShopCats` 壳） | 未做 | 需真机/真实第三方页面复核，本轮无宿主样本。 |
+| `:has()` 正向改写、effects 死 keyframes、`.dol-shadow` blur | 部分闭环 | 二轮：statmeters 额外行 `:has()` 补 attr 兜底；`ml-tabline`/`mln-passage-in` 死 keyframes 已删并同步契约。`.dol-shadow` 仍被 contract 钉死 `blur(6px)`（现状即 6px，不再收口）；其余 overlay 守卫 `:has()` 由 JS 主标记兜底，不全量拆。 |
+| Python pytest 入 CI、ps1 在 Linux 实跑 | 未做 | 镜像缺 numpy/Pillow 依赖清单；ps1 需 Windows 环境复核。 |
+| playwright 写入 devDependencies / 锁文件 | 未做 | CI 用 `npm install --no-save playwright`，避免锁文件大改；本地已有 Chromium 可用。 |
+
+### 7.4 新增测试与门禁（终态）
+
+- 新增：`tests/review-core-render.test.js`（14）、`tests/review-native.test.js`（17）、`tests/review-deco.test.js`（16）、`tests/review-dossier.test.js`（18）、`tests/review-tools.test.js`（14）、`tests/theme-a11y.test.js`（41 断言）；`tools/check-theme-a11y.js`。
+- 既有测试同步：`contract.test.js`（1.3.7 断言）、`native-206.test.js`（`--ml-vh` 口径）、`core.test.js`（中文文案英文词白名单 +apiVersion/customOverlay）、`theme-token.test.js`（七源口径）、`dolsmartphone-compat.test.js`（X 线颜色）、`dom.test.js` 不改（源码修正后通过）。
+- 门禁：`version-check` PASS 2.1.3；`check-theme-tokens` PASS（基线 112，当前 105）；`check-css-classes --check` PASS（unused 0）；`bench-budget --check` PASS 321,291 B；`bench-runtime --check --runs 5` PASS（boot.total 28.9ms / opt200.p95 27ms / longTask.max 149ms / gallery.open.p95 89ms / passage.long.p95 57ms）；`theme-matrix --check` PASS（9 主题 / 18 张，0.000%）；全量 `ML_TEST_BATCH=8 node tools/run-tests.js` 结果见 KNOWLEDGE §45。
+
+### 7.5 第二轮收口（2026-12-28，未升版 / 未打包 / 未提交 / 未发布）
+
+**范围**：上一轮「剩什么」清单与 §3.D.1 / §7 中能静态闭环的项；预算很紧，新增代码先靠既有瘦身空间，未改预算数字。
+
+| 项 | 处理 | 落点 / 证据 |
+| --- | --- | --- |
+| APCA 深底 muted/faint 调色 | **已闭环** | 6 套深底 muted 提亮至 Lc≥60（faint 已 ≥45 不动）；core.js PALETTES + style.css + native.css 三处同步，custom.css / ui-kit.css 兜底字面量跟随；`check-theme-a11y.js --check` exit 0；`core.test.js` 三层 WCAG 4.5:1 全绿；18 张基线 `theme-matrix --update` 重建后 `--check` 0.000%。 |
+| statmeters 额外行 `:has()` attr 兜底 | **已闭环** | `maplelantern-native.js` `markStatmeters` 对无 id 且含 `.meter/.rightMeter` 的行打 `data-mln-meter-row`，销毁遍历清标；CSS 5 条 attr 独立规则与 `:has` 规则双轨（D3 契约禁止混排，故拆成两套完整规则）。`contract.test.js` 新增 D4 断言（打标 / 清标 / ≥5 条 attr 规则）。 |
+| effects 死 keyframes | **已闭环** | 删 `ml-tabline`、`mln-passage-in`（全 src / prototype 无 animation 引用，README 仅历史记述）；`contract.test.js` 必需名单去掉两项，B1 用例改为「死 keyframes 不得复现」回归守卫。 |
+| `.dol-shadow` blur 收口 | **保持现状** | contract `:1185` 钉死 `backdrop-filter: blur(6px)`，现状即 6px；不再降半径，也不改契约。 |
+| digit-led `--400/--800` 兜底、effects `min()` 降级、ui-kit 回退链、侧栏 backdrop 半径 | **上一轮已闭环，本轮复核确认** | 变量兜底字面量已在；`width: 32vmax` 基声明 + `min()` 覆盖；ui-kit 三 token 回退链完整；侧栏 stats 已收至 `blur(6px) saturate(1.08)`。 |
+| themeMode=system | **留档未做** | 见 §3.D.1 P3：跨 core/render/词典/测试，js 余 245 B gzip 装不下。 |
+| pytest 入 CI / playwright 进 devDependencies / ps1 Linux 实跑 | **仅文档留理由，未硬上** | 镜像缺 numpy/Pillow 依赖清单；CI 用 `npm install --no-save playwright` 避免锁文件大改；ps1 需 Windows 环境复核。 |
+| native 三处壳逆操作（`.mln-ce-locs` / 裸竖线 `<br>` / `markShopCats`） | **明确不做** | 需真机/真实第三方页面样本，不造假还原。 |
+
+**终态门禁（2026-12-28）**：`version-check` PASS 2.1.3；`check-theme-tokens` PASS（105）；`check-css-classes --check` PASS（unused 0）；`bench-budget --check` PASS：js **216,755 / 217,000（余 245）**、css **104,591 / 107,000（余 2,409）**、all **321,346 / 322,000（余 654）**；`bench-runtime --check --runs 5` PASS：boot.total 28.4ms / opt200.p95 29ms / longTask.max 127ms / gallery.open.p95 85ms / passage.long.p95 52ms；`theme-matrix --check` PASS（9 主题 / 18 张，0.000%）；全量 `ML_TEST_BATCH=8 node tools/run-tests.js` 61 文件全过。 |

@@ -14,27 +14,34 @@ const { makeTick } = require("./helpers.js");
 
 const tick = makeTick(120);
 
+/* settle 节拍与超时：连续三拍 HTML/applies 不变才算稳定；超时未稳定直接抛错，
+   不在可能仍在重排的快照上断言。 */
+const SETTLE_TIMEOUT_MS = 4000;
+const SETTLE_TICK_MS = 60;
+const SETTLE_STABLE_ROUNDS = 3;
+
 /* refresh 是异步 schedule；固定 200ms 在满载并行跑测试时可能截到中间态。
    等到 apply 次数与内容 HTML 连续三拍都不变，再取快照。 */
 async function settle(w, ms) {
   const content = () => w.document.getElementById("customOverlayContent").innerHTML;
-  const deadline = Date.now() + (ms || 4000);
+  const timeout = ms || SETTLE_TIMEOUT_MS;
+  const deadline = Date.now() + timeout;
   let lastHtml = null;
   let lastApplies = -1;
   let stable = 0;
   while (Date.now() < deadline) {
-    await tick(w, 60);
+    await tick(w, SETTLE_TICK_MS);
     const html = content();
     const applies = w.MapleLanternNative.stats().applies;
     if (html === lastHtml && applies === lastApplies) {
-      if (++stable >= 3) { return html; }
+      if (++stable >= SETTLE_STABLE_ROUNDS) { return html; }
     } else {
       stable = 0;
       lastHtml = html;
       lastApplies = applies;
     }
   }
-  return content();
+  throw new Error("settle 超时：面板未在 " + timeout + "ms 内稳定");
 }
 
 /* 面板骨架：与游戏内建 <<cheats-*>> 部件一致（图标 + 链接 + <br>，选项用裸 | 分隔）。 */

@@ -11,17 +11,17 @@
   --ml-ui-gap-4: 16px;
   --ml-ui-pad-row: 10px;
   --ml-ui-line: var(--ml-line, var(--mln-line, rgba(255, 255, 255, .12)));
-  --ml-ui-line-strong: var(--ml-line-strong, rgba(255, 255, 255, .22));
+  --ml-ui-line-strong: var(--ml-line-strong, var(--mln-line-strong, rgba(255, 255, 255, .22)));
   --ml-ui-surface: var(--ml-bg-soft, var(--mln-surface, #17140E));
   --ml-ui-surface-raise: var(--ml-bg-raise, var(--mln-surface-2, #211C13));
   --ml-ui-text: var(--ml-text, var(--mln-text, #F1E9D8));
-  --ml-ui-muted: var(--ml-muted, var(--mln-muted, #A99D87));
+  --ml-ui-muted: var(--ml-muted, var(--mln-muted, #BBB09B));
   --ml-ui-faint: var(--ml-faint, var(--mln-faint, #877B68));
   --ml-ui-accent: var(--ml-accent, var(--mln-accent, #E8C27A));
   --ml-ui-accent-soft: var(--ml-accent-soft, rgba(232, 194, 122, .16));
   --ml-ui-danger: var(--ml-danger, var(--mln-danger, #D06558));
   --ml-ui-radius: var(--ml-radius, var(--mln-radius, 12px));
-  --ml-ui-radius-sm: var(--mln-radius-sm, 10px);
+  --ml-ui-radius-sm: var(--ml-radius-sm, var(--mln-radius-sm, 10px));
   --ml-ui-focus: 0 0 0 2px var(--ml-ui-surface), 0 0 0 4px var(--ml-ui-accent);
 }
 
@@ -131,7 +131,7 @@
 @media (hover: hover) and (pointer: fine) {
   :is(#ml-root, html[data-ml-native="on"] #passages .passage) [data-ui="card"]:is(.ml-stat, .ml-slot, .ml-theme-tile, .ml-deco-card):hover {
     border-color: var(--ml-ui-line-strong);
-    box-shadow: 0 6px 18px -14px var(--ml-shadow-card);
+    box-shadow: 0 6px 18px -14px var(--ml-shadow-card, var(--mln-shadow-card, transparent));
   }
   :is(#ml-root, html[data-ml-native="on"] #passages .passage) [data-ui-option="1"]:hover {
     color: var(--ml-ui-text);

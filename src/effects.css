@@ -40,11 +40,6 @@
   50% { transform: translateX(-50%) scale(1.06); opacity: 1; }
 }
 
-@keyframes ml-tabline {
-  from { transform: scaleX(.2); opacity: 0; }
-  to { transform: scaleX(1); opacity: 1; }
-}
-
 @keyframes ml-hairline {
   0%, 100% { opacity: .55; }
   50% { opacity: 1; }
@@ -95,13 +90,6 @@
   to { background-position: 100% 50%; }
 }
 
-/* 正文入场只做透明度。不要加 transform：fill-mode:both 会保留终帧，
-   让 .passage 成为 fixed 后代的包含块，原版 <mouse> 提示会被定到正文外。 */
-@keyframes mln-passage-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 @keyframes mln-overlay-in {
   from { opacity: 0; transform: scale(.98); }
   to { opacity: 1; transform: scale(1); }
@@ -123,7 +111,7 @@
  * 层在 #ml-root 内 z-index:0，低于 .ml-scrim(1)/.ml-panel(2)，且只沿四边分布，
  * 中央正文留空；pointer-events:none / aria-hidden 保证不拦截游玩与焦点。
  * 每颗粒子只动 transform/opacity；不用 filter: blur()，移动端 GPU 成本更低。
- * 粒子数：桌面 8 颗；≤600px 隐藏 6~8 号，留 5 颗。
+ * 粒子数：桌面 8 颗；≤600px 隐藏第 3 颗起（nth-child(n+3)），留前 2 颗。
  * 额外一层 veil 做整幅慢流，补足“雾在走、光在移”的流动性；仍然只有 1 个节点。
  */
 
@@ -668,6 +656,7 @@
   position: absolute;
   top: 10%;
   right: 6%;
+  width: 32vmax;
   width: min(32vmax, 440px);
   height: 2px;
   pointer-events: none;

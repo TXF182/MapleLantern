@@ -1,5 +1,4 @@
 /* ============================================================================
- * 灯台 · 自定义外观 / MapleLantern 1.4.3 — panel.js
  * 把「灯台外观」整组控件注入灯台设置页（#ml-pane），含实时预览舞台。
  *
  * 设计要点：
@@ -31,6 +30,13 @@
      剩下分支一律走这里，避免再散落一串 kind==="bg" ? ... : ... */
   var KINDS = ["bg", "btn", "card"];
   var KIND_ON = { bg: "bgOn", btn: "btnOn", card: "cardOn" };
+
+  var FALLBACK_VW = 390;
+  var FALLBACK_VH = 844;
+  var STAGE_MIN_H = 240;
+  var STAGE_MAX_H = 420;
+  var STAGE_MAX_VH = 0.46;
+  var HAS_POINTER = typeof root.PointerEvent !== "undefined";
 
   /* 外观组自己的小词典：它由灯台主面板注入，但文案不跟主面板共用 key，
      避免主面板的 strings 被一组可选模块撑大。语言以 <html data-ml-lang> 为准。 */
@@ -156,8 +162,15 @@
   }
 
   function t(key, vars) {
-    var table = TEXT[lang()] || TEXT.zh;
-    return fmt(table[key] || (TEXT.zh[key] || key), vars || {});
+    var l = lang();
+    var table = TEXT[l] || TEXT.zh;
+    var raw = table[key];
+    if (raw === undefined) {
+      var host = root.MapleLanternCore;
+      var shared = host && host.STRINGS ? (host.STRINGS[l] || host.STRINGS.zh) : null;
+      raw = shared && shared[key];
+    }
+    return fmt(raw || TEXT.zh[key] || key, vars || {});
   }
 
   function kindLabel(kind) { return t("kind." + kind); }
@@ -190,15 +203,18 @@
 
   function api() { return root.MapleLanternCustom; }
 
+  function isPlainObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+
   function current() {
     var a = api();
-    if (a && typeof a.getSettings === "function") return a.getSettings();
+    if (a && typeof a.getSettings === "function") {
+      var raw;
+      try { raw = a.getSettings(); } catch (e) { raw = null; }
+      if (isPlainObject(raw)) return raw;
+    }
     return Core.readSettings(safeStorage());
   }
 
-  /* -------------------------------------------------------------------------
-   * 应用 / 提交
-   * ---------------------------------------------------------------------- */
 
   function merged(patch) {
     return Core.merge(draft || current(), patch);
@@ -226,7 +242,7 @@
       if (a && typeof a.setSettings === "function") {
         ok = a.setSettings(p) !== false;   // 宿主返回 false 视为未提交
       } else {
-        var s = Core.merge(Core.readSettings(safeStorage()), p);
+        var s = Core.merge(draft || Core.readSettings(safeStorage()), p);
         ok = Core.writeSettings(safeStorage(), s);
         if (ok) { Theme.apply(s); }
       }
@@ -239,6 +255,62 @@
       sync();
     } else {
       flashHint(t("note.applyFail"));
+    }
+    return ok;
+  }
+
+  function errText(e) {
+    var code = e && e.code;
+    var dict = code ? t("assets.err." + code) : "";
+    if (dict === "assets.err." + code) dict = "";
+    var detail = e && e.detail;
+    if (!dict) dict = (e && e.message) || t("note.importFail");
+    return dict + (detail ? "（" + detail + "）" : "");
+  }
+
+  /* -------------------------------------------------------------------------
+   * ---------------------------------------------------------------------- */
+
+  function pointerXY(ev) {
+    if (ev && typeof ev.clientX === "number") return { x: ev.clientX, y: ev.clientY };
+    var touch = ev && ev.changedTouches && ev.changedTouches[0];
+    return touch ? { x: touch.clientX, y: touch.clientY } : { x: 0, y: 0 };
+  }
+
+  function downEvt(target, fn) {
+    if (HAS_POINTER) target.addEventListener("pointerdown", fn);
+    else {
+      target.addEventListener("touchstart", fn, { passive: false });
+      target.addEventListener("mousedown", fn);
+    }
+  }
+
+  var docTrackers = [];
+
+  function bindDocTrack(onMove, onUp) {
+    var evts = HAS_POINTER
+      ? { move: "pointermove", up: "pointerup", cancel: "pointercancel" }
+      : { move: "touchmove", up: "touchend", cancel: "touchcancel" };
+    doc.addEventListener(evts.move, onMove, HAS_POINTER ? false : { passive: false });
+    doc.addEventListener(evts.up, onUp);
+    doc.addEventListener(evts.cancel, onUp);
+    docTrackers.push({ type: evts.move, fn: onMove }, { type: evts.up, fn: onUp }, { type: evts.cancel, fn: onUp });
+    if (!HAS_POINTER) {
+      doc.addEventListener("mousemove", onMove);
+      doc.addEventListener("mouseup", onUp);
+      docTrackers.push({ type: "mousemove", fn: onMove }, { type: "mouseup", fn: onUp });
+    }
+    return evts;
+  }
+
+  function unbindDocTrack(onMove, onUp, evts) {
+    if (!evts) return;
+    doc.removeEventListener(evts.move, onMove);
+    doc.removeEventListener(evts.up, onUp);
+    doc.removeEventListener(evts.cancel, onUp);
+    if (!HAS_POINTER) {
+      doc.removeEventListener("mousemove", onMove);
+      doc.removeEventListener("mouseup", onUp);
     }
   }
 
@@ -339,20 +411,17 @@
       paint();
     }
 
-    bar.addEventListener("pointerdown", function (ev) {
+    downEvt(bar, function (ev) {
       ev.preventDefault();
       try { bar.focus(); } catch (e) { /* ignore */ }
-      set(fromX(ev.clientX), false);
-      var move = function (e) { set(fromX(e.clientX), false); };
+      var start = pointerXY(ev);
+      set(fromX(start.x), false);
+      var move = function (e) { var p = pointerXY(e); set(fromX(p.x), false); };
       var end = function () {
-        doc.removeEventListener("pointermove", move);
-        doc.removeEventListener("pointerup", end);
-        doc.removeEventListener("pointercancel", end);
+        unbindDocTrack(move, end, evts);
         commit(patch);
       };
-      doc.addEventListener("pointermove", move);
-      doc.addEventListener("pointerup", end);
-      doc.addEventListener("pointercancel", end);
+      var evts = bindDocTrack(move, end);
     });
 
     bar.addEventListener("keydown", function (ev) {
@@ -377,7 +446,9 @@
     sw.addEventListener("click", function () {
       var next = !current().custom[key];
       sw.setAttribute("aria-checked", next ? "true" : "false");
-      commit(one(key, next));
+      if (!commit(one(key, next))) {
+        sw.setAttribute("aria-checked", current().custom[key] ? "true" : "false");
+      }
     });
     wrap.appendChild(sw);
     var box = field(label, wrap, "switch-" + key);
@@ -447,7 +518,7 @@
     stage.appendChild(body);
     stage.__hint = hint;
 
-    stage.addEventListener("pointerdown", onStageDown);
+    downEvt(stage, onStageDown);
     stage.addEventListener("dblclick", function (ev) {
       var opt = ev.target && ev.target.closest && ev.target.closest("[data-mlc-stage-opt]");
       var cardHit = ev.target && ev.target.closest && ev.target.closest(".md-stage-card");
@@ -545,29 +616,30 @@
         : t("drag.kindSmall", { kind: kindLabel(kind) }));
       return;
     }
+    var start = pointerXY(ev);
     drag = {
       kind: kind,
       info: info,
-      x0: ev.clientX,
-      y0: ev.clientY,
+      x0: start.x,
+      y0: start.y,
       x: info.x,
-      y: info.y
+      y: info.y,
+      track: null
     };
-    if (stage.setPointerCapture) {
+    if (HAS_POINTER && stage.setPointerCapture) {
       try { stage.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
     }
     stage.setAttribute("data-mlc-drag", kind);
     ev.preventDefault();
-    doc.addEventListener("pointermove", onStageMove);
-    doc.addEventListener("pointerup", onStageUp);
-    doc.addEventListener("pointercancel", onStageUp);
+    drag.track = bindDocTrack(onStageMove, onStageUp);
   }
 
   function onStageMove(ev) {
     if (!drag) return;
+    var p = pointerXY(ev);
     var o = Core.dragToPosition({
-      dx: ev.clientX - drag.x0,
-      dy: ev.clientY - drag.y0,
+      dx: p.x - drag.x0,
+      dy: p.y - drag.y0,
       boxW: drag.info.boxW,
       boxH: drag.info.boxH,
       bgW: drag.info.bgW,
@@ -581,9 +653,7 @@
 
   function onStageUp() {
     if (!drag) return;
-    doc.removeEventListener("pointermove", onStageMove);
-    doc.removeEventListener("pointerup", onStageUp);
-    doc.removeEventListener("pointercancel", onStageUp);
+    unbindDocTrack(onStageMove, onStageUp, drag.track);
     if (ui && ui.stage) ui.stage.removeAttribute("data-mlc-drag");
     var last = drag.last;
     drag = null;
@@ -596,8 +666,8 @@
     if (!st) return;
     var s = draft || current();
     var c = s.custom;
-    var vw = root.innerWidth || 390;
-    var vh = root.innerHeight || 844;
+    var vw = root.innerWidth || FALLBACK_VW;
+    var vh = root.innerHeight || FALLBACK_VH;
     /* 舞台按“当前视口比例”摆，但高度受面板与视口双重约束：
      * 先按可用宽度反推高度，再压到 46% 视口高、最低 240 最高 420，最后按比例回算宽度。
      * 比例必须与真机一致：预览框如果和自己的屏幕比例不同，玩家拖出来的位置到游戏里就是偏的。
@@ -607,7 +677,7 @@
     var cs = root.getComputedStyle ? root.getComputedStyle(host) : null;
     if (cs) cw -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
     cw = Math.max(150, cw);
-    var cap = Math.min(Math.max(240, vh * 0.46), 420);
+    var cap = Math.min(Math.max(STAGE_MIN_H, vh * STAGE_MAX_VH), STAGE_MAX_H);
     var h = Math.min(cap, cw * vh / vw);
     var w = h * vw / vh;
     if (w > cw) { w = cw; h = w * vh / vw; }
@@ -690,13 +760,17 @@
 
   function ingest(kind, file) {
     setNote(t("note.processing"));
+    var alive = function () { return !!ui; };
     Assets.process(file).then(function (rec) {
+      if (!alive()) return null;
       return Assets.save(kind, rec.blob, {
         w: rec.w, h: rec.h, bytes: rec.bytes, type: rec.type, at: Date.now()
       }).then(function (ok) { return { rec: rec, ok: ok }; });
     }).then(function (res) {
+      if (!res || !alive()) return;
       var rec = res.rec;
       return Assets.dataUrlFor(kind, rec.blob).then(function (url) {
+        if (!alive()) return;
       setImage(kind, {
         url: url,
         w: rec.w,
@@ -733,7 +807,8 @@
       }));
       });
     }).catch(function (e) {
-      setNote(t("note.importFail") + (e && e.message ? "（" + e.message + "）" : ""));
+      if (!alive()) return;
+      setNote(errText(e));
     });
   }
 
@@ -787,6 +862,7 @@
       }, function () { return false; });
     });
     Promise.all(jobs).then(function () {
+      if (!ui) return;
       /* 「应用背景」也走一次 alignForBackground：玩家可能之前把不透明度拖到 45 就关了面板，
          再点应用时如果不纠，图还是被遮罩洗掉，等于没应用。 */
       var pre = current();
@@ -801,7 +877,8 @@
       paintPicks();
       paintPos();
     }).then(null, function (e) {
-      setNote(t("note.applyFail") + (e && e.message ? "（" + e.message + "）" : ""));
+      if (!ui) return;
+      setNote(errText(e));
     });
   }
 
@@ -814,9 +891,10 @@
       if (loaded[kind] || loadAttempts[kind] >= LOAD_RETRY_LIMIT) { return; }
       loadAttempts[kind]++;
       Assets.load(kind).then(function (rec) {
-        if (!rec || !rec.blob) { return; }
+        if (!rec || !rec.blob || !ui) { return; }
         /* 读到了才置 true；IDB 瞬时失败时保留 false，下一次注入可再试。 */
         Assets.dataUrlFor(kind, rec.blob).then(function (url) {
+          if (!ui) return;
           loaded[kind] = true;
           setImage(kind, {
             url: url,
@@ -1209,8 +1287,9 @@
     if (!pane || !tab || tab.getAttribute("aria-selected") !== "true") return;
 
     var existing = pane.querySelector("[" + MARK + "]");
-    if (existing && ui && ui.group === existing && existing.parentNode === pane) {
+    if (existing && ui && ui.group === existing && pane.contains(existing)) {
       sync();
+      if (Core.consumeSettingsReset && Core.consumeSettingsReset()) flashHint(t("toast.settingsReset"));
       return;
     }
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
@@ -1228,6 +1307,7 @@
     }
     loadImages();
     sync();
+    if (Core.consumeSettingsReset && Core.consumeSettingsReset()) flashHint(t("toast.settingsReset"));
   }
 
   function schedule() {
@@ -1249,7 +1329,8 @@
       if (!doc.getElementById("ml-pane-host")) return;
       schedule();
     });
-    observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+    var observeTarget = doc.getElementById("ml-pane") || doc.getElementById("ml-pane-host") || doc.body;
+    observer.observe(observeTarget, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
     /* 灯台切页签只改 aria-selected / display，不重建 DOM；光靠 MutationObserver
      * 的 childList 会漏掉这条路径，所以点一下也补一次（90ms 节流，不会重入）。 */
     doc.addEventListener("click", onDocClick, true);
@@ -1259,8 +1340,12 @@
   function destroy() {
     if (observer) { observer.disconnect(); observer = null; }
     if (timer) { root.clearTimeout(timer); timer = 0; }
+    if (hintTimer) { root.clearTimeout(hintTimer); hintTimer = 0; }
     doc.removeEventListener("click", onDocClick, true);
     root.removeEventListener("resize", onResize);
+    docTrackers.forEach(function (rec) { doc.removeEventListener(rec.type, rec.fn); });
+    docTrackers = [];
+    drag = null;
     if (filePicker) {
       if (filePicker.parentNode) filePicker.parentNode.removeChild(filePicker);
       filePicker = null;
@@ -1269,9 +1354,12 @@
     for (var i = 0; i < groups.length; i++) {
       if (groups[i].parentNode) groups[i].parentNode.removeChild(groups[i]);
     }
+    if (Theme && typeof Theme.destroy === "function" && !(Theme.state && Theme.state.destroyed)) Theme.destroy();
+    if (Assets && typeof Assets.destroy === "function") Assets.destroy();
     ui = null;
     draft = null;
     pending = null;
+    img = { bg: null, btn: null, card: null };
     loaded = { bg: false, btn: false, card: false };
     loadAttempts = { bg: 0, btn: 0, card: 0 };
     /* 允许 destroy 后重新加载脚本再 bind；留着 __ready 会让新 IIFE 直接 return。 */

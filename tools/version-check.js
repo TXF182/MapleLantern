@@ -2,7 +2,10 @@
  * 用法：node tools/version-check.js
  * 退出码 0 = 六源一致；1 = 有漂移，逐条打印文件与期望值。
  * 六源 = src/boot.json（事实源）、core.js、dossier-core.js、deco-core.js、package.json、package-lock.json；
- * 另查图库包依赖/GameVersion 区间与文档版本口径。版本断言只此一处与 contract.test.js 身份用例，测试文件不再硬编码版本号。
+ * 另查图库包依赖/GameVersion 区间、主 README 图库版本与文档版本口径。版本断言只此一处与
+ * contract.test.js 身份用例，测试文件不再硬编码版本号。
+ * 豁免名单（不参与版本比对）：docs/KNOWLEDGE.md、docs/OPTIMIZATION-BACKLOG.md、docs/审计-*.md、
+ *   docs/archive/ 等历史/备忘文档——它们保留各轮历史版本号，不随当前版本更新。
  */
 "use strict";
 const fs = require("fs");
@@ -55,6 +58,7 @@ expect("src/boot.json", bootGv && /\s&&\s/.test(bootGv.version), "GameVersion �
 expect("imagepack/boot.json", packGv && bootGv && packGv.version === bootGv.version, "GameVersion 区间必须与本体一致");
 
 expect("README.md", read("README.md").includes("当前版本：**" + v + "**"), "当前版本必须=" + v);
+expect("README.md", read("README.md").includes("图库包当前版本：**" + packVersion + "**"), "主 README 图库版本必须与 imagepack/boot.json 一致（" + packVersion + "）");
 expect("src/README.md", read("src/README.md").includes("MapleLantern " + v), "标题必须含 MapleLantern " + v);
 expect("docs/FUNCTION-MATRIX.md", new RegExp("版本 \\*\\*" + v.replace(/\./g, "\\.") + "\\*\\*").test(read("docs/FUNCTION-MATRIX.md")), "顶部版本必须=" + v);
 expect("docs/KNOWLEDGE-GRAPH.md", new RegExp("版本 \\*\\*" + v.replace(/\./g, "\\.") + "\\*\\*").test(read("docs/KNOWLEDGE-GRAPH.md")), "顶部版本必须=" + v);

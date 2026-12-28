@@ -30,24 +30,19 @@ const version = String(boot.version);
 const out = path.join(dist, `MapleLantern-ImagePack-${version}${suffix}.mod.zip`);
 if (fs.existsSync(out) && !force) throw new Error(`同名产物已存在：${out}。确认重打请加 --force`);
 
-/* 收集文件（正斜杠相对路径），ordinal 排序 */
-function walk(dir, base, acc) {
-  for (const name of fs.readdirSync(dir)) {
-    const full = path.join(dir, name);
-    const rel = path.join(base, name).split(path.sep).join("/");
-    const st = fs.statSync(full);
-    if (st.isDirectory()) walk(full, rel, acc);
-    else acc.push(rel);
-  }
+/* 收集文件：按 boot.imgFileList + boot.json + additionFile 白名单（正斜杠相对路径），
+   ordinal 排序；不递归整目录，_draft/ 草稿与根下散落文件一律不入包。 */
+const imgList = boot.imgFileList || [];
+const extra = ["boot.json"].concat(boot.additionFile || []).filter(Boolean);
+const names = Array.from(new Set(imgList.concat(extra)));
+for (const rel of names) {
+  if (rel.startsWith("_draft/")) throw new Error("草稿目录不得入包: " + rel);
+  if (!fs.existsSync(path.join(src, rel))) throw new Error("白名单条目缺失: " + rel);
 }
-const names = [];
-walk(src, "", names);
 names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
 /* 打包断言（与 pack-image.ps1 对齐） */
 if (!names.includes("boot.json")) throw new Error("boot.json 必须位于 zip 根目录");
-const imgList = boot.imgFileList || [];
-for (const rel of imgList) if (!names.includes(rel)) throw new Error("boot.json 引用了不存在的图: " + rel);
 const bg = imgList.filter((r) => r.startsWith("img/decorations/ml/background1/"));
 const fg = imgList.filter((r) => r.startsWith("img/decorations/ml/foreground1/"));
 if (bg.length !== 121) throw new Error("背景图条目数 " + bg.length + " != 121");
@@ -61,7 +56,9 @@ for (const rel of imgList) {
     throw new Error("图库路径越界: " + rel);
   }
 }
-if (names.length !== imgList.length + 2) throw new Error(`imagepack 条目数 ${names.length} != 图 ${imgList.length} + boot + README`);
+if (names.length !== imgList.length + extra.length) {
+  throw new Error(`imagepack 条目数 ${names.length} != 图 ${imgList.length} + 附加 ${extra.length}`);
+}
 
 /* CRC32 */
 const CRC_TABLE = (() => {
@@ -81,6 +78,10 @@ function crc32(buf) {
 
 const DOS_TIME = 0;
 const DOS_DATE = ((1980 - 1980) << 9) | (1 << 5) | 1; // 1980-01-01
+/* 与 tools/pack.py 口径对齐：external_attr = 0o600 << 16（rw-------），
+   create_system = 3（Unix）写进「version made by」高字节，跨平台打出同权限位、同哈希。 */
+const EXTERNAL_ATTR = 0o600 << 16;
+const CREATE_SYSTEM = 3;
 
 const locals = [];
 const centrals = [];
@@ -107,7 +108,7 @@ for (const rel of names) {
 
   const central = Buffer.alloc(46);
   central.writeUInt32LE(0x02014b50, 0);
-  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE((CREATE_SYSTEM << 8) | 20, 4); // version made by
   central.writeUInt16LE(20, 6);
   central.writeUInt16LE(0, 8);
   central.writeUInt16LE(8, 10);
@@ -121,7 +122,7 @@ for (const rel of names) {
   central.writeUInt16LE(0, 32);
   central.writeUInt16LE(0, 34);
   central.writeUInt16LE(0, 36);
-  central.writeUInt32LE(0, 38);
+  central.writeUInt32LE(EXTERNAL_ATTR, 38);
   central.writeUInt32LE(offset, 42);
 
   locals.push(local, nameBuf, compressed);

@@ -13,7 +13,7 @@ test("门禁：普通规则硬编码色不得增长（换肤漏点只减不增�
   assert.match(out, /THEME TOKEN PASS/, "门禁应通过；实际输出：\n" + out);
 });
 
-test("基线文件存在且与六源同目录，格式可读", () => {
+test("基线文件存在且与七源同目录，格式可读", () => {
   const p = path.join(ROOT, "tools", "theme-token-baseline.json");
   assert.ok(fs.existsSync(p), "缺基线文件");
   const b = JSON.parse(fs.readFileSync(p, "utf8"));
@@ -22,11 +22,18 @@ test("基线文件存在且与六源同目录，格式可读", () => {
   assert.ok(b.perFile && typeof b.perFile["style.css"] === "number");
 });
 
-test("全量收敛锁定：六源普通规则硬编码色清零", () => {
+test("全量收敛锁定：其余六源普通规则硬编码色清零", () => {
   const p = path.join(ROOT, "tools", "theme-token-baseline.json");
   const b = JSON.parse(fs.readFileSync(p, "utf8"));
   for (const f of ["style.css", "ui-kit.css", "effects.css", "custom.css", "deco.css", "ornaments.css"]) {
     assert.equal(b.perFile[f], 0, f + " 不应再有普通规则硬编码色");
   }
-  assert.equal(b.total, 0, "普通规则硬编码色基线应为 0，当前 " + b.total);
+});
+
+test("native.css 基线值锁定为本次实测，只允许减少", () => {
+  const p = path.join(ROOT, "tools", "theme-token-baseline.json");
+  const b = JSON.parse(fs.readFileSync(p, "utf8"));
+  const native = b.perFile["maplelantern-native.css"];
+  assert.ok(typeof native === "number" && native >= 0, "native.css 基线缺失");
+  assert.equal(b.total, Object.values(b.perFile).reduce((s, n) => s + n, 0), "total 必须等于各源之和");
 });

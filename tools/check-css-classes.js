@@ -9,7 +9,8 @@
  *      （如 "ml-stat" + (tone ? " is-" + tone : "")）；
  *   4. 基线白名单 tools/css-class-baseline.json：已甄别为宿主覆写 /
  *      装饰层 / 主题层的 class 列入 listed，不再重复报警；
- *   5. 未匹配项仅输出 WARN，退出码恒为 0，不阻塞门禁。
+ *   5. 未匹配项默认仅输出 WARN，退出码恒为 0，不阻塞门禁；
+ *      带 --check 时存在未匹配 class 即非零退出（CI/门禁调用）。
  *
  * 说明：本工具不做"死规则自动删除"——宿主原生 class、data- 属性选择器、
  * 伪元素层在静态扫描里都可能误报；清单只作为人工复核入口。
@@ -81,9 +82,13 @@ function main() {
     console.log("WARN unused (manual review only): " + unused.join(", "));
   }
 
-  /* 只报警不 FAIL：退出码恒为 0。--json 输出机器可读清单供复核。 */
+  /* 默认只报警不 FAIL（退出码 0）；--check 模式下有未匹配 class 非零退出。
+     --json 输出机器可读清单供复核。 */
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify({ total: cssClasses.size, unused }, null, 2));
+  }
+  if (process.argv.includes("--check") && unused.length) {
+    process.exit(1);
   }
   process.exit(0);
 }

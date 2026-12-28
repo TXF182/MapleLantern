@@ -289,7 +289,6 @@
     exchangeText: "",
     exchangeStatus: "",
     presetSlot: 1,
-    timer: 0,
     timers: [],
     token: 0,
     bound: false,
@@ -300,8 +299,6 @@
     observers: [],
     packStatus: "unknown",
     packPromise: null,
-    packCount: 0,
-    packTotal: 0,
     bgStatus: "unknown",
     fgStatus: "unknown",
     bgCount: 0,
@@ -309,6 +306,7 @@
     fgCount: 0,
     fgTotal: 0,
     localHydrated: false,
+    sliderRefresh: 0,
     localBusy: {},
     localStatus: {},
     openGroups: { background: true, foreground: false }
@@ -328,16 +326,19 @@
   function clearTimers() {
     for (var i = 0; i < state.timers.length; i++) root.clearTimeout(state.timers[i]);
     state.timers = [];
-    if (state.timer) { root.clearTimeout(state.timer); state.timer = 0; }
   }
 
+  var langCache = null;
+
   function lang() {
+    if (langCache) return langCache;
     var stored = null;
     try { stored = JSON.parse((root.localStorage && root.localStorage.getItem(C.STORAGE_KEY)) || "null"); } catch (e) { stored = null; }
     var safe = C.sanitizeSettings(stored);
     var nav = "";
     try { nav = root.navigator && (root.navigator.language || root.navigator.userLanguage); } catch (e) { nav = ""; }
-    return C.pickLang(safe.value.lang, nav || "zh");
+    langCache = C.pickLang(safe.value.lang, nav || "zh");
+    return langCache;
   }
 
   function t(key) {
@@ -400,6 +401,23 @@
     try { D.refresh(); } catch (e) { /* 不向游戏抛 */ }
   }
 
+  function scheduleRefresh() {
+    if (state.sliderRefresh) return;
+    function flush() { state.sliderRefresh = 0; refresh(); }
+    if (typeof root.requestAnimationFrame === "function") {
+      try { state.sliderRefresh = root.requestAnimationFrame(flush); return; } catch (e) { /* 落同步 */ }
+    }
+    refresh();
+  }
+
+  function flushPendingRefresh() {
+    if (state.sliderRefresh) {
+      try { if (root.cancelAnimationFrame) root.cancelAnimationFrame(state.sliderRefresh); } catch (e) { /* 忽略 */ }
+      state.sliderRefresh = 0;
+    }
+    refresh();
+  }
+
   /* ------------------------------------------------------------------ 图片 */
 
   function normalizeImageUrl(value) {
@@ -419,33 +437,33 @@
     return String(folder || "").toLowerCase().indexOf("foreground") === 0;
   }
 
-  function folderReady(folder) {
-    return isForegroundFolder(folder) ? state.fgStatus === "ready" : state.bgStatus === "ready";
-  }
-
   function folderStatus(folder) {
     return isForegroundFolder(folder) ? state.fgStatus : state.bgStatus;
   }
 
   function imageKey(name, folder) { return "library/" + String(folder || "background1") + "/" + D.normalizeName(name); }
 
+  var IMG_MISSING = "__ml-deco-missing__";
+
   function resolveImage(name, folder) {
     name = D.normalizeName(name);
     folder = folder || "background1";
     if (name === "none") return Promise.resolve("");
     var key = imageKey(name, folder);
-    if (state.imageCache[key]) return Promise.resolve(state.imageCache[key]);
     var path = typeof D.libraryPath === "function" ? D.libraryPath(name, folder) : "img/decorations/ml/" + String(folder) + "/" + name + ".png";
+    if (state.imageCache[key] === IMG_MISSING) return Promise.resolve(path);
+    if (state.imageCache[key]) return Promise.resolve(state.imageCache[key]);
     var modUtils = root.modUtils;
     if (modUtils && typeof modUtils.getImage === "function") {
       return Promise.resolve()
         .then(function () { return modUtils.getImage(path); })
         .then(function (value) {
           var url = normalizeImageUrl(value);
-          if (url) state.imageCache[key] = url;
-          return url;
+          if (url) { state.imageCache[key] = url; return url; }
+          state.imageCache[key] = IMG_MISSING;
+          return path;
         })
-        .catch(function () { return path; });
+        .catch(function () { state.imageCache[key] = IMG_MISSING; return path; });
     }
     state.imageCache[key] = path;
     return Promise.resolve(path);
@@ -640,7 +658,7 @@
     var n = Math.max(-50, Math.min(50, Math.round(Number(value) || 0)));
     v.decoImageZ[layer.zKey] = n;
     if (labelNode) labelNode.textContent = (n > 0 ? "+" : "") + n;
-    refresh();
+    scheduleRefresh();
   }
 
   function setAlpha(layer, value, labelNode) {
@@ -650,7 +668,7 @@
     var pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
     v.decoImageAlpha[layer.id] = pct / 100;
     if (labelNode) labelNode.textContent = pct + "%";
-    refresh();
+    scheduleRefresh();
   }
 
   function setComposite(layer, value) {
@@ -706,8 +724,11 @@
         kind: "deco", layer: layer.id, w: res.w, h: res.h, bytes: res.bytes
       })).then(function () {
         var v = vars();
-        if (!v) return;
-        if (!D.setLocalImage(layer.id, res.dataUrl)) throw new Error("bad-data-url");
+        if (!v) { assets.drop(localKey(layer)); return; }
+        if (!D.setLocalImage(layer.id, res.dataUrl)) {
+          assets.drop(localKey(layer));
+          throw new Error("bad-data-url");
+        }
         markLocal(v, layer);
         state.localStatus[layer.id] = t("localSaved");
         refresh();
@@ -757,7 +778,9 @@
         })
         .catch(function () {
           pending--;
+          D.clearLocalImage(layer.id);
           if (v.decoImageLocal) delete v.decoImageLocal[layer.id];
+          if (assets && typeof assets.drop === "function") assets.drop(localKey(layer));
           if (pending === 0) { refresh(); rebuildPage(); }
         });
     });
@@ -772,14 +795,17 @@
     return v[key];
   }
 
+  var catalogIndex = null;
+
   function catalogHas(name) {
     var normalized = D.normalizeName(name);
     if (normalized === "none") return false;
-    var list = D.CATALOG || [];
-    for (var i = 0; i < list.length; i++) {
-      if (D.normalizeName(list[i]) === normalized) return true;
+    if (!catalogIndex) {
+      catalogIndex = {};
+      var list = D.CATALOG || [];
+      for (var i = 0; i < list.length; i++) catalogIndex[D.normalizeName(list[i])] = true;
     }
-    return false;
+    return !!catalogIndex[normalized];
   }
 
   function unexcludeLocation(v, name) {
@@ -880,7 +906,6 @@
       state.packStatus = "missing";
       state.bgStatus = "missing";
       state.fgStatus = "missing";
-      state.packCount = 0;
       state.bgCount = 0;
       state.fgCount = 0;
       state.packPromise = Promise.resolve("missing");
@@ -905,8 +930,6 @@
       }
       state.bgCount = bgOk;
       state.fgCount = fgOk;
-      state.packCount = bgOk + fgOk;
-      state.packTotal = names.length * 2;
       state.bgStatus = bgOk === names.length ? "ready" : (bgOk === 0 ? "missing" : "partial");
       state.fgStatus = fgOk === names.length ? "ready" : (fgOk === 0 ? "missing" : "partial");
       state.packStatus = state.bgStatus === "ready" && state.fgStatus === "ready" ? "ready"
@@ -917,7 +940,6 @@
       state.packStatus = "missing";
       state.bgStatus = "missing";
       state.fgStatus = "missing";
-      state.packCount = 0;
       state.bgCount = 0;
       state.fgCount = 0;
       syncPackStatus();
@@ -929,8 +951,6 @@
   function retryPack() {
     state.packPromise = null;
     state.packStatus = "unknown";
-    state.packCount = 0;
-    state.packTotal = 0;
     state.bgStatus = "unknown";
     state.fgStatus = "unknown";
     state.bgCount = 0;
@@ -1119,9 +1139,9 @@
     thumbWrap.appendChild(text("span", t("empty"), "ml-deco-thumb-empty"));
     var localUrl = D.layerLocal(v, layer.id) ? D.localImageUrl(layer.id) : "";
     if (localUrl) {
+      img.onload = function () { img.style.visibility = "visible"; setThumbState(img, "ready", t("empty")); };
+      img.onerror = function () { img.style.visibility = "hidden"; setThumbState(img, "missing", t("loading")); };
       img.src = localUrl;
-      img.style.visibility = "visible";
-      setThumbState(img, "ready", t("empty"));
     } else if (D.layerLocal(v, layer.id)) {
       setThumbState(img, "loading", t("loading"));
     } else {
@@ -1177,6 +1197,7 @@
     range.value = String(v.decoImageZ && v.decoImageZ[layer.zKey] || 0);
     var zval = text("span", (range.value > 0 ? "+" : "") + range.value, "ml-deco-zval");
     range.addEventListener("input", function () { setZ(layer, range.value, zval); });
+    range.addEventListener("change", flushPendingRefresh);
     zrow.appendChild(range);
     zrow.appendChild(zval);
     card.appendChild(zrow);
@@ -1188,6 +1209,7 @@
     alpha.value = String(alphaPct);
     var alphaVal = text("span", alphaPct + "%", "ml-deco-zval");
     alpha.addEventListener("input", function () { setAlpha(layer, alpha.value, alphaVal); });
+    alpha.addEventListener("change", flushPendingRefresh);
     alphaRow.appendChild(alpha);
     alphaRow.appendChild(alphaVal);
     card.appendChild(alphaRow);
@@ -1689,6 +1711,7 @@
 
   function renderPage(pane) {
     if (!pane) return;
+    langCache = null;
     disconnectObservers();
     state.pane = pane;
     state.picker = null;
@@ -1959,6 +1982,7 @@
     state.queue = [];
     state.active = 0;
     state.imageCache = {};
+    state.localHydrated = false;
     state.packStatus = "unknown";
     state.packPromise = null;
     root.MapleLanternDecoPanel = null;

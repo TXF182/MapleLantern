@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 /* 灯台 MapleLantern — 运行时耗时门禁
  *
- * 用法：node tools/bench-runtime.js [--check] [--opt 200] [--runs 5]
+ * 用法：node tools/bench-runtime.js [--check] [--opt 200] [--runs 5] [--allow-missing-browser]
  * 判据：首帧分段 total、单段最大、200 选项换页 p50/p95、长任务次数与最大值。
  * 说明：数值来自 Chromium 真渲染（prototype 页，mock 了 SugarCube），不是 jsdom。
  *       跨机器绝对耗时会有差异，所以阈值按「本机基线 × 2」留了余量；
  *       --check 只在超过阈值时非零退出，同时始终打印实际值便于对比历史。
+ * 浏览器降级：默认严格模式——缺 playwright / 起不来 Chromium 直接非零退出；
+ *       带 --allow-missing-browser 时打印 SKIP 原因行并 exit 0（CI 无浏览器环境用）。
+ *       浏览器与 playwright 路径解析复用 tools/playwright-host.js。
  */
 "use strict";
 const path = require("path");
-const fs = require("fs");
+const { openBrowser } = require("./playwright-host");
 
 const ROOT = path.join(__dirname, "..");
 const BUDGET = Object.freeze({
@@ -25,31 +28,15 @@ const BUDGET = Object.freeze({
   passageLongMs: 200    // 120 段长 passage 刷新（passageend 到两帧）；实测 ~30-105
 });
 
-function loadPlaywright() {
-  const candidates = [
-    process.env.ML_PLAYWRIGHT,
-    "/opt/vm/preinstall/npm-global/lib/node_modules/playwright",
-    "playwright"
-  ].filter(Boolean);
-  for (const c of candidates) {
-    try { return require(c); } catch (e) { /* 换下一个 */ }
-  }
-  throw new Error("找不到 playwright：设 ML_PLAYWRIGHT 指向其安装目录");
-}
-
-function chromiumPath() {
-  const p = process.env.ML_CHROMIUM || "/usr/local/bin/chromium";
-  return fs.existsSync(p) ? p : undefined;
-}
-
 (async () => {
   const args = process.argv.slice(2);
   const check = args.includes("--check");
+  const allowMissingBrowser = args.includes("--allow-missing-browser");
   const opt = Number((args[args.indexOf("--opt") + 1] || "").trim()) || 200;
   const runs = Number((args[args.indexOf("--runs") + 1] || "").trim()) || 5;
 
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ executablePath: chromiumPath(), args: ["--allow-file-access-from-files"] });
+  const browser = await openBrowser({ label: "RUNTIME BUDGET", allowMissingBrowser });
+  if (!browser) { process.exit(0); }
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: "zh-CN" });
   const page = await ctx.newPage();
   const pageErrors = [];

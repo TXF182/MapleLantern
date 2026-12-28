@@ -14,7 +14,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var VERSION = "2.1.3";
+  var VERSION = "2.1.4";
   var SETTINGS_KEY = "MapleLanternDossier.settings.v1";
 
   var FITS = ["cover", "contain", "fill"];
@@ -59,7 +59,8 @@
     for (var k in o) {
       if (Object.prototype.hasOwnProperty.call(o, k)) {
         var v = o[k];
-        out[k] = isPlainObject(v) ? clone(v) : v;
+        if (Array.isArray(v)) out[k] = v.slice();
+        else out[k] = isPlainObject(v) ? clone(v) : v;
       }
     }
     return out;
@@ -303,7 +304,6 @@
     card: ["cardOn", "cardOpacity", "cardFit", "cardZoom", "cardX", "cardY"],
     colors: ["colors"],
     type: ["fontScale", "surfaceAlpha"],
-    veil: ["surfaceAlpha"],
     all: ["bgOn", "bgOpacity", "bgFit", "bgZoom", "bgX", "bgY", "bgSoft",
       "btnOn", "btnOpacity", "btnFit", "btnZoom", "btnX", "btnY",
       "cardOn", "cardOpacity", "cardFit", "cardZoom", "cardX", "cardY",
@@ -518,14 +518,23 @@
     return /^[0-9]+$/.test(String(id == null ? "" : id));
   }
 
+  var settingsResetFlag = false;
+
   function readSettings(storage) {
     try {
       var raw = storage && storage.getItem(SETTINGS_KEY);
       if (!raw) return sanitize(null);
       return sanitize(JSON.parse(raw));
     } catch (e) {
+      settingsResetFlag = true;
       return sanitize(null);
     }
+  }
+
+  function consumeSettingsReset() {
+    var v = settingsResetFlag;
+    settingsResetFlag = false;
+    return v;
   }
 
   function writeSettings(storage, settings) {
@@ -563,6 +572,7 @@
     appliedSummary: appliedSummary,
     formatBytes: formatBytes,
     readSettings: readSettings,
+    consumeSettingsReset: consumeSettingsReset,
     writeSettings: writeSettings
   };
 });

@@ -1,6 +1,7 @@
 dist/
 prototype/shots/
 node_modules/
+.pytest_cache/
 *.log
 .selfcheck/
 tools/_*.js

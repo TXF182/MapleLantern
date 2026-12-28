@@ -9,6 +9,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 $rootPath = [IO.Path]::GetFullPath($Root).TrimEnd('\', '/')
+# git 优先 PATH 解析；解析不到再回退本机旧路径，不写死单台机器安装位置。
+$gitCmd = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $gitCmd) {
+  $fallbackGit = "C:\Users\27352\Git\cmd\git.exe"
+  if (Test-Path $fallbackGit) { $gitCmd = $fallbackGit }
+}
 . (Join-Path $PSScriptRoot "verify-lib.ps1")
 $dist = Join-Path $rootPath "dist"
 if (-not (Test-Path -LiteralPath $dist -PathType Container)) { New-Item -ItemType Directory -Path $dist | Out-Null }
@@ -63,9 +69,9 @@ Write-Output ("  PASS {0} 文件 / {1}" -f $before.files, $before.hash.Substring
 $stamp = [ordered]@{
   schema = 1
   version = [string]$boot.version
-  gitHead = (& "C:\Users\27352\Git\cmd\git.exe" -C $rootPath rev-parse HEAD 2>$null | Out-String).Trim()
-  gitTag = (& "C:\Users\27352\Git\cmd\git.exe" -C $rootPath describe --tags --exact-match HEAD 2>$null | Out-String).Trim()
-  gitStatus = (& "C:\Users\27352\Git\cmd\git.exe" -C $rootPath status --short 2>$null | Out-String).Trim()
+  gitHead = if ($gitCmd) { (& $gitCmd -C $rootPath rev-parse HEAD 2>$null | Out-String).Trim() } else { "" }
+  gitTag = if ($gitCmd) { (& $gitCmd -C $rootPath describe --tags --exact-match HEAD 2>$null | Out-String).Trim() } else { "" }
+  gitStatus = if ($gitCmd) { (& $gitCmd -C $rootPath status --short 2>$null | Out-String).Trim() } else { "" }
   sourceHash = $before.hash
   sourceFiles = $before.files
   tests = [ordered]@{ total = $tests; pass = $passed; fail = $failed; cancelled = $cancelled; skipped = $skipped }

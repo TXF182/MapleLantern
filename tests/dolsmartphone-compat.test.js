@@ -45,7 +45,7 @@ test("DolSmartPhone 关闭键的 X 线宽/长度回退到宿主原版 3px × 24p
     "top: 0;",
     "width: 3px;",
     "height: 24px;",
-    "background: var(--100);"
+    "background: var(--mln-text, CanvasText);"
   ]) {
     assert.ok(block.includes(declaration), "X 线覆盖缺少声明: " + declaration);
   }

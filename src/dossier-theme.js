@@ -191,12 +191,6 @@
     bindResize();
   }
 
-  function hasColors(custom) {
-    var c = custom && custom.colors;
-    if (!c) return false;
-    return !!(c.accent || c.surface || c.text || c.line);
-  }
-
   /** kind: "bg" | "btn" | "card"; img: { url, w, h } | null */
   function attach(kind, img) {
     if (kind === "bg") state.bg = img || null;
@@ -206,6 +200,8 @@
   }
 
   function destroy() {
+    if (state.destroyed) return;
+    state.destroyed = true;
     state.applied.slice().forEach(dropVar);
     restoreMl();
     if (state.timer) { root.clearTimeout(state.timer); state.timer = 0; }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-27",
   "viewport": {
     "width": 390,
     "height": 844
@@ -79,75 +79,75 @@
   "images": [
     {
       "file": "amber-now.webp",
-      "hash": "bdc4078134ea3c82"
+      "hash": "8f8b4167b2994175"
     },
     {
       "file": "amber-settings.webp",
-      "hash": "f325fe1abe822cd8"
+      "hash": "dfdc24b32f9c4220"
     },
     {
       "file": "auto-now.webp",
-      "hash": "6d20b9dca18f744a"
+      "hash": "1c4e2039140cb3ee"
     },
     {
       "file": "auto-settings.webp",
-      "hash": "4ca9763a501d3e3c"
+      "hash": "122e9085823c99e7"
     },
     {
       "file": "cyberpunk-now.webp",
-      "hash": "6d20b9dca18f744a"
+      "hash": "c68c8645adfd5772"
     },
     {
       "file": "cyberpunk-settings.webp",
-      "hash": "b501f533c964159d"
+      "hash": "76cf730e28b6221d"
     },
     {
       "file": "fog-now.webp",
-      "hash": "5df8e8cb15501ceb"
+      "hash": "967e8c148bf51bd2"
     },
     {
       "file": "fog-settings.webp",
-      "hash": "9edf439516352fd1"
+      "hash": "c6d7752906816e57"
     },
     {
       "file": "grass-now.webp",
-      "hash": "8b710417ae608f8e"
+      "hash": "e10f199a5e87ec3a"
     },
     {
       "file": "grass-settings.webp",
-      "hash": "5637b839da730071"
+      "hash": "004281b4a5614415"
     },
     {
       "file": "jade-now.webp",
-      "hash": "ef491123dc578ced"
+      "hash": "e35b1911e7bc7e92"
     },
     {
       "file": "jade-settings.webp",
-      "hash": "6c026590bfdd9c55"
+      "hash": "bac865618a020af5"
     },
     {
       "file": "paper-now.webp",
-      "hash": "ccd2e3f1d7ee9f41"
+      "hash": "2a66768293a8fc1c"
     },
     {
       "file": "paper-settings.webp",
-      "hash": "adf1981d734af294"
+      "hash": "8d275988dc7a3097"
     },
     {
       "file": "school-now.webp",
-      "hash": "2ea631c48e6df49f"
+      "hash": "94aecf6d77b1cafb"
     },
     {
       "file": "school-settings.webp",
-      "hash": "08efd91a14b7a998"
+      "hash": "c636c4f9b4f7e65c"
     },
     {
       "file": "star-now.webp",
-      "hash": "8048b4a47de7c428"
+      "hash": "21c6eddacc11a0e8"
     },
     {
       "file": "star-settings.webp",
-      "hash": "002098fbcb5097de"
+      "hash": "84ad89059b3872f0"
     }
   ]
 }

@@ -5,6 +5,7 @@
  * ========================================================================== */
 
 html[data-ml-native="on"] {
+  color-scheme: dark;
   --mln-bg: #100E0A;
   --mln-surface: #17140E;
   --mln-surface-2: #211C13;
@@ -12,7 +13,7 @@ html[data-ml-native="on"] {
   --mln-border: #3A3120;
   --mln-border-strong: #54472E;
   --mln-text: #F1E9D8;
-  --mln-muted: #A99D87;
+  --mln-muted: #BBB09B;
   --mln-faint: #9D917C;
   --mln-accent: #E8C27A;
   --mln-jade: #6FC7A8;
@@ -60,6 +61,7 @@ html[data-ml-native="on"] {
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] {
+  color-scheme: dark;
   --mln-bg: #07111F;
   --mln-surface: #0C1B2E;
   --mln-surface-2: #12263F;
@@ -67,7 +69,7 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] {
   --mln-border: #223D5C;
   --mln-border-strong: #355A86;
   --mln-text: #E7F0FF;
-  --mln-muted: #97ADC8;
+  --mln-muted: #9FB4CE;
   --mln-faint: #7F98B8;
   --mln-accent: #5B8DEF;
   --mln-jade: #5FD4D0;
@@ -108,6 +110,7 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] {
 }
 
 html[data-ml-native="on"][data-ml-theme="jade"] {
+  color-scheme: dark;
   --mln-bg: #08211D;
   --mln-surface: #0E2E28;
   --mln-surface-2: #153D35;
@@ -115,7 +118,7 @@ html[data-ml-native="on"][data-ml-theme="jade"] {
   --mln-border: #255348;
   --mln-border-strong: #397366;
   --mln-text: #E4F8F3;
-  --mln-muted: #9BC2B8;
+  --mln-muted: #9FC5BB;
   --mln-faint: #8BB6AA;
   --mln-accent: #5FE0C4;
   --mln-halo: rgba(95, 224, 196, .26);
@@ -145,6 +148,7 @@ html[data-ml-native="on"][data-ml-theme="jade"] {
 }
 
 html[data-ml-native="on"][data-ml-theme="grass"] {
+  color-scheme: light;
   --mln-bg: #E6F2E2;
   --mln-surface: #DCECDB;
   --mln-surface-2: #E8F3E5;
@@ -184,6 +188,7 @@ html[data-ml-native="on"][data-ml-theme="grass"] {
 }
 
 html[data-ml-native="on"][data-ml-theme="star"] {
+  color-scheme: dark;
   --mln-bg: #150F1C;
   --mln-surface: #1E1528;
   --mln-surface-2: #2A1E38;
@@ -191,7 +196,7 @@ html[data-ml-native="on"][data-ml-theme="star"] {
   --mln-border: #3D2D54;
   --mln-border-strong: #5A4578;
   --mln-text: #F0E9F8;
-  --mln-muted: #B6A4C8;
+  --mln-muted: #BCABCD;
   --mln-faint: #A594B9;
   --mln-accent: #B68AEF;
   --mln-halo: rgba(182, 138, 239, .28);
@@ -233,6 +238,7 @@ html[data-ml-native="on"][data-ml-theme="star"] {
 }
 
 html[data-ml-native="on"][data-ml-theme="fog"] {
+  color-scheme: dark;
   --mln-bg: #0B1A1C;
   --mln-surface: #102629;
   --mln-surface-2: #163236;
@@ -240,7 +246,7 @@ html[data-ml-native="on"][data-ml-theme="fog"] {
   --mln-border: #2A5054;
   --mln-border-strong: #3E6D70;
   --mln-text: #EDF4EE;
-  --mln-muted: #A5B9B2;
+  --mln-muted: #A9BCB5;
   --mln-faint: #92ABA5;
   --mln-accent: #9DC4DA;
   --mln-jade: #6FC7B0;
@@ -278,6 +284,7 @@ html[data-ml-native="on"][data-ml-theme="fog"] {
 }
 
 html[data-ml-native="on"][data-ml-theme="school"] {
+  color-scheme: dark;
   --mln-bg: #101A14;
   --mln-surface: #17251D;
   --mln-surface-2: #203126;
@@ -285,7 +292,7 @@ html[data-ml-native="on"][data-ml-theme="school"] {
   --mln-border: #2F4A3A;
   --mln-border-strong: #4A6B55;
   --mln-text: #E8EEDF;
-  --mln-muted: #A6B8A9;
+  --mln-muted: #A9BBAC;
   --mln-faint: #889E90;
   --mln-accent: #AFC29A;
   --mln-jade: #7FB0FF;
@@ -342,6 +349,7 @@ html[data-ml-native="on"][data-ml-theme="school"] #gameVersionDisplay,
 html[data-ml-native="on"][data-ml-theme="school"] #gameVersionDisplay2 { color: var(--mln-faint); }
 
 html[data-ml-native="on"][data-ml-theme="paper"] {
+  color-scheme: light;
   --mln-bg: #F7F1E5;
   --mln-surface: #FFFBF2;
   --mln-surface-2: #F3EBDD;
@@ -454,15 +462,19 @@ html[data-ml-native="on"][data-ml-theme="paper"] #startCaption .gold { color: #6
 html[data-ml-native="on"][data-ml-theme="paper"] #startCaption .link-external { color: #2C4F85; }
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-bar a.link-external { color: #2C4F85; }
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="paper"] #menu a { color: var(--mln-text); }
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="paper"] #menu a:hover { color: var(--mln-accent); }
+}
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-bar .macro-button {
   background: var(--mln-surface-2);
   color: var(--mln-text);
   border: 1px solid var(--mln-border);
 }
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="paper"] #ui-bar .macro-button:hover {
   background: var(--mln-surface-3);
   border-color: var(--mln-border-strong);
+}
 }
 html[data-ml-native="on"][data-ml-theme="paper"] #passages .passage > .small-description,
 html[data-ml-native="on"][data-ml-theme="paper"] #passages .passage > :not(#phone-wrapper) .small-description { color: var(--mln-muted); }
@@ -562,15 +574,19 @@ html[data-ml-native="on"][data-ml-theme="grass"] #startCaption .gold { color: #6
 html[data-ml-native="on"][data-ml-theme="grass"] #startCaption .link-external { color: #2C4F85; }
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-bar a.link-external { color: #2C4F85; }
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="grass"] #menu a { color: var(--mln-text); }
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="grass"] #menu a:hover { color: var(--mln-accent); }
+}
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-bar .macro-button {
   background: var(--mln-surface-2);
   color: var(--mln-text);
   border: 1px solid var(--mln-border);
 }
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="grass"] #ui-bar .macro-button:hover {
   background: var(--mln-surface-3);
   border-color: var(--mln-border-strong);
+}
 }
 html[data-ml-native="on"][data-ml-theme="grass"] #passages .passage > .small-description,
 html[data-ml-native="on"][data-ml-theme="grass"] #passages .passage > :not(#phone-wrapper) .small-description { color: var(--mln-muted); }
@@ -681,9 +697,11 @@ html[data-ml-native="on"] #ui-bar-history button {
   color: var(--mln-text);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #ui-bar-history button:hover {
   background: var(--mln-surface-2);
   border-color: var(--mln-border);
+}
 }
 
 html[data-ml-native="on"] header#title {
@@ -987,9 +1005,11 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="cap
   border-bottom: 0 !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"]:hover {
   background: var(--mln-surface-2) !important;
   box-shadow: inset 0 0 0 1px rgb(232 194 122 / 10%);
+}
 }
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"][data-ml-opt-meter-value="1"] #statmeters > div[id$="caption"]::after {
@@ -1089,8 +1109,40 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$
   font-size: 11px;
   line-height: 1.25;
 }
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[data-mln-meter-row] {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(54px, max-content) minmax(0, 1fr) !important;
+  grid-auto-rows: min-content;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 0 !important;
+  padding: 7px 10px 7px 0 !important;
+  box-sizing: border-box;
+  border: 0 !important;
+  border-bottom: 1px solid var(--mln-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--mln-text);
+  font-size: 11px;
+  line-height: 1.25;
+}
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) > div:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 46vw;
+  padding: 0 !important;
+  color: var(--mln-text);
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"])[data-mln-meter-row] > div:first-child {
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
@@ -1118,8 +1170,34 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$
   overflow: hidden;
   z-index: auto;
 }
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"])[data-mln-meter-row] :is(.meter, .rightMeter) {
+  position: relative !important;
+  grid-column: 2;
+  grid-row: 1;
+  display: block !important;
+  width: 100% !important;
+  height: 7px !important;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: var(--mln-border-strong) !important;
+  overflow: hidden;
+  z-index: auto;
+}
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) :is(.meter, .rightMeter) > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 7px !important;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(var(--ml-meter-pct, 0));
+  transition: transform 180ms ease;
+}
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"])[data-mln-meter-row] :is(.meter, .rightMeter) > div {
   position: absolute;
   top: 0;
   left: 0;
@@ -1483,7 +1561,8 @@ html[data-ml-native="on"] #passages .passage img:not([class*="layer-"]) {
 html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) a.link-internal:not(.macro-link),
 html[data-ml-native="on"] #passages .passage > a.link-internal:not(.macro-link) {
   color: var(--mln-accent);
-  text-decoration-color: rgb(232 194 122 / 45%);
+  text-decoration-color: var(--mln-accent);
+  text-decoration-color: color-mix(in srgb, var(--mln-accent) 45%, transparent);
   text-underline-offset: .12em;
 }
 
@@ -1860,9 +1939,11 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option
   line-height: 1.45;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > a.link-internal.macro-link:hover,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group > a.macro-link:hover {
   background: transparent !important;
+}
 }
 
 /* 选项加成提示：DoL 把属性/好感/露出癖提示写在选项链接后面，原先散落在卡外。
@@ -1925,7 +2006,9 @@ html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-opt-option-pills="1"]
 }
 @media (hover: hover) {
   html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-opt-option-pills="1"] #passages .passage .ml-option-group:hover .ml-option-effect-item {
+    border-color: var(--mln-border);
     border-color: color-mix(in srgb, var(--mln-accent) 42%, var(--mln-border));
+    background: var(--mln-surface-2);
     background: color-mix(in srgb, var(--mln-accent) 8%, transparent);
   }
 }
@@ -2612,6 +2695,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #paperCont
   text-decoration: none !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #toyContainer .shopBlock a.macro-link:hover,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #toyContainer .shopBlock a.macro-link:active,
 html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #furnitureContainer .shopBlock a.macro-link:hover,
@@ -2623,6 +2707,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage #paperCont
   box-shadow: none !important;
   filter: none !important;
   transform: none !important;
+}
 }
 
 /* 商店线稿图标：原版用纯白 PNG（img/ui/clothes/categories/*.png），
@@ -2637,8 +2722,10 @@ html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) .
   filter: brightness(0) opacity(.58);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage #shopCategories .category-tab:hover > img {
   filter: brightness(0) opacity(.8);
+}
 }
 
 html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage #shopCategories .category-tab.active > img {
@@ -2647,12 +2734,14 @@ html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #
 
 /* 筛选 / 选项 / 图例三枚浮层按钮：原版 hover 直接把底刷成 --850 深块，
    浅色主题下会突然砸出一块黑。改成主题底。 */
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] .filters-button:hover,
 html[data-ml-native="on"] .clothingshop-options-button:hover,
 html[data-ml-native="on"] .shop-legend-button:hover,
 html[data-ml-native="on"] .shop-legend-button.active {
   border-color: var(--mln-border-strong) !important;
   background-color: var(--mln-surface-3) !important;
+}
 }
 
 /* 正文下拉框：<<listbox>> 生成原生 <select>，DoL 只给了 color:var(--100)。
@@ -2701,11 +2790,13 @@ html[data-ml-native="on"] .passage #search label {
   white-space: nowrap;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] .food_ui input[type="text"]:hover,
-html[data-ml-native="on"] .food_ui input[type="text"]:focus {
+html[data-ml-native="on"] .food_ui input[type="text"]:focus-visible {
   border-color: var(--mln-border-strong) !important;
   background-color: var(--mln-surface) !important;
   color: var(--mln-text) !important;
+}
 }
 
 html[data-ml-native="on"] .food_ui .numberStepperContainer {
@@ -3080,6 +3171,7 @@ html[data-ml-native="on"] #customOverlayContainer:not([data-mln-ce-host="1"]):no
   padding: 0 !important;
   margin: 0 !important;
   background: rgb(5 7 9 / 62%);
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
@@ -3089,7 +3181,6 @@ html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]):not(:has(>#CE_se
   /* fixed 的包含块被游戏缩放祖先撑高时，top+bottom 会把面板拉出屏幕；
      改用本地视口显式算高，底边不再参与定位。 */
   bottom: auto !important;
-  height: calc(100vh - 96px) !important;
   height: calc(var(--ml-vh, 100vh) - 96px) !important;
   max-height: calc(var(--ml-vh, 100vh) - 96px) !important;
   min-height: 0 !important;
@@ -3316,7 +3407,6 @@ html[data-ml-native="on"] #customOverlay:has(#titleCarriedclothes) {
   margin: 0 auto !important;
   top: 48px !important;
   bottom: auto !important;
-  height: calc(100vh - 96px) !important;
   height: calc(var(--ml-vh, 100vh) - 96px) !important;
   max-height: calc(var(--ml-vh, 100vh) - 96px) !important;
   min-height: 0 !important;
@@ -3342,10 +3432,12 @@ html[data-ml-native="on"] #customOverlay[data-mln-ce="1"]:not([data-mln-ce-conte
   pointer-events: auto;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose:hover,
 html[data-ml-native="on"] #customOverlay[data-mln-ce="1"]:not([data-mln-ce-content="1"]) .customOverlayClose:hover {
   background: var(--mln-surface-2);
   opacity: 1;
+}
 }
 
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) .customOverlayClose::before,
@@ -3373,9 +3465,11 @@ html[data-ml-native="on"] #phone-popup-container .phone-popup > .customOverlayCl
   background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #phone-popup-container .phone-popup > .customOverlayClose:hover {
   background: transparent;
   opacity: 1;
+}
 }
 
 html[data-ml-native="on"] #phone-popup-container .phone-popup > .customOverlayClose::before,
@@ -3384,7 +3478,7 @@ html[data-ml-native="on"] #phone-popup-container .phone-popup > .customOverlayCl
   top: 0;
   width: 3px;
   height: 24px;
-  background: var(--100);
+  background: var(--mln-text, CanvasText);
 }
 
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs {
@@ -3420,11 +3514,13 @@ html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs but
   white-space: nowrap;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button:hover,
 html[data-ml-native="on"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button[aria-selected="true"] {
   border-color: var(--mln-accent);
   background: var(--mln-surface-3);
   color: var(--mln-text);
+}
 }
 
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) h1,
@@ -3481,6 +3577,7 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
 
 html[data-ml-native="on"] #ui-overlay {
   background: rgb(5 7 9 / 62%);
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
@@ -3593,16 +3690,20 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE
   transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) button:hover,
 html[data-ml-native="on"] #passages .passage > button:hover {
   border-color: var(--mln-accent);
   background-color: var(--mln-surface-3);
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover,
 html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover {
   border-color: var(--mln-accent);
   background-color: var(--mln-surface-3);
+}
 }
 
 html[data-ml-native="on"] #passages .passage > :not(#phone-wrapper) button:active,
@@ -3658,14 +3759,15 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE
   resize: vertical;
 }
 
-html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:focus,
-html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select:focus,
-html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea:focus,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:focus,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select:focus,
-html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea:focus {
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:focus-visible,
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select:focus-visible,
+html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea:focus-visible,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) input:focus-visible,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) select:focus-visible,
+html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) textarea:focus-visible {
   border-color: var(--mln-accent);
-  outline: 2px solid rgb(232 194 122 / 24%);
+  outline: 2px solid var(--mln-border);
+  outline-color: color-mix(in srgb, var(--mln-accent) 24%, transparent);
   outline-offset: 1px;
 }
 
@@ -3890,21 +3992,27 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   color: var(--850, #222) !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:hover {
   border: 0 !important;
   border-left: 1px solid var(--400, #6b7280) !important;
   background-color: rgb(255 255 255 / 8%) !important;
   color: var(--000, #eee) !important;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .numberStepper:first-child:hover {
   border-left: 0 !important;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem:hover,
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItemWide:hover {
   border-color: var(--mln-border);
   background: var(--mln-surface-2);
+}
 }
 
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .settingsToggleItem label {
@@ -4489,9 +4597,11 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   color: var(--mln-text) !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton:hover {
   border-color: var(--mln-border-strong);
   background: var(--mln-surface-3) !important;
+}
 }
 
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear {
@@ -4500,10 +4610,18 @@ html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):n
   color: #FFE4E7 !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear:hover {
   border-color: var(--mln-danger) !important;
   background: linear-gradient(180deg, rgb(224 107 107 / 30%), transparent), var(--mln-surface-2) !important;
   color: #FFF1F3 !important;
+}
+}
+@media (hover: hover) and (pointer: fine) {
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear,
+html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear:hover {
+  color: var(--mln-danger) !important;
+}
 }
 
 html[data-ml-native="on"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button:disabled,
@@ -4788,8 +4906,10 @@ html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_
   opacity: .72;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutHeader:hover {
   background: var(--mln-surface-2) !important;
+}
 }
 
 html[data-ml-native="on"] #customOverlay:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root))[data-ml-overlay="statistics"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .foldoutBody {
@@ -4885,9 +5005,10 @@ html[data-ml-native="on"] .ml-native-entry-wrap {
 html[data-ml-native="on"] .ml-native-entry {
   width: 100%;
   min-height: 44px;
-  border: 1px solid rgb(232 194 122 / 45%);
+  border: 1px solid var(--mln-border-strong);
+  border-color: color-mix(in srgb, var(--mln-accent) 45%, transparent);
   border-radius: var(--mln-radius-sm);
-  background: linear-gradient(180deg, rgb(232 194 122 / 10%), transparent), var(--mln-surface-2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mln-accent) 10%, transparent), transparent), var(--mln-surface-2);
   color: var(--mln-accent);
   font-family: var(--mln-font);
   font-size: 13px;
@@ -4895,9 +5016,11 @@ html[data-ml-native="on"] .ml-native-entry {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] .ml-native-entry:hover {
   border-color: var(--mln-accent);
   background: var(--mln-surface-3);
+}
 }
 
 /* 原生层为第三方美化页让位时（data-ml-native=off），入口仍必须在，
@@ -4905,15 +5028,17 @@ html[data-ml-native="on"] .ml-native-entry:hover {
 html[data-ml-native="off"] .ml-native-entry-wrap {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed rgb(232 194 122 / 24%);
+  border-top: 1px dashed var(--mln-border);
+  border-top-color: color-mix(in srgb, var(--mln-accent) 24%, transparent);
 }
 
 html[data-ml-native="off"] .ml-native-entry {
   width: 100%;
   min-height: 44px;
-  border: 1px solid rgb(232 194 122 / 45%);
+  border: 1px solid var(--mln-border-strong);
+  border-color: color-mix(in srgb, var(--mln-accent) 45%, transparent);
   border-radius: var(--mln-radius-sm, 10px);
-  background: linear-gradient(180deg, rgb(232 194 122 / 10%), transparent), var(--mln-surface-2, #211c13);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mln-accent) 10%, transparent), transparent), var(--mln-surface-2, #211c13);
   color: var(--mln-accent, #E8C27A);
   font-family: var(--mln-font, inherit);
   font-size: 13px;
@@ -4921,9 +5046,11 @@ html[data-ml-native="off"] .ml-native-entry {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="off"] .ml-native-entry:hover {
   border-color: var(--mln-accent, #E8C27A);
   background: var(--mln-surface-3, #232a33);
+}
 }
 
 /* ---------------------------------------------------------------- 滚动条 */
@@ -5008,6 +5135,7 @@ html[data-ml-native="on"][data-ml-motion="off"] #ui-bar .macro-button {
   transition: none !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-motion="off"] #passages .passage a.link-internal.macro-link:hover,
 html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-motion="off"] #passages .passage .ml-option-group:hover,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-motion="off"] #overlayButtons button:hover,
@@ -5018,6 +5146,7 @@ html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-motion="off"] #overla
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-motion="off"] #menu button:active {
   transform: none !important;
   box-shadow: none !important;
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5054,7 +5183,8 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE
     animation: none !important;
     transition: none !important;
   }
-  html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.link-internal.macro-link:hover,
+  @media (hover: hover) and (pointer: fine) {
+html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.link-internal.macro-link:hover,
   html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage .ml-option-group:hover,
   html[data-ml-native="on"][data-ml-opt-sidebar="1"] #overlayButtons button:hover,
   html[data-ml-native="on"][data-ml-opt-sidebar="1"] #menu button:hover,
@@ -5065,6 +5195,7 @@ html[data-ml-native="on"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE
     transform: none !important;
     box-shadow: none !important;
   }
+}
 }
 
 /* 关闭「顶部四格」时，原版 #stats 仍是 280px 定宽 + 20px gap 的横排；在手机
@@ -5220,7 +5351,11 @@ html[data-ml-native="on"]:not([data-ml-opt-stats="1"]) #stats#stats .centered-el
   html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[id$="caption"]::after {
     font-size: 9.5px;
   }
-  html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) {
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div:not([id$="caption"]):has(.meter, .rightMeter) {
+    grid-template-columns: minmax(46px, max-content) minmax(0, 1fr) !important;
+    padding: 7px 8px 7px 0 !important;
+  }
+html[data-ml-native="on"][data-ml-opt-meter-skin="1"] #statmeters > div[data-mln-meter-row] {
     grid-template-columns: minmax(46px, max-content) minmax(0, 1fr) !important;
     padding: 7px 8px 7px 0 !important;
   }
@@ -5332,9 +5467,11 @@ html[data-ml-native="on"][data-ml-opt-meter-skin="1"][data-ml-theme="cyberpunk"]
   border-bottom-color: rgb(91 141 239 / 14%) !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"][data-ml-theme="cyberpunk"] #statmeters > div[id$="caption"]:hover {
   background: rgb(91 141 239 / 5%) !important;
   box-shadow: inset 0 0 0 1px rgb(91 141 239 / 12%);
+}
 }
 
 html[data-ml-native="on"][data-ml-opt-meter-skin="1"][data-ml-theme="cyberpunk"] #statmeters > div[id$="caption"]::after {
@@ -5423,11 +5560,13 @@ html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="cyberpunk"] #m
   box-shadow: inset 0 0 0 1px rgb(227 143 168 / 4%);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="cyberpunk"] #overlayButtons button:hover,
 html[data-ml-native="on"][data-ml-opt-sidebar="1"][data-ml-theme="cyberpunk"] #menu button:hover {
   border-color: #E38FA8 !important;
   background: linear-gradient(180deg, rgb(227 143 168 / 10%), transparent 70%), #152A47 !important;
   box-shadow: 0 0 14px rgb(227 143 168 / 14%);
+}
 }
 
 html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-theme="cyberpunk"] #passages .passage .ml-option-group {
@@ -5450,10 +5589,12 @@ html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-theme="cyberpunk"] #p
   pointer-events: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-theme="cyberpunk"] #passages .passage .ml-option-group:hover {
   border-color: #E38FA8 !important;
   background: linear-gradient(90deg, rgb(227 143 168 / 9%), transparent 52%), #12263F !important;
   box-shadow: 0 0 16px rgb(227 143 168 / 12%), inset 0 0 0 1px rgb(91 141 239 / 8%);
+}
 }
 
 html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-theme="cyberpunk"] #passages .passage a.link-internal.macro-link {
@@ -5464,10 +5605,12 @@ html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-theme="cyberpunk"] #p
   box-shadow: 0 0 10px rgb(91 141 239 / 4%);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-opt-options="1"][data-ml-theme="cyberpunk"] #passages .passage a.link-internal.macro-link:hover {
   border-color: #E38FA8;
   background: linear-gradient(90deg, rgb(227 143 168 / 9%), transparent 52%), #12263F;
   box-shadow: 0 0 16px rgb(227 143 168 / 12%);
+}
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > a.link-internal:not(.macro-link),
@@ -5512,12 +5655,14 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not([data-ml
   background: #0C1B2E;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlay:not([data-mln-ce="1"]) #overlayTabs button[aria-selected="true"] {
   border-color: #5B8DEF !important;
   background: linear-gradient(180deg, rgb(91 141 239 / 16%), rgb(227 143 168 / 7%)), #12263F !important;
   color: #EAF3FF !important;
   box-shadow: 0 0 14px rgb(91 141 239 / 16%);
+}
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > :not(#phone-wrapper) button,
@@ -5532,16 +5677,20 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(>#
   background: linear-gradient(180deg, rgb(91 141 239 / 5%), transparent 72%), #0C1B2E;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > :not(#phone-wrapper) button:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #passages .passage > button:hover {
   border-color: #E38FA8 !important;
   background: linear-gradient(180deg, rgb(227 143 168 / 10%), transparent 72%), #152A47 !important;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog-body:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) button:hover {
   border-color: #E38FA8 !important;
   background: linear-gradient(180deg, rgb(227 143 168 / 10%), transparent 72%), #152A47 !important;
+}
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .savesListRow {
@@ -5577,12 +5726,14 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([
   text-shadow: 0 0 8px rgb(91 141 239 / 30%);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton input:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveButton input:hover {
   border-color: #E38FA8;
   background: linear-gradient(180deg, rgb(227 143 168 / 20%), rgb(91 141 239 / 6%)), #1A2D4A;
   box-shadow: 0 0 12px rgb(227 143 168 / 18%);
+}
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton button,
@@ -5599,6 +5750,7 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([
   text-shadow: 0 0 8px rgb(91 141 239 / 30%);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton button:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saves-list-container .saveButton input:hover,
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) #saveList .saveButton button:hover,
@@ -5609,6 +5761,7 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([
   background: linear-gradient(180deg, rgb(227 143 168 / 20%), rgb(91 141 239 / 6%)), #1A2D4A !important;
   box-shadow: 0 0 12px rgb(227 143 168 / 18%);
 }
+}
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton {
   border-color: rgb(91 141 239 / 36%) !important;
@@ -5616,9 +5769,11 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([
   color: #EAF3FF !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saveMenuButton:hover {
   border-color: #E38FA8 !important;
   background: linear-gradient(180deg, rgb(227 143 168 / 16%), rgb(91 141 239 / 6%)), #1A2D4A !important;
+}
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear {
@@ -5627,10 +5782,12 @@ html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([
   color: #FFE4E7 !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #customOverlayContent:not([data-mln-ce-content="1"]):not(:has(>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) .saves-clear:hover {
   border-color: #E06B6B !important;
   background: linear-gradient(180deg, rgb(224 107 107 / 34%), transparent), #3A1C22 !important;
   color: #FFF1F3 !important;
+}
 }
 
 html[data-ml-native="on"][data-ml-theme="cyberpunk"] #ui-dialog:not(:has(>#cheat_extended_options,>#CE_settingsDiv,>.CEtab,>.CEbuttonBar,>.CEDISPLAY,>#mce-root)) {
@@ -6023,9 +6180,9 @@ html[data-ml-native="on"] :is(#customOverlay #cheat_extended_options ~ *,#custom
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  border-left: 1px solid var(--400) !important;
+  border-left: 1px solid var(--mln-border, ButtonBorder) !important;
   border-radius: 0 !important;
-  background-color: var(--800) !important;
+  background-color: var(--mln-surface-2, var(--mln-bg)) !important;
   box-shadow: none !important;
   color: inherit !important;
   font-size: 90% !important;
@@ -6525,8 +6682,10 @@ html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #
   filter: brightness(0) opacity(.58);
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage .wardrobeTabsBlock .shop-category-tabs .category-tab:hover > img {
   filter: brightness(0) opacity(.8);
+}
 }
 
 html[data-ml-native="on"]:is([data-ml-theme="paper"], [data-ml-theme="grass"]) #passages .passage .wardrobeTabsBlock .shop-category-tabs .category-tab.active > img {
@@ -7015,6 +7174,7 @@ html[data-ml-native="on"] #passages .passage .clothingPagerButton {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #passages .passage .clothingPagerButton:disabled,
 html[data-ml-native="on"] #passages .passage .clothingPagerButton:disabled:hover {
   border-color: var(--mln-border) !important;
@@ -7022,6 +7182,7 @@ html[data-ml-native="on"] #passages .passage .clothingPagerButton:disabled:hover
   color: var(--mln-muted) !important;
   opacity: .45;
   cursor: default;
+}
 }
 
 html[data-ml-native="on"] #passages .passage .clothingPager select {
@@ -7077,10 +7238,12 @@ html[data-ml-native="on"] #passages .passage #replaceAction > a {
   text-decoration: none !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #passages .passage #replaceAction > a:hover {
   background: var(--mln-surface-3) !important;
   border-color: var(--mln-border-strong, var(--mln-border)) !important;
   color: var(--mln-accent) !important;
+}
 }
 
 html[data-ml-native="on"] #passages .passage #replaceAction > br {
@@ -7233,7 +7396,7 @@ html[data-ml-native="on"][data-ml-opt-options="1"] #passages .passage a.macro-li
 html[data-ml-native="on"] #passages .passage [data-ml-combat-next="1"][data-ml-next-float="1"],
 html[data-ml-native="on"] [data-ml-combat-next="1"][data-ml-next-float="1"] {
   min-width: min(calc(6.5em * var(--ml-next-w, 1)), calc(100vw - 24px)) !important;
-  min-height: min(calc((30px + 22px * var(--mlc-font-scale, 1)) * var(--ml-next-h, 1)), calc(100vh - 24px)) !important;
+  min-height: min(calc((30px + 22px * var(--mlc-font-scale, 1)) * var(--ml-next-h, 1)), calc(var(--ml-vh, 100vh) - 24px)) !important;
 }
 /* 日常快速按钮（2.0.6）：普通 passage 内联选项的镜像悬浮按钮。
    与战斗悬浮「继续」共用宽高变量、位置记忆和拖拽状态机；外层是壳层，
@@ -7252,7 +7415,7 @@ html[data-ml-native="on"] .ml-quick-next[data-ml-quick-next="1"] {
   width: auto !important;
   min-width: min(calc(6.5em * var(--ml-next-w, 1)), calc(100vw - 24px)) !important;
   max-width: calc(100vw - 24px) !important;
-  min-height: min(calc((30px + 22px * var(--mlc-font-scale, 1)) * var(--ml-next-h, 1)), calc(100vh - 24px)) !important;
+  min-height: min(calc((30px + 22px * var(--mlc-font-scale, 1)) * var(--ml-next-h, 1)), calc(var(--ml-vh, 100vh) - 24px)) !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 1px solid var(--mln-accent) !important;
@@ -7586,10 +7749,12 @@ html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOve
   transition: none !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsToggleItem:hover,
 html[data-ml-native="on"] #customOverlayContainer[data-mln-cheat="1"] #customOverlay[data-mln-cheat="1"]:not([data-mln-ce="1"]) #customOverlayContent[data-mln-cheat="1"] .settingsToggleItemWide:hover {
   background: var(--mln-surface-2, #26231d) !important;
   border-color: var(--mln-border, #6b6255) !important;
+}
 }
 
 /* 传送页里同一条目内的 <br> 由网格接管，避免多出一条空行。 */
@@ -7701,6 +7866,22 @@ html[data-ml-native="on"][data-ml-opt-rail-pct="1"][data-ml-cb="1"] #mobileStats
       rgb(255 255 255 / 28%) var(--ml-rail-pct, 0%) 100%);
 }
 
+@media (forced-colors: active) {
+  html[data-ml-native="on"] .ml-native-entry,
+  html[data-ml-native="on"] #overlayButtons button,
+  html[data-ml-native="on"] .macro-button,
+  html[data-ml-native="on"] #customOverlay button:not(.CE-cl) {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonBorder;
+    background-image: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-ml-native="on"] a { color: LinkText; }
+}
+
 /* ============================================================================
    模组作弊（CheatExtended）面板：主题只接「底色 + 按钮」
    ----------------------------------------------------------------------------
@@ -7739,10 +7920,12 @@ html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .C
   color: var(--mln-text) !important;
 }
 
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] button:not(.CE-close-btn):not(.customOverlayClose):hover,
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .CEtab:not(.CE-close-btn):not(.customOverlayClose):hover {
   background: var(--mln-surface-3) !important;
   color: var(--mln-accent) !important;
+}
 }
 
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] button:not(.CE-close-btn):not(.customOverlayClose):active,
@@ -7751,9 +7934,11 @@ html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] .C
 }
 
 /* 选中页签：CE 用 .CEtabSelected；只描边与字色跟随强调色。 */
+@media (hover: hover) and (pointer: fine) {
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #cheat_extended_options .CEtabSelected,
 html[data-ml-native="on"] #customOverlay[data-mln-cheat="1"][data-mln-ce="1"] #cheat_extended_options .CEtabSelected:hover {
   background: var(--mln-surface-3) !important;
   border-color: var(--mln-accent) !important;
   color: var(--mln-accent) !important;
+}
 }

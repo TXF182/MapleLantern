@@ -8,11 +8,28 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install --no-audit --no-fund
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install Playwright Chromium (best-effort)
+        # playwright 未列入 devDependencies（见 package.json 说明）：CI 按需临时安装，
+        # 不写入 lockfile。安装失败不阻断门禁——两道浏览器门禁带 --allow-missing-browser，
+        # 缺浏览器时打印 SKIP 并 exit 0；本机严格模式仍非零退出。
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
       - run: npm run check:version
       - run: npm test
+      - name: Runtime budget gate (browser; SKIP if unavailable)
+        run: node tools/bench-runtime.js --check --allow-missing-browser
+      - name: Theme matrix visual gate (browser; SKIP if unavailable)
+        run: node tools/theme-matrix.js --check --allow-missing-browser

@@ -1,12 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-/* ModHub 的附属资源识别是纯文件名规则（modhub-market.js 的
-   COMPANION_ASSET_PATTERN + getAssetSeries）。图库包必须同时满足：
-   1) 名称命中 image/photo/resource/asset + pack；
-   2) 去掉该词后与本体包同系列；
-   3) 版本段与本体一致。
-   否则 ModHub 会把它当第二个主包，或完全不扫出来。 */
+/* ModHub 命名规约自检（纯规则，不绑定本包源码）。
+ * 说明：本包内不存在 modhub-market.js，也没有 COMPANION_ASSET_PATTERN /
+ * getAssetSeries 的实现；下面的正则与解析函数是 ModHub 平台侧命名规约的本地副本，
+ * 只锁定本包发布包名的归类预期：图包必须 ① 名称命中 image/photo/resource/asset + pack
+ * ② 去掉该词后与本体包同系列 ③ 版本段与本体一致；DecorPack 不得被误扫成附属资源。
+ * 若将来打包/发布侧在仓库内落地真实实现，应改为从源码导入并删除本文件内副本。 */
 const COMPANION = /(?:photo|image|resource|asset)[\s._-]*pack|图包|图片包|资源包|素材包/i;
 
 function getAssetVersionParts(name) {

@@ -1524,3 +1524,51 @@ TDD：先建 `tests/ui-compat-0514.test.js` 7 条（初跑 0/7 PASS，补暖度�
 **打包**：`python3 tools/pack.py --force --verify-note "version-check 2.1.2 + 627 tests + budget/runtime PASS"`（Linux 确定性口径：POSIX 排序、固定 1980-01-01、deflate level 9），连打两次 sha256 一致；zip 回读 21 条目与 `src/` 逐字节一致。产物 `dist/MapleLantern-2.1.2.mod.zip`：**21 条目 / 356,210 B / sha256 `c0ed56182a9f9334e9fabb29ce28421db8fb7ae5910c98f606221c3475bee1f8`**。
 
 **发布**：tag `v2.1.2`，Release 挂本体包；图库包保持 2.0.0。发布地址：<https://github.com/TXF182/MapleLantern/releases/tag/v2.1.2>
+
+## §45 2.1.3 全量代码审查落地（2026-12-27，未升版）
+
+**范围**：按 `MapleLantern-2.1.3-代码全量审查.md`（8 分区：core/render、native、deco、dossier、small、css、tests-tools、cross）与 `docs/OPTIMIZATION-BACKLOG.md` §3.D 主题专项，用户拍板「该修的全修」：P1×6 全修、可闭环 P2 尽量全修、P3 低风险清理 + §3.D P1×3/P2×4。版本仍 **2.1.3**，未打包、未提交、未发布，图库 2.0.1 未动。文件级落地明细见 `docs/OPTIMIZATION-BACKLOG.md` §7 与 §3.D.1。
+
+**主要改动**：
+1. **core.js / render.js**：`sanitizeSettings` 补 `themeMode/solid` 默认；`openThirdParty` 延迟 click 加 disposed + isConnected 守卫并入 state timer；`PerformanceObserver` 句柄入 state 并 destroy 断开；destroy 从 `els.body` 摘 scroll；`renderActive` 支持传入已构建 model；insights 脏检查；配置/历史/文件 256KB 上限；`normalizeHex` 支持 3 位 hex；`fitTabs` 批量读；`mount` disposed 守卫与 timer/DOMContentLoaded 回收；`passageName` 兼容对象形态；删未消费 `penetrate`；词典补 `compat.*.action`×6、`assets.err.*`×8、`toast.settingsReset`；英文 `worn.note` 修正。
+2. **maplelantern-native.js**：删 4 个死函数；商店工具/统计合并/统计折叠行/CE 分隔壳/单选属性补还原逆操作；`featsTimer` 与 `later()/clearLateTimers` 调度器收编 onClick setTimeout；resize 120ms 防抖（zoom 观察器 immediate）；`mount` disposed 守卫；`applyFloatPosition` 缓存尺寸；`table` 白名单精确化；`persistQuickBlacklist` 走 `sanitizeSettings`；金额保留前后缀；适配器加 `actionKey`；**overlayFinder 观察目标评估后保持 `doc.documentElement`**（`#customOverlay` 可能在 `#story` 外，收窄会漏换代，contract 1.3.1 同口径）。
+3. **deco**：`bgExcluded` 导出与旧 `bgOff/fgOff` 迁移；预设走 sanitize；缺图落 missing 缓存 + retryPack 清；`deco.css` 补 hidden/删死规则/color-mix 兜底/pixelated 前缀；删 packCount/packTotal/timer；失败落库补 drop；`lang()` 缓存；`detectExternal` 清单缓存；`catalogHas` 哈希；`cloneObject` 深拷贝兜底；滑杆 rAF 合并；本地缩略图 onerror。
+4. **dossier**：`pane.contains(existing)` 复用判定；destroy 清 timer/拖动监听/drag/img 并回收 Theme（未销毁才调）与 Assets；Assets 新增 `destroy()`、IDB 失败可重试 + `dbState()`；无 PointerEvent 走 touch+mouse；commit base `draft || readSettings()`；开关失败回刷 aria；`getSettings` 空值回落；损坏设置留痕 `consumeSettingsReset()` + 面板提示一次；IDB 成功清 memory；toBlob 定时器清理；非图片早校验；错误统一 `{code, detail?}` + `errText` 查 `assets.err.<code>`（词典回落主 core，不再双份）；观察器收窄 `#ml-pane`；删 `urlFor/releaseAll/hasColors/RESET_GROUPS.veil`；clone 浅拷贝；IDB 记录 `RECORD_VERSION=1` + 校验；魔法数提常量。
+5. **tools / CI**：CI 接 `bench-runtime` + `theme-matrix`（Node 20/22）；两脚本 `--allow-missing-browser` 在 CI 打 SKIP；`check-theme-tokens` 纳入 native.css + 主题作用域色值规则；`pack*.ps1` git 走 PATH；`pack-image` 白名单；`run-tests` 透传 spawn error + 超时；`cheat-panel` settle 超时抛错；`version-check` 核对主 README 图库版本。
+6. **CSS 主题专项**：forced-colors 两处（native 块置于 CE 主题段前，避免被 `feedback-187` 切片误纳）；新增 `--ml-line-ctl` 控件边界 token（8 主题 alpha，三表面 ≥3.0；`--ml-line-strong` 因 contract 钉死 grass .46 未全局抬亮）；`prefers-contrast: more` 仅 `#ml-root[data-contrast="auto"]`；`color-scheme`（paper/grass light）；`::selection` 主题感知；新 `tools/check-theme-a11y.js`（APCA Lc，默认 exit 0，`--check` 仅 muted<60/faint<40 失败）+ `tests/theme-a11y.test.js`；`:focus-visible` 收口、`-webkit-backdrop-filter` 伴生、`color-mix` 兜底、hover 收口到 `@media (hover: hover) and (pointer: fine)`、`100vh` 走 `--ml-vh`。
+
+**集成修正**：contract 1.3.7 断言改 `panelBody.removeEventListener`；`dossier-panel.destroy` 仅在 Theme 未销毁时调 `Theme.destroy()`（修复 dom 级联 `['native','theme','panel']` 双调）；`native-206` 断言接受 `var(--ml-vh, 100vh)`；`feedback-187` 切片纯净（forced-colors 块前移）；`perf-layer` 侧栏光带 5 档 `background-size` 恢复（拆成 2 档会让纹理层跟 230% 放大）；`dolsmartphone` X 线颜色断言更新为 `var(--mln-text, CanvasText)`。
+
+**预算收敛**：初测 js 220,157（超 3,157）。先删本轮新增行内注释（净省 ~2,100），再 dossier 词典去重（−333）、删死函数 `Core.oneOf` / `deco-panel.folderReady`、radio 属性名表生成 selector。**预算数字未改**。终值：**js 216,645 / 217,000（余 355）**、**css 104,646 / 107,000（余 2,354）**、**all 321,291 / 322,000（余 709）**。
+
+**新增测试**：`review-core-render`（14）、`review-native`（17）、`review-deco`（16）、`review-dossier`（18）、`review-tools`（14）、`theme-a11y`（41 断言）。既有测试同步：`contract`（1.3.7）、`native-206`、`core`（英文词白名单 +apiVersion/customOverlay）、`theme-token`（七源口径）、`dolsmartphone-compat`。
+
+**验证**：
+- 全量 `ML_TEST_BATCH=8 node tools/run-tests.js` → **764/764 PASS**（61 文件，8 批，fail 0）。
+- `node tools/version-check.js` → PASS 2.1.3；`node tools/check-theme-tokens.js` → PASS（基线 112，当前 105）；`node tools/check-css-classes.js --check` → PASS（318 class，unused 0）；`node tools/bench-budget.js --check` → PASS 321,291 B；`node tools/bench-runtime.js --check --runs 5` → PASS（boot.total 28.9ms / step.p50 0.6ms / opt200.p95 27ms / longTask.max 149ms / deco.open.p95 17.8ms / gallery.open.p95 89ms / passage.long.p95 57ms）；`node tools/theme-matrix.js --check` → PASS（9 主题 / 18 张，0.000%）。
+
+**未做 / 留待拍板**：APCA 深色 muted/faint 低于 Lc 60 的调色（会动 18 张视觉基线）；native 三处壳逆操作（需真机）；`:has()` 正向改写、effects 死 keyframes、`.dol-shadow` blur（contract 钉死或需 JS 打标）；themeMode 第三模式 `system`；Python pytest 入 CI；playwright 进 devDependencies；ps1 在 Linux 实跑。详见 `docs/OPTIMIZATION-BACKLOG.md` §7.3。
+
+未升版（仍 2.1.3），未打包，未提交，未发布。
+
+## §46 第二轮收口：APCA 调色 + 静态兼容项闭环（2026-12-28，未升版）
+
+**范围**：§3.D.1 与 §7.3 中能静态闭环的项；版本仍 **2.1.3**，未打包 / 未提交 / 未发布，图库 2.0.1 未动。明细见 `docs/OPTIMIZATION-BACKLOG.md` §7.5。
+
+**已闭环**：
+1. **APCA 深底 muted 调色**：6 套深底主题 muted 提亮至三层表面 Lc≥60（faint 实测已 ≥45，未动）。映射：cyberpunk `#97ADC8→#9FB4CE`、amber `#A99D87→#BBB09B`、jade `#9BC2B8→#9FC5BB`、star `#B6A4C8→#BCABCD`、fog `#A5B9B2→#A9BCB5`、school `#A6B8A9→#A9BBAC`。三处同步：`core.js` PALETTES（权威源，工具与 `core.test.js` 读它）、`style.css` `--ml-muted`、`maplelantern-native.css` `--mln-muted`；`custom.css` / `ui-kit.css` 兜底字面量跟随。候选 hex 先用复用 `check-theme-a11y.js` APCA 口径（0.0.98G）的本地脚本验算：muted 三层 Lc≥60、faint≥45、WCAG ≥4.5:1 同时满足，再落库。未新增第 10 套主题。
+2. **statmeters 额外行 `:has()` attr 兜底**：`maplelantern-native.js` `markStatmeters` 遍历 `host.children`，对无 id 且含 `.meter/.rightMeter` 的第三方行打 `data-mln-meter-row="1"`；销毁遍历选择器与 `removeAttribute` 同步清标。CSS 5 条 attr 独立规则与 `:has` 规则双轨——`contract.test.js` D3 禁止选择器列表混排平铺成员与 `:has` 成员（旧 WebView 会整条丢弃），所以两套规则各自完整，未合并。
+3. **effects 死 keyframes 清理**：删 `ml-tabline`、`mln-passage-in`（全 src / prototype 无 animation 引用，README 仅历史记述）；`contract.test.js` 必需名单去掉两项，原 B1「入场不得含 transform」用例改写为「两个死 keyframes 不得复现」回归守卫。
+
+**复核确认上一轮已闭环**：digit-led `--400/--800/--550/--700` 均有字面量兜底；effects `min(32vmax,440px)` 前有 `width:32vmax` 基声明；ui-kit 三 token 回退链完整；侧栏 stats backdrop 已收至 `blur(6px) saturate(1.08)`。
+
+**未做 / 留档**：
+- `.dol-shadow` blur：contract 钉死 `blur(6px)`，现状即 6px，不再降半径、不改契约。
+- themeMode=system：跨 core（themedFor/sanitize/DEFAULTS/词典）、render（分段控件第三项、OS 明暗解析、data-theme-mode、手选回拨、matchMedia 监听）与测试；二轮 js 余 245 B gzip，装不下，留档。
+- pytest 入 CI、playwright 进 devDependencies、ps1 Linux 实跑：镜像缺依赖 / 避免锁文件大改 / 需 Windows 环境，仅文档留理由。
+- native 三处壳逆操作（`.mln-ce-locs` / 裸竖线 `<br>` / `markShopCats`）：需真机样本，不造假还原。
+- 其余 overlay 守卫 `:has()`（363 处）由 JS `data-mln-ce` / `data-overlay` 主标记兜底，不全量拆；`:is()` 分组选择器旧内核降级改动面大，留档。
+
+**预算（未改预算数字）**：js **216,755 / 217,000（余 245）**、css **104,591 / 107,000（余 2,409）**、all **321,346 / 322,000（余 654）**。
+
+**验证**：全量 `ML_TEST_BATCH=8 node tools/run-tests.js` → **765/765 PASS**（61 文件，8 批，fail 0）；`version-check` PASS 2.1.3；`check-theme-tokens` PASS（105）；`check-css-classes --check` PASS（unused 0）；`bench-budget --check` PASS 321,346 B；`bench-runtime --check --runs 5` PASS（boot.total 28.4ms / opt200.p95 29ms / longTask.max 127ms / gallery.open.p95 85ms / passage.long.p95 52ms）；`theme-matrix --check` PASS（9 主题 / 18 张，0.000%，基线已 `--update` 重建）；`check-theme-a11y.js --check` exit 0。

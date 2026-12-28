@@ -43,9 +43,14 @@ if ($stamp.sourceHash -ne $current.hash) {
 }
 # 发布门禁：只允许干净工作树 + 与版本号完全对应的 tag。开发期本地包可用
 # -Force 重打，但绝不把“脏树 + 无 tag”的产物当成 Release 资产。
-$git = "C:\Users\27352\Git\cmd\git.exe"
-$gitStatus = (& $git -C $root status --short 2>$null | Out-String).Trim()
-$gitTag = (& $git -C $root describe --tags --exact-match HEAD 2>$null | Out-String).Trim()
+# git 优先走 PATH 解析；解析不到再回退本机旧路径，避免写死单台机器的安装位置。
+$git = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $git) {
+  $fallbackGit = "C:\Users\27352\Git\cmd\git.exe"
+  if (Test-Path $fallbackGit) { $git = $fallbackGit }
+}
+$gitStatus = if ($git) { (& $git -C $root status --short 2>$null | Out-String).Trim() } else { "" }
+$gitTag = if ($git) { (& $git -C $root describe --tags --exact-match HEAD 2>$null | Out-String).Trim() } else { "" }
 $expectTag = "v$version"
 if ($Release) {
   if ($gitStatus) { throw "工作树不干净，拒绝 Release 打包：`n$gitStatus" }

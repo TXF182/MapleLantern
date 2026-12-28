@@ -379,7 +379,7 @@ test("CSS 契约：日常按钮复用宽高变量、固定悬浮与拖拽手势�
   assert.match(CSS, /\.ml-quick-next\[data-ml-quick-next="1"\]/);
   assert.match(CSS, /position:\s*fixed\s*!important/);
   assert.match(CSS, /min-width:\s*min\(calc\(6\.5em \* var\(--ml-next-w, 1\)\), calc\(100vw - 24px\)\)\s*!important/);
-  assert.match(CSS, /min-height:\s*min\(calc\(\(30px \+ 22px \* var\(--mlc-font-scale, 1\)\) \* var\(--ml-next-h, 1\)\), calc\(100vh - 24px\)\)\s*!important/);
+  assert.match(CSS, /min-height:\s*min\(calc\(\(30px \+ 22px \* var\(--mlc-font-scale, 1\)\) \* var\(--ml-next-h, 1\)\), calc\((?:var\(--ml-vh, 100vh\)|100vh) - 24px\)\)\s*!important/);
   assert.match(CSS, /cursor:\s*grab\s*!important/);
   assert.match(CSS, /touch-action:\s*none/);
   assert.match(CSS, /\.ml-quick-next-close\s*\{[^}]*width:\s*26px[^}]*height:\s*26px[^}]*min-height:\s*0/);

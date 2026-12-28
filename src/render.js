@@ -12,6 +12,11 @@
 
   var doc = document;
   var D = C.DEFAULTS;
+  var COMPAT_ACTION_KEYS = {
+    host: "compat.host.action", ce: "compat.ce.action", mee: "compat.mee.action",
+    basicneeds: "compat.basicneeds.action", smartphone: "compat.smartphone.action",
+    "modloader-neo": "compat.modloaderNeo.action"
+  };
   var UI = window.MapleLanternUI;
   function ui(node, kind, state) {
     if (UI && typeof UI.mark === "function") { UI.mark(node, kind, state); }
@@ -33,6 +38,11 @@
     canary: null,
     closeTimer: 0,
     scrollTimer: 0,
+    thirdPartyTimer: 0,
+    mountTimer: 0,
+    mountRetryTimer: 0,
+    domReadyBound: false,
+    longTaskObserver: null,
     drag: null,
     orbDrag: null,
     orbPointer: null,
@@ -78,14 +88,21 @@
   }
 
   function watchLongTasks() {
-    if (state.longTaskBound || typeof window.PerformanceObserver !== "function") { return; }
+    if (typeof window.PerformanceObserver !== "function") { return; }
+    if (state.longTaskObserver) {
+      try { state.longTaskObserver.disconnect(); } catch (e) { /* 旧实例已失效 */ }
+      state.longTaskObserver = null;
+    }
     try {
-      new window.PerformanceObserver(function (list) {
+      var observer = new window.PerformanceObserver(function (list) {
+        if (state.disposed) { return; }
         var entries = list.getEntries ? list.getEntries() : [];
         for (var i = 0; i < entries.length; i++) { recordLongTask(entries[i].duration); }
-      }).observe({ entryTypes: ["longtask"] });
+      });
+      observer.observe({ entryTypes: ["longtask"] });
+      state.longTaskObserver = observer;
       state.longTaskBound = true;
-    } catch (e) { /* 不支持 longtask 的宿主直接跳过 */ }
+    } catch (e) { state.longTaskBound = false; /* 不支持 longtask 的宿主直接跳过 */ }
   }
 
   var els = {};
@@ -227,12 +244,15 @@
   var INSIGHTS_KEY = "MapleLantern.insights.v1";
   var INSIGHT_KEYS = ["stress", "trauma", "tiredness", "arousal", "pain"];
   var INSIGHT_LIMIT = 72;
+  var IMPORT_MAX_CHARS = 256 * 1024;
+  var insightsSaved = null;
 
   function readInsights() {
     var out = { v: 1, points: [] };
+    insightsSaved = null;
     try {
       var raw = window.localStorage.getItem(INSIGHTS_KEY);
-      if (!raw) { return out; }
+      if (!raw || raw.length > IMPORT_MAX_CHARS) { return out; }
       var parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.points)) { return out; }
       parsed.points.forEach(function (p) {
@@ -256,8 +276,12 @@
 
   function saveInsights() {
     if (!state.insights) { return; }
-    try { window.localStorage.setItem(INSIGHTS_KEY, JSON.stringify(state.insights)); }
-    catch (e) { /* 存储不可用只影响趋势，不影响面板 */ }
+    try {
+      var serialized = JSON.stringify(state.insights);
+      if (serialized === insightsSaved) { return; }
+      window.localStorage.setItem(INSIGHTS_KEY, serialized);
+      insightsSaved = serialized;
+    } catch (e) { /* 存储不可用只影响趋势，不影响面板 */ }
   }
 
   function observeInsights(model) {
@@ -1099,15 +1123,18 @@
     var per = 0;
     try { per = buttons[0].getBoundingClientRect().width || buttons[0].offsetWidth || 0; } catch (e2) { per = 0; }
     if (!per) { return; }
-    var needWrap = buttons.some(function (btn) {
+    var widths = buttons.map(function (btn) {
       var icon = btn.querySelector(".ml-ico");
       var label = btn.querySelector(".ml-tab-label");
       var iw = 0, lw = 0;
       try { iw = icon ? (icon.getBoundingClientRect().width || icon.offsetWidth || 0) : 0; } catch (e3) { iw = 0; }
       try { lw = label ? (label.getBoundingClientRect().width || label.offsetWidth || 0) : 0; } catch (e4) { lw = 0; }
-      /* 2px gap + 左右各 2px padding，与 .ml-tab 的盒模型一致。 */
-      return iw + lw + 6 > per + 0.5;
+      return iw + lw + 6;
     });
+    var needWrap = false;
+    for (var wi = 0; wi < widths.length; wi++) {
+      if (widths[wi] > per + 0.5) { needWrap = true; break; }
+    }
     if (needWrap) { els.tabs.setAttribute("data-wrap", "4"); }
   }
 
@@ -1174,11 +1201,10 @@
 
   /* ---------------------------------------------------------------- 渲染 */
 
-  function renderActive(animate) {
+  function renderActive(animate, model) {
     if (!els.body) { return; }
     var t0 = (window.performance && typeof window.performance.now === "function") ? window.performance.now() : 0;
-    var model = readModel();
-    var modelSafe = model || {};
+    var modelSafe = model || readModel();
     state.modelDegraded = !!modelSafe.degraded;
     /* 换页时同一页签会整块重建：只有用户主动开面板/切页签才播入场，
        数据刷新（换 passage、resize、宿主重排）不重播，避免整块闪一下。 */
@@ -1504,20 +1530,28 @@
   }
 
   function openThirdParty(kind) {
+    if (state.disposed) { return; }
     var existing = findOverlayButton(kind);
     if (existing) {
       closePanel("bridge");
-      setTimeout(function () { existing.click(); }, 260);
+      clearTimeout(state.thirdPartyTimer);
+      state.thirdPartyTimer = setTimeout(function () {
+        state.thirdPartyTimer = 0;
+        if (state.disposed) { return; }
+        if (existing.isConnected) { existing.click(); } else { toast(text("bridge.openFail")); }
+      }, 260);
       return;
     }
     var options = findOptionsButton();
     if (!options) { toast(text("bridge.openFail")); return; }
     closePanel("bridge");
     try { options.click(); } catch (e) { toast(text("bridge.openFail")); return; }
-    setTimeout(function () {
+    clearTimeout(state.thirdPartyTimer);
+    state.thirdPartyTimer = setTimeout(function () {
+      state.thirdPartyTimer = 0;
+      if (state.disposed) { return; }
       var target = findOverlayButton(kind);
-      if (target) { target.click(); }
-      else { toast(text("bridge.openFail")); }
+      if (target && target.isConnected) { target.click(); } else { toast(text("bridge.openFail")); }
     }, 450);
   }
 
@@ -1767,7 +1801,8 @@
         head.appendChild(nodeText("strong", row.name, "ml-compat-name"));
         head.appendChild(nodeText("span", row.hits.length ? (row.hits[0].selector + " · " + row.hits[0].count) : "api", "ml-compat-sel"));
         item.appendChild(head);
-        item.appendChild(nodeText("p", row.action, "ml-compat-action"));
+        var actionKey = row.actionKey || COMPAT_ACTION_KEYS[row.id];
+        item.appendChild(nodeText("p", (actionKey && s[actionKey]) || row.action, "ml-compat-action"));
         compatBox.appendChild(item);
       });
     }
@@ -2106,8 +2141,10 @@
   }
 
   function importConfigText(text) {
+    var rawText = String(text || "");
+    if (rawText.length > IMPORT_MAX_CHARS) { return { ok: false, reason: "size" }; }
     var parsed;
-    try { parsed = JSON.parse(String(text || "")); } catch (e) { return { ok: false, reason: "json" }; }
+    try { parsed = JSON.parse(rawText); } catch (e) { return { ok: false, reason: "json" }; }
     if (!parsed || parsed.schema !== CONFIG_SCHEMA || parsed.schemaVersion !== CONFIG_SCHEMA_VERSION) {
       return { ok: false, reason: "schema" };
     }
@@ -2439,6 +2476,7 @@
       });
       themeSeg.addEventListener("focusout", function () {
         setTimeout(function () {
+          if (state.disposed) { return; }
           if (!themeGroup || themeGroup.contains(doc.activeElement)) { return; }
           restoreThemeSurface();
         }, 0);
@@ -2679,7 +2717,10 @@
     importFile.addEventListener("change", function () {
       var file = importFile.files && importFile.files[0];
       try { importFile.value = ""; } catch (e) { /* ignore */ }
-      if (!file) { return; }
+      if (!file || file.size > IMPORT_MAX_CHARS) {
+        paintBackupStatus(C.strings(state.lang)["settings.importFail"], true);
+        return;
+      }
       var reader = new FileReader();
       reader.onload = function () {
         var res = importConfigText(reader.result);
@@ -3066,10 +3107,7 @@
   function applyPassage() {
     if (state.disposed || state.failed) { return; }
     try {
-      var model = C.readModel({
-        vars: getVars(), time: window.Time, constants: window.Constants,
-        passage: getPassage(), lang: state.lang
-      });
+      var model = readModel();
       var clock = model.clock;
       var deltas = observeInsights(model);
       state.deltas = Array.isArray(deltas) ? deltas : [];
@@ -3078,7 +3116,7 @@
          这里补一次落位，避免旧宽视口留下的 left 把球卡在屏外。 */
       placeOrb();
       if (els.miniClock && clock) { els.miniClock.textContent = C.formatClock(clock.hour, clock.minute); }
-      if (state.open && state.tab !== "settings") { renderActive(false); }
+      if (state.open && state.tab !== "settings") { renderActive(false, model); }
       else { renderFooterStatus(); }
     } catch (e) { fail(e); }
   }
@@ -3156,10 +3194,14 @@
     state.open = false;
     clearTimeout(state.closeTimer);
     clearTimeout(state.scrollTimer);
+    clearTimeout(state.thirdPartyTimer);
+    clearTimeout(state.mountTimer);
+    clearTimeout(state.mountRetryTimer);
     clearTimeout(toastTimer);
     clearTimeout(moveTimer);
     if (state.coachTimer) { clearTimeout(state.coachTimer); state.coachTimer = 0; }
     clearPressTimers();
+    var panelBody = els.body;
     try {
       if (window.jQuery) { window.jQuery(doc).off(":passageend", onPassage); }
       doc.removeEventListener("passageend", onPassage);
@@ -3169,10 +3211,16 @@
       doc.removeEventListener("pointerdown", onPressFx, true);
       doc.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
-      if (doc.body) { doc.body.removeEventListener("scroll", markPanelScrolling); }
+      if (panelBody) { panelBody.removeEventListener("scroll", markPanelScrolling); }
       window.removeEventListener("scroll", markPanelScrolling);
+      if (state.domReadyBound) { doc.removeEventListener("DOMContentLoaded", mount); state.domReadyBound = false; }
     } catch (e) { /* ignore */ }
     if (state.zoomObserver) { state.zoomObserver.disconnect(); state.zoomObserver = null; }
+    if (state.longTaskObserver) {
+      try { state.longTaskObserver.disconnect(); } catch (e) { /* 已失效的观察器忽略 */ }
+      state.longTaskObserver = null;
+      state.longTaskBound = false;
+    }
     /* 子层各自持有 DOM / 观察器 / 全局监听；只拆渲染层会留下悬挂引用。 */
     [
       window.MapleLanternNative,
@@ -3275,8 +3323,9 @@
   }
 
   function mount() {
+    if (state.disposed) { return; }
     if (state.mounted) { return; }
-    if (!doc.body) { setTimeout(mount, 30); return; }
+    if (!doc.body) { state.mountRetryTimer = setTimeout(mount, 30); return; }
     var tick = bootClock();
     var boot = {};
     loadSettings();
@@ -3315,8 +3364,12 @@
     if (state.mounted || state.failed) { return; }
     try {
       if (doc.readyState === "loading") {
+        state.domReadyBound = true;
         doc.addEventListener("DOMContentLoaded", mount, { once: true });
-        setTimeout(function () { if (!state.mounted) { mount(); } }, 400);
+        state.mountTimer = setTimeout(function () {
+          state.mountTimer = 0;
+          if (!state.mounted) { mount(); }
+        }, 400);
       } else {
         mount();
       }
@@ -3343,6 +3396,7 @@
       };
     },
     _recordLongTask: recordLongTask,
+    _state: function () { return state; },
     _reloadInsights: function () { state.insights = readInsights(); if (state.open) { renderActive(false); } },
     reset: function () {
       try { window.localStorage.removeItem(C.STORAGE_KEY); } catch (e) { /* ignore */ }
